@@ -17,6 +17,7 @@ ax test main [test files]    run the checkout's Node tests against both source t
 ax test main --expect different  require a baseline assertion that passes on the checkout
 ax review main --goal "..."   send code excerpts to OpenAI Decisions and plan a review
 ax review main --goal "..." --run  also run selected local checks on trusted code
+ax review main --goal "..." --agent  let a full model write probes, then rerun them locally
 ax verify                    verify reviewed behaviors in AX.md against node:test
 
 Use --json for machine output or --out FILE to write JSON (Markdown for bootstrap).
@@ -37,6 +38,7 @@ const {
     'timeout-ms': { type: 'string' },
     goal: { type: 'string' },
     run: { type: 'boolean' },
+    agent: { type: 'boolean' },
     help: { type: 'boolean' },
   },
 })
@@ -99,7 +101,15 @@ async function main() {
   if (v.help || !cmd) return console.log(help)
   if (v.blind && v.literal) throw Error('Choose one input mode.')
   if (cmd === 'review') {
-    if (args.length !== 1 || !v.goal) throw Error('Use ax review <ref> --goal "..." [--run]')
+    if (args.length !== 1 || !v.goal) throw Error('Use ax review <ref> --goal "..." [--run | --agent]')
+    if (v.agent) {
+      const { agentReview, agentExit, describeAgentReview } = await import('./agent-review.ts')
+      const result = await agentReview(process.cwd(), args[0], v.goal)
+      if (v.json || v.out) output(result)
+      if (!v.json) console.log(describeAgentReview(result))
+      process.exitCode = agentExit(result)
+      return
+    }
     const { review, reviewExit, describeReview } = await import('./review.ts')
     const result = await review(process.cwd(), args[0], v.goal, v.run)
     if (v.json || v.out) output(result)

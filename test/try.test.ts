@@ -121,3 +121,20 @@ test('An added line does not make its unchanged neighbours look different', () =
   assert.deepEqual(lineDiff('a\nb\nc\n', 'a\nnew\nb\nc\n'), ['+ new'])
   assert.deepEqual(lineDiff('a\nb\n', 'a\nB\n'), ['- b', '+ B'])
 })
+
+test('Dependencies behind several links load, and a dangling link does not stop the probe', async (t) => {
+  const { dir, git } = fixture(t)
+  const store = mkdtempSync(join(tmpdir(), 'ax-try-deps-'))
+  t.after(() => rmSync(store, { recursive: true, force: true }))
+  mkdirSync(join(store, 'real/dep'), { recursive: true })
+  writeFileSync(join(store, 'real/dep/index.js'), "module.exports = 'installed'")
+  symlinkSync('real', join(store, 'hop'))
+  rmSync(join(dir, 'node_modules'), { recursive: true })
+  symlinkSync(join(store, 'hop'), join(dir, 'node_modules'))
+  symlinkSync(join(store, 'absent'), join(dir, 'lib/node_modules'))
+  const target = "import { readlinkSync } from 'node:fs'\nimport dep from 'dep'\nconsole.log(dep, readlinkSync('node_modules'))"
+  const trial = await tryBoth(dir, 'main', target)
+  assert.equal(trial.verdict, 'same', trial.why + trial.before.err)
+  assert.match(trial.before.out, /^installed .*\/real\n$/)
+  assert.match(git('status', '--porcelain'), /lib\/node_modules/)
+})
