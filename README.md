@@ -85,6 +85,17 @@ With no paths, it discovers `*.test.ts`, `*.spec.ts`, `test.ts` (root or test di
 
 An assertion failing on both sides or a regression exits 1. Missing evidence exits 3, including import errors, skipped cases, timeouts, unstable results and empty suites. Usage errors exit 2. Otherwise the exit code is 0 unless `--expect different` lacks a witness or `--expect same` finds one, which exit 1. Use `--timeout-ms` to change the 60 second budget per suite run. A pass on both sides only says the test passed twice on each.
 
+### Let OpenAI help choose the check
+
+Use `ax review` only when you can share code excerpts with OpenAI. Set `OPENAI_API_KEY` in your environment. The first command plans a review. The second makes a fresh plan and runs the selected checks on trusted code.
+
+```sh
+ax review main --goal "Make shipping free for four items. Keep the three-item fee at five dollars."
+ax review main --goal "Make shipping free for four items. Keep the three-item fee at five dollars." --run --out ../review.json
+```
+
+The [Decisions integration](docs/review.md) ranks source locations and tests, predicts the intended change and chooses `ax diff`, `ax test` or both. A local regression still fails if the model labels it expected. Use the individual commands for an offline review or to run an exact plan.
+
 ## Reproduce the four historical comparisons
 
 From the tool directory, create fresh disposable checkouts under `runs/`. Each local `main` is the pinned parent of a change. The candidate is that change's commit. [The manifest](examples/pairs.json) records both full hashes. Preparation refuses to overwrite existing destinations. The remaining commands can be rerun after preparation and regenerate the bundled results.

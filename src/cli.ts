@@ -15,6 +15,8 @@ ax try main < probe.ts       run your own probe against both trees and compare i
 ax try main --expect same    say what should happen first, then hear about surprises
 ax test main [test files]    run the checkout's Node tests against both source trees
 ax test main --expect different  require a baseline assertion that passes on the checkout
+ax review main --goal "..."   send code excerpts to OpenAI Decisions and plan a review
+ax review main --goal "..." --run  also run selected local checks on trusted code
 ax verify                    verify reviewed behaviors in AX.md against node:test
 
 Use --json for machine output or --out FILE to write JSON (Markdown for bootstrap).
@@ -33,6 +35,8 @@ const {
     report: { type: 'string' },
     expect: { type: 'string' },
     'timeout-ms': { type: 'string' },
+    goal: { type: 'string' },
+    run: { type: 'boolean' },
     help: { type: 'boolean' },
   },
 })
@@ -94,6 +98,15 @@ function print(d: Report) {
 async function main() {
   if (v.help || !cmd) return console.log(help)
   if (v.blind && v.literal) throw Error('Choose one input mode.')
+  if (cmd === 'review') {
+    if (args.length !== 1 || !v.goal) throw Error('Use ax review <ref> --goal "..." [--run]')
+    const { review, reviewExit, describeReview } = await import('./review.ts')
+    const result = await review(process.cwd(), args[0], v.goal, v.run)
+    if (v.json || v.out) output(result)
+    if (!v.json) console.log(describeReview(result))
+    process.exitCode = reviewExit(result)
+    return
+  }
   if (cmd === 'diff' || cmd === 'holes') {
     if (args.length !== 1) throw Error(help)
     const d = analyze(process.cwd(), args[0], v.literal ? 'literal' : v.blind ? 'blind' : 'full')

@@ -42,6 +42,8 @@ rule in [AX.md](AX.md) and run its linked check. For design decisions, use
   `bin/ax try main --expect same` runs a trusted stdin probe.
   Distinguish baseline, generated and candidate-only evidence. Preserve
   unknown outcomes when replay cannot decide.
+- Use `ax review main --goal "..."` only with permission to send code to
+  OpenAI. It plans by default. [Review scope and data](docs/review.md).
 - Treat generated specs as drafts. Review changes to promises and the set
   of IDs in `ax.lock` explicitly. An observed difference is a question
   about intent until a caller requirement settles it.
