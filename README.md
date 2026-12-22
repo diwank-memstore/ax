@@ -68,6 +68,8 @@ EOF
 
 The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
 
+The comparison covers complete UTF-8 stdout up to 8 MiB per run, with temporary checkout paths normalized. A longer stream or invalid UTF-8 means no evidence. The terminal shows a short diff, with an excerpt if the first change would be hidden. Use `--json` for captured output. Stderr is diagnostic only.
+
 **The probe is not sandboxed.** It runs twice on each side with your environment, so avoid probes that write to a real service. Both sides use the dependencies installed in your checkout.
 
 ## Reproduce the four historical comparisons

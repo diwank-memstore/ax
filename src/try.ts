@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer'
 import { execFileSync, spawn } from 'node:child_process'
 import {
   copyFileSync,
@@ -15,7 +16,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-export type Run = { code: number | null; out: string; err: string; leaked: string }
+export type Run = { code: number | null; out: string; err: string; leaked: string; incomplete?: string }
 export type Verdict = 'different' | 'same' | 'one side failed' | 'no evidence'
 export type Trial = {
   ref: string
@@ -82,6 +83,7 @@ export async function tryBoth(cwd: string, ref: string, source: string): Promise
 export function judge(before: Run[], after: Run[]): { verdict: Verdict; why: string } {
   const none = (why: string) => ({ verdict: 'no evidence' as const, why })
   const all = [...before, ...after]
+  for (const run of all) if (run.incomplete) return none(run.incomplete)
   // A linked workspace package can resolve to the live checkout from both
   // copies. The two sides would then agree because they ran the same code.
   const leak = all.find((r) => r.leaked)
@@ -97,6 +99,8 @@ export function judge(before: Run[], after: Run[]): { verdict: Verdict; why: str
 
 // Enums and constructor parameter properties need a transform, not just stripping.
 const flags = ['--experimental-transform-types']
+const stdoutLimit = 8 * 1024 * 1024
+const diagnosticLimit = 200_000
 
 function observe(tree: string, at: string, source: string, hook: string): Promise<Run> {
   const file = join(tree, at, '.ax-probe.mts')
@@ -112,15 +116,29 @@ function observe(tree: string, at: string, source: string, hook: string): Promis
       killSignal: 'SIGKILL',
       stdio: ['ignore', 'pipe', 'pipe'],
     })
-    let out = '',
-      err = ''
-    child.stdout.on('data', (d) => (out += d))
-    child.stderr.on('data', (d) => (err += d))
-    const clean = (s: string) => s.replaceAll(tree, '<repo>').slice(0, 200_000)
+    // A UTF-8 character or repository path can span pipe reads.
+    const chunks: Buffer[] = []
+    let bytes = 0
+    let err = ''
+    child.stdout.on('data', (chunk: Buffer) => {
+      if (bytes > stdoutLimit) return
+      bytes += chunk.length
+      if (bytes > stdoutLimit) child.kill('SIGKILL')
+      else chunks.push(chunk)
+    })
+    child.stderr.setEncoding('utf8').on('data', (chunk) => {
+      if (err.length < diagnosticLimit) err += chunk
+    })
+    const clean = (s: string) => s.replaceAll(tree, '<repo>')
     child.on('error', (e) => done({ code: null, out: '', err: String(e), leaked: '' }))
-    child.on('close', (code) =>
-      done({ code, out: clean(out), err: clean(err), leaked: readFileSync(leaks, 'utf8').split('\n')[0] }),
-    )
+    child.on('close', (code) => {
+      const leaked = readFileSync(leaks, 'utf8').split('\n')[0]
+      const run = { code, out: '', err: clean(err).slice(0, diagnosticLimit), leaked }
+      if (bytes > stdoutLimit) return done({ ...run, incomplete: 'Probe stdout exceeded the 8 MiB limit' })
+      const out = Buffer.concat(chunks, bytes)
+      if (!isUtf8(out)) return done({ ...run, incomplete: 'Probe stdout is not valid UTF-8' })
+      done({ ...run, out: clean(out.toString()) })
+    })
   })
 }
 
@@ -151,7 +169,7 @@ registerHooks({
 
 // Keep unchanged lines out of the way even when one side prints more of them.
 export function lineDiff(before: string, after: string) {
-  const [b, a] = [before, after].map((s) => s.trimEnd().split('\n').slice(0, 1500))
+  const [b, a] = [before, after].map((s) => s.trimEnd().split('\n', 1500))
   const best = Array.from({ length: b.length + 1 }, () => new Uint16Array(a.length + 1))
   for (let i = b.length - 1; i >= 0; i--)
     for (let j = a.length - 1; j >= 0; j--)
@@ -165,6 +183,22 @@ export function lineDiff(before: string, after: string) {
   return out
 }
 
+// A line preview can hide a long common prefix or trim the only difference.
+function firstDifference(before: string, after: string) {
+  let i = 0
+  for (const char of before) {
+    if (!after.startsWith(char, i)) break
+    i += char.length
+  }
+  const byte = Buffer.byteLength(before.slice(0, i)) + 1
+  const excerpt = (s: string) => JSON.stringify(s.slice(i, i + 80))
+  return [
+    '  First differing character starts at byte ' + byte + '. Use --json for all output.',
+    '  - ' + excerpt(before),
+    '  + ' + excerpt(after),
+  ]
+}
+
 export function describe(t: Trial, expected?: string) {
   const lines = [t.verdict.toUpperCase() + '  ' + t.base.slice(0, 9) + ' → checkout']
   if (t.why) lines.push(t.why)
@@ -176,10 +210,19 @@ export function describe(t: Trial, expected?: string) {
       lines.push('  ' + side + '  ' + (t[side].code ? failure(t[side]) : t[side].out.slice(0, 300)))
   if (t.verdict === 'different') {
     const changes = lineDiff(t.before.out, t.after.out)
-    for (const line of changes.slice(0, 24)) lines.push('  ' + line.slice(0, 300))
-    if (changes.length > 24) lines.push('  … ' + (changes.length - 24) + ' more. Use --json for all output.')
+    const preview = changes.slice(0, 24)
+    if (!preview.length || preview.some((line) => line.length > 300 || line.trimEnd() !== line)) {
+      lines.push(...firstDifference(t.before.out, t.after.out))
+    } else {
+      for (const line of preview) lines.push('  ' + line)
+      if (changes.length > 24) lines.push('  … ' + (changes.length - 24) + ' more. Use --json for all output.')
+    }
   }
-  if (t.verdict === 'same') lines.push(t.before.out.trimEnd().split('\n').length + ' printed lines agree')
+  if (t.verdict === 'same') {
+    let count = 1
+    for (const c of t.before.out.trimEnd()) if (c === '\n') count++
+    lines.push(count + ' printed lines agree')
+  }
   if (expected && t.verdict !== 'no evidence')
     lines.push(
       t.verdict === expected
