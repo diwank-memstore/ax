@@ -1,0 +1,133 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { parseArgs } from 'node:util'
+import { analyze } from './diff.ts'
+import { render } from './render.ts'
+import type { Report } from './model.ts'
+
+const help = `ax diff main                  compare a trusted TS checkout with a Git ref
+ax diff main --blind          exclude all candidate examples
+ax diff main --literal        use only existing baseline inputs
+ax diff main --html diff.html --out evidence.json
+ax report A.json B.json --html review.html
+ax bootstrap                 draft Markdown from tests in this checkout
+ax bootstrap --report A.json draft questions from a measured diff
+ax verify                    verify reviewed behaviors in AX.md against node:test
+
+Use --json for machine output or --out FILE to write JSON (Markdown for bootstrap).
+Trusted local source only. Diff executes code. No target package installation.`
+const {
+  values: v,
+  positionals: [cmd, ...args],
+} = parseArgs({
+  allowPositionals: true,
+  options: {
+    json: { type: 'boolean' },
+    literal: { type: 'boolean' },
+    blind: { type: 'boolean' },
+    html: { type: 'string' },
+    out: { type: 'string' },
+    report: { type: 'string' },
+    help: { type: 'boolean' },
+  },
+})
+function read(p: string): Report {
+  return JSON.parse(readFileSync(p, 'utf8'))
+}
+function output(o: unknown) {
+  const body = typeof o === 'string' ? o : JSON.stringify(o, null, 2)
+  if (v.out) writeFileSync(v.out, body + '\n')
+  else console.log(body)
+}
+function print(d: Report) {
+  const s = d.summary
+  console.log(
+    d.repo +
+      '   ' +
+      d.base.slice(0, 9) +
+      ' → ' +
+      d.head.slice(0, 9) +
+      (d.head.includes(' +') ? ' + working tree' : ''),
+  )
+  console.log(d.title)
+  console.log(
+    'Changed ' +
+      s.changed +
+      ' of ' +
+      s.sampled +
+      ' sampled exports · ' +
+      s.unknown +
+      ' unknown · ' +
+      s.differences +
+      '/' +
+      (s.attempts - s.inconclusive) +
+      ' comparable inputs differ · ' +
+      s.inconclusive +
+      ' inconclusive',
+  )
+  console.log(
+    'Inputs  ' +
+      s.baseline +
+      ' baseline · ' +
+      s.generated +
+      ' variations · ' +
+      s.candidate +
+      ' candidate only',
+  )
+  for (const t of d.targets) {
+    const hit = t.samples.find((s) => s.result === 'different')
+    console.log('  ' + t.status.padEnd(20) + t.id + '   ' + t.samples.length + ' attempts')
+    if (hit)
+      console.log(
+        '    ' +
+          JSON.stringify(hit.args) +
+          '  ' +
+          hit.before +
+          ' → ' +
+          hit.after +
+          '  [' +
+          hit.origin +
+          ']',
+      )
+    if (t.note) console.log('    ' + t.note)
+  }
+  console.log(d.holes.length + ' open items · adherence unscored')
+  for (const h of d.holes)
+    if (!d.targets.some((t) => t.id === h.id)) console.log(h.id + '  ' + h.message)
+}
+async function main() {
+  if (v.help || !cmd) return console.log(help)
+  if (v.blind && v.literal) throw Error('Choose one input mode.')
+  if (cmd === 'diff' || cmd === 'holes') {
+    if (args.length !== 1) throw Error(help)
+    const d = analyze(process.cwd(), args[0], v.literal ? 'literal' : v.blind ? 'blind' : 'full')
+    if (v.html) writeFileSync(v.html, render([d]))
+    if (cmd === 'holes') return output(d.holes)
+    if (v.json || v.out) output(d)
+    if (!v.json) print(d)
+    return
+  }
+  if (cmd === 'report' && v.html && args.length) {
+    writeFileSync(v.html, render(args.map(read)))
+    return
+  }
+  if (cmd === 'bootstrap' || cmd === 'verify') {
+    const { bootstrap, fromReport, verify } = await import('./spec.ts')
+    if (cmd === 'bootstrap')
+      return output(v.report ? fromReport(read(v.report)) : bootstrap(process.cwd()))
+    const result = await verify(process.cwd())
+    if (v.json || v.out) output(result)
+    else {
+      console.log(
+        'AX.md · ' + result.passing + ' / ' + result.total + ' guarantees have passing linked checks.',
+      )
+      for (const c of result.results) console.log(c.status.padEnd(13), c.id, c.issue)
+    }
+    if (!result.ok) process.exitCode = 1
+    return
+  }
+  throw Error(help)
+}
+main().catch((e) => {
+  console.error(String(e).slice(0, 700))
+  process.exitCode = 2
+})

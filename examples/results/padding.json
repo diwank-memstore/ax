@@ -1,0 +1,3439 @@
+{
+  "base": "91d463c4a8cf1cc5d2e65eedcb16fbf6683faebc",
+  "head": "66ef48a28b5dad4e054d0ced542b7214abe01375",
+  "repo": "toss/es-toolkit",
+  "ref": "main",
+  "title": "fix[pad, padStart, padEnd]: preserve Unicode symbols in compat padding (#2282)",
+  "files": [
+    "src/compat/_internal/createPadding.ts",
+    "src/compat/string/pad.spec.ts",
+    "src/compat/string/padEnd.spec.ts",
+    "src/compat/string/padStart.spec.ts"
+  ],
+  "source": [
+    "src/compat/_internal/createPadding.ts"
+  ],
+  "targets": [
+    {
+      "id": "src/compat/string/pad.ts#pad",
+      "file": "src/compat/string/pad.ts",
+      "name": "pad",
+      "line": 39,
+      "path": [
+        "src/compat/string/pad.ts#pad",
+        "src/compat/_internal/createPadding.ts#stringSize"
+      ],
+      "status": "changed",
+      "samples": [
+        {
+          "args": [
+            "abc",
+            2
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            3
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            6
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\" abc  \"",
+          "after": "\" abc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            8
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"  abc   \"",
+          "after": "\"  abc   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            8,
+            "_-"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-abc_-_\"",
+          "after": "\"_-abc_-_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ab",
+            8,
+            "😀"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀😀ab😀😀😀\"",
+          "after": "\"😀😀😀ab😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"__😀😁😂___\"",
+          "after": "\"__😀😁😂___\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\"  abc \"",
+          "after": "\"  abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            8
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"   abc  \"",
+          "after": "\"   abc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            8,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_- abc_-\"",
+          "after": "\"_- abc_-\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " ab",
+            8,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀 ab😀😀😀\"",
+          "after": "\"😀😀 ab😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " 😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"__ 😀😁😂__\"",
+          "after": "\"__ 😀😁😂__\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\" abc  \"",
+          "after": "\" abc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            8
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"  abc   \"",
+          "after": "\"  abc   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            8,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-abc _-\"",
+          "after": "\"_-abc _-\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ab ",
+            8,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀ab 😀😀😀\"",
+          "after": "\"😀😀ab 😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂 ",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"__😀😁😂 __\"",
+          "after": "\"__😀😁😂 __\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\" abć \"",
+          "after": "\" abć  \"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "abć",
+            8
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"  abć  \"",
+          "after": "\"  abć   \"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "abć",
+            8,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-abć_-\"",
+          "after": "\"_-abć_-_\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "ab́",
+            8,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀ab́😀😀😀\"",
+          "after": "\"😀😀😀ab́😀😀😀\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "😀😁😂́",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"__😀😁😂́__\"",
+          "after": "\"__😀😁😂́___\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "abcabc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            8
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\" abcabc \"",
+          "after": "\" abcabc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            8,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_abcabc_\"",
+          "after": "\"_abcabc_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abab",
+            8,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀abab😀😀\"",
+          "after": "\"😀😀abab😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"_😀😁😂😀😁😂_\"",
+          "after": "\"_😀😁😂😀😁😂_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"bc\"",
+          "after": "\"bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"bc \"",
+          "after": "\"bc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\"  bc  \"",
+          "after": "\"  bc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            8
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"   bc   \"",
+          "after": "\"   bc   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            8,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-_bc_-_\"",
+          "after": "\"_-_bc_-_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "b",
+            8,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀😀b😀😀😀😀\"",
+          "after": "\"😀😀😀b😀😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "\ude00😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"__\\ude00😁😂___\"",
+          "after": "\"__\\ude00😁😂___\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\" ABC  \"",
+          "after": "\" ABC  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            8
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"  ABC   \"",
+          "after": "\"  ABC   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            8,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-ABC_-_\"",
+          "after": "\"_-ABC_-_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "AB",
+            8,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀😀AB😀😀😀\"",
+          "after": "\"😀😀😀AB😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            7,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"__😀😁😂__\"",
+          "after": "\"__😀😁😂__\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\" abc \"",
+          "after": "\" abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            7
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"  abc  \"",
+          "after": "\"  abc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            7,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-abc_-\"",
+          "after": "\"_-abc_-\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ab",
+            7,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀ab😀😀😀\"",
+          "after": "\"😀😀ab😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            9,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"___😀😁😂___\"",
+          "after": "\"___😀😁😂___\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            4
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            9
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"   abc   \"",
+          "after": "\"   abc   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            9,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-_abc_-_\"",
+          "after": "\"_-_abc_-_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ab",
+            9,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀😀ab😀😀😀😀\"",
+          "after": "\"😀😀😀ab😀😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            -8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"😀😁😂\"",
+          "after": "\"😀😁😂\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -8
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -8,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ab",
+            -8,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"ab\"",
+          "after": "\"ab\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            "8",
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"__😀😁😂___\"",
+          "after": "\"__😀😁😂___\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            "2"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            "3"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            "6"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\" abc  \"",
+          "after": "\" abc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            "8"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"  abc   \"",
+          "after": "\"  abc   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            "8",
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-abc_-_\"",
+          "after": "\"_-abc_-_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ab",
+            "8",
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 68,
+          "before": "\"😀😀😀ab😀😀😀\"",
+          "after": "\"😀😀😀ab😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            " 8",
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 69,
+          "before": "\"__😀😁😂___\"",
+          "after": "\"__😀😁😂___\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            " 2"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 6,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            " 3"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 7,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            " 6"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 48,
+          "before": "\" abc  \"",
+          "after": "\" abc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            " 8"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 54,
+          "before": "\"  abc   \"",
+          "after": "\"  abc   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            " 8",
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 55,
+          "before": "\"_-abc_-_\"",
+          "after": "\"_-abc_-_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "👍🏽",
+            3,
+            "."
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 73,
+          "before": "\"👍🏽.\"",
+          "after": "\".👍🏽.\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "A",
+            3,
+            "🇰🇷"
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/compat/string/pad.spec.ts",
+          "line": 77,
+          "before": "\"🇰A🇰\"",
+          "after": "\"🇰🇷A🇰🇷\"",
+          "result": "different"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "src/compat/string/padEnd.ts#padEnd",
+      "file": "src/compat/string/padEnd.ts",
+      "name": "padEnd",
+      "line": 23,
+      "path": [
+        "src/compat/string/padEnd.ts#padEnd",
+        "src/compat/_internal/createPadding.ts#stringSize"
+      ],
+      "status": "changed",
+      "samples": [
+        {
+          "args": [
+            "abc"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 6,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            6
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\"abc   \"",
+          "after": "\"abc   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            6,
+            "_-"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\"abc_-_\"",
+          "after": "\"abc_-_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            3
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 18,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            2
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 22,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            3.5
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -3
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 34,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            6,
+            "😀"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 90,
+          "before": "\"abc😀😀😀\"",
+          "after": "\"abc😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 91,
+          "before": "\"😀😁😂_____\"",
+          "after": "\"😀😁😂_____\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            5,
+            "*"
+          ],
+          "origin": "baseline",
+          "kind": "example",
+          "file": "docs/compat/reference/string/padEnd.md",
+          "line": 44,
+          "before": "\"*****\"",
+          "after": "\"*****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 6,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\" abc  \"",
+          "after": "\" abc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\" abc_-\"",
+          "after": "\" abc_-\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 18,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 22,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 34,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 90,
+          "before": "\" abc😀😀\"",
+          "after": "\" abc😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " 😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 91,
+          "before": "\" 😀😁😂____\"",
+          "after": "\" 😀😁😂____\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            4,
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padEnd.md",
+          "line": 44,
+          "before": "\"****\"",
+          "after": "\"****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 6,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\"abc   \"",
+          "after": "\"abc   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\"abc _-\"",
+          "after": "\"abc _-\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 18,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 22,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 34,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 90,
+          "before": "\"abc 😀😀\"",
+          "after": "\"abc 😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂 ",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 91,
+          "before": "\"😀😁😂 ____\"",
+          "after": "\"😀😁😂 ____\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            6,
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padEnd.md",
+          "line": 44,
+          "before": "\"******\"",
+          "after": "\"******\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 6,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\"abć  \"",
+          "after": "\"abć   \"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "abć",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\"abć_-\"",
+          "after": "\"abć_-_\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "abć",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 18,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 22,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 34,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 90,
+          "before": "\"abć😀😀\"",
+          "after": "\"abć😀😀😀\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "😀😁😂́",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 91,
+          "before": "\"😀😁😂́____\"",
+          "after": "\"😀😁😂́_____\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            null,
+            -5,
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padEnd.md",
+          "line": 44,
+          "before": "\"\"",
+          "after": "\"\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 6,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 18,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 22,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 34,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 90,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 91,
+          "before": "\"😀😁😂😀😁😂__\"",
+          "after": "\"😀😁😂😀😁😂__\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            "5",
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padEnd.md",
+          "line": 44,
+          "before": "\"*****\"",
+          "after": "\"*****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 6,
+          "before": "\"bc\"",
+          "after": "\"bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\"bc    \"",
+          "after": "\"bc    \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\"bc_-_-\"",
+          "after": "\"bc_-_-\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 18,
+          "before": "\"bc \"",
+          "after": "\"bc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 22,
+          "before": "\"bc\"",
+          "after": "\"bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\"bc \"",
+          "after": "\"bc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 34,
+          "before": "\"bc\"",
+          "after": "\"bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 90,
+          "before": "\"bc😀😀😀😀\"",
+          "after": "\"bc😀😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "\ude00😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 91,
+          "before": "\"\\ude00😁😂_____\"",
+          "after": "\"\\ude00😁😂_____\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            " 5",
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padEnd.md",
+          "line": 44,
+          "before": "\"*****\"",
+          "after": "\"*****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 6,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\"ABC   \"",
+          "after": "\"ABC   \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\"ABC_-_\"",
+          "after": "\"ABC_-_\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 18,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 22,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 34,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 90,
+          "before": "\"ABC😀😀😀\"",
+          "after": "\"ABC😀😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            7,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 91,
+          "before": "\"😀😁😂____\"",
+          "after": "\"😀😁😂____\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            "5 ",
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padEnd.md",
+          "line": 44,
+          "before": "\"*****\"",
+          "after": "\"*****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\"abc  \"",
+          "after": "\"abc  \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            5,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\"abc_-\"",
+          "after": "\"abc_-\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 22,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            2.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -4
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 34,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            5,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 90,
+          "before": "\"abc😀😀\"",
+          "after": "\"abc😀😀\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            9,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 91,
+          "before": "\"😀😁😂______\"",
+          "after": "\"😀😁😂______\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            5,
+            " *"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padEnd.md",
+          "line": 44,
+          "before": "\" * * \"",
+          "after": "\" * * \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            7
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 10,
+          "before": "\"abc    \"",
+          "after": "\"abc    \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            7,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 14,
+          "before": "\"abc_-_-\"",
+          "after": "\"abc_-_-\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            4
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 18,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            4.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 30,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "👍🏽",
+            3,
+            "."
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 95,
+          "before": "\"👍🏽.\"",
+          "after": "\"👍🏽..\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "A",
+            2,
+            "🇰🇷"
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 99,
+          "before": "\"A🇰\"",
+          "after": "\"A🇰🇷\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "A",
+            4,
+            "🇰🇷-"
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/compat/string/padEnd.spec.ts",
+          "line": 103,
+          "before": "\"A🇰🇷-\"",
+          "after": "\"A🇰🇷-🇰🇷\"",
+          "result": "different"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "src/compat/string/padStart.ts#padStart",
+      "file": "src/compat/string/padStart.ts",
+      "name": "padStart",
+      "line": 22,
+      "path": [
+        "src/compat/string/padStart.ts#padStart",
+        "src/compat/_internal/createPadding.ts#stringSize"
+      ],
+      "status": "changed",
+      "samples": [
+        {
+          "args": [
+            "abc"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 6,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            6
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"   abc\"",
+          "after": "\"   abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            6,
+            "_-"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"_-_abc\"",
+          "after": "\"_-_abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            3
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 18,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            2
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 22,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            3.5
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -3
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 34,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            6,
+            "😀"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 90,
+          "before": "\"😀😀😀abc\"",
+          "after": "\"😀😀😀abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 91,
+          "before": "\"_____😀😁😂\"",
+          "after": "\"_____😀😁😂\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            5,
+            "*"
+          ],
+          "origin": "baseline",
+          "kind": "example",
+          "file": "docs/compat/reference/string/padStart.md",
+          "line": 44,
+          "before": "\"*****\"",
+          "after": "\"*****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 6,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"   abc\"",
+          "after": "\"   abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"_- abc\"",
+          "after": "\"_- abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 18,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 22,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 34,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " abc",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 90,
+          "before": "\"😀😀 abc\"",
+          "after": "\"😀😀 abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            " 😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 91,
+          "before": "\"____ 😀😁😂\"",
+          "after": "\"____ 😀😁😂\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            4,
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padStart.md",
+          "line": 44,
+          "before": "\"****\"",
+          "after": "\"****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 6,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"  abc \"",
+          "after": "\"  abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"_-abc \"",
+          "after": "\"_-abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 18,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 22,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 34,
+          "before": "\"abc \"",
+          "after": "\"abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc ",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 90,
+          "before": "\"😀😀abc \"",
+          "after": "\"😀😀abc \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂 ",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 91,
+          "before": "\"____😀😁😂 \"",
+          "after": "\"____😀😁😂 \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            6,
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padStart.md",
+          "line": 44,
+          "before": "\"******\"",
+          "after": "\"******\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 6,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"  abć\"",
+          "after": "\"   abć\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "abć",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"_-abć\"",
+          "after": "\"_-_abć\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "abć",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 18,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 22,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 34,
+          "before": "\"abć\"",
+          "after": "\"abć\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abć",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 90,
+          "before": "\"😀😀abć\"",
+          "after": "\"😀😀😀abć\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "😀😁😂́",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 91,
+          "before": "\"____😀😁😂́\"",
+          "after": "\"_____😀😁😂́\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            null,
+            -5,
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padStart.md",
+          "line": 44,
+          "before": "\"\"",
+          "after": "\"\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 6,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 18,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 22,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 34,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abcabc",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 90,
+          "before": "\"abcabc\"",
+          "after": "\"abcabc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂😀😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 91,
+          "before": "\"__😀😁😂😀😁😂\"",
+          "after": "\"__😀😁😂😀😁😂\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            "5",
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padStart.md",
+          "line": 44,
+          "before": "\"*****\"",
+          "after": "\"*****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 6,
+          "before": "\"bc\"",
+          "after": "\"bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"    bc\"",
+          "after": "\"    bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"_-_-bc\"",
+          "after": "\"_-_-bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 18,
+          "before": "\" bc\"",
+          "after": "\" bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 22,
+          "before": "\"bc\"",
+          "after": "\"bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\" bc\"",
+          "after": "\" bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 34,
+          "before": "\"bc\"",
+          "after": "\"bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "bc",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 90,
+          "before": "\"😀😀😀😀bc\"",
+          "after": "\"😀😀😀😀bc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "\ude00😁😂",
+            8,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 91,
+          "before": "\"_____\\ude00😁😂\"",
+          "after": "\"_____\\ude00😁😂\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            " 5",
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padStart.md",
+          "line": 44,
+          "before": "\"*****\"",
+          "after": "\"*****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 6,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            6
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"   ABC\"",
+          "after": "\"   ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            6,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"_-_ABC\"",
+          "after": "\"_-_ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 18,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 22,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            3.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            -3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 34,
+          "before": "\"ABC\"",
+          "after": "\"ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ABC",
+            6,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 90,
+          "before": "\"😀😀😀ABC\"",
+          "after": "\"😀😀😀ABC\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            7,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 91,
+          "before": "\"____😀😁😂\"",
+          "after": "\"____😀😁😂\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            "5 ",
+            "*"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padStart.md",
+          "line": 44,
+          "before": "\"*****\"",
+          "after": "\"*****\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"  abc\"",
+          "after": "\"  abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            5,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"_-abc\"",
+          "after": "\"_-abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 22,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            2.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            -4
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 34,
+          "before": "\"abc\"",
+          "after": "\"abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            5,
+            "😀"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 90,
+          "before": "\"😀😀abc\"",
+          "after": "\"😀😀abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "😀😁😂",
+            9,
+            "_"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 91,
+          "before": "\"______😀😁😂\"",
+          "after": "\"______😀😁😂\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            null,
+            5,
+            " *"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "docs/compat/reference/string/padStart.md",
+          "line": 44,
+          "before": "\" * * \"",
+          "after": "\" * * \"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            7
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 10,
+          "before": "\"    abc\"",
+          "after": "\"    abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            7,
+            "_-"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 14,
+          "before": "\"_-_-abc\"",
+          "after": "\"_-_-abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            4
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 18,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "abc",
+            4.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 30,
+          "before": "\" abc\"",
+          "after": "\" abc\"",
+          "result": "same"
+        },
+        {
+          "args": [
+            "👍🏽",
+            3,
+            "."
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 95,
+          "before": "\".👍🏽\"",
+          "after": "\"..👍🏽\"",
+          "result": "different"
+        },
+        {
+          "args": [
+            "A",
+            2,
+            "🇰🇷"
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/compat/string/padStart.spec.ts",
+          "line": 99,
+          "before": "\"🇰A\"",
+          "after": "\"🇰🇷A\"",
+          "result": "different"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "holes": [
+    {
+      "kind": "decision",
+      "id": "src/compat/string/pad.ts#pad",
+      "message": "Confirm whether this observable difference is intended. pad(\"abć\", 6)"
+    },
+    {
+      "kind": "decision",
+      "id": "src/compat/string/padEnd.ts#padEnd",
+      "message": "Confirm whether this observable difference is intended. padEnd(\"abć\", 6)"
+    },
+    {
+      "kind": "decision",
+      "id": "src/compat/string/padStart.ts#padStart",
+      "message": "Confirm whether this observable difference is intended. padStart(\"abć\", 6)"
+    }
+  ],
+  "notes": [
+    "Compared main directly to the checkout. Named TypeScript functions and arrows are candidates for behavior review.",
+    "Up to three static reference edges. Dynamic dispatch, re-export-only changes, wrappers and package export restrictions may be missed.",
+    "Input mode full. Up to 36 original calls, 72 generic variations and 28 new calls per export. Earlier sources win exact duplicates.",
+    "Inferred seeds are heuristic. A sampled difference needs review. Matching samples do not prove equivalence.",
+    "No approved behavior panel. Adherence is unscored.",
+    "Skipped non-regular or large input files — .yarn/releases/yarn-4.12.0.cjs"
+  ],
+  "summary": {
+    "sampled": 3,
+    "changed": 3,
+    "unknown": 0,
+    "attempts": 250,
+    "differences": 20,
+    "inconclusive": 0,
+    "baseline": 27,
+    "candidate": 7,
+    "generated": 216
+  }
+}

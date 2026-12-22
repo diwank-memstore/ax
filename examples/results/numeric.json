@@ -1,0 +1,457 @@
+{
+  "base": "3b40955b02fc9a55e55904e3e9bb82ef07c72442",
+  "head": "47415dc46aaa27ad491393af87978e873cb9fbb1",
+  "repo": "sindresorhus/is",
+  "ref": "main",
+  "title": "Fix `isNumericString` incorrectly accepting strings with surrounding whitespace",
+  "files": [
+    "source/index.ts",
+    "test/test.ts"
+  ],
+  "source": [
+    "source/index.ts"
+  ],
+  "targets": [
+    {
+      "id": "source/index.ts#isNumericString",
+      "file": "source/index.ts",
+      "name": "isNumericString",
+      "line": 690,
+      "path": [
+        "source/index.ts#isNumericString"
+      ],
+      "status": "changed",
+      "samples": [
+        {
+          "args": [
+            ""
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 586,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " "
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 587,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " \t\t\n"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 588,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            1
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 589,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            0
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 589,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "  "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 587,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "  \t\t\n"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 588,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 589,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "́"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 586,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " \t\t\n "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 588,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 589,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " ́"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 587,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " \t\t\ń"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 588,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 589,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            " \t\t\n \t\t\n"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 588,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " 1"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 589,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "\t\t\n"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 588,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1 "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 589,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            " 5"
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 590,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "5 "
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 591,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            " 5 "
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 592,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "\t3"
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 593,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "source/index.ts#assertNumericString",
+      "file": "source/index.ts",
+      "name": "assertNumericString",
+      "line": 1590,
+      "path": [
+        "source/index.ts#assertNumericString",
+        "source/index.ts#isNumericString"
+      ],
+      "status": "changed",
+      "samples": [
+        {
+          "args": [
+            ""
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 591,
+          "before": "throws TypeError(\"Expected value which is `string with a number`, received value of type `string`.\")",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `string`.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            1
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/test.ts",
+          "line": 594,
+          "before": "throws TypeError(\"Expected value which is `string with a number`, received value of type `number`.\")",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `number`.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            " "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 591,
+          "before": "throws TypeError(\"Expected value which is `string with a number`, received value of type `string`.\")",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `string`.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            0
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 594,
+          "before": "throws TypeError(\"Expected value which is `string with a number`, received value of type `number`.\")",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `number`.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 594,
+          "before": "throws TypeError(\"Expected value which is `string with a number`, received value of type `number`.\")",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `number`.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            "́"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 591,
+          "before": "throws TypeError(\"Expected value which is `string with a number`, received value of type `string`.\")",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `string`.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 594,
+          "before": "throws TypeError(\"Expected value which is `string with a number`, received value of type `number`.\")",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `number`.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 594,
+          "before": "undefined",
+          "after": "undefined",
+          "result": "same"
+        },
+        {
+          "args": [
+            " 1"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 594,
+          "before": "undefined",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `string`.\")",
+          "result": "different"
+        },
+        {
+          "args": [
+            "1 "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/test.ts",
+          "line": 594,
+          "before": "undefined",
+          "after": "throws TypeError(\"Expected value which is `string with a number`, received value of type `string`.\")",
+          "result": "different"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "holes": [
+    {
+      "kind": "decision",
+      "id": "source/index.ts#isNumericString",
+      "message": "Confirm whether this observable difference is intended. isNumericString(\" 1\")"
+    },
+    {
+      "kind": "decision",
+      "id": "source/index.ts#assertNumericString",
+      "message": "Confirm whether this observable difference is intended. assertNumericString(\" 1\")"
+    }
+  ],
+  "notes": [
+    "Compared main directly to the checkout. Named TypeScript functions and arrows are candidates for behavior review.",
+    "Up to three static reference edges. Dynamic dispatch, re-export-only changes, wrappers and package export restrictions may be missed.",
+    "Input mode full. Up to 36 original calls, 72 generic variations and 28 new calls per export. Earlier sources win exact duplicates.",
+    "Inferred seeds are heuristic. A sampled difference needs review. Matching samples do not prove equivalence.",
+    "No approved behavior panel. Adherence is unscored."
+  ],
+  "summary": {
+    "sampled": 2,
+    "changed": 2,
+    "unknown": 0,
+    "attempts": 32,
+    "differences": 8,
+    "inconclusive": 0,
+    "baseline": 6,
+    "candidate": 4,
+    "generated": 22
+  }
+}

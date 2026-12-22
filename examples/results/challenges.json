@@ -1,0 +1,82 @@
+{
+  "linked": 15,
+  "caught": 15,
+  "total": 15,
+  "output": [
+    {
+      "id": "scope.checkout",
+      "label": "Omit new files",
+      "result": "caught"
+    },
+    {
+      "id": "scope.callers",
+      "label": "Stop at the changed helper",
+      "result": "caught"
+    },
+    {
+      "id": "scope.paths",
+      "label": "Misclassify a module named spec.ts",
+      "result": "caught"
+    },
+    {
+      "id": "inputs.literal",
+      "label": "Return zero-based source lines",
+      "result": "caught"
+    },
+    {
+      "id": "inputs.binding",
+      "label": "Match partial receiver names",
+      "result": "caught"
+    },
+    {
+      "id": "inputs.independence",
+      "label": "Leak candidate inputs into blind runs",
+      "result": "caught"
+    },
+    {
+      "id": "inputs.provenance",
+      "label": "Share calls between namesake modules",
+      "result": "caught"
+    },
+    {
+      "id": "observe.effects",
+      "label": "Discard argument mutations",
+      "result": "caught"
+    },
+    {
+      "id": "observe.repeat",
+      "label": "Accept unstable results",
+      "result": "caught"
+    },
+    {
+      "id": "observe.comparable",
+      "label": "Accept a one-sided loader error",
+      "result": "caught"
+    },
+    {
+      "id": "observe.empty",
+      "label": "Count empty comparisons as matches",
+      "result": "caught"
+    },
+    {
+      "id": "review.decisions",
+      "label": "Misroute a product decision",
+      "result": "caught"
+    },
+    {
+      "id": "review.size",
+      "label": "Count changed inputs as changed exports",
+      "result": "caught"
+    },
+    {
+      "id": "review.intent",
+      "label": "Ignore a missing review marker",
+      "result": "caught"
+    },
+    {
+      "id": "review.portable",
+      "label": "Insert raw script delimiters",
+      "result": "caught"
+    }
+  ]
+}

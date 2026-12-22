@@ -1,0 +1,50 @@
+// Plain JSON. All paths relative to the target repo. Lines are one-based.
+export type Origin = 'baseline' | 'candidate' | 'generated'
+export type Sample = {
+  args: unknown[]
+  origin: Origin
+  kind: 'test' | 'example' | 'usage' | 'variation'
+  file: string // seed call site for variations
+  line: number
+  before: string // formatted observation, not HTML
+  after: string
+  result: 'different' | 'same' | 'inconclusive'
+}
+export type Target = {
+  id: string // file#export
+  name: string
+  file: string
+  line: number
+  path: string[] // dependency trail from target to changed symbol (inclusive)
+  status: 'changed' | 'no difference found' | 'unknown' | 'added' | 'removed'
+  samples: Sample[] // all attempted cases, sample size may be hundreds
+  note: string // skip or limitation, empty if none
+}
+export type Hole = {
+  kind: 'decision' | 'knowledge' | 'verification'
+  id: string // target id or file
+  message: string
+}
+export type Report = {
+  repo: string // owner/name or directory basename
+  base: string // full SHA
+  head: string // SHA or SHA + ' + working tree'
+  ref: string // main
+  title: string // commit subject
+  files: string[] // all changed files
+  source: string[] // changed production TS files
+  targets: Target[]
+  holes: Hole[]
+  notes: string[]
+  summary: {
+    sampled: number
+    changed: number
+    unknown: number
+    attempts: number
+    differences: number
+    inconclusive: number
+    baseline: number
+    candidate: number
+    generated: number
+  } // origins = total inputs tried per origin
+}

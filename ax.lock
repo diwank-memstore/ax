@@ -1,0 +1,15 @@
+scope.checkout
+scope.callers
+scope.paths
+inputs.literal
+inputs.binding
+inputs.independence
+inputs.provenance
+observe.effects
+observe.repeat
+observe.comparable
+observe.empty
+review.decisions
+review.size
+review.intent
+review.portable

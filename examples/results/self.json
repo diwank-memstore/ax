@@ -1,0 +1,1281 @@
+{
+  "base": "8d80a81f22b509202ef641ed160daa6b1f25b8b6",
+  "head": "cb5687b8c8bcd83ce136d32ac263cf8a7b95856c",
+  "repo": "ax-self",
+  "ref": "main",
+  "title": "Self-check · Fix receiver aliases and test file detection",
+  "files": [
+    "src/paths.ts",
+    "src/rules.ts"
+  ],
+  "source": [
+    "src/paths.ts",
+    "src/rules.ts"
+  ],
+  "targets": [
+    {
+      "id": "src/paths.ts#production",
+      "file": "src/paths.ts",
+      "name": "production",
+      "line": 7,
+      "path": [
+        "src/paths.ts#production"
+      ],
+      "status": "changed",
+      "samples": [
+        {
+          "args": [
+            "src/spec.ts"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/source.test.ts",
+          "line": 61,
+          "before": "false",
+          "after": "true",
+          "result": "different"
+        },
+        {
+          "args": [
+            "src/spec.spec.ts"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/source.test.ts",
+          "line": 62,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/testing/probe.test.ts"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/source.test.ts",
+          "line": 63,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "test/lib.ts"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/source.test.ts",
+          "line": 64,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " src/spec.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 61,
+          "before": "false",
+          "after": "true",
+          "result": "different"
+        },
+        {
+          "args": [
+            " src/spec.spec.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 62,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " src/testing/probe.test.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 63,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " test/lib.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 64,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/spec.ts "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 61,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/spec.spec.ts "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 62,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/testing/probe.test.ts "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 63,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "test/lib.ts "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 64,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/spec.tś"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 61,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/spec.spec.tś"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 62,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/testing/probe.test.tś"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 63,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "test/lib.tś"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 64,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/spec.tssrc/spec.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 61,
+          "before": "false",
+          "after": "true",
+          "result": "different"
+        },
+        {
+          "args": [
+            "src/spec.spec.tssrc/spec.spec.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 62,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "src/testing/probe.test.tssrc/testing/probe.test.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 63,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "test/lib.tstest/lib.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 64,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "rc/spec.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 61,
+          "before": "false",
+          "after": "true",
+          "result": "different"
+        },
+        {
+          "args": [
+            "rc/spec.spec.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 62,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "rc/testing/probe.test.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 63,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "est/lib.ts"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 64,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "SRC/SPEC.TS"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 61,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "SRC/SPEC.SPEC.TS"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 62,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "SRC/TESTING/PROBE.TEST.TS"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 63,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "TEST/LIB.TS"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/source.test.ts",
+          "line": 64,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "src/rules.ts#receiverMatches",
+      "file": "src/rules.ts",
+      "name": "receiverMatches",
+      "line": 68,
+      "path": [
+        "src/rules.ts#receiverMatches"
+      ],
+      "status": "changed",
+      "samples": [
+        {
+          "args": [
+            "check",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            " check",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " check",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            " root",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check ",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check ",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root ",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "checḱ",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "checḱ",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root́",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "checkcheck",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "checkcheck",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "rootroot",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "heck",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "heck",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "oot",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "CHECK",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "CHECK",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "ROOT",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            " root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            " rootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            " root",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "root ",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheck ",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root ",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "root́",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "rootChecḱ",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root́",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "rootroot",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheckrootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "rootroot",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "oot",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "ootCheck",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "oot",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "ROOT",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "ROOTCHECK",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "ROOT",
+            "import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "root",
+            " import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheck",
+            " import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root",
+            " import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "root",
+            "import root, { check as rootCheck } from './api.ts' "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts' "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root",
+            "import root, { check as rootCheck } from './api.ts' "
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'́"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'́"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'́"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheck",
+            "import root, { check as rootCheck } from './api.ts'import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root",
+            "import root, { check as rootCheck } from './api.ts'import root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "root",
+            "mport root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "true",
+          "after": "false",
+          "result": "different"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheck",
+            "mport root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root",
+            "mport root, { check as rootCheck } from './api.ts'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "root",
+            "IMPORT ROOT, { CHECK AS ROOTCHECK } FROM './API.TS'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 20,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "check",
+            "rootCheck",
+            "IMPORT ROOT, { CHECK AS ROOTCHECK } FROM './API.TS'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 21,
+          "before": "false",
+          "after": "false",
+          "result": "same"
+        },
+        {
+          "args": [
+            "root",
+            "root",
+            "IMPORT ROOT, { CHECK AS ROOTCHECK } FROM './API.TS'"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "test/inputs.test.ts",
+          "line": 22,
+          "before": "true",
+          "after": "true",
+          "result": "same"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "src/diff.ts#analyze",
+      "file": "src/diff.ts",
+      "name": "analyze",
+      "line": 50,
+      "path": [
+        "src/diff.ts#analyze",
+        "src/paths.ts#production"
+      ],
+      "status": "unknown",
+      "samples": [],
+      "note": "No supported literal calls with enough arguments. Supply a fixture or a domain adapter."
+    },
+    {
+      "id": "src/index.ts#graph",
+      "file": "src/index.ts",
+      "name": "graph",
+      "line": 23,
+      "path": [
+        "src/index.ts#graph",
+        "src/paths.ts#production"
+      ],
+      "status": "unknown",
+      "samples": [],
+      "note": "No supported literal calls with enough arguments. Supply a fixture or a domain adapter."
+    },
+    {
+      "id": "src/index.ts#affected",
+      "file": "src/index.ts",
+      "name": "affected",
+      "line": 137,
+      "path": [
+        "src/index.ts#affected",
+        "src/index.ts#graph",
+        "src/paths.ts#production"
+      ],
+      "status": "unknown",
+      "samples": [],
+      "note": "No supported literal calls with enough arguments. Supply a fixture or a domain adapter."
+    },
+    {
+      "id": "src/spec.ts#verify",
+      "file": "src/spec.ts",
+      "name": "verify",
+      "line": 158,
+      "path": [
+        "src/spec.ts#verify",
+        "src/index.ts#graph",
+        "src/paths.ts#production"
+      ],
+      "status": "unknown",
+      "samples": [],
+      "note": "No supported literal calls with enough arguments. Supply a fixture or a domain adapter."
+    }
+  ],
+  "holes": [
+    {
+      "kind": "decision",
+      "id": "src/paths.ts#production",
+      "message": "Confirm whether this observable difference is intended. production(\"src/spec.ts\")"
+    },
+    {
+      "kind": "decision",
+      "id": "src/rules.ts#receiverMatches",
+      "message": "Confirm whether this observable difference is intended. receiverMatches(\"check\", \"root\", \"import root, { check as rootCheck } from './api.ts'\")"
+    },
+    {
+      "kind": "verification",
+      "id": "src/diff.ts#analyze",
+      "message": "No supported literal calls with enough arguments. Supply a fixture or a domain adapter."
+    },
+    {
+      "kind": "verification",
+      "id": "src/index.ts#graph",
+      "message": "No supported literal calls with enough arguments. Supply a fixture or a domain adapter."
+    },
+    {
+      "kind": "verification",
+      "id": "src/index.ts#affected",
+      "message": "No supported literal calls with enough arguments. Supply a fixture or a domain adapter."
+    },
+    {
+      "kind": "verification",
+      "id": "src/spec.ts#verify",
+      "message": "No supported literal calls with enough arguments. Supply a fixture or a domain adapter."
+    }
+  ],
+  "notes": [
+    "Compared main directly to the checkout. Named TypeScript functions and arrows are candidates for behavior review.",
+    "Up to three static reference edges. Dynamic dispatch, re-export-only changes, wrappers and package export restrictions may be missed.",
+    "Input mode full. Up to 36 original calls, 72 generic variations and 28 new calls per export. Earlier sources win exact duplicates.",
+    "Inferred seeds are heuristic. A sampled difference needs review. Matching samples do not prove equivalence.",
+    "No approved behavior panel. Adherence is unscored."
+  ],
+  "summary": {
+    "sampled": 2,
+    "changed": 2,
+    "unknown": 4,
+    "attempts": 85,
+    "differences": 10,
+    "inconclusive": 0,
+    "baseline": 7,
+    "candidate": 0,
+    "generated": 78
+  }
+}

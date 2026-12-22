@@ -1,0 +1,128 @@
+{
+  "ok": true,
+  "total": 15,
+  "passing": 15,
+  "errors": 0,
+  "results": [
+    {
+      "id": "scope.checkout",
+      "anchor": "src/git.ts#snapshot",
+      "file": "test/source.test.ts",
+      "title": "Local edits and untracked files appear without checkout changes",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "scope.callers",
+      "anchor": "src/index.ts#affected",
+      "file": "test/source.test.ts",
+      "title": "A private helper change reaches its exported caller across an import alias",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "scope.paths",
+      "anchor": "src/paths.ts#production",
+      "file": "test/source.test.ts",
+      "title": "A module called spec.ts remains visible beside its own spec file",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "inputs.literal",
+      "anchor": "src/inputs.ts#mine",
+      "file": "test/inputs.test.ts",
+      "title": "Mine plain data calls and leave callbacks and executable fixture expressions alone",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "inputs.binding",
+      "anchor": "src/rules.ts#receiverMatches",
+      "file": "test/inputs.test.ts",
+      "title": "An imported receiver alias must match completely",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "inputs.independence",
+      "anchor": "src/rules.ts#plan",
+      "file": "test/inputs.test.ts",
+      "title": "Candidate examples cannot seed generated inputs or evict baseline calls",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "inputs.provenance",
+      "anchor": "src/diff.ts#bindsTo",
+      "file": "test/inputs.test.ts",
+      "title": "Unchanged namesakes in other modules do not supply literal examples",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "observe.effects",
+      "anchor": "src/replay.ts#replay",
+      "file": "test/replay.test.ts",
+      "title": "Returns, thrown messages and argument mutations are observable",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "observe.repeat",
+      "anchor": "src/replay.ts#replay",
+      "file": "test/replay.test.ts",
+      "title": "Order-dependent and unsupported executions remain inconclusive",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "observe.comparable",
+      "anchor": "src/rules.ts#classify",
+      "file": "test/replay.test.ts",
+      "title": "Both outcomes must be comparable before a change can be counted",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "observe.empty",
+      "anchor": "src/rules.ts#statusOf",
+      "file": "test/replay.test.ts",
+      "title": "An empty comparison has a different status from a sampled match",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "review.decisions",
+      "anchor": "src/rules.ts#holesFor",
+      "file": "test/review.test.ts",
+      "title": "A differing export opens one decision and an untested export opens verification work",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "review.size",
+      "anchor": "src/rules.ts#summarize",
+      "file": "test/review.test.ts",
+      "title": "Count exports separately from inputs and retain unknowns",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "review.intent",
+      "anchor": "src/spec.ts#fromReport",
+      "file": "test/review.test.ts",
+      "title": "Evidence alone cannot approve an inferred contract",
+      "status": "passing",
+      "issue": ""
+    },
+    {
+      "id": "review.portable",
+      "anchor": "src/render.ts#render",
+      "file": "test/review.test.ts",
+      "title": "Embedded source strings stay data in offline reports",
+      "status": "passing",
+      "issue": ""
+    }
+  ]
+}

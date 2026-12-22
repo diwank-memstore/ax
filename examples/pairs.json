@@ -1,0 +1,26 @@
+[
+  {
+    "name": "padding",
+    "repo": "toss/es-toolkit",
+    "base": "91d463c4a8cf1cc5d2e65eedcb16fbf6683faebc",
+    "head": "66ef48a28b5dad4e054d0ced542b7214abe01375"
+  },
+  {
+    "name": "numeric",
+    "repo": "sindresorhus/is",
+    "base": "3b40955b02fc9a55e55904e3e9bb82ef07c72442",
+    "head": "47415dc46aaa27ad491393af87978e873cb9fbb1"
+  },
+  {
+    "name": "round",
+    "repo": "toss/es-toolkit",
+    "base": "c6e9b7c5f44d6584a15b693169772e709b123bfa",
+    "head": "3fa33c95a942b9837f8940487a4ce0055015b09b"
+  },
+  {
+    "name": "control",
+    "repo": "toss/es-toolkit",
+    "base": "4659997c15ac9cff59be1b3fcc0be8381a6ea2b0",
+    "head": "c29a5bc4371356fbefb0d02836e2ccd07b89e710"
+  }
+]

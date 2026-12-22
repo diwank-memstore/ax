@@ -1,0 +1,1439 @@
+{
+  "base": "c6e9b7c5f44d6584a15b693169772e709b123bfa",
+  "head": "3fa33c95a942b9837f8940487a4ce0055015b09b",
+  "repo": "toss/es-toolkit",
+  "ref": "main",
+  "title": "fix[round]: round decimals as they are written (#2248)",
+  "files": [
+    "src/math/round.spec.ts",
+    "src/math/round.ts"
+  ],
+  "source": [
+    "src/math/round.ts"
+  ],
+  "targets": [
+    {
+      "id": "src/math/round.ts#round",
+      "file": "src/math/round.ts",
+      "name": "round",
+      "line": 19,
+      "path": [
+        "src/math/round.ts#round"
+      ],
+      "status": "changed",
+      "samples": [
+        {
+          "args": [
+            1.5
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 6,
+          "before": "2",
+          "after": "2",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.4
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 7,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.5
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 10,
+          "before": "-1",
+          "after": "-1",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.2345,
+            2
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 14,
+          "before": "1.23",
+          "after": "1.23",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.2365,
+            2
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 15,
+          "before": "1.24",
+          "after": "1.24",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.2345,
+            2
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 16,
+          "before": "-1.23",
+          "after": "-1.23",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.2365,
+            2
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 17,
+          "before": "-1.24",
+          "after": "-1.24",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.999
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 21,
+          "before": "2",
+          "after": "2",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.999
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 22,
+          "before": "-2",
+          "after": "-2",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.2345,
+            3
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 28,
+          "before": "-1.234",
+          "after": "-1.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.2344,
+            3
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 29,
+          "before": "-1.234",
+          "after": "-1.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.123456789,
+            5
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 33,
+          "before": "1.12346",
+          "after": "1.12346",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.123456789,
+            5
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 34,
+          "before": "-1.12346",
+          "after": "-1.12346",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.25,
+            1
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 38,
+          "before": "1.3",
+          "after": "1.3",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.25,
+            1
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 41,
+          "before": "-1.2",
+          "after": "-1.2",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.35,
+            1
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 44,
+          "before": "-1.3",
+          "after": "-1.3",
+          "result": "same"
+        },
+        {
+          "args": [
+            0
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 48,
+          "before": "0",
+          "after": "0",
+          "result": "same"
+        },
+        {
+          "args": [
+            8.88888,
+            5
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 52,
+          "before": "8.88888",
+          "after": "8.88888",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.2345,
+            3.1
+          ],
+          "origin": "baseline",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 58,
+          "before": "throws Error(\"Precision must be an integer.\")",
+          "after": "throws Error(\"Precision must be an integer.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.2345
+          ],
+          "origin": "baseline",
+          "kind": "example",
+          "file": "src/math/round.ts",
+          "line": 13,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.2345,
+            3
+          ],
+          "origin": "baseline",
+          "kind": "example",
+          "file": "src/math/round.ts",
+          "line": 15,
+          "before": "1.235",
+          "after": "1.235",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 6,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.3999999999999999
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 7,
+          "before": "0",
+          "after": "0",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 10,
+          "before": "-2",
+          "after": "-2",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.23449999999999993,
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 14,
+          "before": "0.23",
+          "after": "0.23",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.23649999999999993,
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 15,
+          "before": "0.24",
+          "after": "0.24",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.2344999999999997,
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 16,
+          "before": "-2.23",
+          "after": "-2.23",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.2365,
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 17,
+          "before": "-2.24",
+          "after": "-2.24",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.9990000000000001
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 21,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.999
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 22,
+          "before": "-3",
+          "after": "-3",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.2344999999999997,
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 28,
+          "before": "-2.234",
+          "after": "-2.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.2344,
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 29,
+          "before": "-2.234",
+          "after": "-2.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.12345678900000001,
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 33,
+          "before": "0.12346",
+          "after": "0.12346",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.123456789,
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 34,
+          "before": "-2.12346",
+          "after": "-2.12346",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.25,
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 38,
+          "before": "0.3",
+          "after": "0.3",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.25,
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 41,
+          "before": "-2.2",
+          "after": "-2.2",
+          "result": "same"
+        },
+        {
+          "args": [
+            -2.35,
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 44,
+          "before": "-2.3",
+          "after": "-2.3",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 48,
+          "before": "-1",
+          "after": "-1",
+          "result": "same"
+        },
+        {
+          "args": [
+            7.88888,
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 52,
+          "before": "7.88888",
+          "after": "7.88888",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.23449999999999993,
+            3.1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 58,
+          "before": "throws Error(\"Precision must be an integer.\")",
+          "after": "throws Error(\"Precision must be an integer.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.23449999999999993
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.ts",
+          "line": 13,
+          "before": "0",
+          "after": "0",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.23449999999999993,
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.ts",
+          "line": 15,
+          "before": "0.234",
+          "after": "0.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 6,
+          "before": "3",
+          "after": "3",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.4
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 7,
+          "before": "2",
+          "after": "2",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 10,
+          "before": "-0",
+          "after": "-0",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.2344999999999997,
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 14,
+          "before": "2.23",
+          "after": "2.23",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.2365,
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 15,
+          "before": "2.24",
+          "after": "2.24",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.23449999999999993,
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 16,
+          "before": "-0.23",
+          "after": "-0.23",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.23649999999999993,
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 17,
+          "before": "-0.24",
+          "after": "-0.24",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.999
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 21,
+          "before": "3",
+          "after": "3",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.9990000000000001
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 22,
+          "before": "-1",
+          "after": "-1",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.23449999999999993,
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 28,
+          "before": "-0.234",
+          "after": "-0.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.23439999999999994,
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 29,
+          "before": "-0.234",
+          "after": "-0.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.123456789,
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 33,
+          "before": "2.12346",
+          "after": "2.12346",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.12345678900000001,
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 34,
+          "before": "-0.12346",
+          "after": "-0.12346",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.25,
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 38,
+          "before": "2.3",
+          "after": "2.3",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.25,
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 41,
+          "before": "-0.2",
+          "after": "-0.2",
+          "result": "same"
+        },
+        {
+          "args": [
+            -0.3500000000000001,
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 44,
+          "before": "-0.4",
+          "after": "-0.4",
+          "result": "same"
+        },
+        {
+          "args": [
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 48,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            9.88888,
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 52,
+          "before": "9.88888",
+          "after": "9.88888",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.2344999999999997,
+            3.1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 58,
+          "before": "throws Error(\"Precision must be an integer.\")",
+          "after": "throws Error(\"Precision must be an integer.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.2344999999999997
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.ts",
+          "line": 13,
+          "before": "2",
+          "after": "2",
+          "result": "same"
+        },
+        {
+          "args": [
+            2.2344999999999997,
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.ts",
+          "line": 15,
+          "before": "2.234",
+          "after": "2.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.4
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 7,
+          "before": "-1",
+          "after": "-1",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.2344,
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 29,
+          "before": "1.234",
+          "after": "1.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.35,
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 44,
+          "before": "1.4",
+          "after": "1.4",
+          "result": "same"
+        },
+        {
+          "args": [
+            -8.88888,
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 52,
+          "before": "-8.88888",
+          "after": "-8.88888",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.2345,
+            3.1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 58,
+          "before": "throws Error(\"Precision must be an integer.\")",
+          "after": "throws Error(\"Precision must be an integer.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.2345
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.ts",
+          "line": 13,
+          "before": "-1",
+          "after": "-1",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.5"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 6,
+          "before": "2",
+          "after": "2",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.4"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 7,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.5"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 10,
+          "before": "-1",
+          "after": "-1",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.2345",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 14,
+          "before": "1.23",
+          "after": "1.23",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.2365",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 15,
+          "before": "1.24",
+          "after": "1.24",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.2345",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 16,
+          "before": "-1.23",
+          "after": "-1.23",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.2365",
+            2
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 17,
+          "before": "-1.24",
+          "after": "-1.24",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.999"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 21,
+          "before": "2",
+          "after": "2",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.999"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 22,
+          "before": "-2",
+          "after": "-2",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.2345",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 28,
+          "before": "-1.234",
+          "after": "-1.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.2344",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 29,
+          "before": "-1.234",
+          "after": "-1.234",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.123456789",
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 33,
+          "before": "1.12346",
+          "after": "1.12346",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.123456789",
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 34,
+          "before": "-1.12346",
+          "after": "-1.12346",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.25",
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 38,
+          "before": "1.3",
+          "after": "1.3",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.25",
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 41,
+          "before": "-1.2",
+          "after": "-1.2",
+          "result": "same"
+        },
+        {
+          "args": [
+            "-1.35",
+            1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 44,
+          "before": "-1.3",
+          "after": "-1.3",
+          "result": "same"
+        },
+        {
+          "args": [
+            "0"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 48,
+          "before": "0",
+          "after": "0",
+          "result": "same"
+        },
+        {
+          "args": [
+            "8.88888",
+            5
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 52,
+          "before": "8.88888",
+          "after": "8.88888",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.2345",
+            3.1
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 58,
+          "before": "throws Error(\"Precision must be an integer.\")",
+          "after": "throws Error(\"Precision must be an integer.\")",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.2345"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.ts",
+          "line": 13,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            "1.2345",
+            3
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.ts",
+          "line": 15,
+          "before": "1.235",
+          "after": "1.235",
+          "result": "same"
+        },
+        {
+          "args": [
+            " 1.5"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 6,
+          "before": "2",
+          "after": "2",
+          "result": "same"
+        },
+        {
+          "args": [
+            " 1.4"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 7,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            " -1.5"
+          ],
+          "origin": "generated",
+          "kind": "variation",
+          "file": "src/math/round.spec.ts",
+          "line": 10,
+          "before": "-1",
+          "after": "-1",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.005,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 56,
+          "before": "1",
+          "after": "1.01",
+          "result": "different"
+        },
+        {
+          "args": [
+            5.015,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 57,
+          "before": "5.01",
+          "after": "5.02",
+          "result": "different"
+        },
+        {
+          "args": [
+            1.555,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 58,
+          "before": "1.56",
+          "after": "1.56",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.45,
+            1
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 59,
+          "before": "1.5",
+          "after": "1.5",
+          "result": "same"
+        },
+        {
+          "args": [
+            0.285,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 60,
+          "before": "0.28",
+          "after": "0.29",
+          "result": "different"
+        },
+        {
+          "args": [
+            -1.005,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 64,
+          "before": "-1",
+          "after": "-1",
+          "result": "same"
+        },
+        {
+          "args": [
+            -1.015,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 65,
+          "before": "-1.01",
+          "after": "-1.01",
+          "result": "same"
+        },
+        {
+          "args": [
+            -5.015,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 66,
+          "before": "-5.01",
+          "after": "-5.01",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.0049999999999997,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 70,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            1.0049,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 71,
+          "before": "1",
+          "after": "1",
+          "result": "same"
+        },
+        {
+          "args": [
+            1e+21,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 75,
+          "before": "999999999999999900000",
+          "after": "1e+21",
+          "result": "different"
+        },
+        {
+          "args": [
+            -1e+21,
+            2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 76,
+          "before": "-999999999999999900000",
+          "after": "-1e+21",
+          "result": "different"
+        },
+        {
+          "args": [
+            1.5,
+            400
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 77,
+          "before": "NaN",
+          "after": "1.5",
+          "result": "different"
+        },
+        {
+          "args": [
+            1e+308,
+            10
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 78,
+          "before": "Infinity",
+          "after": "1e+308",
+          "result": "different"
+        },
+        {
+          "args": [
+            1234.5,
+            -2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 88,
+          "before": "1200",
+          "after": "1200",
+          "result": "same"
+        },
+        {
+          "args": [
+            1250,
+            -2
+          ],
+          "origin": "candidate",
+          "kind": "test",
+          "file": "src/math/round.spec.ts",
+          "line": 89,
+          "before": "1300",
+          "after": "1300",
+          "result": "same"
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "holes": [
+    {
+      "kind": "decision",
+      "id": "src/math/round.ts#round",
+      "message": "Confirm whether this observable difference is intended. round(1.005, 2)"
+    }
+  ],
+  "notes": [
+    "Compared main directly to the checkout. Named TypeScript functions and arrows are candidates for behavior review.",
+    "Up to three static reference edges. Dynamic dispatch, re-export-only changes, wrappers and package export restrictions may be missed.",
+    "Input mode full. Up to 36 original calls, 72 generic variations and 28 new calls per export. Earlier sources win exact duplicates.",
+    "Inferred seeds are heuristic. A sampled difference needs review. Matching samples do not prove equivalence.",
+    "No approved behavior panel. Adherence is unscored.",
+    "Skipped non-regular or large input files — .yarn/releases/yarn-4.12.0.cjs"
+  ],
+  "summary": {
+    "sampled": 1,
+    "changed": 1,
+    "unknown": 0,
+    "attempts": 109,
+    "differences": 7,
+    "inconclusive": 0,
+    "baseline": 21,
+    "candidate": 16,
+    "generated": 72
+  }
+}
