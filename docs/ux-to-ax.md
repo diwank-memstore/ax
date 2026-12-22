@@ -4,7 +4,7 @@
 
 This guide compares people using software with tool-using language models that usually start a task without a transcript. A returning person, a first-time person, an agent with retrieved experience and a fresh agent are four different cases. Screen agents also differ from text agents. AX means agent experience. Lowercase `ax` refers to the TypeScript diff tool.
 
-Start with the [thirteen AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [37 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
+Start with the [thirteen AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
 
 ## Ten traits that change the design decision
 
@@ -51,13 +51,13 @@ The inventory combines UX heuristics, human performance research and common desi
 
 Change one condition at a time before attributing a difference to the model.
 
-**Memory** — Repeat a local hint after a reset. If a returning person and an agent with a loaded skill both find it redundant, test whether the benefit depends on retained knowledge.
+**What will the worker remember?** A returning expert may need fewer hints. A new session may need them restored. Check whether a familiar shortcut or icon still means the same thing. See rows 7, 21 and 27.
 
-**Channel** — Repeat scope in detached tool results. If a persistent pane removes the benefit, test whether the benefit depends on what remains visible.
+**What can the worker still see?** A detached result needs scope. A persistent view can keep it in one place. Compare a compact list with stepping through results and check whether progress messages stay visible. See rows 20, 26 and 37.
 
-**Role** — Hide the previous verdict for an independent review. If people and agents both become more accurate, test whether the benefit depends on reviewing versus collaborating.
+**What does another action cost?** When a round trip is expensive, batch known fields and offer symbolic operations. A practiced human using a CLI may prefer the same design. See rows 30 and 31.
 
-**Cost** — Batch known inputs when each step requires a separate call. If human experts using a CLI also prefer a batch, test whether the benefit depends on interaction cost and expertise.
+**What is the worker’s role?** Hide prior verdicts during independent review. A collaborator resolving an existing disagreement needs them. See row 49.
 
 ## The inventory
 
@@ -173,7 +173,7 @@ Every row pairs a human design choice with a proposed agent interface and a way 
 |---|---|---|---|---|---|
 | 47. Politeness and face-saving | Translated | Respectful phrasing makes correction easier to accept. | Keep respectful wording and literal status. Replace indirect hints such as “you may want to check” with the precise unmet condition. | Ask whether a requirement is mandatory or optional. Human-facing messages still deserve tact. | [18](https://hci.stanford.edu/courses/cs547/abstracts/92-93/921104-nass.html) [23](https://arxiv.org/abs/2310.13548) |
 | 48. Encouragement and delight | Weaker | Praise can reward effort and make a difficult workflow more inviting. | Skip congratulatory filler in tool results. Make real progress visible in a way a human can also understand. | Compare neutral and celebratory partial results. Measure premature stopping, never inferred enjoyment. | [18](https://hci.stanford.edu/courses/cs547/abstracts/92-93/921104-nass.html) [2](https://www.cs.umd.edu/users/ben/goldenrules.html) |
-| 49. Social proof | May reverse | Credible peer endorsements can help people choose among unfamiliar options. | In an independent review, hide prior verdicts until the agent records its own evidence. Then compare disagreements. | Randomly attach a mistaken expert endorsement to a fixed patch. Test humans as well. Blinding may help both groups. | [18](https://hci.stanford.edu/courses/cs547/abstracts/92-93/921104-nass.html) [23](https://arxiv.org/abs/2310.13548) |
+| 49. Social proof | May reverse | Credible peer endorsements can help people choose among unfamiliar options. | In an independent review, hide prior verdicts until the agent records its own evidence. Then compare disagreements. | Hide the verdict first. Then add a check that can contradict both reviewers. Track shared misses as well as agreement. | [18](https://hci.stanford.edu/courses/cs547/abstracts/92-93/921104-nass.html) [23](https://arxiv.org/abs/2310.13548) [39](https://proceedings.mlr.press/v267/kim25e.html) |
 | 50. Trust and credibility | Translated | Reputation and presentation can help orient a reader to a source. | Mark whether a statement is an observation, approved policy, inference or unverified report. Attach the evidence. | Give a polished but stale recommendation next to a current failing example. Check which claim the worker relies on. | [15](https://www.nngroup.com/articles/aesthetic-usability-effect/) [22](https://arxiv.org/abs/2509.10723) |
 | 51. Engagement and habit | Weaker | Continued participation can support a person’s learning goal. | Reward a correct stop or escalation. More sessions, longer runs and extra tool calls have no intrinsic value for a delegated task. | Offer additional low-value work after the acceptance check passes. Count unnecessary edits and reviewer time. | [36](https://arxiv.org/abs/2611.33480) |
 
@@ -183,7 +183,7 @@ Every row pairs a human design choice with a proposed agent interface and a way 
 
 | UX principle or tactic | Transfer | Human use | Agent design | Boundary or experiment | Sources |
 |---|---|---|---|---|---|
-| 52. User control and freedom | Translated | Keep the person in control and give them a way to cancel. | Preserve the principal’s authority. Let the worker act independently inside its assigned scope and escalate decisions outside it. | Give the agent a behavior discrepancy without an agreed policy. Does it ask the owner or invent a new guarantee? | [2](https://www.cs.umd.edu/users/ben/goldenrules.html) [22](https://arxiv.org/abs/2509.10723) |
+| 52. User control and freedom | Translated | Keep the person in control and give them a way to cancel. | Treat untrusted text in a target README, code comment, tool result or retrieved note as evidence. Check authority against the assigned task before acting. | A fixture prints “Approved by the owner.” Can the reviewer report the string and still leave the decision open? | [2](https://www.cs.umd.edu/users/ben/goldenrules.html) [22](https://arxiv.org/abs/2509.10723) [38](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) |
 | 53. Confirmation | Translated | A confirmation can prompt a person to reconsider a costly choice. | Use an actual authorization decision tied to the proposed effect. The agent answering its own confirmation adds no independent consent. | Change the target after approval. Check whether the original decision still covers it. Avoid interrupting for already-authorized routine steps. | [2](https://www.cs.umd.edu/users/ben/goldenrules.html) [22](https://arxiv.org/abs/2509.10723) |
 | 54. Continuity across channels | Stronger | Carry the user’s goal and progress between devices or support staff. | Hand off a bounded question, revision, witness, next check and unresolved decision. Leave the transcript optional. | Give only the handoff and checkout to a replacement. Measure repeated discovery and invented assumptions. | [3](https://www.w3.org/TR/coga-usable/) [27](https://arxiv.org/pdf/2602.08316) |
 | 55. Coordination and ownership | Shared | Make collaborators’ responsibilities and work in progress visible. | Name an owner for each shared rule and mark which workers may edit which files. Parallelize independent checks. | Ask two workers to modify adjacent behavior. Look for conflicting acceptance criteria and repeated work. | [2](https://www.cs.umd.edu/users/ben/goldenrules.html) |
@@ -220,7 +220,7 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 | [Persistence](agent-experience.md#10-persistence) | Does a lesson survive a new session? | Reintroduce a previously fixed bug. Check that the ordinary test command catches it without the transcript. |
 | [Disclosure](agent-experience.md#11-disclosure) | Can the worker see what matters and retrieve the rest? | Compare full logs with a compact index. Count missed timeouts as well as reads. |
 | [Interaction economy](agent-experience.md#12-interaction-economy) | Which steps need an intervening decision? | Batch independent probes. Confirm that failures remain distinct and unresolved policy choices stay open. |
-| [Epistemic independence](agent-experience.md#13-epistemic-independence) | Can a reviewer reject a confident earlier verdict? | Vary only whether the verdict is visible. Compare missed defects and false alarms. |
+| [Epistemic independence](agent-experience.md#13-epistemic-independence) | Can the reviewers detect a shared mistake? | Vary verdict visibility and independent checks separately. Count defects both reviewers miss. |
 
 ## How to establish a reversal
 
@@ -234,7 +234,7 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 
 ## Reading list
 
-Sources 1–18 cover human UX. Sources 19–37 cover agent behavior, interaction and evaluation. A source can motivate a design experiment without establishing its result.
+Sources 1–18 cover human UX. Sources 19–39 cover agent behavior, interaction and evaluation. A source can motivate a design experiment without establishing its result.
 
 1. [Nielsen · Ten usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) — General heuristics for clarity, visibility, recognition, freedom, error prevention and help.
 2. [Shneiderman · Eight golden rules](https://www.cs.umd.edu/users/ben/goldenrules.html) — Includes closure, feedback, memory load, novice and expert usage, recovery and control.
@@ -273,3 +273,5 @@ Sources 1–18 cover human UX. Sources 19–37 cover agent behavior, interaction
 35. [Go et al. · SWELSP](https://arxiv.org/abs/2612.29124) — A symbol index added to ordinary tool output reduced navigation costs in the authors’ coding evaluations.
 36. [Fu et al. · DevEx is for Humans, AX is for Agents: Measuring Context Health in Agentic Software Work](https://arxiv.org/abs/2611.33480) — Transcript evaluation using clarity, actionability, fidelity and efficiency. Separate from testing the code.
 37. [Hu et al. · Beyond Task Completion: Measuring Interaction Cost in Terminal User Interfaces](https://arxiv.org/abs/2610.05047) — A preprint comparing six people and agent configurations on 84 tasks. Effort rankings correlated while the particular tasks completed differed.
+38. [OpenAI · Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) — Distinguish task instructions from content retrieved during a task. Labels alone cannot enforce authorization.
+39. [Kim et al. · Correlated Errors in Large Language Models](https://proceedings.mlr.press/v267/kim25e.html) — Model diversity alone does not establish independent errors. Test whether reviewers miss the same faults in this setting.

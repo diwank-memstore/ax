@@ -58,6 +58,10 @@ Two conclusions follow. A stronger check can add support with no product change.
 
 **What is pinned today?** [`ax.lock`](../ax.lock) contains IDs only. [`verify`](../src/spec.ts) checks the reviewed marker, membership, anchors, test links and test results. A marker cannot authenticate a review. Changing normative text or weakening an assertion can leave the IDs unchanged. The [challenge runner](../scripts/challenge.mjs) tests a specific set of [faults](../scripts/faults.mjs). Its sensitivity depends on those choices. The eight-point lab score is not a feature of `ax diff`.
 
+## Did agents catch more regressions?
+
+In a [paired review pilot](review-pilot.md), all four reviewers found the same historical bug. The automatic diff missed it. A reviewer used `ax try` to reproduce it after identifying a plausible input. Count discovery and reproduction separately. One chosen change cannot establish a detection advantage.
+
 ## What would change our minds?
 
 - **Input discovery.** Freeze the generator, then select a held-out set of fixes and behavior-preserving changes. Measure fixes exposed before candidate examples, reviewed false alarms, unsupported exports and elapsed time. Include callbacks and application boundaries.
