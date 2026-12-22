@@ -21,6 +21,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 | How to design for agents, review an API or split work | [Principles of agent experience](docs/agent-experience.md) |
 | Where human UX carries over to agents and where tactics may reverse | [57 comparisons across 10 traits](docs/ux-to-ax.md) · [Filterable guide](docs/ux-to-ax.html) (open locally) |
 | How to interpret diff size, scores and regressions | [Evidence and evaluation](docs/evaluation.md) |
+| Did reviewers with `ax` catch more bugs? | [Four reviews of one historical regression](docs/review-pilot.md) |
 | A sketch for remembering decisions between runs | [Remembering answers](docs/answers.md) |
 | A short checklist for making a change | [AGENTS.md](AGENTS.md) |
 
@@ -68,7 +69,33 @@ EOF
 
 The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
 
-**The probe is not sandboxed.** It runs twice on each side with your environment, so avoid probes that write to a real service. Both sides use the dependencies installed in your checkout.
+The comparison covers complete UTF-8 stdout up to 8 MiB per run, with temporary checkout paths normalized. A longer stream or invalid UTF-8 means no evidence. The terminal shows a short diff, with an excerpt if the first change would be hidden. Use `--json` for captured output. Stderr is diagnostic only.
+
+**Use trusted probes and tests.** Both run twice per side with the dependencies installed in your checkout. They inherit your environment except for a few variables including `OPENAI_API_KEY`. They can access real services and files.
+
+### Does the regression test catch the old bug?
+
+```sh
+ax test main
+ax test main test/api.test.ts --expect different --out ../tests.json
+```
+
+`ax test` runs the checkout's Node tests against both source trees. Use it when examples need setup, helpers or async calls. A test **distinguishes** the change when it fails on a Node assertion against the base and passes against the checkout, twice. The reverse is a **regression**. On [our own earlier fix](docs/evaluation.md#running-the-new-tests-against-the-old-code), this found 13 witnesses where literal call extraction found none.
+
+With no paths, it discovers `*.test.ts`, `*.spec.ts`, `test.ts` (root or test directory) and their JS, ESM and CommonJS equivalents. Use exact file paths to narrow the run. Candidate test directories and matching files replace their base counterparts, including untracked additions and deletions. Keep test helpers under `test/`, `tests/`, `__tests__/`, `spec/` or `specs/`. Other files come from each respective revision. No package test script runs.
+
+An assertion failing on both sides or a regression exits 1. Missing evidence exits 3, including import errors, skipped cases, timeouts, unstable results and empty suites. Usage errors exit 2. Otherwise the exit code is 0 unless `--expect different` lacks a witness or `--expect same` finds one, which exit 1. Use `--timeout-ms` to change the 60 second budget per suite run. A pass on both sides only says the test passed twice on each.
+
+### Let OpenAI help choose the check
+
+Use `ax review` only when you can share code excerpts with OpenAI. Set `OPENAI_API_KEY` in your environment. The first command plans a review. The second makes a fresh plan and runs the selected checks on trusted code.
+
+```sh
+ax review main --goal "Make shipping free for four items. Keep the three-item fee at five dollars."
+ax review main --goal "Make shipping free for four items. Keep the three-item fee at five dollars." --run --out ../review.json
+```
+
+The [Decisions integration](docs/review.md) ranks source locations and tests, predicts the intended change and chooses `ax diff`, `ax test` or both. A local regression still fails if the model labels it expected. Use the individual commands for an offline review or to run an exact plan.
 
 ## Reproduce the four historical comparisons
 

@@ -2,3 +2,6 @@ node_modules/
 runs/
 .ax/
 *.local.html
+.env
+.env.*
+!.env.example

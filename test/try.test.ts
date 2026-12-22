@@ -41,6 +41,59 @@ test('One probe compares stateful async code and leaves the checkout alone', asy
   assert.equal(git('status', '--porcelain'), state)
 })
 
+test('A change after 200,000 characters is compared and shown', async (t) => {
+  const { dir } = fixture(t)
+  const probe = `import { Count } from './lib/api.ts'
+    console.log('x'.repeat(200_000) + process.cwd(), await new Count().up())`
+  const trial = await tryBoth(dir, 'main', probe)
+  assert.equal(trial.verdict, 'different')
+  assert.equal(trial.before.out.slice(200_000), '<repo> 1\n')
+  assert.equal(trial.after.out.slice(200_000), '<repo> 2\n')
+  const summary = describe(trial, 'same')
+  assert.match(summary, /- "1\\n"\n  \+ "2\\n"\nSURPRISE/)
+  assert.ok(summary.length < 1000)
+})
+
+test('Matching long output preserves split UTF-8 characters and normalizes paths', async (t) => {
+  const { dir } = fixture(t)
+  const probe = `process.stdout.write('x'.repeat(200_000))
+    process.stdout.write(Buffer.from([0xe2]))
+    await new Promise(resolve => setTimeout(resolve, 20))
+    process.stdout.write(Buffer.from([0x82, 0xac]))
+    console.log(process.cwd())`
+  const trial = await tryBoth(dir, 'main', probe)
+  assert.equal(trial.verdict, 'same')
+  assert.equal(trial.before.out.slice(200_000), '€<repo>\n')
+})
+
+test('Incomplete stdout on any run cannot establish agreement', async (t) => {
+  const { dir } = fixture(t)
+  const probe = `import { existsSync, writeFileSync } from 'node:fs'
+    const repeat = existsSync('seen')
+    writeFileSync('seen', '')
+    process.stdout.write('x'.repeat(repeat ? 8 * 1024 * 1024 + 1 : 200_000))`
+  const trial = await tryBoth(dir, 'main', probe)
+  assert.equal(trial.verdict, 'no evidence')
+  assert.match(trial.why, /stdout.*8 MiB/)
+  const invalid = await tryBoth(dir, 'main', 'process.stdout.write(Buffer.from([0xff]))')
+  assert.equal(invalid.verdict, 'no evidence')
+  assert.match(invalid.why, /UTF-8/)
+})
+
+test('Changes beyond the line limit and trailing whitespace stay visible', () => {
+  const summary = (a: string, b: string) => {
+    const run = (out: string) => ({ code: 0, out, err: '', leaked: '' })
+    return describe({
+      ref: 'main', base: 'abc', probe: '', before: run(a), after: run(b),
+      verdict: 'different', why: '', notes: [],
+    })
+  }
+  const prefix = 'ok\n'.repeat(1500)
+  assert.match(summary(prefix + 'old', prefix + 'new'), /- "old"\n  \+ "new"/)
+  assert.match(summary('ok', 'ok\n'), /- ""\n  \+ "\\n"/)
+  assert.match(summary('ok \nx', 'ok\nx'), /- " \\nx"\n  \+ "\\nx"/)
+})
+
 test('Loading the live checkout from both copies is not agreement', async (t) => {
   const { dir } = fixture(t)
   const probe = "import { Count } from './node_modules/linked/api.ts'; console.log(await new Count().up())"
