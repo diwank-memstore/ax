@@ -8,7 +8,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 
 - **Specify what a caller can rely on.** Choose an example that separates two plausible implementations. Both sorted and stable deduplication pass on `[a, b, a]`. Only stable deduplication returns `[b, a]` for `[b, a, b]`. See [laws for specifications and abstractions](docs/principles.md).
 - **Make the strength of the evidence visible.** “No difference found” requires at least one comparable pair. Otherwise a broken runner could look like a successful refactor. See [Grice’s four maxims for specs, APIs and maps](docs/principles.md#grices-four-maxims).
-- **Design for a fresh agent.** Put a concrete input, a source location and the next check together. A second worker should be able to pick up the question without reconstructing the first worker’s reasoning. See [eight principles of agent experience](docs/agent-experience.md).
+- **Design for a fresh agent.** Put a concrete input, a source location and the next check together. When a mistake recurs, turn the lesson into a contract, diagnostic or test that the next worker will encounter. See [thirteen principles of agent experience](docs/agent-experience.md).
 
 ## Project guide
 
@@ -19,6 +19,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 | Why these units, what we tried and what we deferred | [Design decisions](docs/design.md) |
 | Papers, type theory, Jaunt and comparable tools | [Research and prior art](docs/research.md) |
 | How to design for agents, review an API or split work | [Principles of agent experience](docs/agent-experience.md) |
+| Where human UX carries over to agents and where tactics may reverse | [57 comparisons across 10 traits](docs/ux-to-ax.md) · [Filterable guide](docs/ux-to-ax.html) (open locally) |
 | How to interpret diff size, scores and regressions | [Evidence and evaluation](docs/evaluation.md) |
 | A sketch for remembering decisions between runs | [Remembering answers](docs/answers.md) |
 | A short checklist for making a change | [AGENTS.md](AGENTS.md) |
@@ -53,6 +54,21 @@ ax bootstrap --report ../evidence.json --out ../questions.md
 ```
 
 The comparison uses the supplied Git tree directly against the checkout, including local changes. Supply `"$(git merge-base main HEAD)"` as the ref if that is the comparison you want. Add `--json` for machine output. `ax holes` returns a JSON list of open items. Use `ax report A.json B.json --html review.html` to combine saved reports without replay.
+
+### Ask your own question
+
+`ax diff` finds its own inputs. If you made the change, you often know a better one. `ax try` runs one probe against two copies of the repository and compares what it prints. Say what you expect before you see the answer.
+
+```sh
+ax try main --expect same <<'EOF'
+import { parse } from './src/api.ts'
+console.log(parse(' 1'), parse('1 '))
+EOF
+```
+
+The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
+
+**The probe is not sandboxed.** It runs twice on each side with your environment, so avoid probes that write to a real service. Both sides use the dependencies installed in your checkout.
 
 ## Reproduce the four historical comparisons
 

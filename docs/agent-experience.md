@@ -1,8 +1,34 @@
-# Eight principles of agent experience
+# Thirteen principles of agent experience
 
-**An agent arriving with an empty conversation should be able to find the relevant promise, make a bounded change, detect a mistake and recover.** The test of good agent experience (AX) is how much effort that takes at a given level of correctness.
+**An agent arriving with an empty conversation should be able to find the relevant promise, make a bounded change, detect a mistake and recover.** When a mistake recurs, change the environment so the next worker benefits from the discovery.
 
-These eight working principles are design hypotheses. Each has a reason, a concrete way to apply it and a way to challenge it. [Laws and maxims](principles.md) covers the separate question of what the system promises callers.
+The test of good agent experience (AX) is how much effort a task takes at a given level of correctness. These thirteen principles are design hypotheses. Each has a reason, an example and a way to challenge it. [Laws and maxims](principles.md) covers what the system promises callers. Lowercase `ax` refers to the tool.
+
+## Where to start
+
+| When a worker… | Try these principles |
+| --- | --- |
+| Guesses the wrong command or overlooks a local exception | [Defaults](#1-defaults), [Familiarity](#9-familiarity) |
+| Reads the whole repo before reaching the relevant rule | [Locality](#2-locality), [Disclosure](#11-disclosure) |
+| Makes many calls without learning anything new | [Actionable feedback](#3-actionable-feedback), [Interaction economy](#12-interaction-economy) |
+| Accepts a plausible but incorrect solution | [Discrimination](#4-discrimination), [Epistemic independence](#13-epistemic-independence) |
+| Loses work on interruption or repeats yesterday’s mistake | [Recoverability](#5-recoverability), [Handoff](#6-handoff), [Persistence](#10-persistence) |
+| Splits work that passes in isolation and fails together | [Independent verification](#7-independent-verification), [Composition](#8-composition) |
+
+## What changes from human UX?
+
+An agent can know TypeScript well and still arrive as a first-time visitor on its hundredth visit to a repository. Before relying on familiarity, ask which kind the next worker will have.
+
+| Familiarity | Where it comes from | How to design for it |
+| --- | --- | --- |
+| Prior | Patterns learned across projects and during training | Use conventional names and mark local exceptions. |
+| Acquired | Practice, examples and corrections during the active task | Keep feedback close to the next attempt. Check what survives a reset. |
+| Retrieved | A prior case or procedure brought back for this task | Match it to the current scope and revision before relying on it. |
+| Institutional | Decisions embedded in the shared environment | Make the ordinary path run the check or surface the rule. |
+
+For example, a person can glance at a branch label in a persistent header. A worker handed one detached result needs the revision on that result. If both readers receive the same persistent view, the reason for repetition disappears. **Identify the trait, name the cost it creates, choose a tactic and test it.**
+
+The [UX comparison](ux-to-ax.md) works through ten traits and 57 design choices, including nine cases where the preferred tactic may reverse. It separates [study results](ux-to-ax.md#what-the-studies-measured) from [experiments to test the proposed reversals](ux-to-ax.md#how-to-establish-a-reversal).
 
 ## 1. Defaults
 
@@ -68,6 +94,46 @@ Each child can produce a valid ordered list while the combining wrapper sorts th
 
 **Probe.** Change only the wiring. Run [the input independence check](../test/inputs.test.ts) and then a full comparison. Which check detects the violation? See [recursive specifications](design.md#recursive-specifications).
 
+## 9. Familiarity
+
+**Exploit existing knowledge and explicitly mark deviations.** A familiar operation saves a lookup when the usual interpretation is correct. A familiar name with surprising semantics can produce a confident mistake.
+
+An agent may know Git and still assume that `ax diff main` starts at the merge base. Put the [actual comparison rule](../AX.md#scopecheckout-compare-the-requested-tree) beside the invocation. The ref names the tree compared directly with the checkout, including local changes. Show the explicit merge-base invocation for callers who want it.
+
+**Probe.** Give a fresh worker a diverged branch and an untracked TypeScript file. Ask which changes it expects to see before running the command. Compare first predictions with the exception beside the command and only in a separate manual.
+
+## 10. Persistence
+
+**Invest in learning where the learning survives.** A handoff carries one unfinished question. Persistence makes a lesson available on future tasks, even after everyone involved has left.
+
+Turn a recurring misunderstanding into a clearer contract, a repeated search into a derived index, or a failure into a regression test. For example, a hanging candidate input once erased evidence from earlier calls. Keep the [candidate timeout regression](../test/evidence.test.ts) with the tool. A new worker should encounter the failure through the usual test command. Preserve the conditions of the lesson so it can be revised.
+
+**Probe.** Clear the transcript, reintroduce the fault in a disposable copy and assign the task to a new worker. Can the worker detect the fault and explain why the earlier observations must survive? Count any extra instructions needed.
+
+## 11. Disclosure
+
+**Show breadth cheaply. Reveal depth selectively.** A compact overview lets the worker choose where to look. Include every fact that could invalidate the current decision, even when that fact is rare.
+
+In a diff, put the scope, comparable and inconclusive counts, and a distinguishing input together. Keep the rest of the samples available by export and origin. In a [behavior map](design.md#content-mapping-and-visualizations), label the difference between a static path and an observed call. A missing comparison belongs beside the verdict.
+
+**Probe.** Compare a full trace, one hit per turn and a summary with direct access to each hit. Include a case with zero comparable pairs. Measure false conclusions first, then reads, tokens and elapsed time.
+
+## 12. Interaction economy
+
+**Batch independent operations. Separate consequential decisions.** Every serial round trip costs time. When a later operation depends on an earlier result, keeping the decision visible can prevent wasted or unauthorized work.
+
+Collect the predicate and assertion examples in one run. Preserve individual results when a probe fails. Pause before changing the accepted whitespace policy if the evidence leaves it ambiguous. Once the owner settles it, check both entry points together. [Disclosure](#11-disclosure) limits how much the agent must read. This principle limits how often it must act.
+
+**Probe.** Compare one request per export with a grouped request. Include a timeout and an unresolved policy choice. Count round trips, lost evidence and decisions the worker made without enough information.
+
+## 13. Epistemic independence
+
+**Preserve the ability to reach a different conclusion.** [Independent verification](#7-independent-verification) gives a reviewer a check they can run. The way the question is framed can still steer their interpretation of the result.
+
+Give the reviewer the caller requirement, patch, scope and raw observations. Ask them to record a verdict, a counterexample and any uncertainty before reading the author’s verdict. Then share the rationale and resolve disagreements against the evidence. Keep approved requirements visible throughout.
+
+**Probe.** In a controlled review exercise, vary only whether an earlier verdict is shown. Include a confident but wrong verdict and a correct one. Track missed defects, false alarms and time to resolution. Repeat with human reviewers to see whether this is a property of the review role.
+
 ## A handoff an agent can use
 
 This example is assembled from the [numeric-string report](../examples/results/numeric.json). It illustrates a proposed work format. Today's [`Hole` type](../src/model.ts) contains just `kind`, `id` and `message`.
@@ -92,6 +158,6 @@ In the following proposed split, workers can collect evidence in parallel while 
 | Implementer | Apply the agreed policy in the shared module. | Focused patch and passing examples. |
 | Integration reviewer | Recheck the public contract independently. | Evidence that predicate and assertion agree on validity and retain their respective effects. |
 
-Splitting by export too early invites two incompatible whitespace policies. A small change with one disputed rule may need only one worker and a reviewer.
+Splitting by export too early invites two incompatible whitespace policies. A small change with one disputed rule may need only one worker and a reviewer. Let the reviewer record their interpretation before comparing verdicts. Once the owner chooses a rule, save a distinguishing regression case so the next worker inherits that decision.
 
 **Evaluate the workflow.** Repeat matched tasks with a fixed model, tools and budget. Compare total spend across all attempts per independently accepted change. Also report failures, reviewer minutes, elapsed time and regressions. With zero accepted changes, report the failures and cost directly. A faster agent that transfers work to a reviewer may have saved nothing. See [agent interface research](research.md#agents-and-context) and [the evaluation plan](evaluation.md).

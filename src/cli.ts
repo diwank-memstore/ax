@@ -11,6 +11,8 @@ ax diff main --html diff.html --out evidence.json
 ax report A.json B.json --html review.html
 ax bootstrap                 draft Markdown from tests in this checkout
 ax bootstrap --report A.json draft questions from a measured diff
+ax try main < probe.ts       run your own probe against both trees and compare its output
+ax try main --expect same    say what should happen first, then hear about surprises
 ax ask main                  what still needs a decision, and which decisions this breaks
 ax answer main RULE --keep after --by NAME --source WHERE
 ax verify                    verify reviewed behaviors in AX.md against node:test
@@ -29,6 +31,7 @@ const {
     html: { type: 'string' },
     out: { type: 'string' },
     report: { type: 'string' },
+    expect: { type: 'string' },
     keep: { type: 'string' },
     by: { type: 'string' },
     source: { type: 'string' },
@@ -109,6 +112,18 @@ async function main() {
     if (cmd === 'holes') return output(d.holes)
     if (v.json || v.out) output(d)
     if (!v.json) print(d)
+    return
+  }
+  if (cmd === 'try') {
+    if (args.length !== 1) throw Error(help)
+    if (v.expect && !['same', 'different'].includes(v.expect)) throw Error('Expect same or different.')
+    const { tryBoth, describe } = await import('./try.ts')
+    const trial = await tryBoth(process.cwd(), args[0], readFileSync(0, 'utf8'))
+    if (v.json || v.out) output({ ...trial, expected: v.expect ?? null })
+    if (!v.json) console.log(describe(trial, v.expect))
+    // Missing evidence and a surprise both need attention. Neither may look like success.
+    if (trial.verdict === 'no evidence') process.exitCode = 3
+    else if (v.expect && v.expect !== trial.verdict) process.exitCode = 1
     return
   }
   if (cmd === 'ask') {

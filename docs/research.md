@@ -43,6 +43,17 @@ A TypeScript signature such as `(tags: string[]) => string[]` allows sorting, dr
 - Bastos, de Mello and Garcia, [Colloquy](https://doi.org/10.5753/jserd.2024.4130), treat API use as a conversation between designer and user. Walk through the dialogue implied by a method name, parameter, result and failure.
 - Oberlander, [Grice for graphics](https://benjamins.com/catalog/idj.8.2.05obe) ([author copy](https://www.research.ed.ac.uk/files/26556658/idj95.pdf)), examines what people infer from network diagrams. A reader can easily interpret an arrow as stronger evidence than a static reference provides. Give edges a legend.
 
+## Human UX and agent experience
+
+The [full comparison](ux-to-ax.md) starts with ten traits, then examines 57 design choices. Each entry includes a boundary case or experiment. Its [annotated reading list](ux-to-ax.md#reading-list) covers human performance, accessibility, agent interfaces, memory and evaluation. The [interactive version](ux-to-ax.html) works offline after download.
+
+| Design question | Where the evidence starts | What to try in `ax` |
+| --- | --- | --- |
+| Which familiar UX rules survive? | [Nielsen’s heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [Shneiderman’s rules](https://www.cs.umd.edu/users/ben/goldenrules.html) and [W3C cognitive accessibility guidance](https://www.w3.org/TR/coga-usable/). [Liu et al.](https://arxiv.org/abs/2605.02729) revisit Nielsen for screen agents. | Compare a detached report with a persistent explorer. Check whether readers can identify the revision and the evidence gap in each. |
+| What does a worker already know? | [Jain et al.](https://cdn.amazon.science/8f/83/7407a5634a80a39e82b52ae935fe/on-mitigating-code-llm-hallucinations-with-api-documentation.pdf), Table II, report valid API calls by public corpus frequency. [Zhu et al.](https://arxiv.org/pdf/2602.08316), Table 4, vary access to previous work. | Separate familiar syntax, corrections within the run and knowledge recovered after a reset. Measure first attempts and handoffs separately. |
+| How much should a tool reveal? | [SWE-agent](https://arxiv.org/pdf/2405.15793), Table 3, compares search and viewer designs. [Zhang et al.](https://www.alphaxiv.org/abs/2609.35692) study the cost of loading procedural guidance on demand. | Test a short overview and direct access to witnesses. Include a rare inconclusive result that changes the decision. |
+| Can reviewers disagree? | [Sharma et al.](https://arxiv.org/abs/2310.13548) study agreement with stated views in text tasks. The effect on code review remains an open question. | Record the reviewer’s evidence before revealing the author’s verdict. Compare missed defects and false alarms against ordinary review. |
+
 ## Agents and context
 
 | Source | Question for `ax` |
