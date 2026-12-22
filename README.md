@@ -2,11 +2,31 @@
 
 Find a call that behaves differently across two revisions of a trusted TypeScript repository. Each observation keeps its input, provenance, dependency path and outcomes. Open questions become work for an agent or reviewer. The HTML map and Markdown drafts are derived from these records.
 
+**A behavior is the unit of specification. A hole is the unit of work. The map is a derived view.** An unannotated run starts with exported functions and examples. Reviewers decide which of those examples express a shared promise.
+
+## Principles, laws and maxims
+
+- **Specify what a caller can rely on.** Choose an example that separates two plausible implementations. Both sorted and stable deduplication pass on `[a, b, a]`. Only stable deduplication returns `[b, a]` for `[b, a, b]`. See [laws for specifications and abstractions](docs/principles.md).
+- **Make the strength of the evidence visible.** “No difference found” requires at least one comparable pair. Otherwise a broken runner could look like a successful refactor. See [Grice’s four maxims for specs, APIs and maps](docs/principles.md#grices-four-maxims).
+- **Design for a fresh agent.** Put a concrete input, a source location and the next check together. A second worker should be able to pick up the question without reconstructing the first worker’s reasoning. See [eight principles of agent experience](docs/agent-experience.md).
+
+## Project guide
+
+| If you're looking for… | Read |
+| --- | --- |
+| The rationale, counterexamples and tests for the principles | [Laws and maxims](docs/principles.md) |
+| The current contract and its executable checks | [AX.md](AX.md) |
+| Why these units, what we tried and what we deferred | [Design decisions](docs/design.md) |
+| Papers, type theory, Jaunt and comparable tools | [Research and prior art](docs/research.md) |
+| How to design for agents, review an API or split work | [Principles of agent experience](docs/agent-experience.md) |
+| How to interpret diff size, scores and regressions | [Evidence and evaluation](docs/evaluation.md) |
+| A short checklist for making a change | [AGENTS.md](AGENTS.md) |
+
 **Start with the saved run.** Open [the offline explorer](examples/results/explorer.html) in a browser. Select `round`, switch the input source between Generated and Candidate, then open [the generated question](bootstrap/round.md). All 93 baseline-derived inputs agree. The new tests expose seven differences. Who decides which answer is right? See [the specification](AX.md) for how the tool preserves that decision.
 
 ## Try it locally
 
-Use Node 24 (tested on 24.24.0), npm, Git and a POSIX shell. The native cross-check also needs `tar`. Begin in the extracted `ax-zero` directory.
+Use Node 24 (tested on 24.24.0), npm, Git and a POSIX shell. The native cross-check also needs `tar`. Begin at the repository root.
 
 ```sh
 npm ci --ignore-scripts
