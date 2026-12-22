@@ -10,7 +10,7 @@
 | Where did we see a difference? | Sampled exports with at least one comparable difference | All three had a differing pair. They may share one caller rule. |
 | How many pairs differed? | Export and argument tuple on the chosen plan | 20 of 250 comparable calls differed across those three exports. |
 | What could we not judge? | Unknown exports and inconclusive attempts, counted separately | The [optimization report](../examples/results/control.json) has 9 unknown exports, 13 sampled exports and 11 inconclusive attempts. All 610 comparable pairs agreed. It measures no performance timings. |
-| What evidence backs an accepted promise? | Named guarantee with a resolvable anchor and passing linked test | [The saved verification](../examples/results/verified.json) covers 15 of 15 for AX itself. [The fault run](../examples/results/challenges.json) separately caught 15 of 15 assigned faults. |
+| What evidence backs an accepted promise? | Named guarantee with a resolvable anchor and passing linked test | [The saved verification](../examples/results/verified.json) covers 15 of 15 for `ax` itself. [The fault run](../examples/results/challenges.json) separately caught 15 of 15 assigned faults. |
 
 An export observed on both sides can have some inconclusive attempts even if other pairs are comparable. Added or removed declarations are one-sided. An unknown, an inconclusive pair and a removed declaration are different things.
 

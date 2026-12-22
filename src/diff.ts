@@ -11,10 +11,12 @@ type Seed = ReturnType<typeof mine>[string][number]
 import { receiverMatches, plan, classify, statusOf, holesFor, summarize } from './rules.ts'
 
 export function bindsTo(seed: Seed, file: string, ambiguous: boolean) {
-  // A JSDoc call in the source is local. For names with multiple exported
-  // definitions, require a relative import resolving to the declaring module.
-  if (seed.file === file) return true
-  if (!ambiguous) return true
+  // An explicit namespace qualifier always identifies a particular module.
+  // For unqualified names, keep local examples and reject ambiguous imports.
+  if (!seed.namespace) {
+    if (seed.file === file) return true
+    if (!ambiguous) return true
+  }
   if (!seed.imported?.startsWith('.')) return false
   const dest = posix.join(posix.dirname(seed.file), seed.imported).replace(/\.[mc]?[jt]sx?$/, '')
   const stem = file.replace(/\.[mc]?tsx?$/, '')
@@ -47,7 +49,11 @@ function localSeeds(
     .sort((a, b) => rank(a) - rank(b) || a.file.localeCompare(b.file) || a.line - b.line)
 }
 
-export function analyze(cwd: string, ref: string, mode: 'full' | 'blind' | 'literal' = 'full'): Report {
+export function analyze(
+  cwd: string,
+  ref: string,
+  mode: 'full' | 'blind' | 'literal' = 'full',
+): Report {
   const { before, after, files, skip, ...meta } = snapshot(cwd, ref)
   const source = files.filter(production)
   const changes = source.length
@@ -70,7 +76,9 @@ export function analyze(cwd: string, ref: string, mode: 'full' | 'blind' | 'lite
   const holes: Hole[] = changes.unresolved.map((id) => ({
     kind: 'knowledge',
     id,
-    message: 'A changed source file has no matched top-level declaration change.',
+    message: id.includes('#')
+      ? 'Changed declaration has no supported replay target. Review its public effects.'
+      : 'A changed source file has no matched top-level declaration change.',
   }))
   const selected = changes.targets.slice(0, 24)
   if (changes.targets.length > selected.length)
@@ -81,13 +89,6 @@ export function analyze(cwd: string, ref: string, mode: 'full' | 'blind' | 'lite
         'Skipped ' +
         (changes.targets.length - selected.length) +
         ' more candidate exports at the traversal cap.',
-    })
-  if (!changes.targets.length && changes.seeds.length)
-    holes.push({
-      kind: 'knowledge',
-      id: 'reachability',
-      message:
-        'No supported outward-facing callable was found for ' + changes.seeds.slice(0, 4).join(', '),
     })
   const labels = [
     ...new Set(selected.flatMap((t) => [t.entry.name, ...t.entry.aliases.map((a) => a.property)])),
@@ -113,21 +114,29 @@ export function analyze(cwd: string, ref: string, mode: 'full' | 'blind' | 'lite
         localSeeds(item, b, after, ambiguous),
         mode,
       )
-      const args = inputs.map((s) => s.args)
-      const left = replay(before, file, name, args),
-        right = replay(after, file, name, args)
-      target.samples = inputs.map((s, i) => ({
-        ...s,
-        before: left[i].text,
-        after: right[i].text,
-        result: classify(left[i], right[i]),
-      }))
+      // The reverse pass visits the last input first. Isolate each origin's
+      // module state and worker budget so new inputs cannot spoil earlier ones.
+      for (const origin of ['baseline', 'generated', 'candidate'] as const) {
+        const batch = inputs.filter((s) => s.origin === origin)
+        if (!batch.length) continue
+        const args = batch.map((s) => s.args)
+        const left = replay(before, file, name, args)
+        const right = replay(after, file, name, args)
+        for (const [i, sample] of batch.entries()) {
+          target.samples.push({
+            ...sample,
+            before: left[i].text,
+            after: right[i].text,
+            result: classify(left[i], right[i]),
+          })
+        }
+        const bad = left.concat(right).find((v) => !v.ok)
+        if (bad) target.note ||= bad.text
+      }
       target.status = statusOf(target.samples)
-      const bad = left.concat(right).find((v) => !v.ok)
       if (!inputs.length)
         target.note =
           'No supported literal calls with enough arguments. Supply a fixture or a domain adapter.'
-      else if (bad) target.note = bad.text
     } else target.note = 'Only one side exports this callable.'
     targets.push(target)
     holes.push(...holesFor(target))

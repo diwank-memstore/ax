@@ -8,7 +8,7 @@ These eight working principles are design hypotheses. Each has a reason, a concr
 
 **Put the useful action on the ordinary path.** An optional index or command helps only when the agent knows to use it. Every extra discovery step competes with the task for attention.
 
-For AX, `bin/ax diff main` shows a first differing call without asking the target project to adopt a schema. Help a worker get from an ordinary failure to the relevant example with one command. Keep the full record available separately.
+`bin/ax diff main` shows a first differing call without asking the target project to adopt a schema. Help a worker get from an ordinary failure to the relevant example with one command. Keep the full record available separately.
 
 **Probe.** Remove the tutorial. Do fresh workers still find and run the decisive check? Measure how often they miss it and how long it takes to reach it.
 
@@ -32,7 +32,7 @@ Show the input, both outcomes, origin, place to look and how to replay. A genera
 
 **Choose a check that rejects a plausible wrong solution.** An agent can satisfy an example by accident, especially when the example omits the boundary in dispute.
 
-For stable deduplication, sorted input hides a final sort. Use `[b, a, b]`. In AX, dropping post-call mutations can leave every return value intact. [The replay checks](../test/replay.test.ts) inspect the arguments too.
+For stable deduplication, sorted input hides a final sort. Use `[b, a, b]`. In `ax`, dropping post-call mutations can leave every return value intact. [The replay checks](../test/replay.test.ts) inspect the arguments too.
 
 **Probe.** Introduce that fault in a disposable copy. Check that the linked assertion fails for the intended reason. A crash before the assertion tells us little.
 
@@ -40,7 +40,7 @@ For stable deduplication, sorted input hides a final sort. Use `[b, a, b]`. In A
 
 **Make an attempt cheap to interrupt, undo and repeat.** Partial edits, reused fixtures and shared ports can make the next run depend on the last worker.
 
-Isolate mutable state. Record external effects. A probe that reaches an external service needs an explicit replay strategy. Use trusted checkouts for AX. Its execution limits do not provide a security boundary.
+Isolate mutable state. Record external effects. A probe that reaches an external service needs an explicit replay strategy. Use trusted checkouts for `ax`. Its execution limits do not provide a security boundary.
 
 **Probe.** Interrupt a worker halfway through. Have a second worker repeat the check from a clean copy. Compare both observations and any durable side effects.
 
@@ -64,7 +64,7 @@ Separate fixture discovery from index changes where their interfaces are stable.
 
 **Keep the parent's observable check after delegating children.** Ordering, identity, retries and error propagation often belong to the connection between correct parts.
 
-Each child can produce a valid ordered list while the combining wrapper sorts the final output. In AX, two sound sets of probes can still be combined incorrectly if candidate examples displace baseline ones.
+Each child can produce a valid ordered list while the combining wrapper sorts the final output. In `ax`, two sound sets of probes can still be combined incorrectly if candidate examples displace baseline ones.
 
 **Probe.** Change only the wiring. Run [the input independence check](../test/inputs.test.ts) and then a full comparison. Which check detects the violation? See [recursive specifications](design.md#recursive-specifications).
 
@@ -77,7 +77,7 @@ This example is assembled from the [numeric-string report](../examples/results/n
 | Question | Should leading whitespace invalidate a numeric string for both public entry points? |
 | Evidence | Generated `" 1"` changes `isNumericString` from `true` to `false`. The assertion changes from returning `undefined` to throwing `TypeError`. |
 | Scope | Inspect `source/index.ts` and the seeds in `test/test.ts` at lines 589 and 594 in the baseline. Keep the comparator unchanged. |
-| Replay | After [preparing the checkouts](../README.md#reproduce-the-four-historical-comparisons), run `(cd runs/numeric && ../../bin/ax diff main --blind)` from the AX root. |
+| Replay | After [preparing the checkouts](../README.md#reproduce-the-four-historical-comparisons), run `(cd runs/numeric && ../../bin/ax diff main --blind)` from the repository root. |
 | Closure | The API owner chooses the policy. Check the predicate and assertion together on accepted and rejected inputs, including trailing whitespace. Leave other whitespace classes open unless agreed. |
 
 ## When a swarm helps

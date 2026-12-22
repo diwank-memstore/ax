@@ -1,6 +1,6 @@
 # ax diff · Behavior specification
 
-**Purpose.** Help a reviewer or coding agent find a concrete consequence of a TypeScript change. The first run must be useful in a trusted repository with no AX annotations. A reviewer decides which observations should become promises.
+**Purpose.** Help a reviewer or coding agent find a concrete consequence of a TypeScript change. The first run must be useful in a trusted repository with no `ax` annotations. A reviewer decides which observations should become promises.
 
 **Scope.** This is the reference contract for the Node 24 research prototype. It covers named, synchronous, self-contained functions, a bounded subset of TypeScript dependencies and plain-data inputs. An exported callable is a lead. Several leads can represent one user-visible behavior.
 
@@ -30,7 +30,7 @@ Resolve the supplied ref to a commit and compare that tree directly with the cur
 
 ### `scope.callers` Follow changed decisions to their callers
 
-A changed private helper can affect a public caller even when the caller’s text is identical. Follow resolved references through named imports and aliases. Present the shortest discovered dependency path for each selected callable. Limit the search to three edges and 24 candidates, with an explicit open item when the candidate cap is reached.
+A changed private helper can affect a public caller even when the caller’s text is identical. Follow resolved references through named imports and aliases. Present the shortest discovered dependency path for each selected callable. Include same-name local export lists and shorthand value references. Keep a [separate knowledge gap](test/index.test.ts) for each indexed change with no reachable callable, even if a sibling is reachable. Limit the search to three edges and 24 candidates, with an explicit open item when the candidate cap is reached.
 
 - Anchor `src/index.ts#affected`
 - Check `test/source.test.ts` · `A private helper change reaches its exported caller across an import alias`
@@ -60,14 +60,14 @@ When a property belongs to a named receiver or its imported alias, require the c
 
 ### `inputs.independence` Keep baseline evidence independent
 
-Build the first two input sets from baseline calls alone. Vary one argument per probe. Add candidate-only examples last. Deduplicate argument tuples within an export and retain the earliest origin. Adding a candidate case must never evict a baseline case or seed a generated input.
+Build the first two input sets from baseline calls alone. Vary one argument per probe. Add candidate-only examples last. Deduplicate argument tuples within an export and retain the earliest origin. Adding a candidate case must never evict a baseline case or seed a generated input. [Preserve earlier observations during replay](test/evidence.test.ts) by isolating module state and worker budgets by input source.
 
 - Anchor `src/rules.ts#plan`
 - Check `test/inputs.test.ts` · `Candidate examples cannot seed generated inputs or evict baseline calls`
 
 ### `inputs.provenance` Distinguish modules that export the same name
 
-Search both revisions for namesakes, including unchanged functions. For an ambiguous callable, admit only examples in its own source or calls with a relative import that resolves to that module. A test for one implementation must not be presented as evidence for its namesake.
+Search both revisions for namesakes, including unchanged functions. For an ambiguous callable, admit only examples in its own source or calls with a relative import that resolves to that module. A test for one implementation must not be presented as evidence for its namesake. [Direct namespace calls](test/namespace.test.ts) require a matching relative import even when only one export has that name.
 
 - Anchor `src/diff.ts#bindsTo`
 - Check `test/inputs.test.ts` · `Unchanged namesakes in other modules do not supply literal examples`
@@ -83,14 +83,14 @@ Run each invocation with a fresh copy of its arguments. Observe supported return
 
 ### `observe.repeat` Account for instability
 
-Repeat the input batch in a fresh context in reverse order. If a result changes, keep that input inconclusive. Treat unresolved imports, timeouts, unsupported returns and asynchronous execution as missing evidence. Repeatability under this check is a limited observation.
+Repeat the usable inputs from each batch in a fresh context in reverse order. A timed-out call is inconclusive. Discard its execution context and retain completed observations from other calls. If a result changes, keep that input inconclusive. Treat unresolved imports, timeouts, unsupported returns and asynchronous execution as missing evidence. Treat detected wall-clock and random reads as inconclusive even if the sampled values happen to agree. Repeatability under this check is a limited observation.
 
 - Anchor `src/replay.ts#replay`
 - Check `test/replay.test.ts` · `Order-dependent and unsupported executions remain inconclusive`
 
 ### `observe.comparable` Require two usable outcomes
 
-Compare the rendered observations only when both executions succeeded as observations. A supported thrown error counts as an outcome. Two matching loader failures provide no evidence of agreement.
+Compare the rendered observations only when both executions succeeded as observations. A supported thrown error counts as an outcome. Two matching loader failures provide no evidence of agreement. Reading an [unsupported Node global](test/runtime.test.ts) invalidates the observation even if the function catches the resulting error and returns a fallback.
 
 - Anchor `src/rules.ts#classify`
 - Check `test/replay.test.ts` · `Both outcomes must be comparable before a change can be counted`

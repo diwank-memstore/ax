@@ -1,4 +1,4 @@
-# Working on AX
+# Working on `ax`
 
 Use Node 24. Install with `npm ci --ignore-scripts`. Start with the relevant
 rule in [AX.md](AX.md) and its linked check. For the rationale behind this
@@ -42,7 +42,7 @@ Scale the spec to the risk. For a small bug fix, a failing test can be the spec.
 - If a check fails, identify whether the code, test, or spec is wrong before
   changing it. Report what you verified and what remains uncertain.
 
-## AX checks
+## `ax` checks
 
 - Run one test file with `node --test test/inputs.test.ts` (substitute the
   relevant file). Check the project with `npm run typecheck`, `npm test`

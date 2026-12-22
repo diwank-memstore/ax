@@ -73,15 +73,15 @@ A useful boundary hides a decision that may change or enforces an invariant that
 
 For example, a list of seen keys and a set are related when they answer every membership question the same way. Inserting the same key preserves that relation. Exposing iteration order or mutable storage gives callers new ways to distinguish them. Keep membership private and track the ordered output separately. Both helpers need the same identity policy even if their loops look different.
 
-## Laws for interpreting AX evidence
+## Laws for interpreting `ax` evidence
 
 These are narrower. They apply to a fixed export, revision pair, observer and input plan. The linked checks are executable examples of each rule.
 
 | Rule | Rationale and failure case | Implementation evidence |
 | --- | --- | --- |
-| A difference needs one comparable pair with unequal observations. | A single counterexample refutes agreement on the sampled inputs. A failed loader on one side yields no comparable pair. | [`observe.comparable` and `observe.empty`](../test/replay.test.ts) |
-| A sampled match needs at least one comparable pair and zero differences. | Calling a completely untested export unchanged would reward losing coverage. Keep any inconclusive attempts visible, even alongside matches. | [`statusOf`](../src/rules.ts) |
-| For fixed baseline seeds, removing candidate-only inputs from the full plan recovers the baseline-plus-variations plan. | Candidate tests could otherwise displace older examples or seed the very discovery credited to the generator. | [`inputs.independence`](../test/inputs.test.ts) |
+| A difference needs one comparable pair with unequal observations. | A single counterexample refutes agreement on the sampled inputs. A failed loader on one side yields no comparable pair. Even a caught error can hide an unsupported Node global. | [`observe.comparable` and `observe.empty`](../test/replay.test.ts) |
+| A sampled match needs at least one comparable pair and zero differences. | Two equal fallback values after a missing runtime dependency could otherwise make a broken runner look correct. Keep any inconclusive attempts visible, even alongside matches. | [`statusOf`](../src/rules.ts) and [caught errors](../test/runtime.test.ts) |
+| For fixed code and repeatable inputs, adding candidate-only calls must preserve earlier inputs and their observations. | A hanging call can exhaust the worker budget. A state change can poison the reverse pass. Give each input source separate workers. | [Planning](../test/inputs.test.ts) and [end-to-end replay](../test/evidence.test.ts) |
 | Another differing input for an already changed export leaves the changed-export count fixed. | A generator can produce hundreds of near-duplicates of one symptom. | [`review.size`](../test/review.test.ts) |
 | A draft cannot approve itself. | The newer revision could be the one with the bug. A human decision is needed to promote an example into a guarantee. | [`review.intent`](../test/review.test.ts) and [what the marker checks](evaluation.md) |
 

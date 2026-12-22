@@ -7,6 +7,7 @@ type Seed = {
   line: number
   receiver?: string
   imported?: string
+  namespace?: boolean
   kind: 'test' | 'example' | 'usage'
 }
 type Json = undefined | string | number | boolean | null | Json[] | { [k: string]: Json }
@@ -57,7 +58,11 @@ function literal(e: ts.Expression, env: Scope, depth = 0): Json | undefined {
     const props: Record<string, Json> = {}
     for (const p of e.properties) {
       if (!ts.isPropertyAssignment(p) && !ts.isShorthandPropertyAssignment(p)) return
-      if (!ts.isIdentifier(p.name) && !ts.isStringLiteralLike(p.name) && !ts.isNumericLiteral(p.name))
+      if (
+        !ts.isIdentifier(p.name) &&
+        !ts.isStringLiteralLike(p.name) &&
+        !ts.isNumericLiteral(p.name)
+      )
         return
       if (p.name.text === '__proto__') return
       const value = ts.isPropertyAssignment(p) ? child(p.initializer) : env.get(p.name.text)
@@ -129,10 +134,18 @@ export function mine(files: Record<string, string>, names: string[]): Record<str
     )
     const aliases = new Map<string, string>()
     const imports = new Map<string, string>()
+    const namespaces = new Map<string, string>()
     let rowsLeft = 2048
     for (const node of src.statements) {
       if (!ts.isImportDeclaration(node)) continue
       const named = node.importClause?.namedBindings
+      if (
+        named &&
+        ts.isNamespaceImport(named) &&
+        !node.importClause?.isTypeOnly &&
+        ts.isStringLiteralLike(node.moduleSpecifier)
+      )
+        namespaces.set(named.name.text, node.moduleSpecifier.text)
       if (named && ts.isNamedImports(named))
         for (const item of named.elements) {
           aliases.set(item.name.text, item.propertyName?.text ?? item.name.text)
@@ -198,26 +211,31 @@ export function mine(files: Record<string, string>, names: string[]): Record<str
             return
           }
         }
+        // A namespace member is a direct export of that module. Keep ordinary
+        // object receivers for the separate property-alias lookup.
+        const receiver =
+          ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)
+            ? callee.expression.text
+            : undefined
+        const namespace = receiver && namespaces.get(receiver)
         const name =
           ts.isIdentifier(callee) && !env.has(callee.text)
             ? (aliases.get(callee.text) ?? callee.text)
-            : ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)
+            : ts.isPropertyAccessExpression(callee) && receiver && !(namespace && env.has(receiver))
               ? callee.name.text
               : undefined
         if (name && wanted.has(name)) {
           const args = sequence(node.arguments, env)
           if (args && complete(args)) {
             const line = firstLine + src.getLineAndCharacterOfPosition(node.getStart(src)).line
-            const receiver = ts.isPropertyAccessExpression(callee)
-              ? callee.expression.getText(src)
-              : undefined
-            const imported = ts.isIdentifier(callee) ? imports.get(callee.text) : undefined
+            const imported = ts.isIdentifier(callee) ? imports.get(callee.text) : namespace
             result[name]!.push({
               args,
               file,
               line,
               kind,
-              ...(receiver ? { receiver } : {}),
+              ...(receiver && !namespace ? { receiver } : {}),
+              ...(namespace ? { namespace: true } : {}),
               ...(imported ? { imported } : {}),
             })
           }

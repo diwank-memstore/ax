@@ -40,7 +40,7 @@ npm run challenge
 
 **Only use trusted code.** Diff executes code from both revisions. The limited loader and worker timeouts are for repeatability. They do not provide a security boundary. Verification runs local tests. The optional native comparison imports upstream code directly. Review saved inputs and source references before sharing a report.
 
-From the root of a trusted Git checkout with a `main` ref, try these commands. The target needs no AX files and the tool does not install target dependencies.
+From the root of a trusted Git checkout with a `main` ref, try these commands. The target needs no annotations or configuration. The tool does not install target dependencies.
 
 ```sh
 ax diff main
@@ -66,7 +66,7 @@ npm run self
 npm run explorer
 ```
 
-The preparation step fetches Git objects from GitHub. To use existing complete Git clones called `es-toolkit` and `is`, supply their parent directory as the second argument, for example `node examples/prepare.mjs runs ../clones`. The runner checks both revisions, then repeats the three fixes with each restricted input policy and checks that earlier samples are unchanged. The native pass imports original source files from Git archives and compares the included observations with Node's own TypeScript execution. The fifth explorer tab uses a synthetic reconstruction of two local AX bugs.
+The preparation step fetches Git objects from GitHub. To use existing complete Git clones called `es-toolkit` and `is`, supply their parent directory as the second argument, for example `node examples/prepare.mjs runs ../clones`. The runner checks both revisions, then repeats the three fixes with each restricted input policy and checks that earlier samples are unchanged. The native pass imports original source files from Git archives and compares the included observations with Node's own TypeScript execution. The fifth explorer tab uses a synthetic reconstruction of two local `ax` bugs.
 
 ### Findings
 
@@ -87,10 +87,14 @@ The four changes were selected for inspection. The shared mutation rules include
 
 1. Index named functions and arrow functions using TypeScript syntax and a limited static dependency graph. Walk up to three edges from changed code toward callers and keep at most 24 candidates. The inferred source surface may differ from package exports.
 2. Mine up to 36 baseline calls per export from tests, examples and source (`--literal`). Generate up to 72 one-argument variations from these alone (`--blind` includes both sets). The default mode adds up to 28 new examples from the candidate. Some variations can fall outside the API's supported domain.
-3. Execute synchronous calls on both sides with copied arguments. Compare plain returns, throws and visible argument mutations. Repeat batches in reverse order in fresh contexts. Mark unsupported or unstable outcomes inconclusive. An empty sample leaves the export unknown.
+3. Execute synchronous calls on both sides with copied arguments. Compare plain returns, throws and visible argument mutations. Give each input source its own workers and repeat usable calls in reverse order in fresh contexts. Mark unsupported or unstable outcomes inconclusive. An empty sample leaves the export unknown.
 4. Group differing witnesses into one decision per export. Missing inputs need fixtures. Failed executions need investigation. A reviewer can merge multiple decisions into one behavior, such as whitespace handling across a predicate and its assertion.
 
-Source resolution is heuristic. Re-exports, wrappers, path mappings, dynamic dispatch and namesakes can hide or misattribute calls. The loader supports a subset of relative imports and does not reproduce an arbitrary application's build or runtime. Async flows, callbacks, external I/O and stateful sequences need more work. The control measures observable outputs only. Matching samples cannot establish equivalence or performance.
+**What keeps a result comparable?** A timed-out probe loses its own result. Its context is discarded before the next call. A candidate-only timeout or state change cannot consume the baseline worker’s budget or alter its reverse pass. An exhausted budget can still leave untried inputs inconclusive. A module-load failure or stopped worker invalidates its batch.
+
+The worker supplies Node’s URL and binary data constructors and supports `structuredClone` for plain data. It flags reads of unsupported Node globals even when the target catches the error. It also flags detected wall-clock reads and `Math.random()`. This is a limited runtime model. Explicit dates such as `new Date(0)` remain usable.
+
+Source resolution is heuristic. Same-name local export lists, direct relative namespace calls and shorthand references are supported. Changes to indexed classes and enums lead to callable consumers or open questions. Direct method replay, renamed exports, re-exports, wrappers, path mappings, dynamic dispatch and namesakes can hide or misattribute calls. The loader supports a subset of relative imports and does not reproduce an arbitrary application's build or runtime. Async flows, callbacks, external I/O and stateful sequences need more work. The control measures observable outputs only. Matching samples cannot establish equivalence or performance.
 
 ## Bootstrap a specification
 

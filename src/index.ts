@@ -57,6 +57,16 @@ export function graph(files: Files) {
   const reverse = new Map<string, Set<string>>()
   for (const [path, unit] of units) {
     const file = path.slice(1)
+    // A local value export can precede or follow its declaration. Exclude
+    // type-only exports, renamed bindings and re-exports from other modules.
+    const localExports = new Set<string>()
+    for (const stmt of unit.statements) {
+      if (!ts.isExportDeclaration(stmt) || stmt.moduleSpecifier || stmt.isTypeOnly) continue
+      if (!stmt.exportClause || !ts.isNamedExports(stmt.exportClause)) continue
+      for (const item of stmt.exportClause.elements)
+        if (!item.isTypeOnly && (!item.propertyName || item.propertyName.text === item.name.text))
+          localExports.add(item.name.text)
+    }
     for (const stmt of unit.statements) {
       function add(name: ts.Identifier, body: ts.Node, fn?: Fn) {
         const sym = checker.getSymbolAtLocation(name)
@@ -64,13 +74,16 @@ export function graph(files: Files) {
         const id = label(file, name.text)
         const flags = ts.getCombinedModifierFlags(stmt as ts.DeclarationStatement)
         const visible =
-          !!(flags & ts.ModifierFlags.Export) &&
-          !(flags & ts.ModifierFlags.Default) &&
+          (localExports.has(name.text) ||
+            (!!(flags & ts.ModifierFlags.Export) && !(flags & ts.ModifierFlags.Default))) &&
           !/(^|\/)_?internal(s)?\//i.test(file)
         const min =
           fn?.parameters.filter(
             (p) =>
-              !p.questionToken && !p.initializer && !p.dotDotDotToken && p.name.getText() !== 'this',
+              !p.questionToken &&
+              !p.initializer &&
+              !p.dotDotDotToken &&
+              p.name.getText() !== 'this',
           ).length ?? 0
         names.set(sym, id)
         nodes.set(id, body)
@@ -88,6 +101,9 @@ export function graph(files: Files) {
         })
       }
       if (ts.isFunctionDeclaration(stmt) && stmt.body && stmt.name) add(stmt.name, stmt, stmt)
+      // Track the declaration as a dependency, never as a callable probe.
+      if ((ts.isClassDeclaration(stmt) || ts.isEnumDeclaration(stmt)) && stmt.name)
+        add(stmt.name, stmt)
       if (ts.isVariableStatement(stmt))
         for (const decl of stmt.declarationList.declarations) {
           const val = decl.initializer
@@ -106,19 +122,20 @@ export function graph(files: Files) {
     const visit = (n: ts.Node) => {
       if (ts.isTypeNode(n)) return
       if (ts.isIdentifier(n)) {
-        let sym = checker.getSymbolAtLocation(n)
+        // In { limit } the property symbol and the value it reads are distinct.
+        const shorthand = ts.isShorthandPropertyAssignment(n.parent) && n.parent.name === n
+        let sym = shorthand
+          ? checker.getShorthandAssignmentValueSymbol(n.parent)
+          : checker.getSymbolAtLocation(n)
         if (sym && sym.flags & ts.SymbolFlags.Alias) sym = checker.getAliasedSymbol(sym)
         const dep = sym && names.get(sym)
         if (dep && dep !== id) {
           // A table of function aliases is not itself a call. Following it
           // as one edge from every member produces spurious dependencies.
-          const property = ts.isPropertyAssignment(n.parent) && n.parent.initializer === n
+          const property =
+            shorthand || (ts.isPropertyAssignment(n.parent) && n.parent.initializer === n)
           if (!property || !entries.get(dep)!.callable) refs.add(dep)
-          if (
-            ts.isPropertyAssignment(n.parent) &&
-            n.parent.initializer === n &&
-            ts.isIdentifier(n.parent.name)
-          ) {
+          if (property && ts.isIdentifier(n.parent.name)) {
             entries.get(dep)!.aliases.push({ owner: owner.name, property: n.parent.name.text })
           }
         }
@@ -145,30 +162,41 @@ export function affected(base: Files, head: Files, source: string[]) {
       if (!exports.has(e.name)) exports.set(e.name, new Set())
       exports.get(e.name)!.add(e.file)
     }
-  const ambiguous = new Set([...exports].filter(([, files]) => files.size > 1).map(([name]) => name))
+  const ambiguous = new Set(
+    [...exports].filter(([, files]) => files.size > 1).map(([name]) => name),
+  )
   const seeds = [...all].filter((id) => {
     const x = left.entries.get(id),
       y = right.entries.get(id)
-    return source.includes((x || y)!.file) && x?.body !== y?.body
+    return source.includes((x || y)!.file) && (x?.body !== y?.body || x?.visible !== y?.visible)
   })
   // Breadth first. A candidate needs a visible top-level callable export.
   const queue = seeds.map((seed) => [seed])
-  const seen = new Set<string>()
+  // A single caller can cover several changed declarations. Keep just the
+  // shortest public path for display, but track reachability for each seed.
+  const seen = new Map<string, Set<string>>()
+  const reachable = new Set<string>()
   const targets: { entry: Entry; path: string[]; both: boolean; added: boolean }[] = []
   for (const path of queue) {
     const id = path[0]
-    if (seen.has(id)) continue
-    seen.add(id)
+    const seed = path[path.length - 1]
+    if (!seen.has(id)) seen.set(id, new Set())
+    const origins = seen.get(id)!
+    if (origins.has(seed)) continue
+    origins.add(seed)
     const old = left.entries.get(id),
       current = right.entries.get(id)
     const entry = current || old!
     const pub = (e?: Entry) => e?.visible && e.callable
-    if (pub(current) || pub(old))
-      targets.push({ entry, path, both: !!(pub(current) && pub(old)), added: !!pub(current) })
+    if (pub(current) || pub(old)) {
+      reachable.add(seed)
+      if (origins.size === 1)
+        targets.push({ entry, path, both: !!(pub(current) && pub(old)), added: !!pub(current) })
+    }
     if (path.length < 4)
       for (const g of [left, right])
         for (const next of g.reverse.get(id) || []) {
-          if (!seen.has(next)) queue.push([next, ...path])
+          if (!seen.get(next)?.has(seed)) queue.push([next, ...path])
         }
   }
   const covered = new Set(seeds.map((id) => (left.entries.get(id) || right.entries.get(id))!.file))
@@ -177,7 +205,10 @@ export function affected(base: Files, head: Files, source: string[]) {
       (a, b) => a.path.length - b.path.length || a.entry.id.localeCompare(b.entry.id),
     ),
     ambiguous,
-    unresolved: source.filter((f) => !covered.has(f)),
+    unresolved: [
+      ...source.filter((f) => !covered.has(f)),
+      ...seeds.filter((id) => !reachable.has(id)),
+    ],
     seeds,
   }
 }

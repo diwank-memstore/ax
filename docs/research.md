@@ -1,8 +1,8 @@
 # Research and prior art
 
-**If you read three things**, start with [DCI](https://arxiv.org/abs/1902.08482) for generating examples that separate revisions, [Zave and Jackson](https://pamelazave.com/4dc.pdf) for the gap between a program and a requirement, and [Parnas](https://www.cs.lafayette.edu/~gexia/cs301/resources/parnas.html) for deciding where to put a boundary.
+**If you read three things**, start with [Danglot et al.](https://arxiv.org/abs/1902.08482) for generating examples that separate revisions, [Zave and Jackson](https://pamelazave.com/4dc.pdf) for the gap between a program and a requirement, and [Parnas](https://www.cs.lafayette.edu/~gexia/cs301/resources/parnas.html) for deciding where to put a boundary.
 
-These are annotated references for the [design decisions](design.md), [laws and maxims](principles.md) and [agent experience principles](agent-experience.md). The applications to AX are our interpretations. A paper can motivate a design without establishing that this tool improves a team's results.
+These are annotated references for the [design decisions](design.md), [laws and maxims](principles.md) and [agent experience principles](agent-experience.md). The applications to `ax` are our interpretations. A paper can motivate a design without establishing that this tool improves a team's results.
 
 ## Requirements and abstractions
 
@@ -24,17 +24,17 @@ A TypeScript signature such as `(tags: string[]) => string[]` allows sorting, dr
 | Ordinary types | [TypeScript's compatibility rules](https://www.typescriptlang.org/docs/handbook/type-compatibility.html) explain structural compatibility and the system's soundness tradeoffs. Use distinct cases for `different`, `same` and `inconclusive` so downstream code can handle missing evidence explicitly. |
 | Refinement types | Rondon, Kawaguchi and Jhala, [Liquid Types](https://ranjitjhala.github.io/static/liquid_types.pdf), infer refinements from logical qualifiers. This suggests encoding checkable predicates such as bounds near the data. Refining a type with a predicate is distinct from decomposing a business goal into subgoals. |
 | Dependent types and proofs | [Theorem Proving in Lean 4, Propositions and Proofs](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) explains how a proof inhabits a proposition. A proof of `∀ xs, U(U(xs)) = U(xs)` would cover every list in its formal domain. One passing JavaScript example covers that execution. |
-| Typed holes | The [GHC guide](https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/typed_holes.html) shows an expected type, relevant bindings and candidate fits. Omar et al., [Hazelnut](https://arxiv.org/abs/1607.04180), give incomplete terms static meaning. Borrow the shape of a diagnostic for an AX handoff by including the missing result, available facts and a check for completion. |
+| Typed holes | The [GHC guide](https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/typed_holes.html) shows an expected type, relevant bindings and candidate fits. Omar et al., [Hazelnut](https://arxiv.org/abs/1607.04180), give incomplete terms static meaning. Borrow the shape of a diagnostic for an `ax` handoff by including the missing result, available facts and a check for completion. |
 
-**Limit of the analogy.** A type checker can tell us a proposed key has type `string → string`. Exact spelling and case folding can both inhabit it. Choosing the domain policy requires information from outside that type. An AX hole is a work item, with no theorem guaranteeing that a proposed resolution is correct.
+**Limit of the analogy.** A type checker can tell us a proposed key has type `string → string`. Exact spelling and case folding can both inhabit it. Choosing the domain policy requires information from outside that type. An `ax` hole is a work item, with no theorem guaranteeing that a proposed resolution is correct.
 
 ## Discovering and challenging behavior
 
 - **McKeeman, [Differential Testing for Software](https://www.mrynet.com/FTP/os/DEC/dtj_v10-01_1998.pdf#page=103).** Run comparable systems on the same input and investigate disagreements. For two releases of a library, either side might be wrong.
-- **Danglot et al., [Detecting behavioral changes in CI (DCI)](https://arxiv.org/abs/1902.08482).** The closest research precedent for this experiment amplifies assertions and searches for variations of existing tests that expose the effect of a commit. AX takes a smaller step with deterministic one-argument variations and reports where each came from.
+- **Danglot et al., [An Approach and Benchmark to Detect Behavioral Changes of Commits in Continuous Integration](https://arxiv.org/abs/1902.08482).** Their DCI method amplifies assertions and searches for variations of existing tests that expose the effect of a commit. `ax` takes a smaller step with deterministic one-argument variations and reports where each came from.
 - **Claessen and Hughes, [QuickCheck](https://research.chalmers.se/en/publication/?id=237427).** State executable properties and control the input distribution with generators. A generator that covers the supported domain would improve on blind variations of arbitrary literals.
 - **Møller and Torp, [Model-Based Testing of Breaking Changes in Node.js Libraries](https://cs.au.dk/~amoeller/papers/noregretsplus/).** A reusable model of client interactions can generate tests for updated libraries. This suggests a path toward realistic callback and sequence fixtures.
-- **Ernst et al., [Dynamically Discovering Likely Program Invariants](https://homes.cs.washington.edu/~mernst/pubs/invariants-tse2001.pdf).** Properties inferred from traces are candidates for investigation. AX keeps the particular observed examples available for review before adopting a general rule.
+- **Ernst et al., [Dynamically Discovering Likely Program Invariants](https://homes.cs.washington.edu/~mernst/pubs/invariants-tse2001.pdf).** Properties inferred from traces are candidates for investigation. `ax` keeps the particular observed examples available for review before adopting a general rule.
 - **Just et al., [Are Mutants a Valid Substitute for Real Faults in Software Testing?](https://homes.cs.washington.edu/~rjust/publ/mutants_real_faults_fse_2014.pdf).** The relationship between artificial and real faults is an empirical question. Report which faults a suite detected and assess historical regressions separately.
 
 ## Communication
@@ -45,7 +45,7 @@ A TypeScript signature such as `(tags: string[]) => string[]` allows sorting, dr
 
 ## Agents and context
 
-| Source | Question for AX |
+| Source | Question for `ax` |
 | --- | --- |
 | Yang et al., [SWE-agent](https://arxiv.org/abs/2405.15793) | The agent-computer interface affects how an agent explores and edits a project. Does a focused diff plus a reproducer make the next correct action easier? |
 | Gloaguen et al., [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) | Their evaluations found additional context could add cost without a consistent gain in success. Can we keep the default checklist small and make deeper rationale available on demand? |
@@ -55,9 +55,9 @@ A TypeScript signature such as `(tags: string[]) => string[]` allows sorting, dr
 
 ## Tools and prior art
 
-These are comparisons of documented mechanisms. We have not benchmarked these tools against AX. Several distinct projects use the same name, so each row identifies the implementation.
+These are comparisons of documented mechanisms. We have not benchmarked these tools against `ax`. Several distinct projects use the same name, so each row identifies the implementation.
 
-| Project | Mechanism worth studying | Decision for AX |
+| Project | Mechanism worth studying | Decision for `ax` |
 | --- | --- | --- |
 | [Tracey](https://tracey.bearcove.eu/) | Markdown rule trees, implementation and verification references, and drift reporting. | Use durable IDs for accepted promises. Show link freshness and passing evidence separately. Allow an exploratory diff before adding markers. |
 | [Scry · nbaertsch/scry](https://github.com/nbaertsch/scry) | A typed graph joins spec sections, embedded code and Tree-sitter symbols. It reports drift in the links. | Keep the question “did this reference move?” separate from “did this call change?” |
@@ -66,7 +66,7 @@ These are comparisons of documented mechanisms. We have not benchmarked these to
 | [LiveSpec · ftzi/livespec](https://github.com/ftzi/livespec) | Behavior scenarios linked to tests through `@spec` tags. | Pair accepted rules with concrete cases and challenge the checks with plausible faults. |
 | [LiveSpec · Rixmerz/livespec](https://github.com/Rixmerz/livespec) | Bidirectional requirements and code navigation, call graphs and impact queries via MCP. | A worker should be able to move both from a changed symbol to affected promises and from a failing promise back to code. |
 | [LiveSpec · livespec-ai/livespec](https://github.com/livespec-ai/livespec) | Treats spec-to-implementation gaps and implementation-to-spec drift as distinct flows. | Let a discrepancy lead to a code change, a spec change or an explicit decision to leave behavior open. |
-| [Jaunt](https://jaunt.ing/) | [Dependency-aware generation](https://jaunt.ing/docs/concepts/how-jaunt-works/) from local intent. [Contract mode](https://jaunt.ing/docs/guides/contract-mode/) can also keep handwritten TypeScript and derive Vitest checks. | Keep local intent, decomposable work and validation. AX begins with two revisions and can produce a review question before anyone writes a generation spec. |
+| [Jaunt](https://jaunt.ing/) | [Dependency-aware generation](https://jaunt.ing/docs/concepts/how-jaunt-works/) from local intent. [Contract mode](https://jaunt.ing/docs/guides/contract-mode/) can also keep handwritten TypeScript and derive Vitest checks. | Keep local intent, decomposable work and validation. `ax` begins with two revisions and can produce a review question before anyone writes a generation spec. |
 
 Use a traceability tool when the primary question is whether approved requirements have implementations and tests. Use a differential run when the immediate question is which call changed. Both questions can point to the same behavior ID.
 

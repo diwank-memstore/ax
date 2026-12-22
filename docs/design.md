@@ -1,8 +1,8 @@
-# Why AX took this shape
+# Why `ax` took this shape
 
 A reviewer opens a pull request. The diff changes a helper. Who can tell, on which input, and who should decide whether the change is acceptable?
 
-Start with the [Unicode padding comparison](../bootstrap/padding.md). AX found a path from `pad` to `stringSize`. A new test supplied `pad("👍🏽", 3, ".")`. The two revisions returned `"👍🏽."` and `".👍🏽."`. The same change also reached `padStart` and `padEnd`. The tool can show three affected exports and twenty differing inputs. Whether they express one common rule about the width of a symbol is a decision for the library.
+Start with the [Unicode padding comparison](../bootstrap/padding.md). `ax` found a path from `pad` to `stringSize`. A new test supplied `pad("👍🏽", 3, ".")`. The two revisions returned `"👍🏽."` and `".👍🏽."`. The same change also reached `padStart` and `padEnd`. The tool can show three affected exports and twenty differing inputs. Whether they express one common rule about the width of a symbol is a decision for the library.
 
 ## Three choices
 
@@ -75,7 +75,7 @@ A link can answer three different questions. Use the least expensive mechanism t
 
 | Question | Useful mechanism | Failure to watch for |
 | --- | --- | --- |
-| Where is the declaration or example? | Tree-sitter captures or TypeScript syntax nodes. | Textual names collide. AX initially borrowed `round` examples from the wrong module. |
+| Where is the declaration or example? | Tree-sitter captures or TypeScript syntax nodes. | Textual names collide. `ax` initially borrowed `round` examples from the wrong module. |
 | Which declaration does this expression refer to? | The TypeScript checker for references, with import and receiver checks for mined calls. | The virtual project does not load every build setting. Some input ownership still relies on heuristics. |
 | Which rule does this code serve? | A reviewed ID with an explicit anchor. | A valid link can still point to a helper used only for setup. |
 
