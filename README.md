@@ -20,6 +20,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 | Papers, type theory, Jaunt and comparable tools | [Research and prior art](docs/research.md) |
 | How to design for agents, review an API or split work | [Principles of agent experience](docs/agent-experience.md) |
 | How to interpret diff size, scores and regressions | [Evidence and evaluation](docs/evaluation.md) |
+| A sketch for remembering decisions between runs | [Remembering answers](docs/answers.md) |
 | A short checklist for making a change | [AGENTS.md](AGENTS.md) |
 
 **Start with the saved run.** Open [the offline explorer](examples/results/explorer.html) in a browser. Select `round`, switch the input source between Generated and Candidate, then open [the generated question](bootstrap/round.md). All 93 baseline-derived inputs agree. The new tests expose seven differences. Who decides which answer is right? See [the specification](AX.md) for how the tool preserves that decision.
