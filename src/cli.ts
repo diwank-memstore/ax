@@ -13,6 +13,8 @@ ax bootstrap                 draft Markdown from tests in this checkout
 ax bootstrap --report A.json draft questions from a measured diff
 ax try main < probe.ts       run your own probe against both trees and compare its output
 ax try main --expect same    say what should happen first, then hear about surprises
+ax test main [test files]    run the checkout's Node tests against both source trees
+ax test main --expect different  require a baseline assertion that passes on the checkout
 ax verify                    verify reviewed behaviors in AX.md against node:test
 
 Use --json for machine output or --out FILE to write JSON (Markdown for bootstrap).
@@ -30,6 +32,7 @@ const {
     out: { type: 'string' },
     report: { type: 'string' },
     expect: { type: 'string' },
+    'timeout-ms': { type: 'string' },
     help: { type: 'boolean' },
   },
 })
@@ -81,21 +84,12 @@ function print(d: Report) {
     console.log('  ' + t.status.padEnd(20) + t.id + '   ' + t.samples.length + ' attempts')
     if (hit)
       console.log(
-        '    ' +
-          JSON.stringify(hit.args) +
-          '  ' +
-          hit.before +
-          ' → ' +
-          hit.after +
-          '  [' +
-          hit.origin +
-          ']',
+        '    ' + JSON.stringify(hit.args) + '  ' + hit.before + ' → ' + hit.after + '  [' + hit.origin + ']',
       )
     if (t.note) console.log('    ' + t.note)
   }
   console.log(d.holes.length + ' open items · adherence unscored')
-  for (const h of d.holes)
-    if (!d.targets.some((t) => t.id === h.id)) console.log(h.id + '  ' + h.message)
+  for (const h of d.holes) if (!d.targets.some((t) => t.id === h.id)) console.log(h.id + '  ' + h.message)
 }
 async function main() {
   if (v.help || !cmd) return console.log(help)
@@ -109,9 +103,21 @@ async function main() {
     if (!v.json) print(d)
     return
   }
-  if (cmd === 'try') {
+  if (cmd === 'test' || cmd === 'try') {
+    if (!args.length) throw Error(help)
+    if (v.expect !== undefined && !['same', 'different'].includes(v.expect))
+      throw Error('Expect same or different.')
+    if (cmd === 'test') {
+      const ms = Number(v['timeout-ms'] ?? 60_000)
+      if (!Number.isSafeInteger(ms) || ms < 1 || ms > 2147483647) throw Error('Invalid --timeout-ms')
+      const { compareTests, describeTests, testExit } = await import('./compare-tests.ts')
+      const result = await compareTests(process.cwd(), args[0], args.slice(1), ms)
+      if (v.json || v.out) output({ ...result, expected: v.expect ?? null })
+      if (!v.json) console.log(describeTests(result, v.expect))
+      process.exitCode = testExit(result, v.expect)
+      return
+    }
     if (args.length !== 1) throw Error(help)
-    if (v.expect && !['same', 'different'].includes(v.expect)) throw Error('Expect same or different.')
     const { tryBoth, describe } = await import('./try.ts')
     const trial = await tryBoth(process.cwd(), args[0], readFileSync(0, 'utf8'))
     if (v.json || v.out) output({ ...trial, expected: v.expect ?? null })
@@ -127,8 +133,7 @@ async function main() {
   }
   if (cmd === 'bootstrap' || cmd === 'verify') {
     const { bootstrap, fromReport, verify } = await import('./spec.ts')
-    if (cmd === 'bootstrap')
-      return output(v.report ? fromReport(read(v.report)) : bootstrap(process.cwd()))
+    if (cmd === 'bootstrap') return output(v.report ? fromReport(read(v.report)) : bootstrap(process.cwd()))
     const result = await verify(process.cwd())
     if (v.json || v.out) output(result)
     else {

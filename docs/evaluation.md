@@ -16,6 +16,19 @@ An export observed on both sides can have some inconclusive attempts even if oth
 
 For an agreed set of behaviors, define **observed semantic size** as the number of distinct behaviors with at least one differing comparable observation, alongside the number examined. Include changed input counts and missing evidence. With no reviewed mapping, report exports as exports. A three-line edit affecting one critical behavior can require more review than twenty harmless differences.
 
+## Running the new tests against the old code
+
+We checked out [the earlier runner and discovery fixes](https://github.com/diwank-memstore/ax/commit/4a7b523ff120b2b20aa59445b89fddab45a7e8892216cf876cddf5fd336971e5) and ran a current `ax` binary from outside that checkout on Node 24. Both sides used the dependencies installed at the fix.
+
+```sh
+ax diff HEAD^
+ax test HEAD^ --expect different
+```
+
+The diff left six exports unknown and found no differing calls. The new tests constructed fixtures and invoked helpers that literal extraction could not reproduce. Running the checkout's tests directly gave 13 assertion failures on the parent that passed on the fix. The other 15 passed on both sides. All outcomes repeated. None were missing imports or other setup failures.
+
+This demonstrates the value of **running an existing regression test**. The human or agent who wrote it supplied the discriminating case. This comparison says nothing about whether a reviewer would have found it before seeing the fix. The [review pilot](review-pilot.md) asks that separate question.
+
 ## What mattered in the first experiment
 
 We separated the sources of inputs in three historical fixes. Each row shows the **additional** evidence from that source. All three sources use the same comparison method.

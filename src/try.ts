@@ -1,19 +1,8 @@
 import { isUtf8 } from 'node:buffer'
-import { execFileSync, spawn } from 'node:child_process'
-import {
-  copyFileSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readlinkSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs'
-import { tmpdir } from 'node:os'
-import { basename, dirname, join, relative } from 'node:path'
+import { spawn } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { withCopies } from './copies.ts'
 import { pathToFileURL } from 'node:url'
 
 export type Run = { code: number | null; out: string; err: string; leaked: string; incomplete?: string }
@@ -32,52 +21,17 @@ export type Trial = {
 // Two copies of the repository, one probe. The author of a change knows which
 // inputs matter. This supplies the part they cannot do by reading the code.
 export async function tryBoth(cwd: string, ref: string, source: string): Promise<Trial> {
-  const git = (args: string[], env = {}) =>
-    execFileSync('git', args, {
-      cwd,
-      env: { ...process.env, ...env },
-      stdio: ['ignore', 'pipe', 'pipe'],
-      maxBuffer: 180_000_000,
-    }).toString()
-  const root = realpathSync(git(['rev-parse', '--show-toplevel']).trimEnd())
-  const base = git(['rev-parse', '--verify', '--end-of-options', ref + '^{commit}']).trim()
-  const list = (...args: string[]) => git(['-C', root, 'ls-files', '-z', ...args]).split('\0')
-  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'ax-try-')))
-  const trees = { before: join(temp, 'before'), after: join(temp, 'after') }
-  try {
-    // A private index leaves the caller's index, checkout and branch alone.
-    const env = { GIT_INDEX_FILE: join(temp, 'index') }
-    git(['-C', root, 'read-tree', base], env)
-    git(['-C', root, 'checkout-index', '-a', '--prefix=' + trees.before + '/'], env)
-    for (const file of new Set(list('-co', '--exclude-standard').filter(Boolean))) {
-      const from = join(root, file),
-        to = join(trees.after, file)
-      const stat = lstatSync(from, { throwIfNoEntry: false })
-      if (!stat?.isFile() && !stat?.isSymbolicLink()) continue
-      mkdirSync(dirname(to), { recursive: true })
-      if (stat.isSymbolicLink()) symlinkSync(readlinkSync(from), to)
-      else copyFileSync(from, to)
-    }
-    const deps = list('-oi', '--exclude-standard', '--directory')
-      .map((p) => p.replace(/\/$/, ''))
-      .filter((p) => basename(p) === 'node_modules')
-    for (const tree of Object.values(trees))
-      for (const dep of deps) {
-        mkdirSync(dirname(join(tree, dep)), { recursive: true })
-        symlinkSync(join(root, dep), join(tree, dep))
-      }
-    const hook = join(temp, 'hook.mjs')
-    writeFileSync(hook, guard(root))
-    const at = relative(root, realpathSync(cwd))
-    const run = (tree: string) => observe(tree, at, source, hook)
-    const [b1, a1] = await Promise.all([run(trees.before), run(trees.after)])
-    const [b2, a2] = await Promise.all([run(trees.before), run(trees.after)])
-    const notes: string[] = []
-    if (deps.length) notes.push('Both sides used the dependencies installed in this checkout.')
-    return { ref, base, probe: source, ...judge([b1, b2], [a1, a2]), before: b1, after: a1, notes }
-  } finally {
-    rmSync(temp, { recursive: true, force: true })
-  }
+  return withCopies(
+    cwd,
+    ref,
+    () => false,
+    async ({ before, after, hook, at, notes, base }) => {
+      const run = (tree: string) => observe(tree, at, source, hook)
+      const [b1, a1] = await Promise.all([run(before), run(after)])
+      const [b2, a2] = await Promise.all([run(before), run(after)])
+      return { ref, base, probe: source, ...judge([b1, b2], [a1, a2]), before: b1, after: a1, notes }
+    },
+  )
 }
 
 export function judge(before: Run[], after: Run[]): { verdict: Verdict; why: string } {
@@ -111,7 +65,15 @@ function observe(tree: string, at: string, source: string, hook: string): Promis
   return new Promise((done) => {
     const child = spawn(process.execPath, [...flags, '--import', pathToFileURL(hook).href, file], {
       cwd: dirname(file),
-      env: { ...process.env, TZ: 'UTC', NO_COLOR: '1', NODE_NO_WARNINGS: '1', AX_LEAKS: leaks },
+      env: {
+        ...process.env,
+        OPENAI_API_KEY: undefined,
+        NODE_TEST_CONTEXT: undefined,
+        TZ: 'UTC',
+        NO_COLOR: '1',
+        NODE_NO_WARNINGS: '1',
+        AX_LEAKS: leaks,
+      },
       timeout: 20_000,
       killSignal: 'SIGKILL',
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -142,31 +104,6 @@ function observe(tree: string, at: string, source: string, hook: string): Promis
   })
 }
 
-const guard = (root: string) => `import { registerHooks } from 'node:module'
-import { appendFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-const root = ${JSON.stringify(root + '/')}
-registerHooks({
-  // TypeScript sources often name their compiled neighbour, './x.js' for x.ts.
-  resolve(name, context, next) {
-    try {
-      return next(name, context)
-    } catch (e) {
-      if (!/^\\.\\.?\\/.*\\.[mc]?js$/.test(name)) throw e
-      return next(name.replace(/js$/, 'ts'), context)
-    }
-  },
-  load(url, context, next) {
-    if (url.startsWith('file:')) {
-      const path = fileURLToPath(url)
-      if (path.startsWith(root) && !path.slice(root.length).includes('node_modules/'))
-        appendFileSync(process.env.AX_LEAKS, path.slice(root.length) + '\\n')
-    }
-    return next(url, context)
-  },
-})
-`
-
 // Keep unchanged lines out of the way even when one side prints more of them.
 export function lineDiff(before: string, after: string) {
   const [b, a] = [before, after].map((s) => s.trimEnd().split('\n', 1500))
@@ -176,7 +113,7 @@ export function lineDiff(before: string, after: string) {
       best[i][j] = b[i] === a[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1])
   const out: string[] = []
   for (let i = 0, j = 0; i < b.length || j < a.length; ) {
-    if (i < b.length && j < a.length && b[i] === a[j]) i++, j++
+    if (i < b.length && j < a.length && b[i] === a[j]) (i++, j++)
     else if (i < b.length && (j === a.length || best[i + 1][j] >= best[i][j + 1])) out.push('- ' + b[i++])
     else out.push('+ ' + a[j++])
   }
@@ -215,7 +152,8 @@ export function describe(t: Trial, expected?: string) {
       lines.push(...firstDifference(t.before.out, t.after.out))
     } else {
       for (const line of preview) lines.push('  ' + line)
-      if (changes.length > 24) lines.push('  … ' + (changes.length - 24) + ' more. Use --json for all output.')
+      if (changes.length > 24)
+        lines.push('  … ' + (changes.length - 24) + ' more. Use --json for all output.')
     }
   }
   if (t.verdict === 'same') {

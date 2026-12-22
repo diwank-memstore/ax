@@ -38,7 +38,8 @@ rule in [AX.md](AX.md) and run its linked check. For design decisions, use
   relevant file). Check the project with `npm run typecheck`, `npm test`
   and `npm run verify`. Use `npm run challenge` to check fault sensitivity.
 - `bin/ax diff main` executes both revisions. Use trusted checkouts.
-  `bin/ax try main --expect same` runs trusted stdin probes with your environment.
+  Run `bin/ax test main test/name.test.ts --expect different` to check a fix.
+  `bin/ax try main --expect same` runs a trusted stdin probe.
   Distinguish baseline, generated and candidate-only evidence. Preserve
   unknown outcomes when replay cannot decide.
 - Treat generated specs as drafts. Review changes to promises and the set

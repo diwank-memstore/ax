@@ -70,7 +70,20 @@ The probe is an ordinary Node module, so async calls, classes, callbacks and Nod
 
 The comparison covers complete UTF-8 stdout up to 8 MiB per run, with temporary checkout paths normalized. A longer stream or invalid UTF-8 means no evidence. The terminal shows a short diff, with an excerpt if the first change would be hidden. Use `--json` for captured output. Stderr is diagnostic only.
 
-**The probe is not sandboxed.** It runs twice on each side with your environment, so avoid probes that write to a real service. Both sides use the dependencies installed in your checkout.
+**Use trusted probes and tests.** Both run twice per side with the dependencies installed in your checkout. They inherit your environment except for a few variables including `OPENAI_API_KEY`. They can access real services and files.
+
+### Does the regression test catch the old bug?
+
+```sh
+ax test main
+ax test main test/api.test.ts --expect different --out ../tests.json
+```
+
+`ax test` runs the checkout's Node tests against both source trees. Use it when examples need setup, helpers or async calls. A test **distinguishes** the change when it fails on a Node assertion against the base and passes against the checkout, twice. The reverse is a **regression**. On [our own earlier fix](docs/evaluation.md#running-the-new-tests-against-the-old-code), this found 13 witnesses where literal call extraction found none.
+
+With no paths, it discovers `*.test.ts`, `*.spec.ts`, `test.ts` (root or test directory) and their JS, ESM and CommonJS equivalents. Use exact file paths to narrow the run. Candidate test directories and matching files replace their base counterparts, including untracked additions and deletions. Keep test helpers under `test/`, `tests/`, `__tests__/`, `spec/` or `specs/`. Other files come from each respective revision. No package test script runs.
+
+An assertion failing on both sides or a regression exits 1. Missing evidence exits 3, including import errors, skipped cases, timeouts, unstable results and empty suites. Usage errors exit 2. Otherwise the exit code is 0 unless `--expect different` lacks a witness or `--expect same` finds one, which exit 1. Use `--timeout-ms` to change the 60 second budget per suite run. A pass on both sides only says the test passed twice on each.
 
 ## Reproduce the four historical comparisons
 
