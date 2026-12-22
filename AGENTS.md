@@ -3,7 +3,7 @@
 Use Node 24. Install with `npm ci --ignore-scripts`. Start with the relevant
 rule in [AX.md](AX.md) and its linked check. For the rationale behind this
 checklist, see [laws and maxims](docs/principles.md) and the
-[eight principles of agent experience](docs/agent-experience.md).
+[principles of agent experience](docs/agent-experience.md).
 
 ## Specifications and abstractions
 
@@ -41,6 +41,16 @@ Scale the spec to the risk. For a small bug fix, a failing test can be the spec.
   behavior before and after.
 - If a check fails, identify whether the code, test, or spec is wrong before
   changing it. Report what you verified and what remains uncertain.
+
+### Design for the next worker
+
+- Use familiar names and call out local exceptions beside the operation.
+  Show scope, decisive evidence and missing checks before optional detail.
+- Batch independent work. Keep results separate and pause at unresolved
+  policy decisions. A reviewer should record their own finding before
+  comparing verdicts.
+- Turn a recurring mistake into a test, diagnostic or clearer contract that
+  survives a fresh session. See the [UX comparison](docs/ux-to-ax.md).
 
 ## `ax` checks
 
