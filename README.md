@@ -53,6 +53,21 @@ ax bootstrap --report ../evidence.json --out ../questions.md
 
 The comparison uses the supplied Git tree directly against the checkout, including local changes. Supply `"$(git merge-base main HEAD)"` as the ref if that is the comparison you want. Add `--json` for machine output. `ax holes` returns a JSON list of open items. Use `ax report A.json B.json --html review.html` to combine saved reports without replay.
 
+### Ask your own question
+
+`ax diff` finds its own inputs. If you made the change, you often know a better one. `ax try` runs one probe against two copies of the repository and compares what it prints. Say what you expect before you see the answer.
+
+```sh
+ax try main --expect same <<'EOF'
+import { parse } from './src/api.ts'
+console.log(parse(' 1'), parse('1 '))
+EOF
+```
+
+The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
+
+**The probe is not sandboxed.** It runs twice on each side with your environment, so avoid probes that write to a real service. Both sides use the dependencies installed in your checkout.
+
 ## Reproduce the four historical comparisons
 
 From the tool directory, create fresh disposable checkouts under `runs/`. Each local `main` is the pinned parent of a change. The candidate is that change's commit. [The manifest](examples/pairs.json) records both full hashes. Preparation refuses to overwrite existing destinations. The remaining commands can be rerun after preparation and regenerate the bundled results.
