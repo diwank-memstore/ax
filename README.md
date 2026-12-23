@@ -18,7 +18,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 | The current contract and its executable checks | [AX.md](AX.md) |
 | Why these units, what we tried and what we deferred | [Design decisions](docs/design.md) |
 | Papers, type theory, Jaunt and comparable tools | [Research and prior art](docs/research.md) |
-| How to design for agents, review an API or split work | [Principles of agent experience](docs/agent-experience.md) |
+| How to design for agents, review an API or split work | [Principles of agent experience](docs/agent-experience.md) · [One-page version](https://diwank-memstore.github.io/ax/) ([source](site/index.html)) |
 | Where human UX carries over to agents and where tactics may reverse | [57 comparisons across 10 traits](docs/ux-to-ax.md) · [Filterable guide](docs/ux-to-ax.html) (open locally) |
 | How to interpret diff size, scores and regressions | [Evidence and evaluation](docs/evaluation.md) |
 | Did reviewers with `ax` catch more bugs? | [Four reviews of one historical regression](docs/review-pilot.md) |

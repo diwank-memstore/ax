@@ -1,0 +1,359 @@
+/* One typeface, and one size outside the outline. Weight, space and hanging Markdown marks do the rest. */
+@font-face {
+  font-family: 'iA Writer Duo';
+  src: url('fonts/ia-writer-duo-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'iA Writer Duo';
+  src: url('fonts/ia-writer-duo-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f7f7f7, #1a1a1a);
+  --ink: light-dark(#2b2b2b, #d0d0d0);
+  --soft: light-dark(#6b6b6b, #979797);
+  --mark: light-dark(#b8b8b8, #5a5a5a);
+  --caret: #14bdf4;
+  --select: light-dark(#c4ecfb, #0d4c61);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 clamp(1rem, 0.93rem + 0.35vw, 1.1875rem) / 1.65 'iA Writer Duo', ui-monospace, Menlo, Consolas, monospace;
+  -webkit-text-size-adjust: 100%;
+}
+::selection {
+  background: var(--select);
+}
+main {
+  --gutter: 4ch;
+  max-width: calc(62ch + 2 * var(--gutter));
+  min-height: 100vh;
+  margin: auto;
+  padding: clamp(3rem, 14vh, 9rem) var(--gutter) 9rem;
+}
+h1,
+h2,
+h3,
+pre,
+code {
+  font: inherit;
+}
+h1,
+h2,
+h3,
+b {
+  font-weight: 700;
+}
+p,
+pre,
+table,
+blockquote,
+.outline {
+  margin-top: 1.65em;
+}
+h2 {
+  margin-top: 4.95em;
+  scroll-margin-top: 3.3em;
+}
+blockquote > p {
+  margin-top: 0;
+  white-space: pre-wrap;
+}
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--mark);
+  text-underline-offset: 0.25em;
+}
+a:hover {
+  text-decoration-color: var(--caret);
+}
+a:focus-visible,
+pre:focus-visible {
+  outline: 2px solid var(--caret);
+  outline-offset: 0.2em;
+}
+
+/* Marks hang in the margin and stay out of the way of screen readers and copying. */
+h1::before,
+h2::before,
+h3::before,
+blockquote::before {
+  position: absolute;
+  color: var(--mark);
+  font-weight: 400;
+  translate: calc(-100% - 1ch);
+}
+h1::before {
+  content: '#' / '';
+}
+h2::before {
+  content: '##' / '';
+}
+h3::before {
+  content: '-' / '';
+}
+blockquote::before {
+  content: '>' / '';
+}
+.open h3::before {
+  content: '#' / '';
+}
+
+p code::before,
+p code::after,
+td code::before,
+td code::after {
+  content: '`' / '';
+  color: var(--mark);
+}
+
+/* The caret sits where you would write next. */
+h1::after,
+.open .evidence::before {
+  content: '' / '';
+  display: inline-block;
+  width: 0.14em;
+  height: 1.25em;
+  margin-left: 0.12em;
+  border-radius: 1px;
+  background: var(--caret);
+  vertical-align: -0.25em;
+  animation: blink 1.1s steps(1) infinite;
+}
+.open .evidence::before {
+  margin: 0 0.5ch 0 0;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+article {
+  margin-top: 1.65em;
+}
+article > h3 + p {
+  margin-top: 0;
+}
+article {
+  transition: color 0.15s;
+}
+.evidence {
+  color: var(--soft);
+}
+
+/* Tables keep Markdown's rule under the header and nothing else. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 0.41em 3ch 0.41em 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+thead th {
+  border-bottom: 1px solid var(--mark);
+  font-weight: 700;
+}
+tbody tr:first-child > * {
+  padding-top: 0.82em;
+}
+tbody th {
+  width: 36%;
+}
+table:has(td + td) tbody th {
+  width: 17ch;
+}
+table:has(td + td) thead th:last-child {
+  width: 10ch;
+}
+td {
+  color: var(--soft);
+}
+
+/* The outline folds away on small screens and becomes a side pane on wide ones. */
+.outline ul {
+  padding: 0;
+  list-style: none;
+}
+.outline ul ul {
+  padding-left: 2ch;
+}
+.outline summary {
+  width: max-content;
+  cursor: pointer;
+  color: var(--soft);
+}
+.outline a {
+  color: var(--soft);
+  text-decoration: none;
+}
+.outline a:hover,
+.outline [aria-current] {
+  color: var(--ink);
+}
+.outline [aria-current]::before {
+  content: '' / '';
+  position: absolute;
+  width: 2px;
+  height: 1.4em;
+  margin: 0.12em 0 0 -0.8em;
+  border-radius: 1px;
+  background: var(--caret);
+}
+article > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 3ch;
+  margin-top: 4.95em;
+}
+
+/* Focus mode. Point at one principle and the rest fade. Open it and they leave. */
+@media (hover: hover) {
+  main:has(article:hover):not(.one) article:not(:hover) {
+    color: var(--soft);
+  }
+}
+.js article > div,
+.js article > nav,
+.one > :not(.open) {
+  display: none;
+}
+.js .open > div {
+  display: block;
+}
+.js .open > nav {
+  display: flex;
+}
+html:not(.js) .hint {
+  display: none;
+}
+.open {
+  margin-top: 0;
+  scroll-margin-top: 100vh; /* A direct link lands at the top of the sheet. */
+}
+.open > h3 + p {
+  margin-top: 1.65em;
+}
+.open h3 a {
+  text-decoration: none;
+}
+h3:focus {
+  outline: none;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre span::before {
+  content: '$ ' / '';
+  color: var(--mark);
+}
+
+@media (max-width: 40rem) {
+  main {
+    --gutter: 1.5rem;
+  }
+  h1::before,
+  h2::before,
+  h3::before {
+    position: static;
+    margin-right: 1ch;
+  }
+  blockquote {
+    padding-left: 2ch;
+  }
+  blockquote::before {
+    translate: -2ch;
+  }
+  /* Rows stack, so each one reads as an entry. */
+  table,
+  tbody,
+  tr,
+  tbody th,
+  td {
+    display: block;
+    width: auto;
+    padding: 0;
+  }
+  thead {
+    display: none;
+  }
+  tbody tr:first-child > * {
+    padding-top: 0;
+  }
+  tr + tr {
+    margin-top: 0.82em;
+  }
+  td[data-label]::before {
+    content: attr(data-label) ': ';
+  }
+}
+@media (min-width: 78rem) {
+  body {
+    display: grid;
+    grid-template-columns: 18rem 1fr;
+  }
+  main {
+    grid-column: 2;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .outline,
+  .one > .outline {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 18rem;
+    margin: 0;
+    padding: clamp(3rem, 14vh, 9rem) 1rem 2rem 2.5rem;
+    overflow-y: auto;
+    font-size: 0.8em;
+    view-transition-name: outline;
+  }
+  .outline li {
+    margin-top: 0.1em;
+  }
+  .outline details > ul > li {
+    margin-top: 0.9em;
+  }
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.28s;
+}
+::view-transition-old(sheet),
+::view-transition-new(sheet) {
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
