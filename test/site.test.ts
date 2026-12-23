@@ -11,10 +11,12 @@ const all = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((
 const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-')
 const names = all(guide, /^## \d+\. (.+)$/gm)
 
-test('The site names the same principles as the guide', () => {
+test('The site covers the same principles as the guide and says what the guide calls each one', () => {
   assert.equal(names.length, 16)
-  assert.deepEqual(all(html, /<h3><a href="#[^"]+">([^<]+)</g).sort(), [...names].sort())
-  assert.deepEqual(all(html, /<article id="([^"]+)"/g).sort(), names.map(slug).sort())
+  const articles = html.split('<article id="').slice(1)
+  const shown = articles.map((a) => [a.slice(0, a.indexOf('"')), a.match(/agent-experience\.md#([^"]+)">([^<]+)</)?.slice(1)])
+  const expected = names.map((name, i) => [slug(name), [i + 1 + '-' + slug(name), name]])
+  assert.deepEqual(shown.sort(), expected.sort())
 })
 
 test('The site calls a principle untested exactly when the guide does', () => {
@@ -27,17 +29,17 @@ test('The site calls a principle untested exactly when the guide does', () => {
   const shown = html
     .split('<article id="')
     .slice(1)
-    .filter((s) => s.includes('Not tested yet.'))
+    .filter((s) => s.includes('We haven’t tested this one.'))
     .map((s) => s.slice(0, s.indexOf('"')))
   assert.deepEqual(shown.sort(), untested.sort())
 })
 
-test('The outline follows the page and each principle links to its own entry in the guide', () => {
+test('The contents list every section and title in page order', () => {
   const outline = html.slice(html.indexOf('<nav class="outline"'), html.indexOf('</nav>'))
-  const headings = all(html, /<(?:h2|article) id="([^"]+)"/g)
-  assert.deepEqual(all(outline, /href="#([^"]+)"/g), headings)
-  const linked = all(html, /agent-experience\.md#([^"]+)"/g)
-  assert.deepEqual(linked.sort(), names.map((name, i) => i + 1 + '-' + slug(name)).sort())
+  const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => [m[1], m[2]])
+  const headings = pairs(html, /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
+  assert.equal(headings.length, 22)
+  assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 
 test('Links within the site lead somewhere', () => {
