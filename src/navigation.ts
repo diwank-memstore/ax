@@ -1,5 +1,6 @@
+import { posix } from 'node:path'
 import { affected } from './index.ts'
-import type { snapshot } from './git.ts'
+import type { Files, snapshot } from './git.ts'
 import { testEntry } from './compare-tests.ts'
 import { production, usable } from './paths.ts'
 
@@ -9,13 +10,13 @@ export type Match = Location & { relevance: number }
 
 // Code excerpts are opt-in, including untracked files. Keep the menu separate
 // from the snippets so most candidates need only a path and a few names.
-export function eligible(file: string) {
-  return (
-    usable(file) &&
-    /\.[cm]?[jt]sx?$/i.test(file) &&
-    file.length <= 240 &&
-    !/(^|\/)\.|(?:^|[./_-])(?:secret[s]?|credentials?|env|private[-_]?key)(?:[./_-]|$)/i.test(file)
+export function sensitive(file: string) {
+  return /(^|\/)\.|(?:^|[./_-])(?:secret[s]?|credentials?|env|private[-_]?key)(?:[./_-]|$)|\.(?:pem|key|p12)$/i.test(
+    file,
   )
+}
+export function eligible(file: string) {
+  return usable(file) && /\.[cm]?[jt]sx?$/i.test(file) && file.length <= 240 && !sensitive(file)
 }
 function firstChange(b: string, a: string) {
   let i = 0
@@ -66,6 +67,55 @@ export function navigation(tree: Tree) {
       targets: targets.length,
     },
   }
+}
+
+// Any quoted path that names a repository file counts as a link. That covers
+// imports, require, new URL and join(import.meta.dirname, 'worker.cjs').
+function links(files: Files, file: string) {
+  const found = new Set<string>()
+  for (const [, , text] of files[file].matchAll(/(['"`])((?:\.{1,2}\/)?[\w@./-]{1,200})\1/g)) {
+    if (!text.startsWith('.') && !/\.[cm]?[jt]sx?$/.test(text)) continue
+    const path = posix.normalize(posix.join(posix.dirname(file), text))
+    const stem = path.replace(/\.([cm]?)jsx?$/, '.$1ts')
+    for (const p of [
+      path,
+      stem,
+      stem + 'x',
+      ...['.ts', '.tsx', '.js', '/index.ts', '/index.js'].map((e) => path + e),
+    ])
+      if (Object.hasOwn(files, p)) {
+        found.add(p)
+        break
+      }
+  }
+  return found
+}
+
+// The tests closest to each changed file must run. A ranking can add to them
+// and never leave one out. A file no test reaches is reported, not skipped.
+export function nearestTests({ before, after }: Pick<Tree, 'before' | 'after'>, changed: string[]) {
+  const users = new Map<string, Set<string>>()
+  for (const files of [before, after])
+    for (const file of Object.keys(files))
+      for (const used of links(files, file)) {
+        if (!users.has(used)) users.set(used, new Set())
+        users.get(used)!.add(file)
+      }
+  const why = new Map<string, string>()
+  const unreached: string[] = []
+  for (const source of changed) {
+    const seen = new Set([source])
+    let ring = [source]
+    let tests: string[] = []
+    while (ring.length && !tests.length) {
+      ring = [...new Set(ring.flatMap((f) => [...(users.get(f) ?? [])]))].filter((f) => !seen.has(f))
+      for (const f of ring) seen.add(f)
+      tests = ring.filter((f) => testEntry(f) && Object.hasOwn(after, f))
+    }
+    if (!tests.length) unreached.push(source)
+    for (const t of tests) if (!why.has(t)) why.set(t, source)
+  }
+  return { why, unreached }
 }
 
 // Center long single-line edits as well as multiline changes.

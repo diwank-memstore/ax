@@ -68,8 +68,9 @@ test('Review plans from bounded evidence without executing target code', async (
   assert.deepEqual(r.evidence, {})
   assert.equal(r.locations.length, 17)
   assert.equal(r.plan.sources[0].line, 2)
-  assert.equal(r.plan.tests.length, 3)
-  assert.equal(r.plan.tests[0], 'api.test.ts')
+  // The menu stays bounded. Every changed test is still in the plan.
+  assert.equal(r.plan.tests.length, 19)
+  assert.equal(r.plan.reasons['api.test.ts'], 'changed')
   assert.match(r.warnings.join(' '), /Partial navigation/)
   assert.deepEqual(r.usage, { requests: 2, tokens: 16 })
   assert.doesNotMatch(JSON.stringify(calls), /omit-this-file|credentials.ts/)
@@ -109,8 +110,8 @@ test('No test path or executable command can be supplied by a decision', async (
   put('api.test.ts', suite)
   await assert.rejects(review(dir, 'main', goal, true, stub([], 'cat /tmp/x')), /Unknown tool/)
   const r = await review(dir, 'main', goal, true, stub([], 'diff'))
-  assert.deepEqual(r.plan.tests, [])
-  assert.equal(r.evidence.test, undefined)
+  assert.deepEqual(r.plan.tests, ['api.test.ts'])
+  assert.equal(r.evidence.test?.summary.unknown, 1)
   assert.equal(reviewExit(r), 3)
 })
 
@@ -137,4 +138,23 @@ test('A long one-line change is visible in a small excerpt, even without tests',
   assert.equal(r.plan.tool, 'diff')
   assert.match(JSON.stringify(inputs[1]), /exports=42/)
   assert.ok(JSON.stringify(inputs[1]).length < 3000)
+})
+
+test('A decision cannot leave out the test closest to a change', async (t) => {
+  const { dir, put } = fixture(t)
+  put('api.test.ts', suite + "test('same price',()=>assert.equal(price(4),5))")
+  const r = await review(dir, 'main', goal, true, stub([], 'diff'))
+  assert.equal(r.plan.tool, 'diff')
+  assert.equal(r.evidence.test?.summary.regression, 1)
+  assert.equal(reviewExit(r), 1)
+})
+
+test('A passing test does not stand in for a selected diff that compared nothing', async (t) => {
+  const { dir, put } = fixture(t)
+  put('api.ts', 'export function price(x:number){\n return x-(-1)\n}')
+  put('api.test.ts', suite + "test('same price',()=>assert.equal(price(Number('4')),5))")
+  const r = await review(dir, 'main', goal, true, stub([], 'both'))
+  assert.equal(r.evidence.test?.summary.passing, 1)
+  assert.equal(r.evidence.diff!.summary.attempts, r.evidence.diff!.summary.inconclusive)
+  assert.equal(reviewExit(r), 3)
 })

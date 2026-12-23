@@ -6,6 +6,9 @@ import { withCopies } from './copies.ts'
 import { pathToFileURL } from 'node:url'
 
 export type Run = { code: number | null; out: string; err: string; leaked: string; incomplete?: string }
+// Run a probe through another command, such as a sandbox. The leak log must be
+// somewhere that command lets the probe write.
+export type Launch = { wrap: string[]; env: NodeJS.ProcessEnv; leaks: string }
 export type Verdict = 'different' | 'same' | 'one side failed' | 'no evidence'
 export type Trial = {
   ref: string
@@ -56,19 +59,26 @@ const flags = ['--experimental-transform-types']
 const stdoutLimit = 8 * 1024 * 1024
 const diagnosticLimit = 200_000
 
-function observe(tree: string, at: string, source: string, hook: string): Promise<Run> {
+export function observe(
+  tree: string,
+  at: string,
+  source: string,
+  hook: string,
+  launch?: Launch,
+): Promise<Run> {
+  const leaks = launch?.leaks ?? join(tree, '.ax-leaks')
   const file = join(tree, at, '.ax-probe.mts')
-  const leaks = join(tree, '.ax-leaks')
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, source)
   writeFileSync(leaks, '')
+  const command = [process.execPath, ...flags, '--import', pathToFileURL(hook).href, file]
+  const argv = [...(launch?.wrap ?? []), ...command]
+  const env = launch?.env ?? { ...process.env, OPENAI_API_KEY: undefined, NODE_TEST_CONTEXT: undefined }
   return new Promise((done) => {
-    const child = spawn(process.execPath, [...flags, '--import', pathToFileURL(hook).href, file], {
+    const child = spawn(argv[0], argv.slice(1), {
       cwd: dirname(file),
       env: {
-        ...process.env,
-        OPENAI_API_KEY: undefined,
-        NODE_TEST_CONTEXT: undefined,
+        ...env,
         TZ: 'UTC',
         NO_COLOR: '1',
         NODE_NO_WARNINGS: '1',
