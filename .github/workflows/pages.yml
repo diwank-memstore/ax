@@ -12,16 +12,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  upload:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,9 +25,23 @@ jobs:
         with:
           node-version: 24
       - run: node --test test/site.test.ts
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+
+  # A separate job, because a deploy step straight after the upload once ran
+  # before GitHub listed the files. It can also be rerun without a second upload.
+  deploy:
+    needs: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deploy
         uses: actions/deploy-pages@v4
