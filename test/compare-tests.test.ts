@@ -190,3 +190,33 @@ test('An import added in a test cannot erase old evidence or turn a load error i
   assert.equal(r.summary.distinguishes, 0)
   assert.equal(testExit(r), 3)
 })
+
+test('Expected values in a fixtures directory stay with their suite', async (t) => {
+  const { dir, put, git } = fixture(t)
+  mkdirSync(join(dir, 'fixtures'))
+  put('fixtures/fees.json', '{"expected":1}')
+  put(
+    'test/api.test.ts',
+    input +
+      `import {readFileSync} from 'node:fs'
+test('fees',()=>assert.equal(value,JSON.parse(readFileSync(new URL('../fixtures/fees.json',import.meta.url),'utf8')).expected))`,
+  )
+  git('add', 'fixtures', 'test/api.test.ts')
+  git(
+    '-c',
+    'user.name=test',
+    '-c',
+    'user.email=t@example.invalid',
+    '-c',
+    'commit.gpgsign=false',
+    'commit',
+    '-qm',
+    'Use fee fixture',
+  )
+  put('fixtures/fees.json', '{"expected":2}')
+  const report = await compareTests(dir, 'HEAD')
+  assert.equal(testExit(report), 3)
+  assert.equal(report.summary.distinguishes, 1)
+  assert.equal(report.baseline?.summary.regression, 1)
+  assert.deepEqual(report.changedChecks, [{ file: 'fixtures/fees.json', change: 'edited' }])
+})

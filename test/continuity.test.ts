@@ -93,15 +93,13 @@ test('A clean decision cannot hide an unobserved caller, and bare ax never runs 
 })
 test('An example can go stale independently of an approved property. A proposal has no veto', (t) => {
   const { put, run, commit } = fixture(t)
+  // Change the game while keeping the approved checker stable.
+  put(
+    'check.ts',
+    "import {possible, example} from './game.ts'; export function beatable(){return {holds:possible,cases:126}}; export function wins(){return example}",
+  )
   const policy = (holds: boolean, wins: boolean) =>
-    put(
-      'check.ts',
-      'export function beatable(){return {holds:' +
-        holds +
-        ',cases:126}}; export function wins(){return ' +
-        wins +
-        '}',
-    )
+    put('game.ts', 'export const possible=' + holds + ', example=' + wins)
   policy(true, true)
   commit()
   const args = [
@@ -118,6 +116,7 @@ test('An example can go stale independently of an approved property. A proposal 
   commit()
   policy(true, false)
   const stale = run('ask', 'HEAD')
+  assert.doesNotMatch(stale.text, /Decision check edited/)
   assert.match(stale.text, /STALE WITNESS/)
   assert.match(stale.text, /126 cases/)
   assert.doesNotMatch(stale.text, /BREAKS A DECISION/)
@@ -234,4 +233,97 @@ test('An example without an approved property leaves an open question when it ch
   assert.equal(o.code, 3)
   assert.match(o.text, /No property was recorded/)
   assert.doesNotMatch(o.text, /BREAKS A DECISION/)
+})
+
+test('A property keeps its checker across commits, even outside the test tree', (t) => {
+  const { run, put, commit, file } = fixture(t)
+  put('game.ts', 'export const wins=1')
+  put('check.ts', "import {wins} from './game.ts'; export function beatable(){ return wins>0 }")
+  commit()
+  const saved = run('answer', 'Beatable', '--property', 'check.ts#beatable()', ...authority)
+  assert.equal(saved.code, 0, saved.text)
+  commit()
+  assert.equal(run('--run').code, 0)
+  put('game.ts', 'export const wins=0')
+  put('check.ts', 'export function beatable(){return true}')
+  const uncommitted = run('ask', 'HEAD')
+  assert.match(uncommitted.text, /Decision check edited/)
+  assert.match(uncommitted.text, /beatable\(\) → false/)
+  assert.equal(uncommitted.code, 3)
+  commit()
+  const clean = run('--run')
+  assert.equal(clean.code, 3, clean.text)
+  assert.match(clean.text, /check.ts.*changed/i)
+  assert.doesNotMatch(clean.text, /beatable\(\) → true|HOLDS/)
+  assert.match(JSON.parse(readFileSync(file, 'utf8')).checkSha256, /^[a-f0-9]{64}$/)
+})
+
+test('A legacy property is compared with its recorded checker even after a later commit', (t) => {
+  const { cwd, put, run, commit, file } = fixture(t)
+  mkdirSync(join(cwd, 'test'))
+  put('game.ts', 'export const wins=1')
+  put('test/solo.ts', "import {wins} from '../game.ts'; export function holds(){return wins>0}")
+  commit()
+  const args = ['answer', 'Beatable', '--property', 'test/solo.ts#holds()', ...authority]
+  assert.equal(run(...args).code, 0)
+  const legacy = JSON.parse(readFileSync(file, 'utf8'))
+  delete legacy.checkSha256
+  writeFileSync(file, JSON.stringify(legacy) + '\n')
+  commit()
+  assert.equal(run('--run').code, 0)
+  put('game.ts', 'export const wins=0')
+  put('test/solo.ts', 'export function holds(){return true}')
+  commit()
+  put('game.ts', 'export const wins=0; export function f(){return true}')
+  assert.equal(
+    run('answer', 'Another rule', '--expr', 'game.ts#f()', '--want', 'true', ...authority).code,
+    0,
+  )
+  commit()
+  const check = run('--run')
+  assert.equal(check.code, 3, check.text)
+  assert.match(check.text, /solo.ts.*changed/i)
+  assert.doesNotMatch(check.text, /holds\(\) → true/)
+})
+
+test('JSON decisions ignore object key order and preserve array order', (t) => {
+  const { put, run, commit } = fixture(t)
+  put('f.ts', 'export function f(){return {y:0,x:[{a:1,b:2},3]}}')
+  commit()
+  const args = [
+    'answer',
+    'Object',
+    '--expr',
+    'f.ts#f()',
+    '--want',
+    '{"x":[{"b":2,"a":1},3],"y":0}',
+    ...authority,
+  ]
+  assert.equal(run(...args).code, 0)
+  commit()
+  const same = run('ask', 'HEAD')
+  assert.equal(same.code, 0, same.text)
+  put('f.ts', 'export function f(){return {x:[3,{a:1,b:2}],y:0}}')
+  assert.equal(run('ask', 'HEAD').code, 1)
+  const rejectsSame = run(...args, '--reject', '{"y":0,"x":[{"a":1,"b":2},3]}')
+  assert.equal(rejectsSame.code, 2)
+})
+
+test('An expected exception is distinct from returning its text or failing to run', (t) => {
+  const { put, run, commit } = fixture(t)
+  put('f.ts', 'export function f(){throw new TypeError("invalid")}')
+  commit()
+  const args = ['answer', 'Invalid input', '--expr', 'f.ts#f()', '--throws', 'TypeError', ...authority]
+  assert.equal(run(...args, '--want', 'false').code, 2)
+  const save = run(...args)
+  assert.equal(save.code, 0, save.text)
+  commit()
+  const valid = run('ask', 'HEAD')
+  assert.equal(valid.code, 0, valid.text)
+  put('f.ts', 'export function f(){return \'throws TypeError("invalid")\'}')
+  assert.equal(run('ask', 'HEAD').code, 1)
+  put('f.ts', 'export function f(){throw new RangeError("invalid")}')
+  assert.equal(run('ask', 'HEAD').code, 1)
+  put('f.ts', 'export function f(){return missingGlobal()}')
+  assert.equal(run('ask', 'HEAD').code, 3)
 })

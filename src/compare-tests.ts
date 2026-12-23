@@ -12,7 +12,8 @@ export function testEntry(file: string) {
       (testPath(file) && /\/test\.[cm]?[jt]s$/i.test(file)))
   )
 }
-const overlay = (file: string) => testPath(file) || testEntry(file)
+const overlay = (file: string) =>
+  testPath(file) || testEntry(file) || /(^|\/)(fixtures|__fixtures__)\//.test(file)
 const kinds = ['distinguishes', 'regression', 'passing', 'failing', 'unknown'] as const
 type Outcome = (typeof kinds)[number]
 type Pair = Pick<Case, 'file' | 'line' | 'column' | 'name'> & {
@@ -72,7 +73,8 @@ export function pairTests(rounds: [Case[], Case[], Case[], Case[]]): Pair[] {
       ? {
           result: 'unknown' as const,
           reason:
-            runs.flat().find((r) => r.status === 'unknown')?.reason || 'Missing or duplicate test in one run',
+            runs.flat().find((r) => r.status === 'unknown')?.reason ||
+            'Missing or duplicate test in one run',
         }
       : result(before, after)
     return { file, line, column, name, before, after, ...observation }

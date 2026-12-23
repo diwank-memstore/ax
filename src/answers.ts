@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { snapshot, type Files } from './git.ts'
 import { replay } from './replay.ts'
 import type { Report } from './model.ts'
@@ -16,6 +18,7 @@ export type Answer = {
   why?: string
   // Legacy records name exact calls. A policy check needs separate approval.
   property?: 'proposed' | 'approved'
+  checkSha256?: string
   witness?: Call
   cases: Call[]
 }
@@ -45,6 +48,7 @@ type Options = {
   property?: string
   witness?: string
   want?: string
+  throws?: string
   reject?: string
   status?: string
   scope?: string
@@ -79,6 +83,7 @@ const parse = (text: string): Answer[] =>
         (a.why !== undefined && !present(a.why)) ||
         (a.scope !== undefined && !present(a.scope)) ||
         (a.witness !== undefined && !valid(a.witness)) ||
+        (a.checkSha256 !== undefined && (!a.property || !/^[0-9a-f]{64}$/.test(a.checkSha256))) ||
         (a.property !== undefined &&
           (!['approved', 'proposed'].includes(a.property) ||
             a.cases.length !== 1 ||
@@ -97,7 +102,7 @@ function call(expr: string, want: string, reject?: string): Call {
   const raw = expr.slice(start + 1, -1)
   const args = JSON.parse('[' + raw + ']', finite)
   const c = { id, args, want, reject }
-  if (want === reject) throw Error('Wanted and rejected outcomes must differ')
+  if (reject !== undefined && matches(want, reject)) throw Error('Wanted and rejected outcomes must differ')
   return c
 }
 function finite(_key: string, value: unknown) {
@@ -125,6 +130,19 @@ function expected(raw: string) {
     throw Error('Expected a JSON value, e.g. true, 3 or "X"')
   }
 }
+// Keep observation text intact for diffs. A JSON decision compares values.
+function matches(want: string | null, got: string) {
+  if (want === null || want === got) return true
+  if (want === 'throws any') return got.startsWith('throws ')
+  if (/^throws [A-Za-z_$][\w$]*$/.test(want)) return got.startsWith(want + '(')
+  try {
+    return isDeepStrictEqual(JSON.parse(want, finite), JSON.parse(got, finite))
+  } catch {
+    // Includes non-JSON observations such as thrown errors and argument mutations.
+    return false
+  }
+}
+
 export function explicit(rule: string, o: Options): Answer {
   if (!present(rule) || ![o.by, o.source, o.scope].every(present))
     throw Error('Give a rule, --scope, --by and --source.')
@@ -133,12 +151,18 @@ export function explicit(rule: string, o: Options): Answer {
   if (o.status !== undefined && (!o.property || !['approved', 'proposed'].includes(o.status)))
     throw Error('Use --status proposed or approved with --property.')
   if (o['witness-want'] !== undefined && !o.witness) throw Error('--witness-want needs --witness.')
-  if (o.expr !== undefined && o.want === undefined) throw Error('--expr needs --want JSON')
+  if (
+    o.throws !== undefined &&
+    (!o.expr || o.want !== undefined || o.reject !== undefined || !/^[A-Za-z_$][\w$]*$/.test(o.throws))
+  )
+    throw Error('Use --throws TypeError or --throws any with --expr alone.')
+  if (o.expr !== undefined && o.want === undefined && !o.throws)
+    throw Error('--expr needs --want JSON or --throws NAME')
   if (!o.property && !o.expr && (o.want !== undefined || o.reject !== undefined))
     throw Error('Use --witness-want with a standalone witness.')
   const cases: Call[] = []
   if (o.property || o.expr) {
-    const want = expected(o.want ?? 'true')
+    const want = o.throws ? 'throws ' + o.throws : expected(o.want ?? 'true')
     if (o.property && want !== 'true') throw Error('A property should return true or {holds, cases}.')
     cases.push(call((o.property ?? o.expr)!, want, o.reject === undefined ? undefined : expected(o.reject)))
   }
@@ -177,6 +201,21 @@ export function load(cwd: string, base: string) {
   return { root, now, old, edited: old.filter((a) => !kept.has(decisionKey(a))) }
 }
 
+// Record the checker, leaving the implementation it exercises free to change.
+const digest = (source: string) => createHash('sha256').update(source.replace(/\r\n/g, '\n')).digest('hex')
+
+// Pre-hash records can only use a checker from the commit that introduced the
+// decision. Never infer approval from the current checkout or a shallow boundary.
+function legacyDigest(root: string, base: string, a: Answer, module: string) {
+  try {
+    if (git(root, 'rev-parse', '--is-shallow-repository').trim() !== 'false') return
+    const origin = git(root, 'log', '-1', '--format=%H', '-S' + JSON.stringify(a), base, '--', file).trim()
+    if (origin) return digest(git(root, 'show', origin + ':' + module))
+  } catch {
+    // No usable historical checker. Replay will report the missing evidence.
+  }
+}
+
 function observe(files: Files, c: Call, property = false) {
   const [module, name] = c.id.split('#')
   const [row] = replay(files, module, name, [c.args], true)
@@ -196,7 +235,7 @@ function observe(files: Files, c: Call, property = false) {
 }
 
 export function checkRecords(cwd: string, base: string): Settled {
-  const { now, edited, old } = load(cwd, base)
+  const { root, now, edited, old } = load(cwd, base)
   const out: Settled = {
     kept: [],
     broken: [],
@@ -214,11 +253,37 @@ export function checkRecords(cwd: string, base: string): Settled {
   // Preserve the old test helpers for an already committed decision.
   const pinned = { ...after }
   for (const f of Object.keys(before)) if (testPath(f)) pinned[f] = before[f]
-  const recorded = new Set(old.map(decisionKey))
+  const recorded = new Map(old.map((a) => [decisionKey(a), a]))
   for (const answer of now) {
-    const files = recorded.has(decisionKey(answer)) ? pinned : after
+    const prior = recorded.get(decisionKey(answer))
+    let files = prior ? pinned : after
     let holds = true
-    if (files === pinned)
+    if (answer.property) {
+      const c = answer.cases[0]
+      const module = c.id.split('#')[0]
+      const hash = answer.checkSha256 ?? (prior && legacyDigest(root, base, prior, module))
+      const same = (source?: string) => source !== undefined && digest(source) === hash
+      const current = same(after[module])
+      if (!current && !same(before[module])) {
+        const issue = hash ? 'Checker changed or missing.' : 'No recorded checker version.'
+        out.unchecked.push({
+          answer,
+          id: c.id,
+          args: c.args,
+          got: module + '  ' + issue + ' Review the property and its source.',
+        })
+        continue
+      }
+      if (!current) {
+        // Also protect checkers outside a conventional test directory.
+        files = { ...files, [module]: before[module] }
+        out.gaps.push(
+          module + '  Decision check edited or removed. Replayed the original against checkout source.',
+        )
+      } else if (files[module] !== after[module]) {
+        files = { ...files, [module]: after[module] }
+      }
+    } else if (prior) {
       for (const c of answer.cases) {
         const module = c.id.split('#')[0]
         if (testPath(module) && before[module] !== after[module])
@@ -226,10 +291,11 @@ export function checkRecords(cwd: string, base: string): Settled {
             module + '  Decision check edited or removed. Replayed the original against checkout source.',
           )
       }
+    }
     for (const c of answer.cases) {
       const seen = observe(files, c, !!answer.property)
       const row = { answer, id: c.id, args: c.args, got: seen.text, count: seen.count }
-      const ok = seen.ok && (c.want === null || seen.text === c.want)
+      const ok = seen.ok && matches(c.want, seen.text)
       holds &&= ok
       if (!seen.ok) out.unchecked.push(row)
       else if (answer.property === 'proposed') out.proposed.push(row)
@@ -240,10 +306,11 @@ export function checkRecords(cwd: string, base: string): Settled {
       const seen = observe(after, c)
       const row = { answer, id: c.id, args: c.args, got: seen.text }
       if (!seen.ok) out.unchecked.push(row)
-      else if (seen.text !== c.want) out.stale.push(row)
+      else if (!matches(c.want, seen.text)) out.stale.push(row)
       else if (!answer.cases.length) out.kept.push(row)
     }
   }
+  out.gaps = [...new Set(out.gaps)]
   return out
 }
 export function decisionExit(s: Settled) {
@@ -336,13 +403,19 @@ export function decide(
   return { rule: o.rule, by: o.by!, source: o.source!, on: new Date().toISOString().slice(0, 10), cases }
 }
 export function save(cwd: string, a: Answer) {
-  const path = join(git(cwd, 'rev-parse', '--show-toplevel').trimEnd(), file)
+  const root = git(cwd, 'rev-parse', '--show-toplevel').trimEnd()
+  const path = join(root, file)
+  if (a.property) {
+    const module = a.cases[0].id.split('#')[0]
+    a = { ...a, checkSha256: digest(readFileSync(join(root, module), 'utf8')) }
+  }
   const prior = existsSync(path) ? readFileSync(path, 'utf8') : ''
   const line = JSON.stringify(a)
   parse(line)
   if (parse(prior).some((old) => JSON.stringify(old) === line))
     throw Error('This decision is already recorded.')
   appendFileSync(path, (prior && !prior.endsWith('\n') ? '\n' : '') + line + '\n')
+  return a
 }
 
 export function describe(s: Settled) {
@@ -367,14 +440,10 @@ export function describe(s: Settled) {
       'EDITS A DECISION  ' + a.rule,
       '  ' + a.by + ' decided this. The change under review alters or removes it.',
     )
-  if (s.unchecked.length)
-    lines.push(
-      s.unchecked.length +
-        ' decided calls could not run. ' +
-        expression(s.unchecked[0]) +
-        '  ' +
-        s.unchecked[0].got,
-    )
+  if (s.unchecked.length) {
+    lines.push(s.unchecked.length + ' decided calls could not run.')
+    for (const c of s.unchecked) lines.push('UNCHECKED  ' + expression(c) + '  ' + c.got)
+  }
   for (const c of s.stale)
     lines.push(
       (c.answer.property

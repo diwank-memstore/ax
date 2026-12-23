@@ -17,6 +17,7 @@ This writes one case to `ax.answers.jsonl` at the Git root, even on an unchanged
 
 - Use a repository-relative module path, an exported synchronous function and JSON arguments. The expression is parsed as data. Replay uses the existing bounded TypeScript worker. Run it only on code you trust.
 - `--want` and optional `--reject` are JSON values. Preserve the shell quotes around JSON strings. Repeat `--expr` and `--want` in matching order to name several approved cases. If supplying rejections, give one for every case. `--scope` documents the intended callers. A shared function has no runtime concept of player mode. Pass the mode to the check if it changes the expected result.
+- Object keys may appear in any order in JSON outcomes. Array order still matters. To require an exception, use `--expr 'cart.ts#fee(-1)' --throws RangeError` or `--throws any` in place of `--want`. A returned string and a thrown exception differ. A timeout or unresolved reference still leaves a gap.
 - The older `ax answer main RULE --keep after --by NAME --source WHERE` form runs a diff. It accepts one difference. A selection covering multiple differences now asks for explicit calls. Existing multi-case records still replay. Grouped questions cannot grant approval to unshown generated variations.
 
 ## The property and its current example
@@ -40,7 +41,14 @@ Write the two pure exports in a test helper. The property returns a boolean or `
 | A standalone witness changes | Report an open question. No approved property explains the example. Exit 3. |
 | The check cannot run | Resolve the gap, for example a moved export or unsupported dependency. Exit 3. |
 
-Use `--status approved` only with a source for the property itself. Review a promotion or a scope change explicitly. Altering or deleting an existing obligation relative to the base exits 1. Replacing a witness under the same property preserves the decision. Keep check modules under `test/` so their original implementation runs against the new production code. Edits to the recorded test module are flagged. Helpers in production paths follow the checkout, so review changes to those separately.
+Use `--status approved` only with a source for the property itself. Review a promotion or a scope change explicitly. Altering or deleting an existing obligation relative to the base exits 1. Replacing a witness under the same property preserves the decision.
+### When the check changes
+
+An agent can make an unbeatable opponent pass by changing `wins > 0` to `cases > 0`. A later checkout might contain both edits. To catch this, `ax answer --property` saves a SHA-256 digest of the checker file with CRLF normalized to LF. The check can live outside `test/`. Keep it in a small, separate module. Edits to comments or unrelated functions in that file also prompt review.
+
+If the base still has the matching checker, `ax` runs it against the new code and reports the edit. Otherwise it marks the property unchecked and exits 3 unless a stronger failure takes priority. For older records without a digest, it looks for the exact decision in Git history. Incomplete history can leave a gap.
+
+If the checker changed deliberately, compare it with the recorded version and make sure it still catches the original fault before reviewing a replacement decision. The digest covers the entry file alone. Review imported helpers separately. Someone who edits both the checker and its recorded digest can defeat the comparison once those edits enter the baseline. The digest cannot authenticate the author.
 
 ## What replay covers
 

@@ -30,6 +30,7 @@ Trusted local source only. Diff executes code. No target package installation.`
 const answerHelp = `Record a repo-relative exported function call with JSON arguments. No diff needed.
   ax answer 'Four items ship free' --expr 'cart.ts#fee(4)' --want 0 --reject 5 --scope standard --by Owner --source PR-42 --why 'Include the threshold'
   ax answer 'Keep a free route' --property 'test/check.ts#hasFreeRoute()' --witness 'test/check.ts#isFree("ground")' --scope standard --by Owner --source PR-42
+For one exceptional outcome use --expr 'cart.ts#fee(-1)' --throws RangeError or --throws any.
 Repeat --expr and --want in matching order to group explicitly approved cases.
 A property is proposed unless --status approved explicitly cites approval of that check.
 Use a pure synchronous export returning true or {holds:boolean,cases:positiveInteger}.
@@ -57,6 +58,7 @@ const {
     base: { type: 'string' },
     expr: { type: 'string', multiple: true },
     want: { type: 'string', multiple: true },
+    throws: { type: 'string' },
     reject: { type: 'string', multiple: true },
     why: { type: 'string' },
     scope: { type: 'string' },
@@ -118,7 +120,15 @@ function print(d: Report) {
     console.log('  ' + t.status.padEnd(20) + t.id + '   ' + t.samples.length + ' attempts')
     if (hit)
       console.log(
-        '    ' + JSON.stringify(hit.args) + '  ' + hit.before + ' → ' + hit.after + '  [' + hit.origin + ']',
+        '    ' +
+          JSON.stringify(hit.args) +
+          '  ' +
+          hit.before +
+          ' → ' +
+          hit.after +
+          '  [' +
+          hit.origin +
+          ']',
       )
     if (t.note) console.log('    ' + t.note)
   }
@@ -223,6 +233,7 @@ async function main() {
         if (args.length !== 1 || v.keep || v.report)
           throw Error('Use ax answer RULE --expr CALL ... without a Git ref. See ax answer --help.')
         const count = v.expr?.length ?? 1
+        if (v.throws !== undefined && count !== 1) throw Error('Use --throws with exactly one call.')
         for (const list of [v.want, v.reject])
           if (list && list.length !== count)
             throw Error('Pair every --expr with its own --want and, if supplied, --reject.')
@@ -234,7 +245,16 @@ async function main() {
           throw Error('Duplicate expression. Record each call once.')
         return a
       }
-      if (!ref || !rule || !v.keep || v.status || v.want || v.reject || v['witness-want'])
+      if (
+        !ref ||
+        !rule ||
+        !v.keep ||
+        v.status ||
+        v.throws !== undefined ||
+        v.want ||
+        v.reject ||
+        v['witness-want']
+      )
         throw Error(answerHelp)
       const report = v.report ? read(v.report) : analyze(process.cwd(), ref)
       return {
@@ -243,8 +263,7 @@ async function main() {
         why: v.why,
       }
     }
-    const answer = decision()
-    save(process.cwd(), answer)
+    const answer = save(process.cwd(), decision())
     if (v.json || v.out) output(answer)
     if (!v.json)
       console.log(
