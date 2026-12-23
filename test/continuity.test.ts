@@ -174,6 +174,13 @@ test('Owners can specify multiple cases without implicitly approving variations'
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).cases.length, 2)
   const result = run('ask', 'HEAD', '--json')
   assert.equal(JSON.parse(result.text).kept.length, 2)
+  commit()
+  put('f.ts', "export function f(s:string){return 'X'}")
+  const partial = run('ask', 'HEAD')
+  assert.equal(partial.code, 1, partial.text)
+  assert.match(partial.text, /BREAKS A DECISION  Identity/)
+  assert.doesNotMatch(partial.text, /HOLDS  Identity/)
+  assert.match(partial.text, /1 of 2 calls/)
 })
 
 test('A revised witness can stand for the same property, but a rewritten checker cannot hide a break', (t) => {

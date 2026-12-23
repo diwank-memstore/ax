@@ -399,8 +399,15 @@ export function describe(s: Settled) {
     )
   for (const a of new Set(s.kept.map((r) => r.answer))) {
     const checks = s.kept.filter((c) => c.answer === a)
+    const partial = checks.length < a.cases.length
+    const count = checks[0].count
+    const summary = partial
+      ? checks.length + ' of ' + a.cases.length + ' calls matched'
+      : count
+        ? count + (count === 1 ? ' case' : ' cases')
+        : checks.length + (checks.length === 1 ? ' call' : ' calls')
     lines.push(
-      (a.cases.length ? 'HOLDS  ' : 'EXAMPLE ONLY  ') +
+      (partial ? 'PARTIAL  ' : a.cases.length ? 'HOLDS  ' : 'EXAMPLE ONLY  ') +
         a.rule +
         ' · ' +
         (a.scope ?? 'exact calls') +
@@ -409,7 +416,7 @@ export function describe(s: Settled) {
         ' · ' +
         a.source +
         ' · ' +
-        (checks[0].count ? checks[0].count + ' cases' : checks.length + ' calls'),
+        summary,
     )
   }
   for (const q of s.questions) {
