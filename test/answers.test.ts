@@ -18,8 +18,15 @@ function fixture(t: TestContext, before: string, after: string) {
   const dir = mkdtempSync(join(tmpdir(), 'ax-answers-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir })
-  const put = (name: string, text: string) => writeFileSync(join(dir, name), text)
+  // Replaying is slow. Reuse a report until a file or the baseline changes.
+  let last: ReturnType<typeof analyze> | undefined
+  const report = () => (last ??= analyze(dir, 'main'))
+  const put = (name: string, text: string) => {
+    last = undefined
+    writeFileSync(join(dir, name), text)
+  }
   const commit = () => {
+    last = undefined
     git('add', '-A')
     const id = ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgSign=false']
     git(...id, 'commit', '-qm', 'step')
@@ -29,7 +36,7 @@ function fixture(t: TestContext, before: string, after: string) {
   put('api.test.ts', calls)
   commit()
   put('api.ts', after)
-  return { put, commit, report: () => analyze(dir, 'main'), ask: () => settle(dir, analyze(dir, 'main')), dir }
+  return { put, commit, report, ask: () => settle(dir, report()), dir }
 }
 
 test('One changed helper asks one question, and an answer stops it being asked again', (t) => {
@@ -75,7 +82,10 @@ test('Nobody can record an answer without a person and a source, or remove one q
   repo.put('api.ts', loose)
   repo.put(file, '')
   const settled = repo.ask()
-  assert.deepEqual(settled.edited.map((a) => a.rule), ['Padding is invalid'])
+  assert.deepEqual(
+    settled.edited.map((a) => a.rule),
+    ['Padding is invalid'],
+  )
   assert.match(describe(settled), /EDITS A DECISION/)
   repo.put(file, 'not json')
   repo.commit()

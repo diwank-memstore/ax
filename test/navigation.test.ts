@@ -15,23 +15,17 @@ function fixture(t: TestContext) {
   put('package.json', '{"type":"module"}')
   put('api.ts', 'export function price(x:number){\n return x+1\n}')
   git('init', '-q', '-b', 'main')
-  git('add', '.')
-  git(
-    '-c',
-    'user.name=Demo',
-    '-c',
-    'user.email=demo@example.org',
-    '-c',
-    'commit.gpgsign=false',
-    'commit',
-    '-qm',
-    'base',
-  )
+  const commit = () => {
+    git('add', '.')
+    const author = ['-c', 'user.name=Demo', '-c', 'user.email=demo@example.org', '-c', 'commit.gpgsign=false']
+    git(...author, 'commit', '-qm', 'base')
+  }
+  commit()
   put('api.ts', 'export function price(x:number){\n return x+2\n}')
   put('credentials.ts', "export const token='omit-this-file'")
   put('README.md', 'omit-this-file')
   put('.env', 'omit-this-file')
-  return { dir, put }
+  return { dir, put, commit }
 }
 
 const goal = 'Preserve the price'
@@ -157,4 +151,42 @@ test('A passing test does not stand in for a selected diff that compared nothing
   assert.equal(r.evidence.test?.summary.passing, 1)
   assert.equal(r.evidence.diff!.summary.attempts, r.evidence.diff!.summary.inconclusive)
   assert.equal(reviewExit(r), 3)
+})
+
+test('A new passing test cannot displace the existing test that fails', async (t) => {
+  const { dir, put, commit } = fixture(t)
+  put('api.ts', 'export function price(x:number){\n return x+1\n}')
+  put('cart.ts', "import {price} from './api.ts'\nexport const total=(x:number)=>price(x)*2")
+  put(
+    'cart.test.ts',
+    suite.replace("{price} from './api.ts'", "{total} from './cart.ts'") +
+      "test('total',()=>assert.equal(total(4),10))",
+  )
+  commit()
+  put('api.ts', 'export function price(x:number){\n return x===4?6:x+1\n}')
+  const run = async () => {
+    const r = await review(dir, 'main', goal, true, stub([], 'diff'))
+    return { tests: r.plan.tests, exit: reviewExit(r), notes: r.warnings.join(' ') }
+  }
+  assert.deepEqual([(await run()).tests, (await run()).exit], [['cart.test.ts'], 1])
+  put('api.test.ts', suite + "test('one',()=>assert.equal(price(1),2))")
+  const added = await run()
+  assert.deepEqual([added.tests, added.exit], [['cart.test.ts', 'api.test.ts'], 1])
+  // Removing the failing test leaves its question open.
+  rmSync(join(dir, 'cart.test.ts'))
+  const removed = await run()
+  assert.equal(removed.exit, 3)
+  assert.match(removed.notes, /Deleted test files were not run: cart\.test\.ts/)
+})
+
+test('Passing tests that never import the change are not evidence about it', async (t) => {
+  const { dir, put, commit } = fixture(t)
+  put('other.test.ts', "import test from 'node:test'\ntest('unrelated',()=>{})")
+  put('usage.ts', "import {price} from './api.ts'\nprice(4)")
+  commit()
+  put('api.ts', 'export function price(x:number){\n return 2+x\n}')
+  const exit = async (tool: string) => reviewExit(await review(dir, 'main', goal, true, stub([], tool)))
+  assert.equal(await exit('test'), 3)
+  // A comparable replay of the changed file is.
+  assert.equal(await exit('both'), 0)
 })

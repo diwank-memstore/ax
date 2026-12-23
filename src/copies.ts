@@ -132,6 +132,8 @@ registerHooks({
       const path = fileURLToPath(url)
       if (path.startsWith(root) && !path.startsWith(copies) && !path.slice(root.length).includes('node_modules/'))
         appendFileSync(process.env.AX_LEAKS, path.slice(root.length) + '\\n')
+      if (process.env.AX_LOADED && path.startsWith(copies))
+        appendFileSync(process.env.AX_LOADED, path.slice(copies.length) + '\\n')
     }
     return next(url, context)
   },

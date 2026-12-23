@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url'
 
 export type Run = { code: number | null; out: string; err: string; leaked: string; incomplete?: string }
 // Run a probe through another command, such as a sandbox. The leak log must be
-// somewhere that command lets the probe write.
+// somewhere that command lets the probe write. env may set AX_LOADED to a file
+// that receives the path of each repository module the probe loads.
 export type Launch = { wrap: string[]; env: NodeJS.ProcessEnv; leaks: string }
 export type Verdict = 'different' | 'same' | 'one side failed' | 'no evidence'
 export type Trial = {

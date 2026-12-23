@@ -1,48 +1,65 @@
-import { run } from 'node:test'
-import { cpSync, readFileSync, writeFileSync, rmSync, mkdtempSync, mkdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { verify } from '../src/spec.ts'
+import { parseContracts } from '../src/spec.ts'
+import { review, reviewExit } from '../src/review.ts'
 import { faults } from './faults.mjs'
-import { snapshot } from '../src/git.ts'
-import { nearestTests } from '../src/navigation.ts'
 const root = process.cwd()
-const base = await verify(root)
-if (!base.ok) throw Error('Resolve failures in the clean implementation first.')
+const rows = parseContracts(readFileSync(join(root, 'AX.md'), 'utf8'))
+const dir = mkdtempSync(join(tmpdir(), 'ax-challenge-'))
+
+// Plant each fault in its own repository and run a complete ax review with a
+// model that is no help. The review must choose the linked test, see it pass
+// before and fail after, and exit 1.
+async function challenge({ id, file, title }) {
+  const [relative, old, change, label] = faults[id]
+  const repo = join(dir, id)
+  for (const f of ['src', 'test', 'package.json', '.gitignore'])
+    cpSync(join(root, f), join(repo, f), { recursive: true })
+  symlinkSync(realpathSync(join(root, 'node_modules')), join(repo, 'node_modules'))
+  const git = (...args) => execFileSync('git', args, { cwd: repo })
+  git('init', '-q')
+  git('add', 'src', 'test', 'package.json', '.gitignore')
+  const author = ['-c', 'user.name=ax', '-c', 'user.email=ax@example.org', '-c', 'commit.gpgsign=false']
+  git(...author, 'commit', '-qm', 'base')
+  const path = join(repo, 'src', relative)
+  const source = readFileSync(path, 'utf8')
+  if (source.split(old).length !== 2) throw Error('Ambiguous fault site for ' + id)
+  writeFileSync(
+    path,
+    source.replace(old, () => change),
+  )
+  const r = await review(repo, 'HEAD', 'Preserve existing behavior', true, unhelpful)
+  const linked = r.evidence.test?.tests.find((t) => t.file === file && t.name === title)
+  const result = linked?.result === 'regression' ? 'caught' : (linked?.result ?? 'not run')
+  return { id, label, result, exit: reviewExit(r) }
+}
+
+// Stands in for the model. It finds nothing relevant, adds no tests and calls
+// every regression expected.
+const unhelpful = async (_, questions) => ({
+  tokens: 0,
+  answers: Object.fromEntries(
+    questions.map((q) => {
+      if (q.type === 'predicate') return [q.name, { type: q.type, probability: 0 }]
+      const choice = { forecast: 'different', inputs: 'literal', tool: 'diff' }[q.name] ?? 'expected'
+      return [q.name, { type: q.type, choice, confidence: 1 }]
+    }),
+  ),
+})
+
 const output = []
-// ax review must run the test that catches each fault, whatever a model picks.
-const tree = snapshot(root, 'HEAD')
-mkdirSync('.ax', { recursive: true })
-const dir = mkdtempSync(join(root, '.ax', 'challenge-'))
 try {
-  for (const file of ['src', 'test', 'package.json']) cpSync(file, join(dir, file), { recursive: true })
-  for (const { id, file, title } of base.results) {
-    const [relative, old, change, label] = faults[id]
-    const path = join(dir, 'src', relative)
-    const source = readFileSync(path, 'utf8')
-    if (source.split(old).length !== 2) throw Error('Ambiguous fault site for ' + id)
-    writeFileSync(
-      path,
-      source.replace(old, () => change),
-    )
-    let result = 'inconclusive'
-    try {
-      for await (const e of run({ files: [join(dir, file)], concurrency: 1 })) {
-        if (e.data?.name !== title) continue
-        if (e.type === 'test:pass' && !e.data.skip && !e.data.todo) result = 'survived'
-        if (e.type === 'test:fail' && e.data.details?.error?.cause?.code === 'ERR_ASSERTION')
-          result = 'caught'
-      }
-    } finally {
-      writeFileSync(path, source)
-    }
-    const required = nearestTests(tree, ['src/' + relative]).why.has(file)
-    output.push({ id, label, result, required })
+  const queue = [...rows.entries()]
+  const worker = async () => {
+    for (let next; (next = queue.shift());) output[next[0]] = await challenge(next[1])
   }
+  await Promise.all([worker(), worker(), worker()])
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }
-const caught = output.filter((r) => r.result === 'caught').length
-const required = output.filter((r) => r.required).length
-const summary = { linked: base.passing, caught, required, total: base.total, output }
+const caught = output.filter((r) => r.result === 'caught' && r.exit === 1).length
+const summary = { caught, total: rows.length, output }
 console.log(JSON.stringify(summary, null, 2))
-if (caught !== base.total || required !== base.total) process.exitCode = 1
+if (caught !== rows.length) process.exitCode = 1
