@@ -92,30 +92,35 @@ function links(files: Files, file: string) {
 }
 
 // The tests closest to each changed file must run. A ranking can add to them
-// and never leave one out. A file no test reaches is reported, not skipped.
+// and never leave one out. Search each revision by its own imports, so a test
+// or link added by the candidate cannot shorten the baseline's search.
 export function nearestTests({ before, after }: Pick<Tree, 'before' | 'after'>, changed: string[]) {
-  const users = new Map<string, Set<string>>()
-  for (const files of [before, after])
+  const why = new Map<string, string>()
+  const missed = new Set<string>()
+  const reached = new Set<string>()
+  for (const files of [before, after]) {
+    const users = new Map<string, Set<string>>()
     for (const file of Object.keys(files))
       for (const used of links(files, file)) {
         if (!users.has(used)) users.set(used, new Set())
         users.get(used)!.add(file)
       }
-  const why = new Map<string, string>()
-  const unreached: string[] = []
-  for (const source of changed) {
-    const seen = new Set([source])
-    let ring = [source]
-    let tests: string[] = []
-    while (ring.length && !tests.length) {
-      ring = [...new Set(ring.flatMap((f) => [...(users.get(f) ?? [])]))].filter((f) => !seen.has(f))
-      for (const f of ring) seen.add(f)
-      tests = ring.filter((f) => testEntry(f) && Object.hasOwn(after, f))
+    for (const source of changed) {
+      if (!Object.hasOwn(files, source)) continue
+      const seen = new Set([source])
+      let ring = [source]
+      let tests: string[] = []
+      while (ring.length && !tests.length) {
+        ring = [...new Set(ring.flatMap((f) => [...(users.get(f) ?? [])]))].filter((f) => !seen.has(f))
+        for (const f of ring) seen.add(f)
+        tests = ring.filter((f) => testEntry(f) && Object.hasOwn(after, f))
+      }
+      ;(tests.length ? reached : missed).add(source)
+      for (const t of tests) if (!why.has(t)) why.set(t, source)
     }
-    if (!tests.length) unreached.push(source)
-    for (const t of tests) if (!why.has(t)) why.set(t, source)
   }
-  return { why, unreached }
+  // Missed in one revision, or in every revision that has the file.
+  return { why, missed: [...missed], unreached: [...missed].filter((f) => !reached.has(f)) }
 }
 
 // Center long single-line edits as well as multiline changes.

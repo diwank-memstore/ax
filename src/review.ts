@@ -24,16 +24,29 @@ function pick(a: Answer) {
 export const testCap = 40
 // A model may add tests and never leave one of these out. Changed tests run
 // too. With no import path to a changed file, any test could be the witness.
+// Adding a test must not end that search, so a miss in either revision counts.
 export function requiredTests(tree: ReturnType<typeof snapshot>) {
-  const changed = tree.files.filter((f) => usable(f) && /\.[cm]?[jt]sx?$/i.test(f) && !testEntry(f))
-  const { why, unreached } = nearestTests(tree, changed)
+  const { before, after, files } = tree
+  const sources = files.filter((f) => usable(f) && /\.[cm]?[jt]sx?$/i.test(f) && !testEntry(f))
+  const { why, missed, unreached } = nearestTests(tree, sources)
   const reasons = new Map([...why].map(([test, source]) => [test, 'closest to ' + source]))
-  const all = Object.keys(tree.after).filter(testEntry).sort()
-  for (const f of tree.files) if (testEntry(f) && f in tree.after) reasons.set(f, 'changed')
-  if (unreached.length)
-    for (const f of all) if (!reasons.has(f)) reasons.set(f, 'no test imports ' + unreached[0])
-  return reasons
+  for (const f of files) if (testEntry(f) && f in after) reasons.set(f, 'changed')
+  if (missed.length) {
+    const none =
+      (unreached.length ? 'no test imports ' : 'no earlier test imports ') + (unreached[0] ?? missed[0])
+    for (const f of Object.keys(after).filter(testEntry).sort()) if (!reasons.has(f)) reasons.set(f, none)
+  }
+  // New tests go last, so they cannot push an existing one past the cap.
+  const order = [...reasons].sort(([a], [b]) => Number(!(a in before)) - Number(!(b in before)))
+  // A moved test keeps its text, apart from relative paths. A new test that only
+  // shares its name is not the same evidence.
+  const body = (text: string) => text.replace(/(['"`])\.{1,2}\/[^'"`]*\1/g, '')
+  const added = new Set(files.filter((f) => testEntry(f) && !(f in before)).map((f) => body(after[f])))
+  const deleted = files.filter((f) => testEntry(f) && !(f in after) && !added.has(body(before[f])))
+  return { reasons: new Map(order), sources, unreached, deleted }
 }
+export const deletedNote = (files: string[]) =>
+  'Deleted test files were not run: ' + files.join(', ') + '. Check that each deletion is intended.'
 
 type Evidence = { diff?: Report; test?: TestReport }
 type Finding = {
@@ -114,7 +127,7 @@ export async function review(cwd: string, ref: string, goal: string, run = false
     }),
   ]
   // Work out the tests that must run before asking the model anything about them.
-  const required = requiredTests(tree)
+  const { reasons: required, unreached, deleted } = requiredTests(tree)
   if (tests.length || required.size)
     questions.push(
       choice(
@@ -142,6 +155,8 @@ export async function review(cwd: string, ref: string, goal: string, run = false
   const unrun = [...required.keys()].filter((f) => !selected.includes(f))
   if (unrun.length)
     warnings.push(unrun.length + ' required test files exceed the limit of ' + testCap + '. Run ax test.')
+  if (deleted.length) warnings.push(deletedNote(deleted))
+  if (unreached.length) warnings.push('No test imports ' + unreached.slice(0, 8).join(', ') + '.')
   if (counts.tests > selected.length)
     warnings.push(counts.tests - selected.length + ' eligible test files outside the plan.')
   const plan = {
@@ -150,6 +165,8 @@ export async function review(cwd: string, ref: string, goal: string, run = false
     tests: selected,
     reasons: Object.fromEntries(selected.map((f) => [f, reasons.get(f)!])),
     unrun,
+    unreached,
+    deleted,
     forecast: pick(routed.answers.forecast),
     sources,
   }
@@ -234,7 +251,15 @@ export function reviewExit(r: Review) {
   const status = test ? testExit(test) : 0
   if (status) return status
   if (diff && diff.summary.attempts === diff.summary.inconclusive) return 3
-  if (r.plan.unrun.length) return 3
+  if (r.plan.unrun.length || r.plan.deleted.length) return 3
+  // Passing tests that never import a changed file say nothing about it.
+  const compared = (file: string) =>
+    diff?.targets.some(
+      (t) =>
+        [t.file, ...t.path.map((p) => p.split('#')[0])].includes(file) &&
+        t.samples.some((s) => s.result !== 'inconclusive'),
+    )
+  if (!r.plan.unreached.every(compared)) return 3
   return 0
 }
 

@@ -4,8 +4,7 @@ import { explore, findCodex, type Exploration } from './agent.ts'
 import { compareTests, testExit, type TestReport } from './compare-tests.ts'
 import { snapshot } from './git.ts'
 import { eligible } from './navigation.ts'
-import { requiredTests, testCap } from './review.ts'
-import { describe } from './try.ts'
+import { deletedNote, requiredTests, testCap } from './review.ts'
 
 export type AgentReview = {
   ref: string
@@ -14,6 +13,8 @@ export type AgentReview = {
   goal: string
   tests: { file: string; reason: string }[]
   unrun: string[]
+  deleted: string[]
+  unchecked: string[] // changed files that no completed check covers
   test?: TestReport
   agent?: Exploration
   warnings: string[]
@@ -33,7 +34,8 @@ export async function agentReview(
   const changed = tree.files.filter(eligible)
   if (!changed.length) throw Error('No eligible changed code or test files for review.')
   const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' }).trimEnd()
-  const required = [...requiredTests(tree)].map(([file, reason]) => ({ file, reason }))
+  const { reasons, sources, unreached, deleted } = requiredTests(tree)
+  const required = [...reasons].map(([file, reason]) => ({ file, reason }))
   const tests = required.slice(0, testCap)
   const paths = tests.map((t) => join(root, t.file))
   const [test, agent] = await Promise.allSettled([
@@ -45,10 +47,24 @@ export async function agentReview(
   if (tree.files.length > changed.length)
     warnings.push(tree.files.length - changed.length + ' changed files were not named to the model.')
   if (unrun.length) warnings.push(unrun.length + ' required test files exceed the limit of ' + testCap + '.')
-  if (!tests.length) warnings.push('No existing test reaches this change.')
+  if (deleted.length) warnings.push(deletedNote(deleted))
   for (const [name, r] of Object.entries({ Tests: test, Agent: agent }))
     if (r.status === 'rejected')
       warnings.push(name + ' did not finish. ' + String(r.reason?.message ?? r.reason))
+  // A test covers a file by importing it. Unrelated tests that ran as a
+  // fallback do not. An observation covers a file by loading it.
+  const checks = agent.status === 'fulfilled' ? [...agent.value.findings, ...agent.value.held] : []
+  const loaded = new Set(checks.filter((c) => c.check.verdict === 'confirmed').flatMap((c) => c.check.loaded))
+  const imported =
+    test.status === 'fulfilled' && test.value ? sources.filter((f) => !unreached.includes(f)) : []
+  const unchecked = sources.filter((f) => !imported.includes(f) && !loaded.has(f))
+  if (unchecked.length)
+    warnings.push(
+      'Nothing here checked ' +
+        unchecked.slice(0, 8).join(', ') +
+        (unchecked.length > 8 ? ' and ' + (unchecked.length - 8) + ' more' : '') +
+        '.',
+    )
   return {
     ref,
     base: tree.base,
@@ -56,6 +72,8 @@ export async function agentReview(
     goal,
     tests,
     unrun,
+    deleted,
+    unchecked,
     test: test.status === 'fulfilled' ? test.value : undefined,
     agent: agent.status === 'fulfilled' ? agent.value : undefined,
     warnings,
@@ -63,16 +81,21 @@ export async function agentReview(
 }
 
 type Finding = Exploration['findings'][number]
-const reproduced = (f: Finding) => f.trial.verdict === 'different' || f.trial.verdict === 'one side failed'
-const alarming = (f: Finding) => f.goal === 'breaks' && f.caller !== 'contrived'
+const differs = ({ check }: Pick<Finding, 'check'>) => check.saw.before !== check.saw.after
+const confirmed = (f: Finding) => f.check.verdict === 'confirmed' && differs(f)
+const real = (f: Finding) => f.caller !== 'contrived'
 
-// A claim counts only after its probe reproduced here. A claim that did not
-// reproduce is missing evidence, never a pass.
+// Exit 1 needs a failed test, or a confirmed claim that breaks the goal. Exit 0
+// needs a completed check of every changed file and nothing left open. A claim
+// its own observation did not bear out is open, whichever way it pointed.
 export function agentExit(r: AgentReview) {
   const status = r.test ? testExit(r.test) : r.tests.length ? 3 : 0
-  const alarms = r.agent?.findings.filter(alarming) ?? []
-  if (status === 1 || alarms.some(reproduced)) return 1
-  if (status || !r.agent || r.unrun.length || alarms.some((f) => f.trial.verdict === 'no evidence')) return 3
+  if (status === 1) return 1
+  if (r.agent?.findings.some((f) => f.goal === 'breaks' && real(f) && confirmed(f))) return 1
+  if (status || !r.agent || r.unrun.length || r.deleted.length || r.unchecked.length) return 3
+  const { findings, held, gaps } = r.agent
+  if (!r.test && !findings.some(confirmed) && !held.some((h) => h.check.verdict === 'confirmed')) return 3
+  if (gaps.length || findings.some((f) => real(f) && !confirmed(f)) || held.some(differs)) return 3
   return 0
 }
 
@@ -95,34 +118,64 @@ export function describeAgentReview(r: AgentReview) {
         lines.push('  ' + t.result.toUpperCase() + '  ' + t.file + ':' + t.line + '  ' + t.name)
   }
   if (r.agent) {
-    const { findings, gaps, withheld, model, tokens, seconds } = r.agent
+    const { findings, held, gaps, withheld, model, tokens, seconds } = r.agent
+    const kept = held.filter((h) => h.check.verdict === 'confirmed')
     lines.push(
       'Probes · ' +
-        findings.filter(reproduced).length +
+        findings.filter(confirmed).length +
         ' of ' +
         findings.length +
-        ' claims reproduced · ' +
+        ' claims confirmed · ' +
+        kept.length +
+        ' of ' +
+        held.length +
+        ' checks held · ' +
         [model.name, model.effort, model.tier, seconds + 's', tokens + ' tokens'].join(' · '),
     )
-    const order = (f: Finding) =>
-      (reproduced(f) ? 0 : 4) + (alarming(f) ? 0 : 1) + (f.caller === 'contrived' ? 1 : 0)
+    const order = (f: Finding) => (confirmed(f) ? 0 : 4) + (f.goal === 'breaks' ? 0 : 1) + (real(f) ? 0 : 2)
+    // Lead with what ran. The model's sentence about it was not checked.
+    const shown = new Set<string>()
     for (const f of [...findings].sort((a, b) => order(a) - order(b))) {
-      const label =
-        f.caller === 'contrived'
-          ? 'CONTRIVED'
-          : { breaks: 'BREAKS GOAL', fits: 'FITS GOAL', unclear: 'UNCLEAR' }[f.goal]
-      lines.push('  ' + (reproduced(f) ? label : 'NOT REPRODUCED') + '  ' + plain(f.claim))
-      if (f.caller === 'contrived') continue
+      const label = real(f)
+        ? { breaks: 'BREAKS GOAL', fits: 'FITS GOAL', unclear: 'UNCLEAR' }[f.goal]
+        : 'CONTRIVED'
+      lines.push(...outcome(confirmed(f) ? label : 'NOT CONFIRMED', f), '    model says  ' + plain(f.claim))
+      if (!real(f)) continue
       lines.push('    who  ' + plain(f.who))
-      const body = describe({ ref: r.ref, base: r.base, probe: f.probe, notes: [], ...f.trial })
-      for (const line of body.split('\n').slice(1, 14)) lines.push('    ' + plain(line, 300))
+      const steps = f.setup.split('\n').filter((l) => l.trim() && !l.startsWith('import '))
+      if (!steps.length) continue
+      if (shown.has(f.setup)) lines.push('    setup  as above')
+      else lines.push('    setup', ...steps.slice(0, 8).map((l) => '      ' + plain(l, 200)))
+      shown.add(f.setup)
     }
-    if (gaps.length) lines.push('Read but not run by the model')
+    for (const h of held)
+      if (h.check.verdict === 'confirmed')
+        lines.push('  HELD  ' + plain(h.expression, 200) + '  ' + plain(h.before, 120))
+      else lines.push(...outcome('NOT CONFIRMED', h))
+    if (gaps.length) lines.push('Open, according to the model')
     for (const g of gaps) lines.push('  ' + plain(g, 600))
     if (withheld.length) lines.push('Withheld from the model · ' + withheld.slice(0, 12).join(', '))
   }
   lines.push(...r.warnings.map((w) => plain(w, 600)))
-  if (r.agent?.findings.some(reproduced))
-    lines.push('Use --json for each probe. Rerun one with ax try ' + r.ref + '.')
+  if (agentExit(r) === 3) lines.push('Inconclusive. This is not a pass.')
+  if (r.agent?.findings.length) lines.push('Use --json for each probe. Rerun one with ax try ' + r.ref + '.')
   return lines.join('\n')
+}
+
+function outcome(label: string, o: Omit<Exploration['held'][number], 'setup'>) {
+  const { check, before, after } = o
+  const head = '  ' + label + '  ' + plain(o.expression, 200)
+  if (check.verdict === 'no evidence') return [head, '    ' + plain(check.why)]
+  // Show long values from just before the point where they part.
+  const pair = (b: string, a: string) => {
+    if (b.length + a.length < 80) return plain(b) + ' → ' + plain(a)
+    let i = 0
+    while (i < b.length && b[i] === a[i]) i++
+    const from = Math.max(b.length, a.length) > 300 ? Math.max(0, i - 100) : 0
+    const clip = (s: string) => (from ? '… ' : '') + plain(s.slice(from), 300)
+    return '\n      - ' + clip(b) + '\n      + ' + clip(a)
+  }
+  if (check.verdict === 'confirmed') return [head + '  ' + pair(before, after)]
+  const { saw } = check
+  return [head, '    claimed   ' + pair(before, after), '    observed  ' + pair(saw.before, saw.after)]
 }
