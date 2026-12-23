@@ -33,14 +33,14 @@ function resolve(files: Record<string, string>, file: string, request: string) {
 
 // Only collect relative modules reachable from emitted runtime imports.
 // The worker instantiates a module lazily when require actually runs.
-function collect(files: Record<string, string>, entry: string) {
+function collect(files: Record<string, string>, entry: string, includeTests: boolean) {
   const units = new Map<string, Unit>()
   const queue = new Set([entry])
   if (!cache.has(files)) cache.set(files, new Map())
   const parsed = cache.get(files)!
   for (const file of queue) {
     if (units.size >= 160) throw Error('Module limit exceeded')
-    if (!Object.hasOwn(files, file) || /\.d\.[cm]?ts$/i.test(file) || testPath(file))
+    if (!Object.hasOwn(files, file) || /\.d\.[cm]?ts$/i.test(file) || (!includeTests && testPath(file)))
       throw Error('Unsupported source ' + file)
     if (parsed.get(file)?.source !== files[file]) {
       const compiled = ts.transpileModule(files[file], {
@@ -80,11 +80,12 @@ export function replay(
   file: string,
   name: string,
   inputs: unknown[][],
+  includeTests = false,
 ): Observation[] {
   const skip = (text: string) => inputs.map(() => ({ ok: false, text }))
   if (!inputs.length) return []
   try {
-    const input = serialize({ units: collect(files, file), file, name, inputs })
+    const input = serialize({ units: collect(files, file, includeTests), file, name, inputs })
     const proc = spawnSync(
       process.execPath,
       ['--permission', '--allow-fs-read=' + worker, '--max-old-space-size=96', worker],
@@ -100,9 +101,7 @@ export function replay(
     if (proc.error || proc.status !== 0)
       return skip('Worker stopped: ' + (proc.error?.message || proc.signal || proc.status))
     const rows = JSON.parse(proc.stdout)
-    return Array.isArray(rows) && rows.length === inputs.length
-      ? rows
-      : skip('Incomplete worker results')
+    return Array.isArray(rows) && rows.length === inputs.length ? rows : skip('Incomplete worker results')
   } catch (e) {
     return skip(String(e).slice(0, 200))
   }

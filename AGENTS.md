@@ -1,8 +1,9 @@
 # Working on `ax`
 
 Use Node 24. Install with `npm ci --ignore-scripts`. Start with the relevant
-rule in [AX.md](AX.md) and run its linked check. For design decisions, use
-[Where to start](docs/agent-experience.md#where-to-start).
+rule in [AX.md](AX.md) and run its linked check. Use [Ask or proceed?](docs/agent-experience.md#ask-or-proceed)
+for a decision and [Where to start](docs/agent-experience.md#where-to-start)
+for a tool design problem.
 
 ## Before you change anything
 
@@ -28,7 +29,8 @@ rule in [AX.md](AX.md) and run its linked check. For design decisions, use
 ## Before handing off
 
 - For a fix, run the regression test against the old and new code. For a
-  refactor, compare observations. Explain failures before editing the check.
+  refactor, compare observations. Report edited and removed checks. Run the
+  original checks against the new code. Explain failures before updating examples.
 - Record an independent verdict before reading another reviewer’s conclusion.
   Challenge shared assumptions with a counterexample or a separate check.
 - Leave a reproducible case, next check and remaining gap. Check that the

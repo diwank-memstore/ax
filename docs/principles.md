@@ -85,7 +85,7 @@ Use these as review criteria under the conditions stated. They extend the [AX pr
 | **Stability under irrelevant context** | With the same evidence, authority and scope, adding unrelated material should preserve the decision. For stochastic agents, measure the rate of reversals over repeated trials. | Add unrelated logs or an extra module. Check which rule the worker follows and whether it can still locate the source. |
 | **Persistence of settled decisions** | A current, accessible decision should resolve the same question under unchanged assumptions. Reopen it when scope, authority, conflicting evidence or intent warrants review. | Start a fresh session. A two-player refactor should inherit the existing rule. Adding a new kind of opponent should trigger a scope check. |
 
-**Where to apply them.** [Remembering answers](answers.md) is a useful place to test consent. Today `ax ask` can group several changes behind one example, and `ax answer` can record multiple differing calls for a selected export. Check the full set before treating it as approved. See the [session exercise](continuity.md) for a different risk, extending an earlier rule into a new mode.
+**Where to apply them.** [Remembering answers](answers.md) is a useful place to test consent. A grouped question can show one of several differences. The CLI requires explicit expressions when a selection would approve more than one. An agent's proposed interpretation stays provisional until the owner accepts that property. See the [session exercise](continuity.md) for a different risk, extending an earlier rule into a new mode.
 
 ## Laws for interpreting `ax` evidence
 

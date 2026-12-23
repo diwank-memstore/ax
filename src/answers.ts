@@ -1,74 +1,287 @@
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { snapshot } from './git.ts'
+import { snapshot, type Files } from './git.ts'
 import { replay } from './replay.ts'
 import type { Report } from './model.ts'
+import { testPath } from './paths.ts'
 
-// An answer records the outcome a person wants, never approval of a diff.
-// Reverse the two revisions and it still says which side is right.
+type Call = { id: string; args: unknown[]; want: string | null; reject?: string }
 export type Answer = {
   rule: string
   by: string
-  source: string // where they said it, such as a MemStore episode or a PR
+  source: string
   on: string
-  cases: { id: string; args: unknown[]; want: string | null }[] // null leaves it open on purpose
+  scope?: string
+  why?: string
+  // Legacy records name exact calls. A policy check needs separate approval.
+  property?: 'proposed' | 'approved'
+  witness?: Call
+  cases: Call[]
 }
-export type Checked = { answer: Answer; id: string; args: unknown[]; got: string }
+export type Checked = { answer: Answer; id: string; args: unknown[]; got: string; count?: number }
 export type Settled = {
   kept: Checked[]
   broken: Checked[]
   unchecked: Checked[]
   edited: Answer[]
+  proposed: Checked[]
+  stale: Checked[]
   questions: Question[]
-  blind: number // exports with no comparable call, so no question could form
+  blind: number
+  gaps: string[]
 }
 export type Question = {
   changed: string
   exports: string[]
-  example: { call: string; before: string; after: string }
+  example: { call: string; before: string; after: string; origin: string }
   related: string[] // rules already decided for these exports
   recall: { query: string; context: string }
 }
 
 export const file = 'ax.answers.jsonl'
+type Options = {
+  expr?: string
+  property?: string
+  witness?: string
+  want?: string
+  reject?: string
+  status?: string
+  scope?: string
+  by?: string
+  source?: string
+  why?: string
+  'witness-want'?: string
+}
+const present = (s: unknown): s is string => typeof s === 'string' && !!s.trim()
+const target = /^(?:(?!\.{1,2}\/)[^/#\\\r\n]+\/)*[^/#\\\r\n]+\.[cm]?[jt]sx?#[a-zA-Z_$][\w$]*$/
+function valid(c: Call) {
+  return (
+    !!c &&
+    typeof c.id === 'string' &&
+    target.test(c.id) &&
+    Array.isArray(c.args) &&
+    (c.want === null || present(c.want))
+  )
+}
 const parse = (text: string): Answer[] =>
-  text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l))
+  text
+    .split('\n')
+    .filter((l) => l.trim())
+    .map((line) => {
+      const a: Answer = JSON.parse(line)
+      if (
+        !a ||
+        ![a.rule, a.by, a.source, a.on].every(present) ||
+        !Array.isArray(a.cases) ||
+        (!a.cases.length && !a.witness) ||
+        !a.cases.every(valid) ||
+        (a.why !== undefined && !present(a.why)) ||
+        (a.scope !== undefined && !present(a.scope)) ||
+        (a.witness !== undefined && !valid(a.witness)) ||
+        (a.property !== undefined &&
+          (!['approved', 'proposed'].includes(a.property) ||
+            a.cases.length !== 1 ||
+            a.cases[0].want !== 'true'))
+      )
+        throw Error('Invalid record in ' + file)
+      return a
+    })
+
+// Accept only an export path and JSON arguments. Never eval stored text.
+function call(expr: string, want: string, reject?: string): Call {
+  const start = expr.indexOf('('),
+    id = expr.slice(0, start)
+  if (start < 1 || !expr.endsWith(')') || !target.test(id))
+    throw Error('Expected a repo-relative call such as cart.ts#fee(4)')
+  const raw = expr.slice(start + 1, -1)
+  const args = JSON.parse('[' + raw + ']', finite)
+  const c = { id, args, want, reject }
+  if (want === reject) throw Error('Wanted and rejected outcomes must differ')
+  return c
+}
+function finite(_key: string, value: unknown) {
+  if (typeof value === 'number' && (!Number.isFinite(value) || Object.is(value, -0)))
+    throw Error('Use finite JSON numbers other than -0')
+  return value
+}
+// Match the worker's lossless display for the supported JSON subset.
+function render(value: unknown): string {
+  if (Array.isArray(value)) return '[' + value.map(render).join(', ') + ']'
+  if (value && typeof value === 'object')
+    return (
+      '{' +
+      Object.entries(value)
+        .map(([k, v]) => JSON.stringify(k) + ': ' + render(v))
+        .join(', ') +
+      '}'
+    )
+  return JSON.stringify(value)
+}
+function expected(raw: string) {
+  try {
+    return render(JSON.parse(raw, finite))
+  } catch {
+    throw Error('Expected a JSON value, e.g. true, 3 or "X"')
+  }
+}
+export function explicit(rule: string, o: Options): Answer {
+  if (!present(rule) || ![o.by, o.source, o.scope].every(present))
+    throw Error('Give a rule, --scope, --by and --source.')
+  if (o.expr !== undefined && (o.property !== undefined || o.witness !== undefined))
+    throw Error('Use --expr for one exact decision or --property with an optional --witness.')
+  if (o.status !== undefined && (!o.property || !['approved', 'proposed'].includes(o.status)))
+    throw Error('Use --status proposed or approved with --property.')
+  if (o['witness-want'] !== undefined && !o.witness) throw Error('--witness-want needs --witness.')
+  if (o.expr !== undefined && o.want === undefined) throw Error('--expr needs --want JSON')
+  if (!o.property && !o.expr && (o.want !== undefined || o.reject !== undefined))
+    throw Error('Use --witness-want with a standalone witness.')
+  const cases: Call[] = []
+  if (o.property || o.expr) {
+    const want = expected(o.want ?? 'true')
+    if (o.property && want !== 'true') throw Error('A property should return true or {holds, cases}.')
+    cases.push(call((o.property ?? o.expr)!, want, o.reject === undefined ? undefined : expected(o.reject)))
+  }
+  if (!cases.length && !o.witness) throw Error('Supply --expr, --property or --witness')
+  return {
+    rule,
+    by: o.by!,
+    source: o.source!,
+    scope: o.scope!,
+    why: o.why,
+    on: new Date().toISOString().slice(0, 10),
+    property: o.property ? (o.status === 'approved' ? 'approved' : 'proposed') : undefined,
+    witness: o.witness ? call(o.witness, expected(o['witness-want'] ?? 'true')) : undefined,
+    cases,
+  }
+}
+export function expression(c: Pick<Call, 'id' | 'args'>) {
+  return c.id + '(' + c.args.map((v) => JSON.stringify(v)).join(',') + ')'
+}
 const key = (id: string, args: unknown[]) => id + JSON.stringify(args)
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
 
+// A replacement witness can demonstrate the same property. Losing one,
+// weakening the property or changing the authority still requires review.
+function decisionKey(a: Answer) {
+  return JSON.stringify(a.property && a.witness ? { ...a, witness: true } : a)
+}
 export function load(cwd: string, base: string) {
   const root = git(cwd, 'rev-parse', '--show-toplevel').trimEnd()
   const now = existsSync(join(root, file)) ? parse(readFileSync(join(root, file), 'utf8')) : []
   // Ask whether the base has the file, so a corrupt one is an error and not an absence.
   const recorded = git(root, 'ls-tree', '--name-only', base, '--', file).trim()
   const old = recorded ? parse(git(root, 'show', base + ':' + file)) : []
-  const kept = new Set(now.map((a) => JSON.stringify(a)))
-  return { root, now, edited: old.filter((a) => !kept.has(JSON.stringify(a))) }
+  const kept = new Set(now.map(decisionKey))
+  return { root, now, old, edited: old.filter((a) => !kept.has(decisionKey(a))) }
 }
 
-export function settle(cwd: string, d: Report): Settled {
-  const { now, edited } = load(cwd, d.base)
-  const out: Settled = { kept: [], broken: [], unchecked: [], edited, questions: [], blind: d.summary.unknown }
-  const { after } = now.length ? snapshot(cwd, d.ref) : { after: {} }
-  const decided = new Set<string>()
-  for (const t of d.targets)
-    for (const answer of now) {
-      const cases = answer.cases.filter((c) => c.id === t.id)
-      if (!cases.length) continue
-      // Run every decided case. Mining may no longer find the original input.
-      const seen =
-        t.status === 'removed'
-          ? cases.map(() => ({ ok: true, text: 'the export was removed' }))
-          : replay(after, t.file, t.name, cases.map((c) => c.args))
-      for (const [i, c] of cases.entries()) {
-        decided.add(key(c.id, c.args))
-        const row = { answer, id: c.id, args: c.args, got: seen[i].text }
-        const fits = seen[i].text === c.want || (c.want === null && t.status !== 'removed')
-        ;(!seen[i].ok ? out.unchecked : fits ? out.kept : out.broken).push(row)
+function observe(files: Files, c: Call, property = false) {
+  const [module, name] = c.id.split('#')
+  const [row] = replay(files, module, name, [c.args], true)
+  if (!row.ok || !property) return { ...row, count: undefined }
+  // Counts come from the check and do not establish exhaustiveness.
+  try {
+    const r = JSON.parse(row.text)
+    if (typeof r === 'boolean') return { ...row, count: 1 }
+    if (typeof r?.holds === 'boolean' && Number.isSafeInteger(r.cases) && r.cases > 0)
+      return { ok: true, text: String(r.holds), count: r.cases as number }
+  } catch {}
+  return {
+    ok: false,
+    text: 'A property must return a boolean or {holds:boolean,cases:positive integer}',
+    count: undefined,
+  }
+}
+
+export function checkRecords(cwd: string, base: string): Settled {
+  const { now, edited, old } = load(cwd, base)
+  const out: Settled = {
+    kept: [],
+    broken: [],
+    unchecked: [],
+    edited,
+    proposed: [],
+    stale: [],
+    questions: [],
+    blind: 0,
+    gaps: [],
+  }
+  if (!now.length) return out
+  const { before, after } = snapshot(cwd, base)
+  // A changed test module must not rewrite both the question and the answer.
+  // Preserve the old test helpers for an already committed decision.
+  const pinned = { ...after }
+  for (const f of Object.keys(before)) if (testPath(f)) pinned[f] = before[f]
+  const recorded = new Set(old.map(decisionKey))
+  for (const answer of now) {
+    const files = recorded.has(decisionKey(answer)) ? pinned : after
+    let holds = true
+    if (files === pinned)
+      for (const c of answer.cases) {
+        const module = c.id.split('#')[0]
+        if (testPath(module) && before[module] !== after[module])
+          out.gaps.push(
+            module + '  Decision check edited or removed. Replayed the original against checkout source.',
+          )
       }
+    for (const c of answer.cases) {
+      const seen = observe(files, c, !!answer.property)
+      const row = { answer, id: c.id, args: c.args, got: seen.text, count: seen.count }
+      const ok = seen.ok && (c.want === null || seen.text === c.want)
+      holds &&= ok
+      if (!seen.ok) out.unchecked.push(row)
+      else if (answer.property === 'proposed') out.proposed.push(row)
+      else (ok ? out.kept : out.broken).push(row)
     }
+    if (answer.witness && holds) {
+      const c = answer.witness
+      const seen = observe(after, c)
+      const row = { answer, id: c.id, args: c.args, got: seen.text }
+      if (!seen.ok) out.unchecked.push(row)
+      else if (seen.text !== c.want) out.stale.push(row)
+      else if (!answer.cases.length) out.kept.push(row)
+    }
+  }
+  return out
+}
+export function decisionExit(s: Settled) {
+  if (s.broken.length || s.edited.length) return 1
+  if (
+    s.unchecked.length ||
+    s.blind ||
+    s.gaps.length ||
+    s.stale.length ||
+    s.proposed.some((c) => c.got !== 'true')
+  )
+    return 3
+  return 0
+}
+export function settle(cwd: string, d: Report, out = checkRecords(cwd, d.base)): Settled {
+  const decided = new Set<string>()
+  const now = new Set<Answer>()
+  for (const c of [...out.kept, ...out.broken, ...out.unchecked, ...out.proposed, ...out.stale]) {
+    now.add(c.answer)
+    if (
+      !c.answer.property &&
+      c.answer.cases.length &&
+      c.answer.cases.some((k) => key(k.id, k.args) === key(c.id, c.args))
+    )
+      decided.add(key(c.id, c.args))
+  }
+  out.blind = d.summary.unknown
+  const holes = d.holes
+    .filter(
+      (h) =>
+        h.kind !== 'decision' ||
+        d.targets.some((t) => t.id === h.id && ['added', 'removed'].includes(t.status)),
+    )
+    .map((h) => h.id + '  ' + h.message)
+  out.gaps.push(...holes)
+  for (const f of d.files)
+    if (/\.[cm]?[jt]sx?$/.test(f) && !testPath(f) && !d.source.includes(f))
+      out.gaps.push(f + '  Outside TypeScript replay.')
   // Exports reached from the same changed declaration share one question.
   const groups = new Map<string, Question>()
   for (const t of d.targets) {
@@ -76,7 +289,7 @@ export function settle(cwd: string, d: Report): Settled {
     if (!hit) continue
     const changed = t.path[t.path.length - 1]
     const call = t.name + '(' + hit.args.map((a) => JSON.stringify(a)).join(', ') + ')'
-    const related = now.filter((a) => a.cases.some((c) => c.id === t.id)).map((a) => a.rule)
+    const related = [...now].filter((a) => a.cases.some((c) => c.id === t.id)).map((a) => a.rule)
     const q = groups.get(changed)
     if (q) {
       q.exports.push(t.id)
@@ -86,7 +299,7 @@ export function settle(cwd: string, d: Report): Settled {
     groups.set(changed, {
       changed,
       exports: [t.id],
-      example: { call, before: hit.before, after: hit.after },
+      example: { call, before: hit.before, after: hit.after, origin: hit.origin },
       related,
       recall: {
         query: `Has anyone decided what ${call} should do in ${d.repo}, or the rule behind it?`,
@@ -100,9 +313,10 @@ export function settle(cwd: string, d: Report): Settled {
 
 export function decide(
   d: Report,
-  o: { rule: string; keep: string; by?: string; source?: string; only?: string[] },
+  o: { rule: string; keep: string; by?: string; source?: string; only?: string[]; all?: boolean },
 ): Answer {
-  if (!o.by || !o.source) throw Error('An answer needs --by and --source. Record who decided and where.')
+  if (![o.by, o.source, o.rule].every(present))
+    throw Error('An answer needs --by and --source. Record who decided and where.')
   if (!['before', 'after', 'either'].includes(o.keep)) throw Error('Keep before, after or either.')
   const cases = d.targets
     .filter((t) => !o.only?.length || o.only.includes(t.name) || o.only.includes(t.id))
@@ -113,32 +327,105 @@ export function decide(
       want: o.keep === 'either' ? null : o.keep === 'after' ? s.after : s.before,
     }))
   if (!cases.length) throw Error('That report has no differing call to decide.')
-  return { rule: o.rule, by: o.by, source: o.source, on: new Date().toISOString().slice(0, 10), cases }
+  if (cases.length > 1 && !o.all)
+    throw Error(
+      'This would approve ' +
+        cases.length +
+        ' calls. Select one with --expr and --want, or record an approved property.',
+    )
+  return { rule: o.rule, by: o.by!, source: o.source!, on: new Date().toISOString().slice(0, 10), cases }
 }
 export function save(cwd: string, a: Answer) {
-  appendFileSync(join(git(cwd, 'rev-parse', '--show-toplevel').trimEnd(), file), JSON.stringify(a) + '\n')
+  const path = join(git(cwd, 'rev-parse', '--show-toplevel').trimEnd(), file)
+  const prior = existsSync(path) ? readFileSync(path, 'utf8') : ''
+  const line = JSON.stringify(a)
+  parse(line)
+  if (parse(prior).some((old) => JSON.stringify(old) === line))
+    throw Error('This decision is already recorded.')
+  appendFileSync(path, (prior && !prior.endsWith('\n') ? '\n' : '') + line + '\n')
 }
 
 export function describe(s: Settled) {
-  const call = (c: Checked) => c.id.split('#')[1] + '(' + c.args.map((a) => JSON.stringify(a)).join(', ') + ')'
   const lines: string[] = []
-  for (const answer of new Set(s.broken.map((c) => c.answer))) {
-    lines.push('BREAKS A DECISION  ' + answer.rule, '  ' + answer.by + ', ' + answer.on + ', ' + answer.source)
-    for (const c of s.broken.filter((c) => c.answer === answer).slice(0, 3)) {
-      const want = answer.cases.find((x) => key(x.id, x.args) === key(c.id, c.args))!.want
-      lines.push('  ' + call(c) + '  wanted ' + want + ', got ' + c.got)
-    }
+  for (const c of s.broken) {
+    const a = c.answer
+    const want = a.cases.find((x) => key(x.id, x.args) === key(c.id, c.args))!.want
+    lines.push(
+      'BREAKS A DECISION  ' + a.rule,
+      '  ' + a.by + ', ' + a.on + ', ' + a.source + ' · ' + (a.scope ?? 'exact call'),
+      '  ' +
+        expression(c) +
+        ' wanted ' +
+        want +
+        ', got ' +
+        c.got +
+        (c.count ? ' · ' + c.count + ' cases' : ''),
+    )
   }
   for (const a of s.edited)
-    lines.push('EDITS A DECISION  ' + a.rule, '  ' + a.by + ' decided this. The change under review alters or removes it.')
-  if (s.unchecked.length) lines.push(s.unchecked.length + ' decided calls could not run. ' + s.unchecked[0].got)
-  if (s.kept.length) lines.push(s.kept.length + ' decided calls still hold.')
+    lines.push(
+      'EDITS A DECISION  ' + a.rule,
+      '  ' + a.by + ' decided this. The change under review alters or removes it.',
+    )
+  if (s.unchecked.length)
+    lines.push(
+      s.unchecked.length +
+        ' decided calls could not run. ' +
+        expression(s.unchecked[0]) +
+        '  ' +
+        s.unchecked[0].got,
+    )
+  for (const c of s.stale)
+    lines.push(
+      (c.answer.property
+        ? 'STALE WITNESS  Replace the example and recheck. '
+        : 'OPEN QUESTION  No property was recorded. ') +
+        expression(c) +
+        ' got ' +
+        c.got,
+    )
+  for (const c of s.proposed)
+    lines.push(
+      'PROPOSED  ' +
+        c.answer.rule +
+        ' · ' +
+        expression(c) +
+        ' → ' +
+        c.got +
+        ' · ' +
+        c.count +
+        ' cases · ' +
+        c.answer.source,
+    )
+  for (const a of new Set(s.kept.map((r) => r.answer))) {
+    const checks = s.kept.filter((c) => c.answer === a)
+    lines.push(
+      (a.cases.length ? 'HOLDS  ' : 'EXAMPLE ONLY  ') +
+        a.rule +
+        ' · ' +
+        (a.scope ?? 'exact calls') +
+        ' · ' +
+        a.by +
+        ' · ' +
+        a.source +
+        ' · ' +
+        (checks[0].count ? checks[0].count + ' cases' : checks.length + ' calls'),
+    )
+  }
   for (const q of s.questions) {
-    lines.push('ASK  ' + q.example.call + '  ' + q.example.before + ' → ' + q.example.after)
+    lines.push(
+      (q.example.origin === 'generated' ? 'REVIEW GENERATED INPUT  ' : 'ASK  ') +
+        q.example.call +
+        '  ' +
+        q.example.before +
+        ' → ' +
+        q.example.after,
+    )
     if (q.exports.length > 1) lines.push('  One change reaches ' + q.exports.length + ' exports.')
     for (const r of q.related) lines.push('  Already decided for the same export: ' + r)
     lines.push('  recall: ' + q.recall.query)
   }
   if (s.blind) lines.push('NO EVIDENCE for ' + s.blind + ' exports. A question there would go unasked.')
-  return lines.join('\n') || 'Nothing to decide.'
+  for (const g of s.gaps) lines.push('UNCHECKED  ' + g)
+  return lines.join('\n') || 'No decisions recorded or differing calls found.'
 }

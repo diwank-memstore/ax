@@ -1,45 +1,51 @@
 # Remembering answers
 
-**Status: sketch.** The commands work and [the rules below have tests](../test/answers.test.ts). None of this is a guarantee in `AX.md` yet.
+**Start with `ax`.** It lists the checkout changes, test files and decision records against HEAD. Use `--base main` for a branch and `--json` for the full inventory. This read-only view runs no project code and makes no pass claim. In a trusted checkout, `ax --run` compares exported calls and checks decisions. Use `ax test HEAD` for tests. All examples below are local and require Node 24.
 
-`ax diff` asks the same question on every run, and each new agent takes it to the same person. This keeps the answer and turns it into a check.
+## An exact decision
 
-## The loop
+An owner says the loser opens next in two-player mode. When X opened and O won, alternating would reward O. Capture the case that distinguishes those interpretations. The example assumes the game exports `nextStarter` from `rules.ts`.
 
-1. `ax ask main` lists what needs a decision. Exports reached from one changed declaration share a question.
-2. The agent passes the suggested query to MemStore's `recall`. Someone may have decided this already, in another repo, a PR or a meeting.
-3. If nobody has, the agent asks the person, then saves the reply with `record(confirmation="full_review")`, which returns an ID.
-4. `ax answer main "Padding makes a numeric string invalid" --keep after --by NAME --source memstore:ID` writes one line to `ax.answers.jsonl`.
-5. Later runs replay those calls. They stay quiet while the answer holds and exit 1 when it breaks.
+```sh
+ax answer 'Loser opens' --expr 'rules.ts#nextStarter("X","O")' \
+  --want '"X"' --reject '"O"' --scope 'two players' \
+  --by Owner --source 'PR 42' --why 'Avoid giving the winner the next opening move'
+ax ask HEAD
+```
 
-## Two places, two jobs
+This writes one case to `ax.answers.jsonl` at the Git root, even on an unchanged checkout. Review and commit it with the check. The recorded person and source are assertions a reviewer can inspect. The tool cannot authenticate them. Recalled notes can help find the source. No external memory service is required.
 
-| | `ax.answers.jsonl` in the repo | MemStore |
-| --- | --- | --- |
-| Holds | Exact calls and the outcome wanted | The rule, the reason and who said it |
-| Good at | Deciding pass or fail, offline and in CI | Finding a decision nobody remembers making |
-| Must not | Guess whether a rule covers a new input | Settle a check |
+- Use a repository-relative module path, an exported synchronous function and JSON arguments. The expression is parsed as data. Replay uses the existing bounded TypeScript worker. Run it only on code you trust.
+- `--want` and optional `--reject` are JSON values. Preserve the shell quotes around JSON strings. Repeat `--expr` and `--want` in matching order to name several approved cases. If supplying rejections, give one for every case. `--scope` documents the intended callers. A shared function has no runtime concept of player mode. Pass the mode to the check if it changes the expected result.
+- The older `ax answer main RULE --keep after --by NAME --source WHERE` form runs a diff. It accepts one difference. A selection covering multiple differences now asks for explicit calls. Existing multi-case records still replay. Grouped questions cannot grant approval to unshown generated variations.
 
-A real recall showed why they are separate. It found the right notes in four seconds and kept the owner's decisions apart from an agent's suggestions. It also described 14 inputs as baseline when 2 were. That is fine for finding a decision and unsafe for enforcing one.
+## The property and its current example
 
-`ax` never contacts MemStore. The agent already has those tools, and `ax` needs no credentials.
+A wish to give beginners a chance suggests a check. Can X win at least once when O opens? A single winning line is weak evidence about the experience of a beginner. Record whose preference this is, and leave the interpretation proposed until someone with authority accepts the check.
 
-## Rules
+```sh
+ax answer 'Give beginners a chance' --scope solo --by Owner --source 'Session 2' \
+  --property 'test/solo.ts#humanCanWin("O")' \
+  --witness 'test/solo.ts#wins("O",[2,7,8,9])' \
+  --why 'A first step toward checking that solo rematches are playable'
+```
 
-- **An answer names an outcome, never a diff.** Swap the two revisions and it still says which side is right.
-- **An agent cannot decide.** `--by` and `--source` are required. `ax` cannot verify them, so a reviewer should read new lines in the pull request.
-- **Changing an answer is loud.** If the change under review edits or removes one, `ax ask` says so and exits 1.
-- **Related is not covered.** A new input on a decided export is still a question. The earlier rule is shown beside it.
-- **"Either is fine" is an answer.** `--keep either` stops the question without fixing the outcome.
-- **No evidence is not silence.** Exports with nothing to compare, and decided calls that could not run, are counted and exit 3.
+Write the two pure exports in a test helper. The property returns a boolean or `{holds: boolean, cases: positiveInteger}`. A boolean counts as one check. A supplied count is reported by the checker and says nothing about completeness on its own. The witness defaults to an expected value of true. Use `--witness-want` for a different JSON value.
 
-## Known gaps
+| Observation | Response |
+| --- | --- |
+| Proposed property fails | Show the evidence and revisit the interpretation. Exit 3. |
+| Approved property or exact outcome fails | Identify the decision, source and actual result. Exit 1. |
+| Property holds, witness fails | Find a replacement example. Update only the witness object and replay. Exit 3 until repaired. |
+| A standalone witness changes | Report an open question. No approved property explains the example. Exit 3. |
+| The check cannot run | Resolve the gap, for example a moved export or unsupported dependency. Exit 3. |
 
-- Only exports affected by the current change are rechecked.
-- A renamed or moved export counts as removed, so its decision reads as broken.
-- Thrown errors match on their full message, so rewording one breaks the answer.
-- Nothing notices when MemStore later corrects a decision that the file still cites.
+Use `--status approved` only with a source for the property itself. Review a promotion or a scope change explicitly. Altering or deleting an existing obligation relative to the base exits 1. Replacing a witness under the same property preserves the decision. Keep check modules under `test/` so their original implementation runs against the new production code. Edits to the recorded test module are flagged. Helpers in production paths follow the checkout, so review changes to those separately.
 
-## What MemStore would need
+## What replay covers
 
-A way for a tool to add a question. Its Review page already holds decisions with options, and can pass one to a teammate. If `record` accepted an open question, an agent could leave it there and `checkin` would bring back the answer.
+`ax ask`, `ax --run`, `diff`, `test`, `try` and both executing review modes replay saved checks, including on unchanged exports when the command runs. Planning a review does not execute the checks. A failed decision takes precedence over missing evidence. An open question about a measured difference is distinct from an absent measurement.
+
+A direct check of `nextStarter` cannot tell whether the CLI uses it. Keep a caller test or use `ax try HEAD` with a probe. `ax ask` reports unmatched changed code even when every recorded function passes. A generated variation is a lead to investigate, especially if it falls outside the function’s input domain.
+
+See the [decision tests](../test/continuity.test.ts) and the [delegation laws](principles.md#five-laws-for-delegated-decisions). These features have regression tests and remain outside the fixed set of guarantees in [AX.md](../AX.md).
