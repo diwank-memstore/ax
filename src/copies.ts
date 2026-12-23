@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -22,6 +23,7 @@ type Copies = {
   files: string[]
   hook: string
   temp: string
+  deps: string[]
   notes: string[]
 }
 
@@ -57,6 +59,12 @@ export async function withCopies<T>(
       candidates.delete(path)
     }
   }
+  // Skip intermediate links, because a sandbox may expose only the final
+  // directory. Leave a dangling link as it is.
+  const installed = (dep: string) => {
+    const path = join(root, dep)
+    return existsSync(path) ? realpathSync(path) : path
+  }
   const temp = realpathSync(mkdtempSync(join(tmpdir(), 'ax-compare-')))
   const before = join(temp, 'before'),
     after = join(temp, 'after')
@@ -91,13 +99,14 @@ export async function withCopies<T>(
         const parent = dirname(join(tree, dep))
         mkdirSync(parent, { recursive: true })
         if (realpathSync(parent) !== parent) throw Error('Linked dependency directory: ' + dep)
-        symlinkSync(join(root, dep), join(tree, dep))
+        symlinkSync(installed(dep), join(tree, dep))
       }
     const hook = join(temp, 'hook.mjs')
     writeFileSync(hook, guard(root, temp))
     const at = relative(root, realpathSync(cwd))
     const notes = deps.length ? ['Both sides used the dependencies installed in this checkout.'] : []
-    return await compare({ base, root, at, before, after, files, hook, temp, notes })
+    const found = deps.map(installed)
+    return await compare({ base, root, at, before, after, files, hook, temp, deps: found, notes })
   } finally {
     rmSync(temp, { recursive: true, force: true })
   }

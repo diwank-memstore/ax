@@ -3,10 +3,14 @@ import { cpSync, readFileSync, writeFileSync, rmSync, mkdtempSync, mkdirSync } f
 import { join } from 'node:path'
 import { verify } from '../src/spec.ts'
 import { faults } from './faults.mjs'
+import { snapshot } from '../src/git.ts'
+import { nearestTests } from '../src/navigation.ts'
 const root = process.cwd()
 const base = await verify(root)
 if (!base.ok) throw Error('Resolve failures in the clean implementation first.')
 const output = []
+// ax review must run the test that catches each fault, whatever a model picks.
+const tree = snapshot(root, 'HEAD')
 mkdirSync('.ax', { recursive: true })
 const dir = mkdtempSync(join(root, '.ax', 'challenge-'))
 try {
@@ -31,12 +35,14 @@ try {
     } finally {
       writeFileSync(path, source)
     }
-    output.push({ id, label, result })
+    const required = nearestTests(tree, ['src/' + relative]).why.has(file)
+    output.push({ id, label, result, required })
   }
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }
 const caught = output.filter((r) => r.result === 'caught').length
-const summary = { linked: base.passing, caught, total: base.total, output }
+const required = output.filter((r) => r.required).length
+const summary = { linked: base.passing, caught, required, total: base.total, output }
 console.log(JSON.stringify(summary, null, 2))
-if (caught !== base.total) process.exitCode = 1
+if (caught !== base.total || required !== base.total) process.exitCode = 1
