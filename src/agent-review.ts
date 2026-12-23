@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { explore, findCodex, type Exploration } from './agent.ts'
-import { compareTests, testExit, type TestReport } from './compare-tests.ts'
+import { compareTests, priorEvidence, testExit, type TestReport } from './compare-tests.ts'
 import { snapshot } from './git.ts'
 import { eligible } from './navigation.ts'
 import { deletedNote, requiredTests, testCap } from './review.ts'
@@ -37,7 +37,9 @@ export async function agentReview(
   const { reasons, sources, unreached, deleted } = requiredTests(tree)
   const required = [...reasons].map(([file, reason]) => ({ file, reason }))
   const tests = required.slice(0, testCap)
-  const paths = tests.map((t) => join(root, t.file))
+  const paths = [...tests.map((t) => t.file), ...deleted.slice(0, testCap - tests.length)].map((f) =>
+    join(root, f),
+  )
   const [test, agent] = await Promise.allSettled([
     paths.length ? compareTests(root, tree.base, paths) : undefined,
     explore(root, tree.base, goal, changed, options),
@@ -113,6 +115,7 @@ export function describeAgentReview(r: AgentReview) {
         ' files · ' +
         (s.map(([k, n]) => n + ' ' + k).join(' · ') || 'no tests ran'),
     )
+    lines.push(...priorEvidence(r.test))
     for (const t of r.test.tests)
       if (t.result === 'regression' || t.result === 'failing' || t.result === 'unknown')
         lines.push('  ' + t.result.toUpperCase() + '  ' + t.file + ':' + t.line + '  ' + t.name)

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { compareTests, testEntry, testExit, type TestReport } from './compare-tests.ts'
+import { compareTests, priorEvidence, testEntry, testExit, type TestReport } from './compare-tests.ts'
 import { decide, type Answer, type Decide, type Question } from './decisions.ts'
 import { analyze } from './diff.ts'
 import { snapshot } from './git.ts'
@@ -46,7 +46,7 @@ export function requiredTests(tree: ReturnType<typeof snapshot>) {
   return { reasons: new Map(order), sources, unreached, deleted }
 }
 export const deletedNote = (files: string[]) =>
-  'Deleted test files were not run: ' + files.join(', ') + '. Check that each deletion is intended.'
+  'Deleted test files: ' + files.join(', ') + '. Check that each deletion is intended.'
 
 type Evidence = { diff?: Report; test?: TestReport }
 type Finding = {
@@ -190,12 +190,12 @@ export async function review(cwd: string, ref: string, goal: string, run = false
   // Only local implementations can run. No shell, model-authored probes or
   // external file selectors. Pin the Git base even if the branch advances.
   if (tool !== 'test') evidence.diff = analyze(cwd, tree.base, mode)
-  if (selected.length) {
+  if (selected.length || deleted.length) {
     const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' }).trimEnd()
     evidence.test = await compareTests(
       root,
       tree.base,
-      selected.map((file) => join(root, file)),
+      [...selected, ...deleted.slice(0, testCap - selected.length)].map((file) => join(root, file)),
     )
   }
   const findings = observations(evidence)
@@ -294,6 +294,7 @@ export function describeReview(r: Review) {
           .map(([k, n]) => n + ' ' + k)
           .join(' · '),
     )
+  if (test) lines.push(...priorEvidence(test))
   if (diff)
     lines.push(
       'Diff · ' +

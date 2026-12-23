@@ -176,7 +176,7 @@ test('A new passing test cannot displace the existing test that fails', async (t
   rmSync(join(dir, 'cart.test.ts'))
   const removed = await run()
   assert.equal(removed.exit, 3)
-  assert.match(removed.notes, /Deleted test files were not run: cart\.test\.ts/)
+  assert.match(removed.notes, /Deleted test files: cart\.test\.ts/)
 })
 
 test('Passing tests that never import the change are not evidence about it', async (t) => {
@@ -189,4 +189,17 @@ test('Passing tests that never import the change are not evidence about it', asy
   assert.equal(await exit('test'), 3)
   // A comparable replay of the changed file is.
   assert.equal(await exit('both'), 0)
+})
+
+test('Review flags a changed expectation even if the rewritten case passes', async (t) => {
+  const { dir, put, commit } = fixture(t)
+  put('api.ts', 'export function price(x:number){return x+1}')
+  put('api.test.ts', suite + "test('fee',()=>assert.equal(price(4),5))")
+  commit()
+  put('api.ts', 'export function price(x:number){return x+2}')
+  put('api.test.ts', suite + "test('fee',()=>assert.equal(price(4),6))")
+  const result = await review(dir, 'HEAD', goal, true, stub([], 'test'))
+  assert.equal(result.evidence.test?.summary.distinguishes, 1)
+  assert.equal(reviewExit(result), 3)
+  assert.match(describeReview(result), /CHANGED EXPECTATION.*fee/)
 })

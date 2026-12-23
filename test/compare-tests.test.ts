@@ -67,11 +67,11 @@ test('broken',()=>assert.equal(value,5))`,
 
 test('CLI requires real assertions, distinguishes expectations and reports a machine-readable witness', (t) => {
   const { dir, put } = fixture(t)
-  put('test/api.test.ts', input + "test('now',()=>assert.equal(value,2))")
+  put('test/new.test.ts', input + "test('now',()=>assert.equal(value,2))")
   put('test/bad.test.ts', "import './missing.ts'")
   const cli = resolve(import.meta.dirname, '../bin/ax')
   const run = (expect: string) =>
-    spawnSync(process.execPath, [cli, 'test', 'main', 'test/api.test.ts', '--expect', expect, '--json'], {
+    spawnSync(process.execPath, [cli, 'test', 'main', 'test/new.test.ts', '--expect', expect, '--json'], {
       cwd: dir,
       encoding: 'utf8',
     })
@@ -144,4 +144,48 @@ test('Repeated, missing and unstable results never stand in for paired evidence'
   for (const run of [[], [ok, ok], [bad]]) {
     assert.equal(pairTests([[ok], run, [bad], [bad]])[0].result, 'unknown')
   }
+})
+
+test('Old assertions and helpers survive edits and deletions in a candidate test file', async (t) => {
+  const { dir, put, git } = fixture(t)
+  put(
+    'test/api.test.ts',
+    input +
+      "import {expected} from './helper.ts'\ntest('old',()=>assert.equal(value,expected))\ntest('still here',()=>assert.ok(value))",
+  )
+  git('add', 'test')
+  git('-c', 'user.name=T', '-c', 'user.email=t@example.org', 'commit', '-qm', 'use helper')
+  put('test/helper.ts', 'export const expected=2')
+  const changed = await compareTests(dir, 'HEAD')
+  assert.equal(changed.summary.distinguishes, 1)
+  assert.equal(testExit(changed), 3)
+  assert.equal(changed.baseline?.tests.find((r) => r.name === 'old')?.result, 'regression')
+  put('test/api.test.ts', input + "test('still here',()=>assert.ok(value))")
+  const deleted = await compareTests(dir, 'HEAD')
+  assert.equal(deleted.summary.passing, 1)
+  assert.equal(testExit(deleted), 3)
+  assert.equal(deleted.baseline?.summary.regression, 1)
+  assert.deepEqual(
+    deleted.lost.map((x) => x.name),
+    ['old'],
+  )
+  rmSync(join(dir, 'test/api.test.ts'))
+  const gone = await compareTests(dir, 'HEAD', ['test/api.test.ts'])
+  assert.equal(testExit(gone), 3)
+  assert.equal(gone.baseline?.summary.regression, 1)
+})
+
+test('An import added in a test cannot erase old evidence or turn a load error into a witness', async (t) => {
+  const { dir, put } = fixture(t)
+  put('src/spec.ts', 'export const value=1, later=2')
+  put(
+    'test/api.test.ts',
+    input +
+      "import {later} from '../src/spec.js'\ntest('old',()=>assert.equal(value,1))\ntest('new',()=>assert.equal(later,2))",
+  )
+  const r = await compareTests(dir, 'main')
+  assert.equal(r.baseline?.summary.passing, 1)
+  assert.ok(r.summary.unknown > 0)
+  assert.equal(r.summary.distinguishes, 0)
+  assert.equal(testExit(r), 3)
 })

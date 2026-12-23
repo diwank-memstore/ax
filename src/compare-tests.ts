@@ -21,13 +21,19 @@ type Pair = Pick<Case, 'file' | 'line' | 'column' | 'name'> & {
   after: Case[]
   reason: string
 }
-export type TestReport = {
+type Suite = {
   ref: string
   base: string
   files: string[]
   notes: string[]
   tests: Pair[]
   summary: Record<Outcome, number>
+}
+
+export type TestReport = Suite & {
+  // Absent when the exact same tests and helpers are already on both sides.
+  baseline?: Suite
+  lost: { file: string; name: string; line: number }[]
 }
 
 function result(before: Case[], after: Case[]): { result: Outcome; reason: string } {
@@ -78,48 +84,115 @@ export async function compareTests(
   paths: string[] = [],
   timeoutMs = 60_000,
 ): Promise<TestReport> {
-  return withCopies(cwd, ref, overlay, async ({ base, root, files, before, after, hook, notes }) => {
-    const candidates = files.filter(testEntry).sort()
-    const selected = paths.length
-      ? [
-          ...new Set(
-            paths.map((path) => {
-              const file = relative(root, resolve(cwd, path))
-              if (!candidates.includes(file)) throw Error('Expected a candidate Node test file: ' + path)
-              return file
-            }),
-          ),
-        ]
-      : candidates
-    const summary = { distinguishes: 0, regression: 0, passing: 0, failing: 0, unknown: 0 }
-    const tests: Pair[] = []
-    if (!selected.length)
-      notes.push('No candidate Node test files. Use *.test.ts, *.spec.ts or test.ts (or JS equivalents).')
-    else {
-      for (const file of selected)
-        if (!lstatSync(join(after, file)).isFile()) throw Error('Expected a regular test file: ' + file)
-      // Prepare repeat copies before any test can write into its own tree.
-      const repeat = (tree: string) => {
-        const other = tree + '-repeat'
-        cpSync(tree, other, { recursive: true, verbatimSymlinks: true })
-        return other
-      }
-      const b2 = repeat(before),
-        a2 = repeat(after)
-      const run = (tree: string) => runTests(tree, selected, hook, timeoutMs)
-      const [b, a] = await Promise.all([run(before), run(after)])
-      const [bb, aa] = await Promise.all([run(b2), run(a2)])
-      tests.push(...pairTests([b, bb, a, aa]))
-      for (const t of tests) summary[t.result]++
+  const requested = (root: string) => [...new Set(paths.map((path) => relative(root, resolve(cwd, path))))]
+  const runSuite = (baseRef: string, source: 'base' | 'checkout') =>
+    withCopies(
+      cwd,
+      baseRef,
+      overlay,
+      async ({ base, root, files, baseOverlay, overlayChanged, before, after, hook, notes }) => {
+        const candidates = files.filter(testEntry)
+        const old = baseOverlay.filter(testEntry)
+        const available = source === 'base' ? old : candidates
+        const selected = paths.length
+          ? requested(root).filter((file) => {
+              if (source === 'checkout' && !candidates.includes(file) && !old.includes(file))
+                throw Error('Expected a candidate Node test file or a baseline test: ' + file)
+              return available.includes(file)
+            })
+          : available.sort()
+        const summary = { distinguishes: 0, regression: 0, passing: 0, failing: 0, unknown: 0 }
+        const tests: Pair[] = []
+        if (!selected.length) {
+          if (source === 'checkout')
+            notes.push(
+              'No candidate Node test files. Use *.test.ts, *.spec.ts or test.ts (or JS equivalents).',
+            )
+        } else {
+          for (const file of selected)
+            if (!lstatSync(join(after, file)).isFile()) throw Error('Expected a regular test file: ' + file)
+          // Prepare repeat copies before any test can write into its own tree.
+          const repeat = (tree: string) => {
+            const other = tree + '-repeat'
+            cpSync(tree, other, { recursive: true, verbatimSymlinks: true })
+            return other
+          }
+          const b2 = repeat(before),
+            a2 = repeat(after)
+          const run = (tree: string) => runTests(tree, selected, hook, timeoutMs)
+          const [b, a] = await Promise.all([run(before), run(after)])
+          const [bb, aa] = await Promise.all([run(b2), run(a2)])
+          tests.push(...pairTests([b, bb, a, aa]))
+          for (const t of tests) summary[t.result]++
+        }
+        return { suite: { ref, base, files: selected, notes, tests, summary }, overlayChanged }
+      },
+      source,
+    )
+  const { suite, overlayChanged } = await runSuite(ref, 'checkout')
+  const report: TestReport = { ...suite, lost: [] }
+  if (!overlayChanged) return report
+  const { suite: old } = await runSuite(suite.base, 'base')
+  report.baseline = old
+  // Lines move when a case is inserted. Compare name multiplicity across
+  // suites only to signal removals. Each assertion above ran on identical text.
+  const count = new Map<string, number>()
+  const key = (t: Pair) => JSON.stringify([t.file, t.name])
+  for (const t of suite.tests) if (t.after.length) count.set(key(t), (count.get(key(t)) ?? 0) + 1)
+  for (const t of old.tests) {
+    if (!t.line || !t.before.length) continue
+    const n = count.get(key(t)) ?? 0
+    if (n) count.set(key(t), n - 1)
+    else report.lost.push({ file: t.file, line: t.line, name: t.name })
+  }
+  return report
+}
+
+export function priorEvidence(r: TestReport) {
+  if (!r.baseline) return []
+  const lines: string[] = []
+  const old = r.baseline
+  lines.push(
+    'Baseline tests on both revisions · ' +
+      old.files.length +
+      ' files · ' +
+      kinds.map((k) => old.summary[k] + ' ' + k).join(' · '),
+  )
+  for (const t of old.tests)
+    if (t.result !== 'passing') {
+      const label = t.result === 'regression' ? 'CHANGED EXPECTATION' : t.result.toUpperCase()
+      lines.push(
+        label +
+          '  ' +
+          t.file +
+          ':' +
+          t.line +
+          '  ' +
+          t.name +
+          '  ' +
+          t.reason.replace(/\s+/g, ' ').slice(0, 240),
+      )
     }
-    return { ref, base, files: selected, notes, tests, summary }
-  })
+  for (const t of r.lost) lines.push('MISSING OR RENAMED CASE  ' + t.file + ':' + t.line + '  ' + t.name)
+  if (old.summary.regression || r.lost.length)
+    lines.push('Check whether the approved behavior changed or only its example needs replacing.')
+  return lines
 }
 
 export function testExit(report: TestReport, expect?: string) {
   const s = report.summary
   if (s.regression || s.failing) return 1
-  if (s.unknown || !report.tests.length) return 3
+  if (expect === 'same' && s.distinguishes) return 1
+  const old = report.baseline?.summary
+  if (
+    s.unknown ||
+    !report.tests.length ||
+    report.lost.length ||
+    old?.regression ||
+    old?.unknown ||
+    old?.failing
+  )
+    return 3
   if (expect && (s.distinguishes ? 'different' : 'same') !== expect) return 1
   return 0
 }
@@ -140,7 +213,8 @@ export function describeTests(report: TestReport, expect?: string) {
     }
   }
   lines.push(kinds.map((k) => report.summary[k] + ' ' + k).join(' · '), ...report.notes)
-  if (!report.tests.length) lines.push('NO EVIDENCE')
+  lines.push(...priorEvidence(report))
+  if (!report.tests.length) lines.push('NO EVIDENCE from checkout tests')
   if (expect)
     lines.push(
       'Expected ' +
