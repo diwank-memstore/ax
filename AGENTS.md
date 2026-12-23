@@ -20,8 +20,10 @@ rule in [AX.md](AX.md) and run its linked check. For design decisions, use
   changing callers or contract tests?
 - Encode invariants in types or constructors where practical. Validate external
   input at the boundary. Use familiar names and flag surprising local behavior.
-- Batch independent work. Preserve individual failures. Keep unresolved policy
-  decisions open. Show the decisive example before optional detail.
+- Verify what you can locally. Ask about the smallest consequential choice
+  still open. Keep independent work moving while waiting for a decision.
+- When a decision changes the work, save the scope, source and reason by
+  the relevant check. Separate approved rules from proposed defaults.
 
 ## Before handing off
 
@@ -29,8 +31,9 @@ rule in [AX.md](AX.md) and run its linked check. For design decisions, use
   refactor, compare observations. Explain failures before editing the check.
 - Record an independent verdict before reading another reviewer’s conclusion.
   Challenge shared assumptions with a counterexample or a separate check.
-- Leave the next worker a reproducible case, next check and remaining gap.
-  Encode repeat mistakes in a diagnostic or test. See [laws and maxims](docs/principles.md).
+- Leave a reproducible case, next check and remaining gap. Check that the
+  [next session](docs/continuity.md) can find the current rule and tell
+  when to reopen it. Update stale guidance. See [laws and maxims](docs/principles.md).
 
 ## `ax` checks
 

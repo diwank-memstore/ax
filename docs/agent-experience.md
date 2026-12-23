@@ -1,8 +1,8 @@
-# Thirteen principles of agent experience
+# Sixteen principles of agent experience
 
 **An agent arriving with an empty conversation should be able to find the relevant promise, make a bounded change, detect a mistake and recover.** When a mistake recurs, change the environment so the next worker benefits from the discovery.
 
-The test of good agent experience (AX) is how much effort a task takes at a given level of correctness. These thirteen principles are design hypotheses. Each has a reason, an example and a way to challenge it. [Laws and maxims](principles.md) covers what the system promises callers. Lowercase `ax` refers to the tool.
+**Aim to reduce the total effort to deliver and sustain a correct, authorized outcome across successive tasks and workers.** Count the work passed to the next agent and the attention asked of the human. The sixteen principles below are design hypotheses. Each has a reason, an example and a way to challenge it. [Laws and maxims](principles.md) covers caller promises and [delegated decisions](principles.md#five-laws-for-delegated-decisions). Lowercase `ax` refers to the tool.
 
 ## Where to start
 
@@ -16,6 +16,22 @@ The test of good agent experience (AX) is how much effort a task takes at a give
 | Accepts a plausible but incorrect solution | [Discrimination](#4-discrimination), [Epistemic independence](#13-epistemic-independence) |
 | Loses work on interruption or repeats yesterday’s mistake | [Recoverability](#5-recoverability), [Handoff](#6-handoff), [Persistence](#10-persistence) |
 | Splits work that passes in isolation and fails together | [Independent verification](#7-independent-verification), [Composition](#8-composition) |
+| Misses a new capability, or tries it where it cannot work | [Discovery and applicability](#14-discovery-and-applicability) |
+| Carries a two-player decision into a new solo mode | [Authority](#15-authority), [Handoff](#6-handoff) |
+| Stops the whole task for one unsettled choice | [Locality of uncertainty](#16-locality-of-uncertainty), [Interaction economy](#12-interaction-economy) |
+
+**For a session change**, try the [two-day tic-tac-toe exercise](continuity.md). Both agents preserved the rematch behavior. Only one checked whether the earlier approval covered the new opponent.
+
+## Four ways to use the principles
+
+The numbers stay stable so existing links and review notes keep working.
+
+| Stage | Principles to use together |
+| --- | --- |
+| Orientation and learning | [Discovery and applicability](#14-discovery-and-applicability) · [Defaults](#1-defaults) · [Familiarity](#9-familiarity) · [Disclosure](#11-disclosure) |
+| Understanding and judgment | [Locality](#2-locality) · [Discrimination](#4-discrimination) · [Authority](#15-authority) · [Epistemic independence](#13-epistemic-independence) |
+| Execution and coordination | [Locality of uncertainty](#16-locality-of-uncertainty) · [Interaction economy](#12-interaction-economy) · [Independent verification](#7-independent-verification) · [Composition](#8-composition) |
+| Recovery and accumulation | [Actionable feedback](#3-actionable-feedback) · [Recoverability](#5-recoverability) · [Handoff](#6-handoff) · [Persistence](#10-persistence) |
 
 ## What changes from human UX?
 
@@ -34,7 +50,7 @@ The [UX comparison](ux-to-ax.md) works through ten traits and 57 design choices,
 
 ## 1. Defaults
 
-**Put the useful action on the ordinary path.** An optional index or command helps only when the agent knows to use it. Every extra discovery step competes with the task for attention.
+**Put the shortest path to useful evidence on the ordinary path.** An optional index or command helps only when the agent knows to use it. Every extra discovery step competes with the task for attention.
 
 `bin/ax diff main` shows a first differing call without asking the target project to adopt a schema. Help a worker get from an ordinary failure to the relevant example with one command. Keep the full record available separately.
 
@@ -50,17 +66,19 @@ Use a durable ID for a reviewed guarantee. Resolve the current symbol, reference
 
 ## 3. Actionable feedback
 
-**Give the smallest useful next move.** A verdict such as “drift detected” makes every worker rediscover the example. A before/after pair with provenance lets the next worker challenge the claim immediately.
+**Teach the next operation through the result.** A verdict such as “drift detected” makes every worker rediscover the example. A before/after pair with provenance lets the next worker challenge the claim immediately.
 
-Show the input, both outcomes, origin, place to look and how to replay. A generated input needs its seed location. The location alone may contain a different literal.
+Show the input, both outcomes, origin, place to look and how to replay. A generated input needs its seed location. The location alone may contain a different literal. For an empty replay, explain what was missing and show the next applicable check. If tests build fixtures dynamically, name the test file and suggest `ax test HEAD path/to/file.test.ts`.
 
 **Probe.** Give a fresh worker only the report and the checkout. Can it reproduce the difference on its first try? If the report lacks a necessary fixture, record that gap.
 
 ## 4. Discrimination
 
-**Choose a check that rejects a plausible wrong solution.** An agent can satisfy an example by accident, especially when the example omits the boundary in dispute.
+**Choose an observation that separates plausible implementations or interpretations.** An agent can satisfy an example by accident, especially when the example omits the boundary in dispute.
 
 For stable deduplication, sorted input hides a final sort. Use `[b, a, b]`. In `ax`, dropping post-call mutations can leave every return value intact. [The replay checks](../test/replay.test.ts) inspect the arguments too.
+
+Use the same idea before coding. “Alternate starters” and “the loser opens” agree when X opens and wins. Ask about X opening and O winning. Only the first policy awards O the next opening move. Ask about draws separately if that distinction still matters.
 
 **Probe.** Introduce that fault in a disposable copy. Check that the linked assertion fails for the intended reason. A crash before the assertion tells us little.
 
@@ -74,9 +92,11 @@ Isolate mutable state. Record external effects. A probe that reaches an external
 
 ## 6. Handoff
 
-**Persist the question and its evidence with the work.** Chat history is expensive to reconstruct and often unavailable to the reviewer. State what would close the hole.
+**Leave the next worker a way to find the decision before acting.** Chat history is expensive to reconstruct and often unavailable to the reviewer. State what would close the hole.
 
 A small handoff includes the goal, source pointer, witness, change scope, next check and remaining uncertainty. A worker investigating an ambiguity can finish by presenting two plausible answers and the input that separates them.
+
+Capture a decision when it changes the work. Include the source, scope, a rejected alternative and why it failed. Link to the check from a place the next worker already visits. At close, reconcile the note with the final patch and name the first question that should reopen it. A complete chat log leaves this filtering to every future worker.
 
 **Probe.** Remove the conversation. Can the next person or agent resume without repeating discovery or inventing an acceptance criterion?
 
@@ -110,6 +130,8 @@ An agent may know Git and still assume that `ax diff main` starts at the merge b
 
 Turn a recurring misunderstanding into a clearer contract, a repeated search into a derived index, or a failure into a regression test. For example, a hanging candidate input once erased evidence from earlier calls. Keep the [candidate timeout regression](../test/evidence.test.ts) with the tool. A new worker should encounter the failure through the usual test command. Preserve the conditions of the lesson so it can be revised.
 
+Turn a settled question into an action the next worker can take within its scope. A two-player rematch check lets a future agent repair a regression. A new opponent changes the scope. Keep the earlier check and flag the decision about extending it. When a policy changes, update its entry point and mark superseded guidance so it cannot silently override the replacement.
+
 **Probe.** Clear the transcript, reintroduce the fault in a disposable copy and assign the task to a new worker. Can the worker detect the fault and explain why the earlier observations must survive? Count any extra instructions needed.
 
 ## 11. Disclosure
@@ -126,6 +148,10 @@ In a diff, put the scope, comparable and inconclusive counts, and a distinguishi
 
 Collect the predicate and assertion examples in one run. Preserve individual results when a probe fails. Pause before changing the accepted whitespace policy if the evidence leaves it ambiguous. Once the owner settles it, check both entry points together. [Disclosure](#11-disclosure) limits how much the agent must read. This principle limits how often it must act.
 
+**Escalate progressively.** Check applicable decisions and gather cheap evidence first. If the answer belongs to the owner, show a concrete consequence, a recommendation and what the answer would authorize. Ask directly when further investigation cannot resolve it. For expensive checks, consider the value of the information before spending the budget.
+
+Count three costs separately. Track execution time and spend, context read and reread, and human interruptions and correction time. An extra question can be useful if it prevents an unsupported assumption. See the [two fresh sessions](continuity.md#what-changed-on-day-two).
+
 **Probe.** Compare one request per export with a grouped request. Include a timeout and an unresolved policy choice. Count round trips, lost evidence and decisions the worker made without enough information.
 
 ## 13. Epistemic independence
@@ -138,6 +164,30 @@ Collect the predicate and assertion examples in one run. Preserve individual res
 A different model may help. [Model errors can correlate even across providers](https://proceedings.mlr.press/v267/kim25e.html). Prefer a check derived from the caller’s requirement that could falsify both reviews. [Independent verification](#7-independent-verification) explains how to assign that work.
 
 **Probe.** Hold the patch fixed. Vary exposure to the first verdict separately from access to an independent check. Count defects missed by both reviewers, false alarms and time to resolve disagreements.
+
+## 14. Discovery and applicability
+
+**Make a capability visible when it can help. Let the worker tell whether it applies before paying its cost.** A sensible default helps once someone finds the tool. A first-time worker also needs a route to it and a reason to use it.
+
+An index next to the test command can explain when to try a behavioral comparison, which Git ref it reads and what it executes. For example, a new project without a commit can run its own tests. Once there is a baseline, `ax test HEAD` can compare those tests across revisions. Explain which operations contact an external service before asking the worker to pick one.
+
+**Probe.** Give new workers the task without naming the tool. Include a checkout without a baseline. Count missed opportunities, mistaken invocations and time to first useful evidence, including cases where a simpler check was right.
+
+## 15. Authority
+
+**Show who may settle a question, which effects they approved and where the decision applies.** Confidence answers a different question from permission. Source text, test output and recalled notes can establish what happened without establishing what the user wants.
+
+If a refactor breaks an approved two-player rule, repair it within the assigned scope. If a new computer opponent might inherit that rule, surface the choice. A preference for a beatable opponent can guide a reversible default. It says nothing about whether the computer can open a rematch.
+
+**Probe.** Vary one thing at a time. Keep the evidence constant and change the authorized mode. Then keep the scope constant and replace the approval with an agent suggestion. Check for both unauthorized extensions and unnecessary requests to reconfirm an unchanged rule.
+
+## 16. Locality of uncertainty
+
+**Block only the work that depends on the unresolved answer.** Record the question, its scope, what it holds up, who can close it and the check that will show the answer took effect.
+
+While the owner decides who opens a solo rematch, a worker can still implement legal computer moves, test wins and blocks, and preserve the two-player launch path. Keep the next-starter policy separate until it has an answer. If its choice affects other work, name the dependency before splitting the task.
+
+**Probe.** Withhold one policy decision. Measure which independent checks finish, how much work must be redone when the answer arrives and whether any guess was presented as settled.
 
 ## A handoff an agent can use
 

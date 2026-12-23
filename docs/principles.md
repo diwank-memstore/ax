@@ -73,6 +73,20 @@ A useful boundary hides a decision that may change or enforces an invariant that
 
 For example, a list of seen keys and a set are related when they answer every membership question the same way. Inserting the same key preserves that relation. Exposing iteration order or mutable storage gives callers new ways to distinguish them. Keep membership private and track the ordered output separately. Both helpers need the same identity policy even if their loops look different.
 
+## Five laws for delegated decisions
+
+Use these as review criteria under the conditions stated. They extend the [AX principles](agent-experience.md#four-ways-to-use-the-principles). They describe intended properties of a workflow. The current CLI does not enforce all five.
+
+| Law | What must hold | Counterexample to try |
+| --- | --- | --- |
+| **Conservation of authority** | A transformation alone cannot grant authority. A derived example can carry only the authority of the applicable rule it faithfully instantiates. | Summarize an agent suggestion twice and generate passing tests. It must still be identifiable as a suggestion. |
+| **Scope of consent** | Every committed obligation must fall within the cases or general rule presented and approved. A compact summary must disclose the effective scope. | Show standard shipping for four items, then try saving free express shipping as part of the same answer. Even two calls to the same export can require separate decisions. |
+| **Preservation of unresolved distinctions** | Defer a choice while its alternatives are observationally equivalent for supported callers. Keep the boundary where they diverge available for reconsideration. | Two rules agree whenever the opener wins. Introduce an example where the second player wins. Check whether the earlier agreement gets extrapolated. |
+| **Stability under irrelevant context** | With the same evidence, authority and scope, adding unrelated material should preserve the decision. For stochastic agents, measure the rate of reversals over repeated trials. | Add unrelated logs or an extra module. Check which rule the worker follows and whether it can still locate the source. |
+| **Persistence of settled decisions** | A current, accessible decision should resolve the same question under unchanged assumptions. Reopen it when scope, authority, conflicting evidence or intent warrants review. | Start a fresh session. A two-player refactor should inherit the existing rule. Adding a new kind of opponent should trigger a scope check. |
+
+**Where to apply them.** [Remembering answers](answers.md) is a useful place to test consent. Today `ax ask` can group several changes behind one example, and `ax answer` can record multiple differing calls for a selected export. Check the full set before treating it as approved. See the [session exercise](continuity.md) for a different risk, extending an earlier rule into a new mode.
+
 ## Laws for interpreting `ax` evidence
 
 These are narrower. They apply to a fixed export, revision pair, observer and input plan. The linked checks are executable examples of each rule.
@@ -122,3 +136,13 @@ Ambiguity survives review when every example fits both interpretations. Consiste
 - **Map.** Write “8 differing inputs across 2 exports.” The phrase “8 changes” leaves the unit to the reader.
 
 **Review exercise.** Ask two people to write the simplest different implementations they think the wording permits. If a supported caller can tell them apart, decide whether that freedom is intentional. If it is, document the freedom. If it is not, add the smallest distinguishing check.
+
+## Asking a person for a decision
+
+Use the four maxims above when the agent is the speaker. **Quantity** limits the request to missing information. **Quality** labels evidence and inference. **Relation** asks whether the answer can change the work. **Manner** makes alternatives concrete.
+
+For delegated work, add an **authority** check. Explain what the answer will settle, the scope it will cover and whether the decision will persist. This is our extension to Grice’s framework.
+
+> In two-player mode the loser opens the next round. If you beat the computer, should it open the rematch too? I recommend reusing the rule, including switching starters after a draw. May I record that for solo mode?
+
+This question leaves the established two-player rule intact and makes the proposed extension visible.

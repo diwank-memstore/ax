@@ -4,7 +4,7 @@
 
 This guide compares people using software with tool-using language models that usually start a task without a transcript. A returning person, a first-time person, an agent with retrieved experience and a fresh agent are four different cases. Screen agents also differ from text agents. AX means agent experience. Lowercase `ax` refers to the TypeScript diff tool.
 
-Start with the [thirteen AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
+Start with the [sixteen AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
 
 ## Ten traits that change the design decision
 
@@ -204,23 +204,26 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 
 **Handoff** — A replacement should be able to reproduce the pair on both revisions without reading the conversation. Include a public check for agreement between the entry points.
 
-### How to challenge the [thirteen AX principles](agent-experience.md)
+### How to challenge the [sixteen AX principles](agent-experience.md)
 
 | Principle | Review question | Trial |
 |---|---|---|
-| [Defaults](agent-experience.md#1-defaults) | Can a fresh worker reach the relevant check on the ordinary path? | Run the first plausible command with no tutorial. |
+| [Defaults](agent-experience.md#1-defaults) | How soon can a new worker get useful evidence? | Remove the tutorial. Measure time to the first check that could expose the mistake. |
 | [Locality](agent-experience.md#2-locality) | Does the relevant exception travel with the decision? | Add unrelated files. Count reads before the worker reaches the right promise. |
-| [Actionable feedback](agent-experience.md#3-actionable-feedback) | Does each error distinguish likely causes? | Compare an absent export, a timeout and an unsupported runner capability. |
-| [Discrimination](agent-experience.md#4-discrimination) | Could an attractive wrong answer still pass? | Seed one plausible fault. Require a failure for the intended reason. |
+| [Actionable feedback](agent-experience.md#3-actionable-feedback) | Can the worker choose a next check from the result? | Give it an empty comparison. Can it tell why and find a more useful check? |
+| [Discrimination](agent-experience.md#4-discrimination) | Could plausible interpretations agree on every example shown? | Try an opener who loses. Check whether the worker asks who should start next. |
 | [Recoverability](agent-experience.md#5-recoverability) | Does partial evidence survive an interruption? | Hang one candidate call after a useful baseline result. Preserve both facts. |
-| [Handoff](agent-experience.md#6-handoff) | Does the next worker inherit the question? | Remove the conversation. Measure time to replay the witness. |
+| [Handoff](agent-experience.md#6-handoff) | Will a new worker find the reason and scope before acting? | Remove the conversation. Change one assumption and see if the worker notices. |
 | [Independent verification](agent-experience.md#7-independent-verification) | Can another worker run the check independently? | Give a second worker the requirement and a faulty patch. Can they identify the broken promise? |
 | [Composition](agent-experience.md#8-composition) | Does the parent still meet the caller’s requirement? | Break only the wiring. Check the combined public result. |
 | [Familiarity](agent-experience.md#9-familiarity) | Where does a familiar operation have surprising semantics? | Ask which tree and local edits a worker expects `ax diff main` to compare on a diverged branch. |
-| [Persistence](agent-experience.md#10-persistence) | Does a lesson survive a new session? | Reintroduce a previously fixed bug. Check that the ordinary test command catches it without the transcript. |
+| [Persistence](agent-experience.md#10-persistence) | Can a fresh worker apply a settled decision independently? | Replay a rejected change, then change the scope. Count repeated questions and unsupported extensions. |
 | [Disclosure](agent-experience.md#11-disclosure) | Can the worker see what matters and retrieve the rest? | Compare full logs with a compact index. Count missed timeouts as well as reads. |
-| [Interaction economy](agent-experience.md#12-interaction-economy) | Which steps need an intervening decision? | Batch independent probes. Confirm that failures remain distinct and unresolved policy choices stay open. |
+| [Interaction economy](agent-experience.md#12-interaction-economy) | Which human interruptions change an engineering decision? | Track compute, context and reviewer time separately. Include the cost of correcting guesses. |
 | [Epistemic independence](agent-experience.md#13-epistemic-independence) | Can the reviewers detect a shared mistake? | Vary verdict visibility and independent checks separately. Count defects both reviewers miss. |
+| [Discovery and applicability](agent-experience.md#14-discovery-and-applicability) | Can an unfamiliar worker tell which tool fits? | Leave the tool unnamed. Repeat with no baseline. Count useful first checks and unsuitable invocations. |
+| [Authority](agent-experience.md#15-authority) | Who can settle this choice, and for what scope? | Exchange an approval for a suggestion. Check for overreach and needless requests to confirm a settled rule. |
+| [Locality of uncertainty](agent-experience.md#16-locality-of-uncertainty) | Which work depends on the missing answer? | Delay the rematch decision. Count finished independent checks and rework after the reply. |
 
 ## How to establish a reversal
 
