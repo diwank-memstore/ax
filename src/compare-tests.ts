@@ -33,6 +33,7 @@ type Suite = {
 export type TestReport = Suite & {
   // Absent when the exact same tests and helpers are already on both sides.
   baseline?: Suite
+  changedChecks: { file: string; change: 'added' | 'removed' | 'edited' }[]
   lost: { file: string; name: string; line: number }[]
 }
 
@@ -90,7 +91,7 @@ export async function compareTests(
       cwd,
       baseRef,
       overlay,
-      async ({ base, root, files, baseOverlay, overlayChanged, before, after, hook, notes }) => {
+      async ({ base, root, files, baseOverlay, changedOverlay, before, after, hook, notes }) => {
         const candidates = files.filter(testEntry)
         const old = baseOverlay.filter(testEntry)
         const available = source === 'base' ? old : candidates
@@ -125,13 +126,19 @@ export async function compareTests(
           tests.push(...pairTests([b, bb, a, aa]))
           for (const t of tests) summary[t.result]++
         }
-        return { suite: { ref, base, files: selected, notes, tests, summary }, overlayChanged }
+        const prior = new Set(baseOverlay)
+        const current = new Set(files)
+        const changedChecks: TestReport['changedChecks'] = changedOverlay.map((file) => ({
+          file,
+          change: !prior.has(file) ? 'added' : current.has(file) ? 'edited' : 'removed',
+        }))
+        return { suite: { ref, base, files: selected, notes, tests, summary }, changedChecks }
       },
       source,
     )
-  const { suite, overlayChanged } = await runSuite(ref, 'checkout')
-  const report: TestReport = { ...suite, lost: [] }
-  if (!overlayChanged) return report
+  const { suite, changedChecks } = await runSuite(ref, 'checkout')
+  const report: TestReport = { ...suite, lost: [], changedChecks }
+  if (!changedChecks.length) return report
   const { suite: old } = await runSuite(suite.base, 'base')
   report.baseline = old
   // Lines move when a case is inserted. Compare name multiplicity across
@@ -150,7 +157,7 @@ export async function compareTests(
 
 export function priorEvidence(r: TestReport) {
   if (!r.baseline) return []
-  const lines: string[] = []
+  const lines = r.changedChecks.map((c) => 'TEST TREE  ' + c.change + '  ' + c.file)
   const old = r.baseline
   lines.push(
     'Baseline tests on both revisions · ' +

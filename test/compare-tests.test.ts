@@ -157,6 +157,7 @@ test('Old assertions and helpers survive edits and deletions in a candidate test
   git('-c', 'user.name=T', '-c', 'user.email=t@example.org', 'commit', '-qm', 'use helper')
   put('test/helper.ts', 'export const expected=2')
   const changed = await compareTests(dir, 'HEAD')
+  assert.deepEqual(changed.changedChecks, [{ file: 'test/helper.ts', change: 'edited' }])
   assert.equal(changed.summary.distinguishes, 1)
   assert.equal(testExit(changed), 3)
   assert.equal(changed.baseline?.tests.find((r) => r.name === 'old')?.result, 'regression')

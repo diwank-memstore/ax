@@ -22,7 +22,7 @@ type Copies = {
   after: string
   files: string[]
   baseOverlay: string[]
-  overlayChanged: boolean
+  changedOverlay: string[]
   hook: string
   temp: string
   deps: string[]
@@ -77,23 +77,28 @@ export async function withCopies<T>(
     const env = { GIT_INDEX_FILE: join(temp, 'index') }
     git(['-C', root, 'read-tree', base], env)
     const baseOverlay = git(['-C', root, 'ls-files', '-z'], env).split('\0').filter(overlay)
-    const overlayChanged =
-      source === 'checkout' &&
-      (list('-o', '--exclude-standard').some((f) => f && overlay(f)) ||
-        git([
-          '-C',
-          root,
-          'diff',
-          '--no-ext-diff',
-          '--no-textconv',
-          '--name-only',
-          '--no-renames',
-          '-z',
-          base,
-          '--',
-        ])
-          .split('\0')
-          .some((f) => f && overlay(f)))
+    const changedOverlay =
+      source === 'base'
+        ? []
+        : [
+            ...new Set(
+              [
+                ...list('-o', '--exclude-standard'),
+                ...git([
+                  '-C',
+                  root,
+                  'diff',
+                  '--no-ext-diff',
+                  '--no-textconv',
+                  '--name-only',
+                  '--no-renames',
+                  '-z',
+                  base,
+                  '--',
+                ]).split('\0'),
+              ].filter((f) => f && overlay(f)),
+            ),
+          ].sort()
     if (baseOverlay.length) {
       const input = baseOverlay.join('\0') + '\0'
       if (source === 'checkout')
@@ -139,7 +144,7 @@ export async function withCopies<T>(
       after,
       files,
       baseOverlay,
-      overlayChanged,
+      changedOverlay,
       hook,
       temp,
       deps: found,
