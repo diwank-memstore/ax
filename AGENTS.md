@@ -5,6 +5,9 @@ rule in [AX.md](AX.md) and run its linked check. Use [Ask or proceed?](docs/agen
 for a decision and [Where to start](docs/agent-experience.md#where-to-start)
 for a tool design problem.
 
+Before you edit text that newcomers read, such as `site/` or the README, use the
+[plain-writing skill](.agents/skills/plain-writing/SKILL.md).
+
 ## Before you change anything
 
 - Identify the caller, assumptions, behavior to change and behavior to preserve.

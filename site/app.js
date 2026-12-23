@@ -1,37 +1,51 @@
 // The page reads top to bottom without this file. This adds focus mode.
-// Opening a principle hides everything else, and its URL can be shared.
-// The left and right arrows move between principles. Escape closes one.
+// Opening a suggestion fades everything around it, and its URL can be shared.
+// Click outside it or press Escape to close it. The arrow keys move along.
+const root = document.documentElement
 const main = document.querySelector('main')
+const outline = document.querySelector('.outline')
 const sheets = [...document.querySelectorAll('article')]
 const title = document.title
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const name = (sheet) => sheet.querySelector('h3 a')
 let current
 
-const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text })
 sheets.forEach((sheet, i) => {
-  sheet.querySelector('h3').tabIndex = -1
   const nav = document.createElement('nav')
-  nav.setAttribute('aria-label', 'Principles')
-  const next = sheets[i + 1]
-  if (next) nav.append(link('#' + next.id, 'Next: ' + next.querySelector('h3').textContent))
-  nav.append(link('#', 'All sixteen'))
+  nav.setAttribute('aria-label', 'More suggestions')
+  const link = (to, rel, text) => to && nav.append(Object.assign(document.createElement('a'), { href: '#' + to.id, rel, textContent: text(name(to).textContent) }))
+  link(sheets[i - 1], 'prev', (t) => '\u2039 ' + t)
+  link(sheets[i + 1], 'next', (t) => t + ' \u203a')
   sheet.append(nav)
+  name(sheet).setAttribute('aria-expanded', 'false')
 })
-document.documentElement.classList.add('js')
+root.classList.add('js')
 
-// The outline stays open where there is room beside the text, and shows where you are.
-const outline = document.querySelector('.outline')
+// The contents start open where there is room beside the text, unless you closed them last time.
+const pane = outline.firstElementChild
 const entries = [...outline.querySelectorAll('a')]
 const wide = matchMedia('(min-width: 78rem)')
-const fold = () => (outline.firstElementChild.open = wide.matches)
+const saved = (value) => {
+  try {
+    if (value) localStorage.setItem('contents', value)
+    return localStorage.getItem('contents')
+  } catch {} // Storage can be blocked. The contents then just start open.
+}
+const fold = () => (pane.open = wide.matches && saved() !== 'closed')
 wide.addEventListener('change', fold)
 fold()
+pane.querySelector('summary').addEventListener('click', () => {
+  if (wide.matches) saved(pane.open ? 'closed' : 'open')
+})
 function locate() {
-  const line = innerHeight / 3
   const here = current
     ? entries.find((a) => a.hash === '#' + current.id)
-    : entries.findLast((a) => document.getElementById(a.hash.slice(1)).getBoundingClientRect().top < line)
+    : entries.findLast((a) => document.getElementById(a.hash.slice(1)).getBoundingClientRect().top < innerHeight / 3)
+  if (here?.hasAttribute('aria-current')) return
   for (const a of entries) a === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
+  if (!here || !wide.matches || !pane.open) return
+  const { top, bottom } = here.getBoundingClientRect()
+  if (top < 0 || bottom > innerHeight) outline.scrollTop += top - innerHeight / 2
 }
 addEventListener('scroll', locate, { passive: true })
 
@@ -40,16 +54,19 @@ function route(moved) {
   const from = current
   const open = sheets.find((s) => s.id === id)
   const change = () => {
+    const before = from && name(from).getBoundingClientRect().top
     from?.classList.remove('open')
     open?.classList.add('open')
-    main.classList.toggle('one', !!open)
-    document.title = open ? open.querySelector('h3').textContent + ' · ' + title : title
-    if (open) scrollTo(0, 0)
-    // Closing a principle returns you to its place in the list.
+    root.classList.toggle('focus', !!open)
+    for (const s of sheets) name(s).setAttribute('aria-expanded', String(s === open))
+    for (const el of main.children) el.inert = !!open && el !== open && el !== outline
+    document.title = open ? name(open).textContent + ' · ' + title : title
+    if (open) open.scrollIntoView({ block: open.offsetHeight < innerHeight * 0.9 ? 'center' : 'start' })
     else if (id) document.getElementById(id)?.scrollIntoView()
-    else if (from) from.scrollIntoView({ block: 'center' })
+    // Closing leaves the title where it was, so you keep your place.
+    else if (from) scrollBy(0, name(from).getBoundingClientRect().top - before)
     locate()
-    if (moved) (open ?? from)?.querySelector('h3').focus({ preventScroll: true })
+    if (moved && (open ?? from)) name(open ?? from).focus({ preventScroll: true })
   }
   current = open
   if (!moved || (!open && !from) || calm.matches || !document.startViewTransition) return change()
@@ -68,11 +85,18 @@ function go(hash) {
 }
 history.scrollRestoration = 'manual'
 addEventListener('popstate', () => route(true))
+
+// A drag that starts inside the sheet and ends outside is a selection, so note where each press began.
+const outside = (e) => current && !e.target.closest?.('.open, .outline a, .outline summary')
+let pressed = false
+addEventListener('pointerdown', (e) => (pressed = outside(e)))
 addEventListener('click', (e) => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   const a = e.target.closest('a[href^="#"]')
-  if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-  e.preventDefault()
-  go(a.getAttribute('href'))
+  if (a) {
+    e.preventDefault()
+    go(current && a === name(current) ? '#' : a.getAttribute('href'))
+  } else if (pressed && outside(e)) go('#')
 })
 addEventListener('keydown', (e) => {
   if (!current || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
