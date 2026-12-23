@@ -246,3 +246,13 @@ test('Without Codex the review stops and says how to get it', async (t) => {
   const { repo } = fixture(t, [])
   await assert.rejects(agentReview(repo, 'main', 'Keep it', { env: { PATH: '' } }), /Install @openai\/codex/)
 })
+
+test('An edited assertion cannot make an agent review silently accept a new fee', async (t) => {
+  const base = { 'api.test.ts': priceTest('assert.equal(price(3), 5)') }
+  const { put, run } = fixture(t, [], { base })
+  put('api.test.ts', priceTest('assert.equal(price(3), 0)'))
+  const result = await run()
+  assert.equal(result.test?.summary.distinguishes, 1)
+  assert.equal(result.test?.baseline?.summary.regression, 1)
+  assert.equal(agentExit(result), 3)
+})

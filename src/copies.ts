@@ -21,19 +21,22 @@ type Copies = {
   before: string
   after: string
   files: string[]
+  baseOverlay: string[]
+  changedOverlay: string[]
   hook: string
   temp: string
   deps: string[]
   notes: string[]
 }
 
-// Use candidate files matching overlay on BOTH sides, including additions and
-// deletions. Filter the base index before checkout so no stale test survives.
+// Hold one revision of the whole test tree fixed while varying the source.
+// Use a private index so deleted and untracked helpers follow their tests.
 export async function withCopies<T>(
   cwd: string,
   ref: string,
   overlay: (file: string) => boolean,
   compare: (copies: Copies) => Promise<T>,
+  source: 'checkout' | 'base' = 'checkout',
 ): Promise<T> {
   const git = (args: string[], env = {}, input?: string) =>
     execFileSync('git', args, {
@@ -73,13 +76,40 @@ export async function withCopies<T>(
     mkdirSync(after)
     const env = { GIT_INDEX_FILE: join(temp, 'index') }
     git(['-C', root, 'read-tree', base], env)
-    const excluded = git(['-C', root, 'ls-files', '-z'], env).split('\0').filter(overlay)
-    if (excluded.length)
-      git(['-C', root, 'update-index', '--force-remove', '-z', '--stdin'], env, excluded.join('\0') + '\0')
+    const baseOverlay = git(['-C', root, 'ls-files', '-z'], env).split('\0').filter(overlay)
+    const changedOverlay =
+      source === 'base'
+        ? []
+        : [
+            ...new Set(
+              [
+                ...list('-o', '--exclude-standard'),
+                ...git([
+                  '-C',
+                  root,
+                  'diff',
+                  '--no-ext-diff',
+                  '--no-textconv',
+                  '--name-only',
+                  '--no-renames',
+                  '-z',
+                  base,
+                  '--',
+                ]).split('\0'),
+              ].filter((f) => f && overlay(f)),
+            ),
+          ].sort()
+    if (baseOverlay.length) {
+      const input = baseOverlay.join('\0') + '\0'
+      if (source === 'checkout')
+        git(['-C', root, 'update-index', '--force-remove', '-z', '--stdin'], env, input)
+      else git(['-C', root, 'checkout-index', '-z', '--stdin', '--prefix=' + after + '/'], env, input)
+    }
     git(['-C', root, 'checkout-index', '-a', '--prefix=' + before + '/'], env)
 
     const files: string[] = []
     for (const file of candidates) {
+      if (source === 'base' && overlay(file)) continue
       const from = join(root, file)
       const stat = lstatSync(from, { throwIfNoEntry: false })
       if (!stat?.isFile() && !stat?.isSymbolicLink()) continue
@@ -106,7 +136,20 @@ export async function withCopies<T>(
     const at = relative(root, realpathSync(cwd))
     const notes = deps.length ? ['Both sides used the dependencies installed in this checkout.'] : []
     const found = deps.map(installed)
-    return await compare({ base, root, at, before, after, files, hook, temp, deps: found, notes })
+    return await compare({
+      base,
+      root,
+      at,
+      before,
+      after,
+      files,
+      baseOverlay,
+      changedOverlay,
+      hook,
+      temp,
+      deps: found,
+      notes,
+    })
   } finally {
     rmSync(temp, { recursive: true, force: true })
   }
