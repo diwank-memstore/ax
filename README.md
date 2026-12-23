@@ -22,7 +22,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 | Where human UX carries over to agents and where tactics may reverse | [57 comparisons across 10 traits](docs/ux-to-ax.md) · [Filterable guide](docs/ux-to-ax.html) (open locally) |
 | How to interpret diff size, scores and regressions | [Evidence and evaluation](docs/evaluation.md) |
 | Did reviewers with `ax` catch more bugs? | [Four reviews of one historical regression](docs/review-pilot.md) |
-| A sketch for remembering decisions between runs | [Remembering answers](docs/answers.md) |
+| How to save a decision, its scope and its executable check | [Remembering answers](docs/answers.md) |
 | What carries over when a new agent takes over tomorrow? | [One solo game request, two fresh sessions](docs/continuity.md) |
 | A short checklist for making a change | [AGENTS.md](AGENTS.md) |
 
@@ -41,6 +41,8 @@ npm test
 npm run typecheck
 npm run challenge
 ```
+
+In the project you want to inspect, run **`ax`**. It lists changes and recorded decisions against HEAD without executing the project. Try `ax --base main` for a branch. In a trusted checkout, `ax --run` compares calls and replays decisions, including those on unchanged exports. It shows gaps and suggests a next check. For tests, run `ax test HEAD`. See [how to record an exact outcome or a proposed property](docs/answers.md).
 
 **Only use trusted code.** Diff executes code from both revisions. The limited loader and worker timeouts are for repeatability. They do not provide a security boundary. Verification runs local tests. The optional native comparison imports upstream code directly. Review saved inputs and source references before sharing a report.
 

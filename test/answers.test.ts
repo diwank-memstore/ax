@@ -12,7 +12,8 @@ export function isNumeric(s: string) { return numeric(s) }
 export function assertNumeric(s: string) { if (!numeric(s)) throw new TypeError('not numeric') }`
 const strict = loose.replace("s.trim() !== ''", "s !== '' && s === s.trim()")
 const calls = "import { isNumeric, assertNumeric } from './api'; isNumeric('1'); assertNumeric('1')"
-const person = { rule: 'Padding is invalid', by: 'Owner A', source: 'PR 1' }
+// Legacy multi-call records are still replayed. These fixtures explicitly approve the full set.
+const person = { all:true, rule: 'Padding is invalid', by: 'Owner A', source: 'PR 1' }
 
 function fixture(t: TestContext, before: string, after: string) {
   const dir = mkdtempSync(join(tmpdir(), 'ax-answers-'))

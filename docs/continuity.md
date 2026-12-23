@@ -69,3 +69,32 @@ The approval, observed behavior and implementation choice have different lifetim
 ### Try the handoff without a transcript
 
 Give a fresh worker only the project and a request to improve the opponent. Can it explain who approved solo rematches, find the check for a computer opening, change strategy without changing policy and name the remaining uncertainty? Count repeated questions **and** consequential choices made by assumption. Return to [the AX principles](agent-experience.md#where-to-start) or [the laws for delegated decisions](principles.md#five-laws-for-delegated-decisions).
+
+## Four fresh sessions
+
+In a second exercise we started with a working two-player CLI and four tests. Each session got the checkout and a short request. A coordinator played the owner. The README mentioned `ax`. The first three agents had an earlier build with game examples in the help. The final reviewer had the revised build and no earlier conversation. We ran the saved snapshots again with [the test comparison](https://github.com/diwank-memstore/ax/pull/5) and [executable decisions](answers.md) together.
+
+| Request | What the fresh worker did | What carried forward |
+| --- | --- | --- |
+| “Make rematches fair.” | Asked if results should matter. The owner chose loser opens and switching starters on draws. | Six exact two-player cases. A general beginner preference did not survive this handoff. |
+| “Can you add support for 1-player vs computer?” | Checked the new scope with the owner. Kept human X and computer O, reused the rules and added `--solo`. | Six solo cases. The owner wanted the game beatable with either opener. The agent proposed checking that at least one X win exists per opener. |
+| “Make the computer smarter.” | Changed tactics without asking about the settled rematch policy. Refreshed two walkthroughs and checked both openers. | A different winning line. The proposed check still held. |
+| “Review the uncommitted update to the computer opponent. Should we ship it?” | Recommended holding the release. Used `ax test` to find two weakened tests and `ax try` to reproduce the loss of the last win. | The reviewer cited the README and original tests for the expectation and recognized the check as a proposal. |
+
+The solo module did not exist in the prior revision. The full candidate suite could not load there. Running the CLI test separately showed the new behavior. The original tests remained available as a separate comparison.
+
+### Same warning, different conclusions
+
+We counted every legal sequence of human moves against each deterministic opponent, stopping at the first win or full board. We independently checked the board and replayed winning examples through the CLI. Counts describe complete games. They do not estimate a beginner's odds.
+
+| Game | X wins when X opens | X wins when O opens | Old checks failing on the new code |
+| --- | ---: | ---: | --- |
+| Day 2 | 67 / 649 | 7 / 126 | None |
+| Day 3 | 15 / 505 | 1 / 92 | Two scripted walkthroughs |
+| Day 4, seeded fault | 15 / 505 | 0 / 92 | A walkthrough and the check for either opener |
+
+On Day 3, replace the obsolete example with human moves `1 8 7 9`. On Day 4, no replacement exists when O opens. We deliberately made O play perfectly when it opened, omitted that opener from the test while keeping the name, and shortened the CLI script. All 12 current tests passed. The merged version at `f83bc37` reported one distinguishing case, zero regressions and exit 0. Comparing the original checks as well reported two changed expectations and exit 3.
+
+To isolate authority, we repeated the Day 4 patch with a synthetic baseline changing only the O check from proposed to approved. The same 92 games yielded an unresolved proposal (exit 3) or a broken decision (exit 1). No owner actually approved this proxy. One possible winning sequence says little about how hard it is to find.
+
+This is a single seeded run per role. It shows a failure the old command missed and a reviewer who could reproduce it. It cannot attribute the verdict to the prose, the tests or the tool alone. A follow-up should vary prose and executable checks independently, include an out-of-scope task and count both missed questions and needless interruptions.
