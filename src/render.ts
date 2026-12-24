@@ -183,7 +183,8 @@ function launch(reports: Report[]) {
         .join('') || '<p class="notes subtext">No candidate exports found.</p>'
   }
   function label(t: Target) {
-    return `<div class="row"><h3 class="name">${esc(t.name)}</h3>${mark(t)}</div><div class="where">${esc(t.file)}${t.line ? ' · L' + t.line : ''}</div>${t.note ? `<div class="alert">${esc(t.note)}</div>` : ''}`
+    const ref = reports[ix].ref
+    return `<div class="row"><h3 class="name">${esc(t.name)}</h3>${mark(t)}</div><div class="where">${esc(t.file)}${t.line ? ' · L' + t.line : ''}</div>${t.note ? `<div class="alert">${esc(t.note)}</div>` : ''}${t.newer ? `<div class="alert">This may not be your change. ${esc(ref)} has a newer ${esc(t.newer.join(', '))}.</div>` : ''}`
   }
   function trimLong(str: string, s: string) {
     return str.length > 290

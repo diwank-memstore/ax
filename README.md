@@ -58,7 +58,11 @@ ax holes main
 ax bootstrap --report ../evidence.json --out ../questions.md
 ```
 
-The comparison uses the supplied Git tree directly against the checkout, including local changes. Supply `"$(git merge-base main HEAD)"` as the ref if that is the comparison you want. Add `--json` for machine output. `ax holes` returns a JSON list of open items. Use `ax report A.json B.json --html review.html` to combine saved reports without replay.
+`ax diff main` compares your checkout, including local changes, with `main` as it is now. If a teammate has added commits to `main` that you don't have yet, their work shows up as a difference too. `ax` says when that happens and names the files. To see only your own changes, use `ax diff "$(git merge-base main HEAD)"`.
+
+`ax diff` exits 0 if it compared at least one call, even if the answers differ. It exits 3 if something changed and it couldn't compare any call, because that isn't a pass. Changes to tests, Markdown and plain text don't count. It also exits 3 if it couldn't check a saved decision. A decision that no longer holds still exits 1, and a mistyped command exits 2.
+
+Add `--json` for machine output. `ax holes` returns a JSON list of open items. Use `ax report A.json B.json --html review.html` to combine saved reports without replay.
 
 ### Ask your own question
 

@@ -157,7 +157,7 @@ Each child can produce a valid ordered list while the combining wrapper sorts th
 
 **Exploit existing knowledge and explicitly mark deviations.** A familiar operation saves a lookup when the usual interpretation is correct. A familiar name with surprising semantics can produce a confident mistake.
 
-An agent may know Git and still assume that `ax diff main` starts at the merge base. Put the [actual comparison rule](../AX.md#scopecheckout-compare-the-requested-tree) beside the invocation. The ref names the tree compared directly with the checkout, including local changes. Show the explicit merge-base invocation for callers who want it.
+An agent may know Git and still assume that `ax diff main` starts at the merge base. Put the [actual comparison rule](../AX.md#scopecheckout-compare-the-requested-tree) beside the invocation. The ref names the tree compared directly with the checkout, including local changes. Show the explicit merge-base invocation for callers who want it. `ax --help` now does both. If `main` has commits the checkout lacks, the output names the files they changed.
 
 **Probe.** Give a fresh worker a diverged branch and an untracked TypeScript file. Ask which changes it expects to see before running the command. Compare first predictions with the exception beside the command and only in a separate manual.
 

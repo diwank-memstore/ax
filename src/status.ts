@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { analyze } from './diff.ts'
 import { describe, expression, load, settle, decisionExit } from './answers.ts'
 import { testEntry } from './compare-tests.ts'
+import { behind, describeBehind } from './behind.ts'
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
@@ -66,6 +67,8 @@ export function status(cwd: string, ref: string, run: boolean) {
       now.length +
       ' decision records',
   ]
+  const newer = behind(root, base)
+  lines.push(...describeBehind(ref, newer))
   lines.push(...limited(files).map((f) => '  ' + f))
   if (!run) {
     if (edited.length) lines.push('EDITS A DECISION  ' + edited.map((a) => a.rule).join(', '))
@@ -100,7 +103,7 @@ export function status(cwd: string, ref: string, run: boolean) {
     )
     lines.push('Next  ' + next + ' · ax answer --help to record an approved decision')
     return {
-      data: { ran: false, ref, base, files, tests, decisions: now, edited },
+      data: { ran: false, ref, base, behind: newer, files, tests, decisions: now, edited },
       text: lines.map(clean).join('\n'),
       exit: edited.length ? 1 : 0,
     }
@@ -132,7 +135,7 @@ export function status(cwd: string, ref: string, run: boolean) {
     lines.push('Next  ' + next + ' · ax try ' + ref + ' < probe.ts for a caller')
   if (checks.questions.length) lines.push('Check scope and source before recording. See ax answer --help.')
   return {
-    data: { ran: true, ref, base, files, tests, decisions: now, checks, summary: s },
+    data: { ran: true, ref, base, behind: newer, files, tests, decisions: now, checks, summary: s },
     text: lines.map(clean).join('\n'),
     exit: decisionExit(checks),
   }

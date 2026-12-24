@@ -1,4 +1,5 @@
 import { usable } from './paths.ts'
+import { behind } from './behind.ts'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, lstatSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -77,5 +78,6 @@ export function snapshot(cwd: string, ref: string) {
         ? 'No changes'
         : read('log', '-1', '--format=%s', head),
     skip,
+    behind: behind(cwd, base),
   }
 }
