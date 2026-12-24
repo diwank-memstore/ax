@@ -49,6 +49,20 @@ function locate() {
 }
 addEventListener('scroll', locate, { passive: true })
 
+// Copy the Markdown version. If the browser refuses, open it so you can copy it yourself.
+const copy = document.querySelector('.send button')
+copy.hidden = false
+copy.addEventListener('click', async () => {
+  try {
+    const response = await fetch('principles.md')
+    if (!response.ok) throw new Error(String(response.status))
+    await navigator.clipboard.writeText(await response.text())
+    copy.textContent = 'Copied'
+  } catch {
+    location.href = 'principles.md'
+  }
+})
+
 function route(moved) {
   const id = location.hash.slice(1)
   const from = current

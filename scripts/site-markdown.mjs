@@ -1,0 +1,36 @@
+// Write site/principles.md, the version of the page for sending to agents.
+//   node scripts/site-markdown.mjs
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const home = 'https://diwank-memstore.github.io/ax/'
+const site = join(import.meta.dirname, '../site')
+
+export function markdown(html) {
+  const text = (part) =>
+    part
+      .replace(/<a href="([^"]+)">([^]*?)<\/a>/g, (_, to, name) => '[' + name + '](' + new URL(to, home) + ')')
+      .replace(/<\/?em>/g, '*')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .trim()
+  const paragraphs = (part) => [...part.matchAll(/<p(?: id="[^"]+"| class="practice")?>([^]*?)<\/p>/g)].map((m) => text(m[1]))
+  const intro = html.slice(html.indexOf('<header>'), html.indexOf('</header>'))
+  const out = [
+    '# Agent experience',
+    'If someone sent you this, use the principles that fit the task you were given. They don’t widen its scope. The page for people is at ' + home + '.',
+    ...paragraphs(intro),
+  ]
+  const body = html.slice(html.indexOf('</nav>'))
+  for (const [, , section, id, article] of body.matchAll(/<h2( id="[^"]+")>([^<]+)<\/h2>|<article id="([^"]+)">([^]*?)<\/article>/g)) {
+    if (section) out.push('## ' + text(section))
+    else out.push('### ' + text(article.match(/<h3><a[^>]*>([^<]+)</)[1]), ...paragraphs(article), '<' + home + '#' + id + '>')
+  }
+  out.push('## More', ...paragraphs(html.slice(html.indexOf('<footer>'))))
+  return out.join('\n\n') + '\n'
+}
+
+if (import.meta.main) writeFileSync(join(site, 'principles.md'), markdown(readFileSync(join(site, 'index.html'), 'utf8')))

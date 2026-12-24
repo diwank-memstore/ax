@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 
+// @ts-expect-error The script is plain JavaScript.
+import { markdown } from '../scripts/site-markdown.mjs'
+
 const root = join(import.meta.dirname, '..')
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
 const html = read('site/index.html')
@@ -40,6 +43,14 @@ test('Every row has a claim, one example and one paragraph', () => {
     assert.equal(all(closed, /(<p class="practice">\s*<em>In practice:<\/em>)/g).length, 1, ids[i])
     assert.equal(all(opened, /(<p[ >])/g).length, 1, ids[i])
   }
+})
+
+test('The Markdown version matches the page', () => {
+  const md = read('site/principles.md')
+  assert.equal(md, markdown(html), 'Run node scripts/site-markdown.mjs')
+  assert.equal(all(md, /^### (.+)$/gm).length, ids.length)
+  assert.equal(all(md, /^(\*In practice:\*)/gm).length, ids.length)
+  assert(!/<(?!https:)|&\w+;/.test(md), 'Expected no HTML')
 })
 
 test('The afterword calls a principle untested exactly when the guide does', () => {

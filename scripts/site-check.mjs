@@ -1,7 +1,7 @@
 // Open site/ in a browser, use it the way a reader would and report what broke.
 //   node scripts/site-check.mjs [folder for screenshots]
 // Needs Playwright with Chromium, which is not a dependency of ax.
-import { createReadStream, existsSync, mkdirSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { extname, join } from 'node:path'
@@ -16,7 +16,7 @@ try {
 const site = join(import.meta.dirname, '../site')
 const shots = process.argv[2]
 if (shots) mkdirSync(shots, { recursive: true })
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8' }
 const server = createServer((request, response) => {
   const path = new URL(request.url, 'http://local').pathname.replace(/^\/ax\/?/, '') || 'index.html'
   const file = join(site, path)
@@ -180,6 +180,14 @@ async function otherPages() {
   check('an old link opens the row that replaced it', (await opened(page)) === 'latitude')
 }
 
+async function copying() {
+  const page = await open({ permissions: ['clipboard-read', 'clipboard-write'] })
+  await page.click('.send button')
+  await page.waitForFunction(() => document.querySelector('.send button').textContent === 'Copied')
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  check('the button copies the Markdown version', copied === readFileSync(join(site, 'principles.md'), 'utf8'))
+}
+
 async function otherSettings() {
   const dark = await open({ colorScheme: 'dark' }, '#authority')
   await settle(dark)
@@ -192,7 +200,7 @@ async function otherSettings() {
 }
 
 try {
-  await Promise.all([mouseAndKeyboard(), widths(), phone(), contents(), otherPages(), otherSettings()])
+  await Promise.all([mouseAndKeyboard(), widths(), phone(), contents(), otherPages(), copying(), otherSettings()])
 } catch (e) {
   check(String(e).slice(0, 400), false)
 }
