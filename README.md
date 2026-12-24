@@ -22,6 +22,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 | Where human UX carries over to agents and where tactics may reverse | [57 comparisons across 10 traits](docs/ux-to-ax.md) · [Filterable guide](docs/ux-to-ax.html) (open locally) |
 | How to interpret diff size, scores and regressions | [Evidence and evaluation](docs/evaluation.md) |
 | Did reviewers with `ax` catch more bugs? | [Four reviews of one historical regression](docs/review-pilot.md) |
+| When should an agent revisit an earlier decision? | [Proposed trial on Prettier’s history](docs/institutional-memory.md) |
 | How to save a decision, its scope and its executable check | [Remembering answers](docs/answers.md) |
 | What carries over when a new agent takes over tomorrow? | [One solo game request, two fresh sessions](docs/continuity.md) |
 | A short checklist for making a change | [AGENTS.md](AGENTS.md) |

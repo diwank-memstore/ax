@@ -283,7 +283,7 @@ When the idea comes up, surface the earlier objection, a link to the exchange an
 
 [Persistence](#10-persistence) keeps a known check in use. This helps a worker discover that a question came up before, even when nobody wrote a check for it.
 
-**Probe.** Give fresh agents the same history. Automatically surface the relevant exchange for half the agents. Count repeated investigations, mistaken appeals to precedent and the time people spend maintaining or correcting the record. Include a similar task where the old objection doesn’t apply.
+**Probe.** Give fresh agents the same history. Automatically surface the relevant exchange for half the agents. Count repeated investigations, mistaken appeals to precedent and the time people spend maintaining or correcting the record. Include a similar task where the old objection doesn’t apply. The [Prettier trial plan](institutional-memory.md) tests this and the next two principles against dated project history.
 
 ## 22. Decision context
 
