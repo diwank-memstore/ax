@@ -47,9 +47,11 @@ Then go to your own project and type `ax`. It lists what changed since your last
 | `ax diff main` | You want to know which calls give a different answer than they do on `main`. |
 | `ax test main` | You changed some tests, or you want to know if a new test would have caught the old bug. |
 | `ax try main` | You have a specific input in mind. Write a snippet, and `ax` compares what it prints on both sides. |
-| `ax answer` | Someone made a decision that the next agent should know about. |
+| `ax answer` | Someone made a decision that the next agent should know about. Use `--mdx` for [one executable example beside the code](docs/loop.md). |
 | `ax ask main` | You want to know which saved decisions a change breaks, and which questions are still open. |
-| `ax review main --goal "…"` | You'd like a model to help choose what to check. This sends code to OpenAI, and no other command does. |
+| `ax review main --goal "…"` | You'd like a model to help choose what to check. This sends code to OpenAI. |
+
+`ax ask` and `ax answer --mdx` work offline. Adding `--ai` sends [the example or proposed rule](docs/loop.md#optional-model-checks) to OpenAI. A saved decision always replays locally.
 
 `ax diff main` compares your files with `main` as it is now, so a teammate's new commits can show up as differences too. `ax` tells you when that happens. To see only your own changes, use `ax diff "$(git merge-base main HEAD)"`.
 

@@ -2,6 +2,10 @@
 
 The [README](../README.md) has the short version. This page has the exact behavior, including exit codes and what counts as evidence.
 
+## Keep one decision beside the code
+
+After `ax diff main`, use `ax ask main` to see the open calls. An authorized reviewer can record one with `ax answer RULE --mdx --expr CALL --want JSON --by NAME --source WHERE`. Run `ax ask main` again to check it. Adding `--ai` to either the question or the write sends the example to OpenAI. See [what leaves the checkout and how to run offline](loop.md#optional-model-checks).
+
 ## Compare two versions
 
 In the project you want to inspect, run **`ax`**. It lists changes and recorded decisions against HEAD without executing the project. Try `ax --base main` for a branch. In a trusted checkout, `ax --run` compares calls and replays decisions, including those on unchanged exports. It shows gaps and suggests a next check. For tests, run `ax test HEAD`. See [how to record an exact outcome or a proposed property](answers.md).

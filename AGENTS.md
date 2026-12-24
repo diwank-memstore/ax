@@ -56,6 +56,9 @@ Before you edit prose, such as `site/` or the README, use the
 - Use `ax review main --goal "..."` only with permission to send code to
   OpenAI. It plans by default. `--agent` lets a model read the whole repo and
   run its own probes in a sandbox. [Review scope and data](docs/review.md).
+- Use `ax ask main` to replay [decisions beside the code](docs/loop.md).
+  Record one authorized call with `ax answer --mdx`. Add `--ai` only with
+  permission to send the example to OpenAI. A model check grants no approval.
 - Treat generated specs as drafts. Review changes to promises and the set
   of IDs in `ax.lock` explicitly. An observed difference is a question
   about intent until a caller requirement settles it.

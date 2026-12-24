@@ -72,7 +72,7 @@
           </tr>
           <tr>
             <th scope="row"><code>ax answer</code></th>
-            <td>Saves a decision, with who made it and where.</td>
+            <td>Saves a decision, with who made it and where. Add <code>--mdx</code> for one case beside the code.</td>
             <td data-label="Runs your code">No</td>
           </tr>
           <tr>
@@ -82,11 +82,15 @@
           </tr>
           <tr>
             <th scope="row"><code>ax review main --goal "…"</code></th>
-            <td>Sends code to OpenAI to get help choosing what to check. No other command does this.</td>
+            <td>Sends code to OpenAI to get help choosing what to check.</td>
             <td data-label="Runs your code">If you add <code>--run</code> or <code>--agent</code></td>
           </tr>
         </tbody>
       </table>
+      <p>
+        Adding <code>--ai</code> to <code>ax ask</code> or <code>ax answer --mdx</code>
+        sends one example to OpenAI. Both commands work offline without this option.
+      </p>
       <p>
         <code>ax</code> runs the code in both versions, and there’s no sandbox. Only use it on code
         you trust. If it finds no difference, that only covers the calls and tests it ran.
