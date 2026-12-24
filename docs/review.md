@@ -36,7 +36,7 @@ For each changed file, `ax` follows imports and quoted file paths outward until 
 
 The first version let the model pick three tests. On the 15 faults in `npm run challenge`, its picks included a test that catches the fault 4 times. The nearest tests include one 15 times. `challenge` now plants each fault in its own repository and runs a complete `ax review --run` with a stand-in model that adds nothing and calls every regression expected. All 15 reviews exit 1 because the linked test regressed. On 54 further random one-operator edits, the full suite caught 22 and the nearest tests caught the same 22, using 1.7 of 12 files on average.
 
-Selected tests run with the same trust requirements as [ax test](../README.md#does-the-regression-test-catch-the-old-bug). The review pins the Git base. Keep the working tree still while it runs. The selected diff follows its normal discovery rules across the checkout. A short list of relevant files does not limit that diff. A run covers at most 40 test files. If more are required, the review lists the gap and exits 3. Run `ax test main` for the full discovered suite.
+Selected tests run with the same trust requirements as [ax test](commands.md#does-the-regression-test-catch-the-old-bug). The review pins the Git base. Keep the working tree still while it runs. The selected diff follows its normal discovery rules across the checkout. A short list of relevant files does not limit that diff. A run covers at most 40 test files. If more are required, the review lists the gap and exits 3. Run `ax test main` for the full discovered suite.
 
 ## How to read the result
 
