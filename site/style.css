@@ -94,6 +94,22 @@ button:focus-visible {
   outline-offset: 0.2em;
 }
 
+.github {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  padding: 0.25rem;
+  color: var(--mark);
+}
+.github:hover {
+  color: var(--ink);
+}
+.github svg {
+  display: block;
+  width: 1.25rem;
+  fill: currentcolor;
+}
+
 /* Marks hang in the margin and stay out of the way of screen readers and copying. */
 h1::before,
 h2::before,
