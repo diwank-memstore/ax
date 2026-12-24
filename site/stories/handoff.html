@@ -21,20 +21,21 @@
       <header>
         <h1>Structured Handoffs</h1>
         <p>The next reader needs the state, the constraints, the failed paths and the next step.</p>
-        <span class="bar" role="img" aria-label="13 agree, 5 only sometimes, 4 related"><i class="yes" style="flex-grow: 13"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 4"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">13 agree</li><li class="some">5 only sometimes</li><li class="near">4 related</li></ul>
+        <span class="bar" role="img" aria-label="15 agree, 10 only sometimes, 5 related"><i class="yes" style="flex-grow: 15"></i><i class="some" style="flex-grow: 10"></i><i class="near" style="flex-grow: 5"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">15 agree</li><li class="some">10 only sometimes</li><li class="near">5 related</li></ul>
+        <p class="source">30 stories. 7 name a model version, and 2 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>Most people agree that an agent should leave notes for the next one, and prefer a handoff that the agent wrote itself to the automatic summary. They argue about notes going stale. Failed attempts, which we ask for, get less attention than the state and the next step.</p>
+        <p>Most people agree that an agent should leave notes for the next one, and prefer a handoff that the agent wrote itself to the automatic summary. They argue about notes going stale, and in two stories a wrong conclusion had to be corrected after a handoff. One team writes the note at about 60% of the context window, because ones written near the limit were much worse. Another person found that handoffs caused more mistakes than letting the session run longer, and now keeps them for the larger plan. Failed attempts, which we ask for, get less attention than the state and the next step.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>In one study, agents never broke a rule until <a href="https://arxiv.org/html/2606.22528">a long session was summarized</a>. After that they broke it 30% of the time on average, and between 0% and 59% depending on the model. <a href="https://arxiv.org/html/2606.02875">Notes also cut the cost of taking over</a>. They helped less with whether the task got solved, and that was only tested on smaller open models.</p>
+        <p>In one study, agents never broke a rule until <a href="https://arxiv.org/html/2606.22528">a long session was summarized</a>. After that they broke it 30% of the time on average, and between 0% and 59% depending on the model. <a href="https://arxiv.org/html/2606.02875">Notes also cut the cost of taking over</a>, but they helped less with whether the task got solved, and that was only tested on smaller open models. <a href="https://www.alphaxiv.org/abs/2608.24358">A larger study</a> switched between Haiku 4.5 and Opus 4.7, and between GPT-5.6 Luna and GPT-5.6 Sol, partway through a task. Leaving out the earlier log helped when a stronger model took over and hurt when a weaker one did, but the study didn’t test a note like the one we describe.</p>
       </section>
 
       <hr />
@@ -79,6 +80,24 @@
           <p>Each session had left a note in the documentation folder. The author had all of them removed, because they were about internal process and used shorthand that an outside reader couldn’t follow.</p>
           <blockquote><p>record internal process, retired environment names and shorthand that an outside reader can't decode</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://github.com/dmfdeploy/dmfdeploy/issues/713">znerol2 on GitHub</a>, October 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Handoffs written near the limit were much worse</h3>
+          <p>A small team often switches between Claude Code and Codex, and a written handoff worked better for them than Slack history. They write it when the context window is about 60% full. The author thinks that Fable 5.2 holds up for longer than Opus 5.5, but they didn’t measure any of this or say what the note contains.</p>
+          <blockquote><p>we trigger it at about 60% of the context window, because a handoff written near the limit was way worse</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=50741332">harryhuppatz on Hacker News</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Fewer mistakes by letting the session run on</h3>
+          <p>This person lets sessions with Opus 5 run to 400,000 tokens and beyond, because handoffs caused more mistakes and the next agent wasted time finding its way around. They still use a handoff for the larger plan. It’s an impression without counts, and they don’t say what their handoffs contained.</p>
+          <blockquote><p>Lately, I've been finding that the game of telephone of handoffs causes more mistakes than just letting the session run longer.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49757631">arcanemachiner on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The third model overturned the diagnosis</h3>
+          <p>Kimi K3 and then GLM-5.2 tried to get root access to a tablet, and GLM-5.2 wrongly decided that the hardware made it impossible. GLM-5.3 was given both handoffs. It found that the kernel wasn’t the build that the others had worked from, and got root the same day. The handoffs may have helped as well, and so may the newer model.</p>
+          <blockquote><p>My kernel was a slightly different build than the OTA image the other models had derived addresses from.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://ericpardee.github.io/fire-hd-ownership/">The page’s author</a></p>
         </section>
       </section>
 

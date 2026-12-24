@@ -21,20 +21,21 @@
       <header>
         <h1>Taste by Example</h1>
         <p>Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.</p>
-        <span class="bar" role="img" aria-label="5 agree, 8 only sometimes, 1 disagrees, 5 related"><i class="yes" style="flex-grow: 5"></i><i class="some" style="flex-grow: 8"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 5"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">5 agree</li><li class="some">8 only sometimes</li><li class="no">1 disagrees</li><li class="near">5 related</li></ul>
+        <span class="bar" role="img" aria-label="7 agree, 10 only sometimes, 1 disagrees, 6 related"><i class="yes" style="flex-grow: 7"></i><i class="some" style="flex-grow: 10"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 6"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">7 agree</li><li class="some">10 only sometimes</li><li class="no">1 disagrees</li><li class="near">6 related</li></ul>
+        <p class="source">24 stories. 11 name a model version, and 3 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>There’s plenty about everything looking the same, and less about using examples to fix it. Agents follow examples closely, and sometimes copy parts that weren’t meant to be copied. People disagree about showing bad ones. One person got better results by deleting them, and another keeps a growing list.</p>
+        <p>There’s plenty about everything looking the same, and less about using examples to fix it. Agents follow examples closely, and sometimes copy parts that weren’t meant to be copied. One freelancer points Claude Code at features they’ve already built, and gives those as much credit as the written rules. People disagree about showing bad ones. One person got better results by deleting them, and another keeps a growing list.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>Anthropic says that examples now <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">hold its newest models back</a>, but it gives no numbers and is talking about tool use rather than taste. <a href="https://arxiv.org/html/2608.23067v1">Another study</a> saw example code hurt, on only five cases.</p>
+        <p>In <a href="https://arxiv.org/abs/2509.24930v1">one study</a>, five models, among them Llama 3.3 70B and Qwen 2.5 32B, matched a person’s writing style 3 to 7% of the time from a statistical profile, and 91 to 100% from two of their paragraphs. In <a href="https://arxiv.org/html/2509.14543v1">a second</a>, samples helped GPT-4o in every genre, but blogs and forum posts still matched poorly. We found no such test on newer models, on design, or on showing rejected work. Anthropic says that examples now <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">hold its newest models back</a>, but it gives no numbers and is talking about tool use rather than taste. <a href="https://arxiv.org/html/2608.23067v1">Another study</a> saw example code hurt, on only five cases.</p>
       </section>
 
       <hr />
@@ -85,6 +86,24 @@
           <p>Two models got the same ten design briefs, twice each. Opus 5.5 used an off-white background for all 14 of its marketing pages. Opus 5.6 used it for none, and gave every one a colored background instead.</p>
           <blockquote><p>Opus 5.5 put all 14 marketing pages on a warm off-white ground;</p></blockquote>
           <p class="source">Related. <a href="https://github.com/funboy322/avoid-ai-design">funboy322 on GitHub</a></p>
+        </section>
+        <section class="story yes">
+          <h3>Two paragraphs worked much better than a statistical profile</h3>
+          <p>Researchers had five models imitate how particular people write essays. A statistical profile of the person got a match 3 to 7% of the time, and two of their paragraphs got 91 to 100%. The models were open ones such as Llama 3.3 70B, the authors’ own classifier was the judge, and nobody tried a description in plain words.</p>
+          <blockquote><p>few-shot prompting yields up to 23.5x higher style-matching accuracy than zero-shot</p></blockquote>
+          <p class="source">Agrees. <a href="https://arxiv.org/abs/2509.24930v1">Rebira Jemama and Rajesh Kumar</a>, September 2025</p>
+        </section>
+        <section class="story some">
+          <h3>Informal writing was still hard to match</h3>
+          <p>In this study, models got five samples of someone’s writing. That helped GPT-4o in every genre, but its blog and forum posts still matched the author poorly, and more samples added little. The samples were chosen at random, and the runs without them had no description of the style to go on.</p>
+          <blockquote><p>they struggle with nuanced, informal writing in blogs and forums</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/html/2509.14543v1">Zhengxiang Wang and others</a>, September 2025</p>
+        </section>
+        <section class="story yes">
+          <h3>Existing code as the example</h3>
+          <p>A solo freelancer points Claude Code at a similar feature and asks for another one like it. They say the result is close to what they’d have written, and credit their rule files just as much. It started working well with Opus 4.5, so the newer model may be part of the reason.</p>
+          <blockquote><p>The code quality is almost the same with what I would have written by myself. All because of existing code to use as examples, and the rule files guiding the agents.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=46701913">hakanderyal on Hacker News</a>, January 2026</p>
         </section>
       </section>
 

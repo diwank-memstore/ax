@@ -21,14 +21,15 @@
       <header>
         <h1>Sensible Defaults</h1>
         <p>The obvious first command should run with no flags, environment variables or config files.</p>
-        <span class="bar" role="img" aria-label="4 agree, 4 only sometimes, 8 related"><i class="yes" style="flex-grow: 4"></i><i class="some" style="flex-grow: 4"></i><i class="near" style="flex-grow: 8"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">4 agree</li><li class="some">4 only sometimes</li><li class="near">8 related</li></ul>
+        <span class="bar" role="img" aria-label="6 agree, 4 only sometimes, 8 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 4"></i><i class="near" style="flex-grow: 8"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">6 agree</li><li class="some">4 only sometimes</li><li class="near">8 related</li></ul>
+        <p class="source">18 stories. 6 name a model version, and 0 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>There’s very little talk about this. Most of it is about getting a working environment for the agent in the first place, and hardly anyone mentions what a command does when you run it without any flags. In four of the stories, the default was the problem.</p>
+        <p>There’s very little talk about this. Most of it is about getting a working environment for the agent in the first place, and hardly anyone mentions what a command does when you run it without any flags. Cursor comes closest, and says that its agents ran the code reliably only after one simple tool replaced a long list of commands and flags. In four of the stories, the default was the problem.</p>
       </section>
 
       <hr />
@@ -79,6 +80,18 @@
           <p>Setting one database variable but not the other meant that 135 of 498 test files never ran, and the run still passed. Three separate groups ran into this on the same day. Now the test command prints a warning before and after it runs.</p>
           <blockquote><p>135 of 498 test files gate themselves off, ~2,360 assertions never execute, and the run exits 0.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://github.com/Zaida-3dO/agent-standup/pull/422">Zaida-3dO on GitHub</a>, September 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>One simple tool instead of many commands and flags</h3>
+          <p>Cursor had its development setup working in the cloud, but its agents still struggled with all the build commands, flags and scripts. Written skills only helped a little. The team credits a small command-line tool that starts everything, though it gives no figures for that step and is writing about its own product.</p>
+          <blockquote><p>Even after we had our dev setup working on Ubuntu VMs, agents were still bad at running our code.</p></blockquote>
+          <p class="source">Agrees. <a href="https://cursor.com/blog/cloud-agent-environment">Mathew Hogan and Arvind Saripalli</a>, July 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>A new worktree without its .env files</h3>
+          <p>The writer forgot to copy the <code>.env</code> files into a new worktree, and found Codex trying one docker and psql command after another. They blame the model, a GPT 6 version they don’t specify, for being too persistent. Their fix was a rule to stop and ask when the documented tools fail, so we can’t tell whether a better default would have helped.</p>
+          <blockquote><p>I created a new work tree and forgot to copy .env files. I caught codex hammering away and docker and psql commands and stopped it and asked it to explain what it was doing.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=50536481">pettijohn on Hacker News</a>, November 2026</p>
         </section>
       </section>
 

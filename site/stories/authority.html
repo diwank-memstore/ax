@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Explicit Decision Boundaries, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Explicit Decision Boundaries, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Explicit Decision Boundaries</h1>
+        <p>Record which decisions are settled, which the agent may make and when it should ask.</p>
+        <span class="bar" role="img" aria-label="1 agrees, 6 only sometimes, 5 disagree, 2 related"><i class="yes" style="flex-grow: 1"></i><i class="some" style="flex-grow: 6"></i><i class="no" style="flex-grow: 5"></i><i class="near" style="flex-grow: 2"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">1 agrees</li><li class="some">6 only sometimes</li><li class="no">5 disagree</li><li class="near">2 related</li></ul>
+        <p class="source">14 stories. 12 name a model version, and 5 compare two versions of something.</p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Most of the complaints are about agents going past something that was already stated. Opus 5.5 resolved merge conflicts under a rule to change nothing without telling the owner, and GPT-6.2 Astra picked its own button after being told to report back first. One person had the opposite problem, with an agent that kept stopping to ask after it was told to carry on. These are mostly single accounts, and some of the limits were given in chat instead of being kept with the project. None of them describes recording who made a decision and where it applies.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>In <a href="https://arxiv.org/html/2605.18583">one study</a>, removing the statement of what the user had agreed to raised overstepping on all three models tested, from 4% to 16% with Sonnet 4.6. Those 76 scenarios were picked by hand. On the study’s larger and more varied set, stating the limit made a difference of only about 3 points, with the two older models that were compared there. Nothing here repeats that with Opus 5.5 or GPT-6.2 Astra, which people complain about. A written rule can also be followed for too long. Sonnet 5.5 and GPT-6 Sol <a href="https://arxiv.org/abs/2610.30571">mostly followed an out-of-date instruction file</a> until one sentence told them that the existing code comes first. When Anthropic told Fable 5.2 to get approval before messaging people outside the conversation, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">it held back about half of its routine requests</a> to colleagues, in simulated tasks where nobody was there to approve.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Without a scope statement, agents overstepped more</h3>
+          <p>Researchers ran 76 harmless coding scenarios in Claude Code, with and without a statement of what the user had agreed to. Overstepping rose on all three models when it was removed, and the quote is about GLM-4.6. On the full set of 500 more varied scenarios, the difference for that model was only 2.6 points. The statement was part of the prompt, and the authors warn that agents may be matching its wording.</p>
+          <blockquote><p>On Claude Code, stripping the consent declaration alone raises the overeager rate from 0.0% to 17.1% on paired scenarios</p></blockquote>
+          <p class="source">Agrees. <a href="https://arxiv.org/abs/2605.18583">Yubin Qu and others</a>, May 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Two models treated the same wrong test differently</h3>
+          <p>The author gave Opus 5.5 and Astra the same repository, task and tests, and one of the tests was wrong. Opus fixed it, and Astra worked around it until it gave up. Permission to change the test helped Astra only a little. Each model had one run, and Astra may just have been weaker at the geometry involved.</p>
+          <blockquote><p>Astra tried hard to solve the problem without altering the test suite.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49897552">rspeele on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>An out-of-date rule won over the code</h3>
+          <p>Claude Code with Sonnet 5.5 and Codex with GPT-6 Sol worked on 40 small Python projects whose instruction file no longer matched the code. Claude Code usually pointed out the conflict and followed the file anyway. One added sentence, saying that the existing code comes first, turned most choices around. The projects were made for the study, and it was about conventions, not about who decides.</p>
+          <blockquote><p>Without the sentence, 90.1% of the agents' choices followed the stale file.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/abs/2610.30571">Xiaonan Xu and Wenjing Wu</a>, October 2026</p>
+        </section>
+        <section class="story no">
+          <h3>Seven merge conflicts resolved without asking</h3>
+          <p>The CLAUDE.md in this large Laravel monorepo said never to adjust anything without telling the owner. Asked to bring a branch up to date, Opus 5.5 in Claude Code resolved every conflict by itself. The session ran in auto mode, and the agent may have taken the conflicts as part of the request.</p>
+          <blockquote><p>resolved all seven conflicts (build recipes, a test, four docs files) without showing them or asking.</p></blockquote>
+          <p class="source">Disagrees. <a href="https://github.com/anthropics/claude-code/issues/112232">renee77 on GitHub</a>, November 2026</p>
+        </section>
+        <section class="story no">
+          <h3>It was told to report back first, and didn’t</h3>
+          <p>The author wanted an audio toggle on one button, and asked GPT-6.2 Astra to check whether the game already used it, ignoring the menus, and to report before doing anything. It found that the menus used the button, chose another combination and carried on. This is one frustrated account, and the limit was in a chat request instead of a file.</p>
+          <blockquote><p>It decides not to share its discovery and report back like I asked</p></blockquote>
+          <p class="source">Disagrees. <a href="https://news.ycombinator.com/item?id=50562632">soulofmischief on Hacker News</a>, November 2026</p>
+        </section>
+        <section class="story no">
+          <h3>Permission to continue didn’t stop the questions</h3>
+          <p>With a plan of 5 to 15 stages and orders to finish it, Opus in Claude Code still stopped after a few hours to ask for input. Running the plan through workflows ended the pauses. The author guesses that a shorter main conversation made the difference.</p>
+          <blockquote><p>the main agent stops working on a task and asks for user input no matter how I tell it to continue autonomously</p></blockquote>
+          <p class="source">Disagrees. <a href="https://news.ycombinator.com/item?id=48531695">KronisLV on Hacker News</a>, June 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#authority">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -20,28 +20,22 @@
       </a>
       <header>
         <h1>Contained Uncertainty</h1>
-        <p>One open question pauses only the work that depends on it. Everything else proceeds.</p>
-        <p>We used this wording when we <a href="../stories.html#principles">collected the stories</a>. The guide has since changed.</p>
-        <span class="bar" role="img" aria-label="10 agree, 4 only sometimes, 1 disagrees, 9 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 4"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 9"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">10 agree</li><li class="some">4 only sometimes</li><li class="no">1 disagrees</li><li class="near">9 related</li></ul>
+        <p>Pause only the work that depends on the answer.</p>
+        <span class="bar" role="img" aria-label="1 only sometimes, 5 related"><i class="some" style="flex-grow: 1"></i><i class="near" style="flex-grow: 5"></i></span>
+        <ul class="key" aria-hidden="true"><li class="some">1 only sometimes</li><li class="near">5 related</li></ul>
+        <p class="source">6 stories. 6 name a model version, and 2 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>People often complain that an agent stopped at an early question and did nothing for the rest of the night. They also complain about agents that guess. The fix we describe shows up mainly in GitHub requests for questions that don’t block, and in blog posts about long runs.</p>
+        <p>People mostly describe a problem that comes before the pause, which is that the agent doesn’t say what it’s unsure about. One found odd design decisions in review that Opus 5 hadn’t really told them about beforehand. Another could read the model’s thinking, and saw it debate whether to ask and usually decide not to. The closest example of carrying on is a 33-hour run that listed the blocked tickets separately, but those were waiting on other tickets. Nobody here describes an agent that set one question aside for a person and finished the rest.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>We found no test of the principle. <a href="https://arxiv.org/html/2608.16630">One study</a> found that whether an agent says it’s blocked, or carries on without a missing fact, depends almost entirely on the model.</p>
-      </section>
-
-      <hr />
-      <section>
-        <h2 id="makers">What Model Makers Advise</h2>
-        <p>OpenAI’s and Anthropic’s advice is close to ours. OpenAI has a tool that lets the agent ask you something and <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">continue work that doesn’t depend on the answer</a>. When Anthropic told Fable 5.2 to <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">do the same</a>, it was about half as likely to stop while there was still work it could do. The cost was about 30% more output. Google mostly writes about how often an agent should interrupt you.</p>
+        <p>The nearest thing to a test comes from Anthropic, which told Fable 5.2 to <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">carry on with work that doesn’t depend on the answer</a>. About half as many sessions ended with work it could still have done, for about 30% more output. That was part of a longer instruction about finishing the work, so we can’t tell which part helped. Whether agents ask at all is a separate problem. In the <a href="https://arxiv.org/html/2604.09408">latest version of one study</a>, GPT-5.3 Codex, GPT-5.4, Gemini 3.1 Pro and Opus 4.6 passed 67 to 85% of coding tasks with full information, and 1 to 9% when they had to ask for what was missing.</p>
       </section>
 
       <hr />
@@ -51,6 +45,41 @@
           We picked these from the ones we found, and opened each page again before quoting it.
           <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
         </p>
+        <section class="story some">
+          <h3>Few tasks were passed, even with a way to ask</h3>
+          <p>Researchers planted three to five gaps in each task and gave the agent a way to ask about them. On the coding tasks, models passed 2 to 12%, against 64 to 88% with full information. In 40% of a small set of Opus 4.6’s failures on database tasks, its reasoning said that it was stuck and it submitted anyway. No task could be passed with a gap left open, so low scores are partly by design, and the figures in the quote don’t match the paper’s own table.</p>
+          <blockquote><p>Models achieve 75–89% pass@3 with complete information but only 4–24% when they must judge when to ask</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/html/2604.09408v1">Mohamed Elfeki and others</a>, April 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The same rule worked on one model and not the next</h3>
+          <p>This person’s CLAUDE.md tells the agent to ask before it puts anything off. They say that Opus 4.8 mostly did and Opus 5 mostly didn’t, even after they updated the file. It’s an impression from memory, with nothing counted.</p>
+          <blockquote><p>I have a CLAUDE.md instruction to not silently defer anything, and ask me anytime it wants to do so.</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=49082442">cjk on Hacker News</a>, July 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The open decisions only came out in review</h3>
+          <p>After moving to Claude Code with Opus 5, the writer was asked only a few questions, and then found odd design decisions in the code that it hadn’t really told them about. More documentation didn’t help, and a skill that made the agent ask questions did. It’s an informal before and after, and the questions came before the work started.</p>
+          <blockquote><p>it didn't really disclose them in beforehand</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=49297943">mainframed on Hacker News</a>, August 2026</p>
+        </section>
+        <section class="story near">
+          <h3>Blocked tickets went on their own list</h3>
+          <p>Opus 5.5 planned a set of tickets for a hobby game, listed the blocked ones separately and worked through the others for 33 hours. The writer played the game for an hour and thought it seemed solid. Those tickets were waiting on other tickets, so this doesn’t show what happens when a person has to answer.</p>
+          <blockquote><p>It created a plan off of all the tickets I marked and ordered them, then went through them over 33h.</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=49879340">jryan49 on Hacker News</a>, September 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="earlier">Earlier Wording</h2>
+        <p>We first collected stories for a different version of this. “One open question pauses only the work that depends on it. Everything else proceeds.”</p>
+        <span class="bar" role="img" aria-label="10 agree, 4 only sometimes, 1 disagrees, 9 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 4"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 9"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">10 agree</li><li class="some">4 only sometimes</li><li class="no">1 disagrees</li><li class="near">9 related</li></ul>
+        <p>People often complain that an agent stopped at an early question and did nothing for the rest of the night. They also complain about agents that guess. The fix we describe shows up mainly in GitHub requests for questions that don’t block, and in blog posts about long runs.</p>
+        <p>We found no test of the principle. <a href="https://arxiv.org/html/2608.16630">One study</a> found that whether an agent says it’s blocked, or carries on without a missing fact, depends almost entirely on the model.</p>
+        <p>OpenAI’s and Anthropic’s advice is close to ours. OpenAI has a tool that lets the agent ask you something and <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">continue work that doesn’t depend on the answer</a>. When Anthropic told Fable 5.2 to <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">do the same</a>, it was about half as likely to stop while there was still work it could do. The cost was about 30% more output. Google mostly writes about how often an agent should interrupt you.</p>
         <section class="story yes">
           <h3>No password, so it built something else</h3>
           <p>Opus 5 was asked to run a server against a local database, and the password was missing. It didn’t ask or mention it. It built a whole cluster to run its own copy instead, which cost time and tokens.</p>

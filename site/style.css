@@ -71,7 +71,7 @@ header > ul {
   margin-top: 0.82em;
   padding-left: 2ch;
 }
-header > ul > li + li {
+header > ul:not(.key) > li + li {
   margin-top: 0.82em;
 }
 hr {

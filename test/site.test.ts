@@ -53,21 +53,18 @@ test('Links to principles by their old names still work', () => {
   }
 })
 
-test('Each principle has one example and explanation. Only the claims we studied carry story counts', () => {
-  // This list is independent of the wording match in the generator. Losing a mark needs review too.
-  const marked = ['discovery-and-applicability', 'defaults', 'familiarity', 'locality', 'taste-by-example', 'recoverability', 'handoff']
-  assert.deepEqual(ids.filter((_, i) => articles[i].includes('class="spark"')), marked)
-  const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; label?: string; claim: string }[] }
+test('Each principle has one example, one explanation and the marks of its stories', () => {
+  const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; kind: string; label?: string; name: string; claim: string }[] }
+  // The stories were judged against these words. If a claim changes, judge them again before changing it here.
+  const studied = topics.filter((t) => t.kind === 'principle')
+  assert.deepEqual(studied.map((t) => [t.label, t.name, t.claim, t.id]), guided.map((g, i) => [g.label, g.title, g.claim, ids[i]]))
   for (const [i, article] of articles.entries()) {
     const [closed, rest] = article.split('<div>')
     const [opened, stories] = rest.split('<section class="evidence">')
     assert.equal(all(closed, /(<p[ >])/g).length, 2, ids[i])
     assert.equal(all(closed, /(<p class="practice">\s*<em>In practice:<\/em>)/g).length, 1, ids[i])
     assert.equal(all(opened, /(<p[ >])/g).length, 1, ids[i])
-    const studied = topics.some((t) => t.label && t.id === ids[i] && t.claim === guided[i].claim)
-    assert.equal(all(closed, /(<span class="spark")/g).length, studied ? 1 : 0, ids[i])
-    assert.equal(Boolean(stories), studied, ids[i])
-    if (!studied) continue
+    assert.equal(all(closed, /(<span class="spark")/g).length, 1, ids[i])
     assert.equal(all(stories, /(<p[ >])/g).length, 2, ids[i])
     assert(stories.includes('href="stories/' + ids[i] + '.html"'), ids[i])
   }
@@ -118,20 +115,23 @@ test('The contents list every section and title in page order', () => {
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 
-test('The evidence on the site matches docs/evidence/stories.json', () => {
+type Collected = { g?: string; p?: string[]; m?: string[]; th?: string[]; u: string; k: string; q: string; ck: boolean }
+const collection: Collected[] = JSON.parse(read('site/collection/stories.json'))
+
+test('The evidence on the site matches the stories it comes from', () => {
   for (const [path, text] of Object.entries(evidenceFiles())) assert.equal(read(path), text, path + ' is out of date. Run node scripts/site-evidence.mjs')
-  const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; label?: string; claim: string; counts: number[]; stories: { kind: string; title: string; quote: string; url: string }[] }[] }
-  // The collection was classified against an earlier list. Keep the original questions and labels.
-  const studied = topics.filter((t) => t.label)
-  assert.deepEqual(studied.map((t) => t.label), 'A1 A2 A3 B1 B2 B3 C1 C2 D1 D2 D3 D4'.split(' '))
-  for (const t of studied) assert(t.claim && html.includes('id="' + t.id + '"'), t.id)
-  assert(!articles[ids.indexOf('persistence')].includes('class="spark"'), 'The old counts only cover regression tests')
-  assert.deepEqual(readdirSync(join(root, 'site/stories')).sort(), topics.map((t) => t.id + '.html').sort())
+  type Story = { kind: string; title: string; quote: string; url: string }
+  const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; code?: string; agree?: string[]; stories?: Story[]; earlier?: { claim: string; stories: Story[] } }[] }
+  // The first search used an earlier list. Keep its codes and what was compared with the model makers.
+  assert.deepEqual(topics.filter((t) => t.agree).map((t) => t.code).sort(), 'A1 A2 A3 B1 B3 B4 C1 C3 D1 D2 D3 D4'.split(' '))
+  // These were rewritten between the two searches, so their earlier stories are counted separately.
+  assert.deepEqual(topics.filter((t) => t.earlier).map((t) => t.id).sort(), ['independent-verification', 'locality-of-uncertainty', 'persistence'])
+  const pages = topics.filter((t) => t.stories)
+  assert.deepEqual(readdirSync(join(root, 'site/stories')).sort(), pages.map((t) => t.id + '.html').sort())
   // The same stories as in the collection, which has each one's address and how it was sorted.
   const letters: Record<string, string> = { supports: 'yes', complicates: 'some', contradicts: 'no', adjacent: 'near', unprompted: 'yes' }
-  const collection: { u: string; k: string }[] = JSON.parse(read('site/collection/stories.json'))
-  for (const topic of topics)
-    for (const story of topic.stories) {
+  for (const topic of pages)
+    for (const story of [...topic.stories!, ...(topic.earlier?.stories ?? [])]) {
       assert(story.title && story.quote, topic.id)
       assert(collection.some((s) => s.u === story.url && letters[s.k] === story.kind), topic.id + ': ' + story.url)
     }
@@ -139,12 +139,17 @@ test('The evidence on the site matches docs/evidence/stories.json', () => {
 
 test('The collection of stories has what its page counts', () => {
   const page = read('site/collection/index.html')
-  const stories: { g: string; u: string; q: string; ck: boolean }[] = JSON.parse(read('site/collection/stories.json'))
-  assert(html.includes('<a href="collection/">' + stories.length + ' stories</a>'))
-  const codes = new Set(stories.map((s) => s.g).filter((g) => /^[A-D]\d+$/.test(g)))
+  const total = collection.length.toLocaleString('en')
+  assert(html.includes('<a href="collection/">' + total + ' stories</a>') && page.includes(total + ' stories about'))
+  const codes = new Set(collection.flatMap((s) => s.g ?? []).filter((g) => /^[A-D]\d+$/.test(g)))
   assert.equal(codes.size, 14)
-  assert(page.includes('only ' + stories.filter((s) => s.ck).length + ' of the ' + stories.length + ' come from'))
-  assert(stories.every((s) => s.u.startsWith('https://') && s.q))
+  assert(page.includes('only ' + collection.filter((s) => s.ck).length + ' of the ' + total + ' come from'))
+  assert(collection.every((s) => s.u.startsWith('https://') && s.q))
+  // Every story can be reached from a row.
+  const rows = [...page.matchAll(/<details class="row" id="[^"]+"(?: data-p="([^"]+)")?(?: data-g="([^"]+)")?>/g)]
+  const groups = page.slice(page.indexOf('const G='), page.indexOf(',$='))
+  for (const s of collection)
+    assert(rows.some(([, p, g]) => (g && (s.g === g || s.m?.includes(g))) || (p && s.p?.includes(p))) || s.th?.some((t) => groups.includes('"name": "' + t + '"')), s.u)
   for (const file of all(page, /url\((\.\.[^)]+)\)/g)) assert(existsSync(join(root, 'site/collection', file)), file)
 })
 

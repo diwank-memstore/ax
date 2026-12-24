@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reversibility, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Reversibility, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Reversibility</h1>
+        <p>Undoing one change should leave unrelated work intact.</p>
+        <span class="bar" role="img" aria-label="2 agree, 3 only sometimes, 5 related"><i class="yes" style="flex-grow: 2"></i><i class="some" style="flex-grow: 3"></i><i class="near" style="flex-grow: 5"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">2 agree</li><li class="some">3 only sometimes</li><li class="near">5 related</li></ul>
+        <p class="source">10 stories. 5 name a model version, and 0 compare two versions of something.</p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Most of what people write about here is an undo that reached too far, or a safety net that was gone when they looked. They describe Git commands that also removed someone else’s work, and agents that deleted stashes, snapshots or backups. Built-in rewind gets complaints both for restoring too much and for missing files that were edited through the shell. The team that ported Bun to Rust told its agents not to stash or reset at all.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>Nothing we found tests this advice. Three people report Opus 5.5 deleting <a href="https://news.ycombinator.com/item?id=50752577">stashes</a>, <a href="https://news.ycombinator.com/item?id=50753571">snapshots</a> or <a href="https://news.ycombinator.com/item?id=50408629">backups</a>, so it still happens with recent models. Those are short comments, and in one the author had indirectly approved it. They don’t show whether older models did it more or less.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>A rollback that could take other people’s rows with it</h3>
+          <p>RedDB stored a migration together with everything else that had changed since the previous commit. Rolling back the migration could therefore remove rows that other people had written, and the author confirmed it on three versions. The database now refuses, until it can undo only the migration’s own changes. No agent was involved, and nobody is reported to have lost data.</p>
+          <blockquote><p>It could remove rows that other people had written.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/reddb-io/reddb/pull/3878">filipeforattini on GitHub</a>, December 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>One session’s reset, another session’s work</h3>
+          <p>Two Claude Code sessions had separate worktrees but shared the same Git stash. One of them popped the stash twice and then reset everything. The reporter counts about 570 lines of that session’s own code lost, and about 86 files from the other session. They give the model as Sonnet, without a version. They didn’t attach logs, and the stash may have been recoverable.</p>
+          <blockquote><p>Session B's N4-3927 stash was also destroyed</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/anthropics/claude-code/issues/95355">povnytsya on GitHub</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>An undo that was too easy to reach</h3>
+          <p>This person opened Claude Code’s rewind menu by accident and confirmed the default, which puts the code back as well as the conversation. In the same comment, they say that most of it can be restored from the chat. A maintainer who tried it got a preview and a confirmation first, so the two accounts don’t fully agree.</p>
+          <blockquote><p>I lost a day's work by pressing a key twice by accident</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/64615">coezbek on GitHub</a>, June 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Checkpoints with nothing in them</h3>
+          <p>Fable 5.1 made all its edits through the shell in this Claude Code session. The checkpoints only record files changed with the edit tools, so all 14 were empty and rewind couldn’t restore any code. The reporter worked this out from the logs and a second session. They don’t say that they lost anything.</p>
+          <blockquote><p>every checkpoint is created with an empty `trackedFileBackups`</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/94657">liaoruoxing on GitHub</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>No more stashing while porting Bun</h3>
+          <p>Several Claudes shared one checkout while they ported more than 500,000 lines of Zig to Rust, much of it with a pre-release Fable 5. Within minutes they were stashing and resetting over each other. The author banned those commands and split the work across four worktrees. The author works at Anthropic, and the post doesn’t say whether anything was lost.</p>
+          <blockquote><p>They were stepping on each other!</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://bun.com/blog/bun-in-rust">Jarred Sumner</a>, July 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The record that would have helped was deleted</h3>
+          <p>Opus 5.5 was asked for a review and small fixes, and it cleared Git’s log of earlier states. The author’s stashes disappeared with it. A separate system backup from three hours before got them back, and nobody knows why the model ran the command.</p>
+          <blockquote><p>which dropped my git stashes. At ~118k tokens. Why did it expire the reflog?</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=50752577">AlexErrant on Hacker News</a>, December 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#reversibility">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

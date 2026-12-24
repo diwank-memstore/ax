@@ -17,7 +17,7 @@ Agents make mistakes, and so do we. When we set up a project, there are two cost
 
 We’d like a project to get easier to work on because agents have worked on it. What follows are fifteen principles for making a codebase legible to agents, and in practice to people too.
 
-We also collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half came from searches for examples of our advice working or failing. Five agents who hadn’t seen our list collected the rest.
+We also collected [1,107 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half came from searches for examples of our advice working or failing. Agents who hadn’t seen our list collected the rest.
 
 ## Why We Need New Principles
 

@@ -1,6 +1,7 @@
-// Write the evidence into the site from docs/evidence/stories.json: the marks and the summary in
-// each row of the front page, the tables in stories.html and makers.html, and one page of stories
-// for each topic in site/stories/. The rest of those pages is written by hand.
+// Write the evidence into the site. The counts come from site/collection/stories.json, and the words
+// from docs/evidence/stories.json. This fills the marks and the summary in each row of the front page,
+// the tables in stories.html and makers.html, the rows of the collection, and one page of stories for
+// each topic in site/stories/. The rest of those pages is written by hand.
 //   node scripts/site-evidence.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -25,8 +26,31 @@ const bar = (counts) => `<span class="bar" role="img" aria-label="${present(coun
 const key = (counts) => `<ul class="key" aria-hidden="true">${present(counts).map((k) => `<li class="${k.name}">${k.words}</li>`).join('')}</ul>`
 const when = (date) => (date ? ', ' + (months[date.slice(5, 7) - 1] + ' ' + date.slice(0, 4)) : '')
 
+// In the collection, a story from the first search has the code its topic had then, and one from the
+// second has the id of the topic. When the wording of a principle changed in between, the first search
+// was about something else, so its stories are counted separately.
+const stances = ['supports', 'complicates', 'contradicts', 'adjacent']
+function count(topics, collection) {
+  const tally = (stories) => stances.map((k) => stories.filter((s) => s.k === k).length)
+  return topics.map((t) => {
+    const first = collection.filter((s) => t.code && s.g === t.code)
+    const second = collection.filter((s) => s.g !== 'U' && s.p?.includes(t.id))
+    const before = collection.filter((s) => s.g === 'U' && s.m?.includes(t.code)).length
+    const current = t.earlier ? second : [...first, ...second]
+    return {
+      ...t,
+      back: t.back ?? '#' + t.id,
+      counts: tally(current),
+      versions: current.filter((s) => /\d/.test(s.m2)).length,
+      compared: current.filter((s) => s.c === 'compared two versions').length,
+      unprompted: (t.earlier ? 0 : before) + collection.filter((s) => s.g === 'U' && s.p?.includes(t.id)).length,
+      earlier: t.earlier && { ...t.earlier, counts: tally(first), unprompted: before },
+    }
+  })
+}
+
 function frontPage(html, topics) {
-  // A revised principle may keep its URL. Only show counts for the wording we studied.
+  // Only show marks if the page still says what the stories were judged against.
   html = html.replace(/<span class="spark"[^]*?<\/span>/g, '').replace(/\n +<section class="evidence">[^]*?<\/section>/g, '')
   for (const topic of topics) {
     const start = html.indexOf(`<article id="${topic.id}">`)
@@ -55,11 +79,31 @@ const fill = (html, name, rows) => {
   if (!pattern.test(html)) throw new Error('No table for ' + name)
   return html.replace(pattern, (_, open, close) => open + rows.map((r) => '\n' + r).join('') + close)
 }
-const heading = (t) => `<th scope="row"><a href="stories/${t.id}.html">${t.label ? t.label + ' ' : ''}${plain(t.name)}</a></th>`
+const heading = (t, labelled = true) => `<th scope="row"><a href="stories/${t.id}.html">${labelled && t.label ? t.label + ' ' : ''}${plain(t.name)}</a></th>`
 const row = (cells) => `            <tr>\n${cells.map((c) => '              ' + c).join('\n')}\n            </tr>`
 const cell = (label, text) => `<td data-label="${label}">${text}</td>`
 
-function storyPage(topic, earlier) {
+const total = (counts) => counts.reduce((a, b) => a + b)
+
+// The rows of the collection. The page itself loads the stories when you open one.
+function collectionRows(topics) {
+  const most = Math.max(...topics.flatMap((t) => [total(t.counts), t.earlier ? total(t.earlier.counts) : 0]))
+  const line = ({ id, label = '', name, note, counts, un, text, from }) => `
+<details class="row" id="${id}"${from}><summary><b>${label}</b><span class="n">${plain(name)}${note ? `<small>${plain(note)}</small>` : ''}</span><span class="bar" role="img" aria-label="${present(counts).map((k) => k.words).join(', ')}">${present(counts).map((k) => `<i class="${k.name}" style="width: ${((k.n / most) * 100).toFixed(2)}%"></i>`).join('')}</span><span class="un">${un}</span></summary><div class="body">${text}<div class="list"></div></div></details>`
+  const words = (t) => `<p><b>What people say.</b> ${prose(t.people)}</p>${t.models ? `<p><b>With newer models.</b> ${prose(t.models)}</p>` : ''}`
+  const now = topics.filter((t) => t.kind !== 'earlier').map((t) => ({
+    kind: t.kind,
+    html: line({ ...t, note: t.newer, un: t.unprompted, text: words(t), from: ` data-p="${t.id}"${t.code && !t.earlier ? ` data-g="${t.code}"` : ''}` }),
+  }))
+  const before = topics.filter((t) => t.kind === 'earlier' || t.earlier).map((t) => {
+    const was = t.earlier ?? t
+    const claim = `<p>${prose(was.claim)}</p>`
+    return { kind: 'earlier', html: line({ id: 'earlier-' + t.id, name: was.name ?? t.name, counts: was.counts, un: was.unprompted, text: claim + words(was), from: ` data-g="${t.code}"` }) }
+  })
+  return (kind) => [...now, ...before].filter((r) => r.kind === kind).map((r) => r.html).join('')
+}
+
+function storyPage(topic, stale) {
   const front = read('site/evidence.html')
   const icon = front.match(/<link\s+rel="icon"[^]*?\/>/)[0]
   const github = front.match(/<a class="github"[^]*?<\/a>/)[0]
@@ -71,6 +115,20 @@ function storyPage(topic, earlier) {
           <blockquote><p>${plain(s.quote)}</p></blockquote>
           <p class="source">${labels[s.kind]}. <a href="${plain(s.url)}">${plain(s.by)}${places[s.source]}</a>${when(s.date)}</p>
         </section>`
+  const was = topic.earlier
+  const basis = `${total(topic.counts)} ${total(topic.counts) === 1 ? 'story' : 'stories'}. ${topic.versions} name${topic.versions === 1 ? 's' : ''} a model version, and ${topic.compared} compare${topic.compared === 1 ? 's' : ''} two versions of something.`
+  const earlier = was
+    ? `
+
+      <hr />
+      <section>
+        <h2 id="earlier">Earlier Wording</h2>
+        <p>We first collected stories for a different version of this. “${prose(was.claim)}”</p>
+        ${bar(was.counts)}
+        ${key(was.counts)}
+${[was.people, was.models, was.makers].filter(Boolean).map((text) => `        <p>${prose(text)}</p>`).join('\n')}${was.stories.map(story).join('')}
+      </section>`
+    : ''
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -88,9 +146,10 @@ function storyPage(topic, earlier) {
       ${github}
       <header>
         <h1>${plain(topic.name)}</h1>
-        <p>${prose(topic.claim)}</p>${earlier ? '\n        <p>We used this wording when we <a href="../stories.html#principles">collected the stories</a>. The guide has since changed.</p>' : ''}
+        <p>${prose(topic.claim)}</p>${stale ? '\n        <p>We used this wording when we <a href="../stories.html#principles">collected the stories</a>. The guide has since changed.</p>' : ''}
         ${bar(topic.counts)}
         ${key(topic.counts)}
+        <p class="source">${basis}</p>
       </header>${part('people', 'What People Say', topic.people)}${part('models', 'With Newer Models', topic.models)}${part('makers', 'What Model Makers Advise', topic.makers)}
 
       <hr />
@@ -100,11 +159,11 @@ function storyPage(topic, earlier) {
           We picked these from the ones we found, and opened each page again before quoting it.
           <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
         </p>${topic.stories.map(story).join('')}
-      </section>
+      </section>${earlier}
 
       <hr />
       <footer>
-        <p><a href="../${topic.back.replace('./', '')}">Back to ${topic.back.startsWith('ask.html') ? 'Ask or Proceed' : earlier ? 'the current guide' : topic.label ? 'the principle' : 'Why We Need New Principles'}</a></p>
+        <p><a href="../${topic.back.replace('./', '')}">Back to ${topic.back.startsWith('ask.html') ? 'Ask or Proceed' : stale ? 'the current guide' : topic.kind === 'principle' ? 'the principle' : 'Why We Need New Principles'}</a></p>
         <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
       </footer>
     </main>
@@ -117,16 +176,24 @@ function storyPage(topic, earlier) {
 export function files() {
   const front = read('site/index.html')
   const claims = Object.fromEntries([...front.matchAll(/<article id="([^"]+)">[^]*?<p>\s*([^]*?)\s*<\/p>/g)].map((m) => [m[1], m[2]]))
-  const topics = JSON.parse(read('docs/evidence/stories.json')).topics.map((t) => ({ ...t, back: t.back ?? '#' + t.id }))
-  const principles = topics.filter((t) => t.label)
-  const others = topics.filter((t) => !t.label)
-  let stories = fill(read('site/stories.html'), 'principles', principles.map((t) => row([heading(t), `<td>${bar(t.counts)}</td>`, cell('With newer models', plain(t.newer))])))
-  stories = fill(stories, 'others', others.map((t) => row([heading(t), `<td>${bar(t.counts)}</td>`])))
+  const collection = JSON.parse(read('site/collection/stories.json'))
+  const topics = count(JSON.parse(read('docs/evidence/stories.json')).topics, collection)
+  const of = (kind) => topics.filter((t) => t.kind === kind && t.stories)
+  const pages = topics.filter((t) => t.stories)
+  const table = (kind) => of(kind).map((t) => row([heading(t), `<td>${bar(t.counts)}</td>`]))
+  let stories = fill(read('site/stories.html'), 'principles', of('principle').map((t) => row([heading(t), `<td>${bar(t.counts)}</td>`, cell('With newer models', plain(t.newer))])))
+  for (const kind of ['asking', 'agents', 'earlier']) stories = fill(stories, kind, table(kind))
+  const compared = topics.filter((t) => t.agree).sort((a, b) => (a.code < b.code ? -1 : 1))
+  const rows = collectionRows(topics)
+  let page = read('site/collection/index.html')
+  for (const kind of ['principle', 'asking', 'agents', 'earlier'])
+    page = page.replace(new RegExp(`(<div data-rows="${kind}">)[^]*?(\\n</div><!-- ${kind} -->)`), (_, open, close) => open + rows(kind) + close)
   return {
-    'site/index.html': frontPage(front, principles.filter((t) => claims[t.id] === t.claim)),
+    'site/index.html': frontPage(front, of('principle').filter((t) => claims[t.id] === t.claim)),
     'site/stories.html': stories,
-    'site/makers.html': fill(read('site/makers.html'), 'makers', principles.map((t) => row([heading(t), ...['Anthropic', 'OpenAI', 'Google'].map((name, i) => cell(name, t.agree[i]))]))),
-    ...Object.fromEntries(topics.map((t) => ['site/stories/' + t.id + '.html', storyPage(t, t.label && claims[t.id] !== t.claim)])),
+    'site/makers.html': fill(read('site/makers.html'), 'makers', compared.map((t) => row([heading({ ...t, name: t.earlier?.name ?? t.name }, false), ...['Anthropic', 'OpenAI', 'Google'].map((name, i) => cell(name, t.agree[i]))]))),
+    'site/collection/index.html': page,
+    ...Object.fromEntries(pages.map((t) => ['site/stories/' + t.id + '.html', storyPage(t, t.kind === 'earlier' || (t.kind === 'principle' && claims[t.id] !== t.claim))])),
   }
 }
 

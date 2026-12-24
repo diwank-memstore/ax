@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Locality of Change, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Locality of Change, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Locality of Change</h1>
+        <p>Keep the implementation of a shared rule in one place so you can change it without editing every caller.</p>
+        <span class="bar" role="img" aria-label="2 agree, 1 only sometimes, 3 related"><i class="yes" style="flex-grow: 2"></i><i class="some" style="flex-grow: 1"></i><i class="near" style="flex-grow: 3"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">2 agree</li><li class="some">1 only sometimes</li><li class="near">3 related</li></ul>
+        <p class="source">6 stories. 2 name a model version, and 0 compare two versions of something.</p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Several people found that agents had written a new copy of something that was already there. One person counted 11 functions that add days to a date. A few describe an agent changing one place and missing another, though only one of them blames the copies. For someone who knows the whole app, a short reminder about the other screen can be enough.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>We didn’t find a study that makes the same change on code with one copy of a rule and code with several. The problem still turns up with recent models. <a href="https://news.ycombinator.com/item?id=49978534">GPT 6.1 Sol</a> missed a second list when it added models to an API, and <a href="https://news.ycombinator.com/item?id=49313119">Opus 5</a> was behind the 11 date functions. Nobody compared an older model with a newer one on the same code.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>The second list that the agent missed</h3>
+          <p>GPT 6.1 Sol added newly released models to an API. Some of them also belonged on a separate list of special settings, and the code failed at runtime because they weren’t on it. The agent fixed one and needed to be asked about the rest. The author blames the agent, and the link to how the code is arranged is ours.</p>
+          <blockquote><p>GPT 6.1 Sol misses this and code fails at runtime because the newer models need to be added to the list for special handling of temp and reasoning.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49978534">CharlieDigital on Hacker News</a>, October 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A short reminder was enough</h3>
+          <p>This person has an app of 70,000 lines and says Claude gets most features right the first time. Sometimes they have to mention that another screen needs the same change, and they don’t find that much work. They don’t give a model version, and it helps that they know the app well enough to notice.</p>
+          <blockquote><p>I have to let it know &quot;in the calendar view, we must hide it as well&quot;, but that takes little time/effort.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=46972625">Bishonen88 on Hacker News</a>, February 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Copies that work until they all have to change</h3>
+          <p>While having their own coding harness refactor itself, the author saw models write new code next to code that already did the job. It causes no trouble until every copy needs the same change and one is missed. This is a pattern they describe from experience, with no model named and no count.</p>
+          <blockquote><p>up until something needs to be changed across all of them and they miss changing one or more of them, things break</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49949232">joshheitzman on Hacker News</a>, October 2026</p>
+        </section>
+        <section class="story near">
+          <h3>Eleven ways to add days to a date</h3>
+          <p>A couple of weeks into generating a large codebase with Opus 5, the author ran a report on duplicated code. They then spent a week having the model clean up dozens of duplicates. They don’t say that any of the copies had caused a bug.</p>
+          <blockquote><p>11 different functions all doing date math to add x days to a date</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=49313119">breadzeppelin__ on Hacker News</a>, August 2026</p>
+        </section>
+        <section class="story near">
+          <h3>Smaller modules in an old recompiler</h3>
+          <p>Agents got almost nothing right at first in this recompiler, which is about 45,000 lines of C. After the author added documentation and tests and split it into smaller modules, they put it at about half. They credit the split the most, but all three changed, and the point of it was to give the agent less to read for each change.</p>
+          <blockquote><p>The real eye opener though was the refactoring into smaller units</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=50451800">marmarama on Hacker News</a>, November 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#locality-of-change">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

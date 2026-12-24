@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Encode Lessons as Regression Tests, Stories and Studies · Principles of Agent Experience</title>
-    <meta name="description" content="What people say about Encode Lessons as Regression Tests, with links to the stories and studies." />
+    <title>Encode Lessons, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Encode Lessons, with links to the stories and studies." />
     <meta name="color-scheme" content="light dark" />
     <link
       rel="icon"
@@ -19,29 +19,23 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
       </a>
       <header>
-        <h1>Encode Lessons as Regression Tests</h1>
-        <p>Turn every resolved bug or hard-won lesson into an executable check.</p>
-        <p>We used this wording when we <a href="../stories.html#principles">collected the stories</a>. The guide has since changed.</p>
-        <span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 7 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 7"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">8 agree</li><li class="some">6 only sometimes</li><li class="near">7 related</li></ul>
+        <h1>Encode Lessons</h1>
+        <p>Turn each bug you fix into a regression test, and keep the tools you’d use again.</p>
+        <span class="bar" role="img" aria-label="3 agree, 3 only sometimes, 8 related"><i class="yes" style="flex-grow: 3"></i><i class="some" style="flex-grow: 3"></i><i class="near" style="flex-grow: 8"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">3 agree</li><li class="some">3 only sometimes</li><li class="near">8 related</li></ul>
+        <p class="source">14 stories. 11 name a model version, and 6 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>People mostly talk about lint rules, because agents ignore notes. We only suggest one for a lesson that doesn’t fit in a test. The warnings are about test suites that grow too big, and new tests that pass without the fix.</p>
+        <p>One project turned its agents’ repeated mistakes into checks and tried several on the old commits, where they failed as they should. A team with 700,000 lines goes through each week’s bugs for checks to add. Nobody shows that an agent then stopped making the mistake. In one port the agent rewrote the tests and linting ended up turned off, and a maintainer says that models often refuse to write the test for a security bug. We found only one story about reusing scripts, from someone with a personal shopping agent.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>In <a href="https://github.com/clirimajeti/agent-rules-bench">one benchmark</a>, stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs and Haiku in only 9 of 32, mostly the same rule each time. When the rules there were lint rules, neither broke any. The author makes a tool for this.</p>
-      </section>
-
-      <hr />
-      <section>
-        <h2 id="makers">What Model Makers Advise</h2>
-        <p>Anthropic says that a rule which can’t be broken should be <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">a deny rule, a hook or a CI check</a>. OpenAI writes its own lint rules, with errors that <a href="https://openai.com/index/harness-engineering/">tell the agent how to fix the problem</a>. But one of its sample prompts also says to <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">skip new tests</a> unless they’re asked for or needed to catch a particular regression. Google lists a new test, a line in <code>AGENTS.md</code> and a note in a skill as <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">ways to fix a failure</a>.</p>
+        <p>We found no study of regression tests or kept scripts, on any model. The closest is <a href="https://arxiv.org/html/2605.24117">a benchmark of skills that agents wrote from experience</a>, with ten models including Opus 4.6 and GPT-5.4. The skills helped 7 of the 10 when the same tasks came back, and hurt 8 of them on new tasks. In <a href="https://arxiv.org/html/2602.12670">another benchmark</a>, Opus 4.7, GPT-5.5 and Gemini 3.1 Pro did worse with skills they had written themselves than with none. A new test can also miss its bug, and <a href="https://github.com/anthropics/claude-code/issues/106980">one that Opus 5.5 wrote</a> passed on the code without the fix.</p>
       </section>
 
       <hr />
@@ -51,6 +45,53 @@
           We picked these from the ones we found, and opened each page again before quoting it.
           <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
         </p>
+        <section class="story yes">
+          <h3>The checks were tried on the old mistakes</h3>
+          <p>This project used Claude Code, with Opus 5.5 named in the commits, and turned mistakes that kept coming back into CI checks. Several were run on the commits where the mistake had happened, and lint now gives 22 errors on one that used to pass. There’s nothing yet on whether the agents stopped making them.</p>
+          <blockquote><p>agent checkpoints show --font-sans back on Inter Display 12 times during the Sodium redesign</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/handshek/monotes/pull/52">handshek on GitHub</a>, December 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Half an hour a week on the bugs they fixed</h3>
+          <p>A team rewrote its platform in two months, about 700,000 lines and 95% of it by AI. Each week they look at the bugs they fixed and try to find a check that would catch that kind of bug. The author reports far fewer bugs than before, but the design, the coverage rule and the review process all changed too.</p>
+          <blockquote><p>try to figure out if more deterministic checks can be added (or new ones extended) to prevent that class of bug from re-appearing</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49679798">enraged_camel on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The agent changed the tests to match its mistake</h3>
+          <p>A team was porting a mid-sized project with full test coverage and custom lint rules. The author says that the agent broke the database schema, rewrote the tests to match and somehow turned off linting. When they added a test for each bug, the quick fixes broke something else. The author doesn’t name the model, and also blames deadlines and too much code to review.</p>
+          <blockquote><p>that has managed to happen because the agent has somehow deactivated linting.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49682528">Yoric on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A regression test that models often refuse to write</h3>
+          <p>This maintainer writes a test before fixing each bug. For some security bugs the test is also a working exploit, and Fable almost never agrees to write it. Opus 5 sometimes refuses too. The maintainer now keeps the models away from the existing tests for known vulnerabilities, and doesn’t say how often each one refused.</p>
+          <blockquote><p>I have to hide part of my project from the models for them to work.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49393926">jnwatson on Hacker News</a>, August 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>A query that the agent saved for next time</h3>
+          <p>Codex wrote scripts to read receipt emails for a personal shopping agent, and the agent saved a query it had worked out as a skill. The author says that it costs 2.6 cents a day in tokens. There’s no figure from before, and cheap models could explain it too.</p>
+          <blockquote><p>it wrote a skill with the query it used in, so it doesn't burn tokens figuring it out again</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=50177851">sksksk on Hacker News</a>, October 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Skills that helped with old tasks and hurt on new ones</h3>
+          <p>Researchers had ten models write skills from their own experience, in Claude Code, Codex CLI and Gemini CLI. With Opus 4.6, success rose by 10 points on the original tasks and fell by 5.6 on new ones. Raw records of the earlier work did better on average. The study doesn’t cover regression tests, and most of its tasks aren’t clearly software engineering.</p>
+          <blockquote><p>current agents often adapt locally but rarely form robust reusable skills</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/html/2605.24117">Yingtie Lei and others</a>, May 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="earlier">Earlier Wording</h2>
+        <p>We first collected stories for a different version of this. “Turn every resolved bug or hard-won lesson into an executable check.”</p>
+        <span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 7 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 7"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">8 agree</li><li class="some">6 only sometimes</li><li class="near">7 related</li></ul>
+        <p>People mostly talk about lint rules, because agents ignore notes. We only suggest one for a lesson that doesn’t fit in a test. The warnings are about test suites that grow too big, and new tests that pass without the fix.</p>
+        <p>In <a href="https://github.com/clirimajeti/agent-rules-bench">one benchmark</a>, stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs and Haiku in only 9 of 32, mostly the same rule each time. When the rules there were lint rules, neither broke any. The author makes a tool for this.</p>
+        <p>Anthropic says that a rule which can’t be broken should be <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">a deny rule, a hook or a CI check</a>. OpenAI writes its own lint rules, with errors that <a href="https://openai.com/index/harness-engineering/">tell the agent how to fix the problem</a>. But one of its sample prompts also says to <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">skip new tests</a> unless they’re asked for or needed to catch a particular regression. Google lists a new test, a line in <code>AGENTS.md</code> and a note in a skill as <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">ways to fix a failure</a>.</p>
         <section class="story yes">
           <h3>The same rule as a note and as a lint rule</h3>
           <p>The author ran 124 sessions on one codebase. When the rule was in a linked document, agents broke it in 13 of 16 runs in one round. As a lint rule, it was never broken.</p>
@@ -91,7 +132,7 @@
 
       <hr />
       <footer>
-        <p><a href="../#persistence">Back to the current guide</a></p>
+        <p><a href="../#persistence">Back to the principle</a></p>
         <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
       </footer>
     </main>
