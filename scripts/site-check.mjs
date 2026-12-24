@@ -219,7 +219,7 @@ async function otherPages() {
 async function copying() {
   const page = await open({ permissions: ['clipboard-read', 'clipboard-write'] })
   await page.click('.send button')
-  await page.waitForFunction(() => document.querySelector('.send button').textContent === 'Copied')
+  await page.waitForFunction(() => document.querySelector('.send button').ariaLabel === 'Copied')
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   check('the button copies the Markdown version', copied === readFileSync(join(site, 'principles.md'), 'utf8'))
 
