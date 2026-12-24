@@ -12,7 +12,7 @@ const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-')
 const names = all(guide, /^## \d+\. (.+)$/gm)
 
 test('The site covers the same principles as the guide and says what the guide calls each one', () => {
-  assert.equal(names.length, 16)
+  assert.equal(names.length, 20)
   const articles = html.split('<article id="').slice(1)
   const shown = articles.map((a) => [a.slice(0, a.indexOf('"')), a.match(/agent-experience\.md#([^"]+)">([^<]+)</)?.slice(1)])
   const expected = names.map((name, i) => [slug(name), [i + 1 + '-' + slug(name), name]])
@@ -38,7 +38,7 @@ test('The contents list every section and title in page order', () => {
   const outline = html.slice(html.indexOf('<nav class="outline"'), html.indexOf('</nav>'))
   const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => [m[1], m[2]])
   const headings = pairs(html, /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
-  assert.equal(headings.length, 22)
+  assert.equal(headings.length, 26)
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 

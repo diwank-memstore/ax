@@ -6,7 +6,7 @@
     <title>Agent experience</title>
     <meta
       name="description"
-      content="Coding agents start every conversation from nothing. Sixteen suggestions for making a project easier for them to work on, and a small tool to go with them."
+      content="Coding agents start every conversation from nothing. Twenty suggestions for making a project easier for them to work on, and a small tool to go with them."
     />
     <meta name="color-scheme" content="light dark" />
     <link
@@ -51,13 +51,13 @@
         </p>
         <p>
           When people find something easy or hard to use, we call that user experience. This page is
-          about the same thing for agents. It has sixteen suggestions for making a project easier for
+          about the same thing for agents. It has twenty suggestions for making a project easier for
           them to work on. Most of them would probably help the people on your team as well. At the end
           there’s <a href="#ax">a small tool</a> we wrote to go with them.
         </p>
         <p>
           They’re still mostly guesses. We’ve checked two in small tests and seen two more at work in
-          one review. We haven’t tested the other twelve, and we say so on each one.
+          one review. We haven’t tested the other sixteen, and we say so on each one.
         </p>
         <p class="hint">Open any of them to see an example and a way to try it on your own project.</p>
       </header>
@@ -80,7 +80,9 @@
               <ul>
                 <li><a href="#locality">Keep the rule next to the code</a></li>
                 <li><a href="#discrimination">Pick a test a wrong answer fails</a></li>
+                <li><a href="#proxies">Say what the test leaves out</a></li>
                 <li><a href="#authority">Write down who decided</a></li>
+                <li><a href="#latitude">Say what’s free to change</a></li>
                 <li><a href="#epistemic-independence">Get second opinions separately</a></li>
               </ul>
             </li>
@@ -89,6 +91,7 @@
               <ul>
                 <li><a href="#locality-of-uncertainty">Only pause what has to wait</a></li>
                 <li><a href="#interaction-economy">Do the small checks together</a></li>
+                <li><a href="#budget">Say how much it can spend</a></li>
                 <li><a href="#independent-verification">Let someone else check it</a></li>
                 <li><a href="#composition">Check the whole thing too</a></li>
               </ul>
@@ -100,6 +103,7 @@
                 <li><a href="#recoverability">Make it easy to start over</a></li>
                 <li><a href="#handoff">Leave a note for the next one</a></li>
                 <li><a href="#persistence">Turn the lesson into a test</a></li>
+                <li><a href="#toolmaking">Keep the tools it builds</a></li>
               </ul>
             </li>
             <li><a href="#ask-or-proceed">Ask, or just do it?</a></li>
@@ -274,6 +278,34 @@
         </div>
       </article>
 
+      <article id="proxies">
+        <h3><a href="#proxies">Say what the test leaves out</a></h3>
+        <p>
+          A test often checks something a bit smaller than what you wanted. Write down the difference,
+          so nobody thinks a pass means more than it does.
+        </p>
+        <div>
+          <p>
+            The owner of our game wanted beginners to have a chance. That’s hard to test, so an agent
+            suggested checking that there was at least one way to win. Later, another agent made the
+            computer smarter. If the computer went first, there had been seven games you could win. Now
+            there was one.
+          </p>
+          <p>
+            The test still passed, and it was right to, because there was still a way to win. But it
+            can’t tell you whether a beginner would ever find it. That’s the part to write down.
+          </p>
+          <p>
+            To check this, make a change that passes the test but isn’t what you wanted. Ask a few new
+            agents to review it, and tell only some of them what the test leaves out. See who notices.
+          </p>
+          <p class="evidence">
+            We haven’t tested this one. The full guide calls it
+            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#19-proxies">Proxies</a>.
+          </p>
+        </div>
+      </article>
+
       <article id="authority">
         <h3><a href="#authority">Write down who decided</a></h3>
         <p>
@@ -299,6 +331,37 @@
           <p class="evidence">
             We’ve checked this one in small, fixed tests. The full guide calls it
             <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#15-authority">Authority</a>.
+          </p>
+        </div>
+      </article>
+
+      <article id="latitude">
+        <h3><a href="#latitude">Say what’s free to change</a></h3>
+        <p>
+          An agent can read what your code does, but it can’t tell which parts you chose on purpose.
+          Tell it which parts you don’t mind changing, and how far it can go.
+        </p>
+        <div>
+          <p>
+            The computer in our tic-tac-toe game wins if it can, and blocks if it has to. Otherwise it
+            takes the first empty square. The owner never asked for that last part. An agent picked it.
+            But the next agent can’t see that in the code, so it might leave the move alone, or stop to
+            ask. One line would settle it. “Any other move is fine, as long as a person can still win.”
+          </p>
+          <p>
+            The second half of that line matters. We added a way to tell <code>ax</code> that nobody
+            minds what order a list of tags comes in, so it would stop asking. Our first try also stayed
+            quiet when every tag went missing. Now you have to
+            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/answers.md#what-is-free-to-change">say
+            how far the change can go</a>.
+          </p>
+          <p>
+            To check this, write down one thing that’s free to change, and give a new agent a job where
+            changing it would help. It should go ahead without asking, and leave everything else alone.
+          </p>
+          <p class="evidence">
+            We haven’t tested this one. The full guide calls it
+            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#17-latitude">Latitude</a>.
           </p>
         </div>
       </article>
@@ -377,6 +440,34 @@
           <p class="evidence">
             We haven’t tested this one. The full guide calls it
             <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#12-interaction-economy">Interaction economy</a>.
+          </p>
+        </div>
+      </article>
+
+      <article id="budget">
+        <h3><a href="#budget">Say how much it can spend</a></h3>
+        <p>
+          If a job might take a long time or cost money, tell the agent how much is fine before it
+          starts.
+        </p>
+        <div>
+          <p>
+            Suppose you ask an agent whether a change made your program faster. Each run takes ten
+            minutes, and the results jump around. If you don’t give it a limit, it has to guess. It
+            might run the test once and tell you yes, when it was only luck. Or it might run it forty
+            times.
+          </p>
+          <p>
+            Something like “up to five runs, then tell me what you have” is enough. It can be careful
+            without asking you each time, and it knows when to stop.
+          </p>
+          <p>
+            To check this, give a few agents the same job with a small limit, a big one and none at all.
+            See which ones get the answer right, and which ones go over.
+          </p>
+          <p class="evidence">
+            We haven’t tested this one. The full guide calls it
+            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#18-budget">Budget</a>.
           </p>
         </div>
       </article>
@@ -529,6 +620,36 @@
         </div>
       </article>
 
+      <article id="toolmaking">
+        <h3><a href="#toolmaking">Keep the tools it builds</a></h3>
+        <p>
+          Agents often write a small script to check their own work. If someone will need it again, keep
+          it in the project and say what it’s for.
+        </p>
+        <div>
+          <p>
+            When an agent redesigned this page, it wrote
+            <a href="https://github.com/diwank-memstore/ax/blob/main/scripts/site-check.mjs">a
+            script</a> that opens the page in a browser and tries all the clicking and closing. Then it
+            left the script in a temporary folder. The next agent to change the page would have had to
+            write it again, or do without. Now it’s in the project, and the instructions for editing
+            this page mention it.
+          </p>
+          <p>
+            You don’t have to keep everything. An old script that no longer works can waste more time
+            than it saves, so delete the ones nobody needs.
+          </p>
+          <p>
+            To check this, give two new agents similar jobs, one after the other. See if the second one
+            uses what the first one built, or starts again.
+          </p>
+          <p class="evidence">
+            We haven’t tested this one. The full guide calls it
+            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#20-toolmaking">Toolmaking</a>.
+          </p>
+        </div>
+      </article>
+
       <hr />
       <section>
         <h2 id="ask-or-proceed">Ask, or just do it?</h2>
@@ -651,7 +772,7 @@
         <p>
           If you want more, there are
           <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md">longer
-          versions of the sixteen suggestions</a>,
+          versions of the twenty suggestions</a>,
           <a href="https://github.com/diwank-memstore/ax/blob/main/docs/continuity.md">the whole
           tic-tac-toe experiment</a> and
           <a href="https://github.com/diwank-memstore/ax/blob/main/docs/answers.md">more about saving
