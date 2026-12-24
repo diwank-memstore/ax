@@ -79,7 +79,7 @@ async function mouseAndKeyboard() {
   await settle(page)
   check('clicking the margin closes it', (await opened(page)) === null)
   await toggle(page, 'familiarity')
-  const next = await page.locator('#disclosure').boundingBox()
+  const next = await page.locator('#locality').boundingBox()
   await page.mouse.click(next.x + 200, Math.min(next.y + 40, 880))
   await settle(page)
   check('clicking faded text closes it', (await opened(page)) === null)
@@ -131,7 +131,7 @@ async function mouseAndKeyboard() {
 
 async function widths() {
   for (const width of [1248, 1247, 900, 641, 640, 360]) {
-    const page = await open({ viewport: { width, height: 800 } }, '#discrimination')
+    const page = await open({ viewport: { width, height: 800 } }, '#authority')
     const extra = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     const whileOpen = await extra()
     await page.keyboard.press('Escape')
@@ -144,9 +144,9 @@ async function widths() {
 async function phone() {
   const page = await open({ viewport: { width: 375, height: 780 }, isMobile: true, hasTouch: true })
   await shot(page, 'phone')
-  await page.locator('#disclosure').tap()
+  await page.locator('#defaults').tap()
   await settle(page)
-  check('a tap opens a row', (await opened(page)) === 'disclosure')
+  check('a tap opens a row', (await opened(page)) === 'defaults')
   await shot(page, 'phone-open')
   await page.touchscreen.tap(180, 12)
   await settle(page)
@@ -179,7 +179,8 @@ async function otherPages() {
     }
   const page = await open({}, '#decision-context')
   await settle(page)
-  check('an old link opens the row that replaced it', (await opened(page)) === 'latitude')
+  const heading = await page.locator('#deciding-whats-right').boundingBox()
+  check('a link to a dropped principle leads to its section', (await opened(page)) === null && heading.y >= 0 && heading.y < 300)
 }
 
 async function copying() {

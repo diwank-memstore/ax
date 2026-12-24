@@ -6,7 +6,7 @@
     <title>Principles of Agent Experience</title>
     <meta
       name="description"
-      content="Agent experience is good engineering for a collaborator with no memory of yesterday. Twenty-three principles for making a codebase legible to coding agents."
+      content="Agent experience is good engineering for a collaborator with no memory of yesterday. Fourteen principles for making a codebase legible to coding agents."
     />
     <meta name="color-scheme" content="light dark" />
     <link
@@ -45,7 +45,7 @@
           While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely fail because the code is too hard. More often, they’re missing something that was said in an earlier conversation and never made it into the repository. The work looks finished and the tests pass, but it isn’t what was asked for.
         </p>
         <p>
-          What follows are twenty-three principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
+          What follows are fourteen principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
         </p>
       </header>
 
@@ -60,17 +60,13 @@
                 <li><a href="#discovery-and-applicability">Contextual Discovery</a></li>
                 <li><a href="#defaults">Sensible Defaults</a></li>
                 <li><a href="#familiarity">Least Astonishment</a></li>
-                <li><a href="#disclosure">Upfront Limitations</a></li>
               </ul>
             </li>
             <li>
               <a href="#deciding-whats-right">Verification &amp; Governance</a>
               <ul>
                 <li><a href="#locality">Locality of Rules</a></li>
-                <li><a href="#discrimination">Discriminating Tests</a></li>
-                <li><a href="#proxies">Proxy Gaps</a></li>
                 <li><a href="#authority">Provenance of Authority</a></li>
-                <li><a href="#latitude">Bounded Latitude</a></li>
                 <li><a href="#taste-by-example">Taste by Example</a></li>
                 <li><a href="#epistemic-independence">Adversarial Review</a></li>
               </ul>
@@ -79,22 +75,17 @@
               <a href="#doing-the-work">Execution</a>
               <ul>
                 <li><a href="#locality-of-uncertainty">Contained Uncertainty</a></li>
-                <li><a href="#interaction-economy">Batched Checks</a></li>
                 <li><a href="#budget">Resource Budgets</a></li>
                 <li><a href="#independent-verification">Independent Verification</a></li>
-                <li><a href="#composition">Test the Seams</a></li>
               </ul>
             </li>
             <li>
               <a href="#passing-it-on">Continuity &amp; Handoff</a>
               <ul>
-                <li><a href="#actionable-feedback">Actionable Errors</a></li>
                 <li><a href="#recoverability">Idempotent Recovery</a></li>
                 <li><a href="#handoff">Structured Handoffs</a></li>
                 <li><a href="#persistence">Encode Lessons as Regression Tests</a></li>
                 <li><a href="#toolmaking">Reusable Diagnostics</a></li>
-                <li><a href="#institutional-memory">Artifacts as the Record</a></li>
-                <li><a href="#reconsideration">Staleness Checks</a></li>
               </ul>
             </li>
           </ul>
@@ -127,6 +118,8 @@
       <p class="hint">Open any principle to see why it matters.</p>
 
       <hr />
+      <!-- Old links to principles that used to be in this section. -->
+      <span id="disclosure"></span>
       <h2 id="getting-oriented">Orientation</h2>
 
       <article id="discovery-and-applicability">
@@ -135,7 +128,7 @@
           A tool’s documentation belongs where the agent is already looking, and it must say when the tool does not apply.
         </p>
         <p class="practice">
-          <em>In practice:</em> Add a line under the test command like “Integration tests: npm run test:int. Needs Docker. Does nothing unless the UI or an API route changed.”
+          <em>In practice:</em> Next to the test command, add a line like “There are also browser tests. They’re slow, so only run them if you changed a page.”
         </p>
         <div>
           <p>
@@ -150,7 +143,7 @@
           The obvious first command should run with no flags, environment variables or config files.
         </p>
         <p class="practice">
-          <em>In practice:</em> Make npm test or pytest run the whole suite from the root of a fresh clone.
+          <em>In practice:</em> Make the usual test command run everything on a fresh copy of the project, with nothing to set up first.
         </p>
         <div>
           <p>
@@ -165,31 +158,18 @@
           A familiar name promises familiar behavior, so any departure has to be declared at the point of use.
         </p>
         <p class="practice">
-          <em>In practice:</em> Add a line to the help text like “Unlike git diff, this includes untracked files.”
+          <em>In practice:</em> If your delete command only archives things, say so in the first line of its help text.
         </p>
         <div>
           <p>
-            Borrowing names from Git, npm or POSIX means that agents already know most of how your tool works. They will also assume the parts that you changed, and they often won’t check the documentation first. Put the difference in the help text or the first line of the docstring, where it gets read before the call.
-          </p>
-        </div>
-      </article>
-
-      <article id="disclosure">
-        <h3><a href="#disclosure">Upfront Limitations</a></h3>
-        <p>
-          A verdict is only as honest as the caveats printed beside it.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Print “0 failures in 0 checks (42 skipped: database offline)” instead of “All checks passed.”
-        </p>
-        <div>
-          <p>
-            A report often gets passed along as its first line, so anything that changes the conclusion has to be in that line. Skipped checks, missing coverage and timeouts all count. The full log can go in a file, as long as the summary says where to find it.
+            Borrowing names from tools that everyone uses means that agents already know most of how yours works. They will also assume the parts that you changed, and they often won’t check the documentation first. Put the difference in the help text or the first line of the docstring, where it gets read before the call.
           </p>
         </div>
       </article>
 
       <hr />
+      <!-- Old links to principles that used to be in this section. -->
+      <span id="discrimination"></span><span id="proxies"></span><span id="latitude"></span><span id="decision-context"></span>
       <h2 id="deciding-whats-right">Verification &amp; Governance</h2>
 
       <article id="locality">
@@ -198,41 +178,11 @@
           A rule should live once, beside the code it governs, not in a wiki or in five copies.
         </p>
         <p class="practice">
-          <em>In practice:</em> Put the rate limit rule in a comment above the middleware that enforces it, and have the wiki link to that comment.
+          <em>In practice:</em> Write the password rules in a comment above the code that checks them, and have the wiki link to that comment.
         </p>
         <div>
           <p>
             When the same rule is written in five places, somebody eventually updates four of them, and an agent can’t tell which one is current. Keeping it next to the code also means that an agent with a small task only has to read a small part of the repository. Give the rule a name that can be searched for, since file paths and line numbers change.
-          </p>
-        </div>
-      </article>
-
-      <article id="discrimination">
-        <h3><a href="#discrimination">Discriminating Tests</a></h3>
-        <p>
-          Name the most plausible mistake, and write a test that fails on that mistake.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Test a leap year function with 1900 as well as 2024. Code that only checks for division by 4 gets 2024 right and 1900 wrong.
-        </p>
-        <div>
-          <p>
-            If the right code and the likely mistake both pass, the test hasn’t told you anything yet. Before you write one, think about how someone in a hurry would misread the requirement, and pick an input where that reading gives a different answer. You can confirm it by making the mistake on purpose and watching the test fail.
-          </p>
-        </div>
-      </article>
-
-      <article id="proxies">
-        <h3><a href="#proxies">Proxy Gaps</a></h3>
-        <p>
-          A passing test often measures something smaller than what you actually want, so make sure to write down what it leaves out.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Add a comment above the test like “Checks that search returns results, not that they’re relevant.”
-        </p>
-        <div>
-          <p>
-            Agents tend to treat passing tests as the goal, and the next one to change this code may make the results worse without any test failing. If it knows about the gap, it can check that part another way or ask you. Update the comment when the tests start covering more.
           </p>
         </div>
       </article>
@@ -243,7 +193,7 @@
           A decision without a named author and a stated scope cannot be told apart from a guess.
         </p>
         <p class="practice">
-          <em>In practice:</em> Write “Approved by the payments lead, 2026-03. Covers card refunds, not store credit.” next to the rule.
+          <em>In practice:</em> Write something like “Agreed with the support lead in March. Covers refunds, not exchanges.” next to the rule.
         </p>
         <div>
           <p>
@@ -252,29 +202,13 @@
         </div>
       </article>
 
-      <article id="latitude">
-        <h3><a href="#latitude">Bounded Latitude</a></h3>
-        <p>
-          Hard requirements often sit right next to shortcuts and suggestions in the code, and can look just like them. So make sure to label them as such.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Use a comment like “# AX-IMPORTANT: Search must work offline. The index rebuild on every launch can be replaced after v1 ships.” A consistent prefix like “AX-” can be grepped for.
-        </p>
-        <div>
-          <p>
-            This way, other agents tasked with speeding up startup will know the constraints, and can decide whether to change that behavior based on the project’s goals and current state. Update the label whenever those change, keeping in mind that other agents may be working on the same parts now or in the future.
-          </p>
-        </div>
-        <span id="decision-context"></span>
-      </article>
-
       <article id="taste-by-example">
         <h3><a href="#taste-by-example">Taste by Example</a></h3>
         <p>
           Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.
         </p>
         <p class="practice">
-          <em>In practice:</em> Keep a short file of sentences you’ve rejected, each with a line on what was wrong, and link to it from AGENTS.md.
+          <em>In practice:</em> Keep a few pieces of work that you turned down, each with a line on what was wrong, and link to them from AGENTS.md.
         </p>
         <div>
           <p>
@@ -289,16 +223,18 @@
           Two agents with the same objective share the same blind spots, so give the reviewer a different question.
         </p>
         <p class="practice">
-          <em>In practice:</em> Ask the reviewer to “find a sequence of requests that makes this cache return stale data” instead of “review this PR for bugs.”
+          <em>In practice:</em> Ask the reviewer to “find a way to lose someone’s work” instead of “review this change.”
         </p>
         <div>
           <p>
-            A reviewer who is asked “does this look right?” tends to read the code the way its author did. A more specific question, like “can I accidentally undo someone else’s import?”, sends it looking for cases that the author didn’t think of. Tell it that finding no problem is a fine answer, or it may invent one.
+            A reviewer who is asked “does this look right?” tends to read the code the way its author did. A more specific question, like “what happens if two people save at the same time?”, sends it looking for cases that the author didn’t think of. Tell it that finding no problem is a fine answer, or it may invent one.
           </p>
         </div>
       </article>
 
       <hr />
+      <!-- Old links to principles that used to be in this section. -->
+      <span id="interaction-economy"></span><span id="composition"></span>
       <h2 id="doing-the-work">Execution</h2>
 
       <article id="locality-of-uncertainty">
@@ -307,26 +243,11 @@
           One open question pauses only the work that depends on it. Everything else proceeds.
         </p>
         <p class="practice">
-          <em>In practice:</em> If the tax rule for international orders is still with legal, finish domestic checkout and leave a TODO that names who is deciding.
+          <em>In practice:</em> If someone is still deciding what an error message should say, build everything around it and leave a TODO with their name.
         </p>
         <div>
           <p>
             When something is unclear, it’s easy for an agent to stop completely, or to guess and carry on. Ask it to separate the part that depends on the answer, finish the rest, and say what is blocked and who can unblock it. By the time the answer arrives, there should only be a small piece left to do.
-          </p>
-        </div>
-      </article>
-
-      <article id="interaction-economy">
-        <h3><a href="#interaction-economy">Batched Checks</a></h3>
-        <p>
-          Every round trip costs an agent time and context. Group the checks that don’t depend on each other.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Add a line to AGENTS.md like “Run lint, types and tests together, and report all the failures at once.” A single command that runs all three works even better.
-        </p>
-        <div>
-          <p>
-            An agent that sees every problem before it starts fixing can tell when two failures have the same cause. It should still stop when the next step depends on an answer, especially one that only you can give.
           </p>
         </div>
       </article>
@@ -337,7 +258,7 @@
           Agents usually can’t tell how much time or money a task is worth to you unless you tell them before they start.
         </p>
         <p class="practice">
-          <em>In practice:</em> Add a line to the task like “Budget: up to 5 runs, then report what you have.” If the same limit applies to every task, put it in AGENTS.md.
+          <em>In practice:</em> Add a line to the task like “Try this up to five times, then tell me what you have.” If the same limit applies to every task, put it in AGENTS.md.
         </p>
         <div>
           <p>
@@ -352,7 +273,7 @@
           The judge of a piece of work should not be the one who wrote it.
         </p>
         <p class="practice">
-          <em>In practice:</em> Have one agent write the refund logic, and another write its tests from the agreed rule before seeing the code.
+          <em>In practice:</em> Have one agent write the feature, and another write its tests from the agreed requirements before seeing the code.
         </p>
         <div>
           <p>
@@ -361,38 +282,10 @@
         </div>
       </article>
 
-      <article id="composition">
-        <h3><a href="#composition">Test the Seams</a></h3>
-        <p>
-          Correct parts can still make a wrong whole.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> If two services each return a sorted list, add a test that the merged list is still sorted.
-        </p>
-        <div>
-          <p>
-            Each part can pass its own tests while the code that joins them breaks something they both relied on. This is easy to miss when several agents work in parallel, because none of them sees the whole. Add at least one test that goes through all the parts, and decide who owns it before you split the work.
-          </p>
-        </div>
-      </article>
-
       <hr />
+      <!-- Old links to principles that used to be in this section. -->
+      <span id="actionable-feedback"></span><span id="institutional-memory"></span><span id="reconsideration"></span>
       <h2 id="passing-it-on">Continuity &amp; Handoff</h2>
-
-      <article id="actionable-feedback">
-        <h3><a href="#actionable-feedback">Actionable Errors</a></h3>
-        <p>
-          A failure message should carry its own reproduction: input, expectation, result and command.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Print “parse(' 1') returned 1, expected an error. Rerun: npm test -- parse” instead of “Drift detected.”
-        </p>
-        <div>
-          <p>
-            Whoever reads the error usually wasn’t there when it happened, and an agent may only get the last few lines of the log. With the details in the message, it can start on the fix instead of finding the problem all over again. If you know the usual cause, add that too.
-          </p>
-        </div>
-      </article>
 
       <article id="recoverability">
         <h3><a href="#recoverability">Idempotent Recovery</a></h3>
@@ -400,11 +293,11 @@
           A workflow that fails halfway should be safe to run again from the start.
         </p>
         <p class="practice">
-          <em>In practice:</em> Have the seed script clear the test tables before it fills them, so that it still works after an interrupted run.
+          <em>In practice:</em> Have the setup script check what’s already there before it creates anything, so that running it twice does no harm.
         </p>
         <div>
           <p>
-            Agents get interrupted, and the next one often doesn’t know how far the last one got. Leftover data, half-applied migrations and ports still in use can all look like bugs in the code. Some steps can’t be repeated safely, like sending an email or charging a card, so keep a record of those as they happen.
+            Agents get interrupted, and the next one often doesn’t know how far the last one got. Leftover files, half-finished updates and programs that are still running can all look like bugs in the code. Some steps can’t be repeated safely, like sending an email or charging a card, so keep a record of those as they happen.
           </p>
         </div>
       </article>
@@ -415,7 +308,7 @@
           The next reader needs the state, the constraints, the failed paths and the next step.
         </p>
         <p class="practice">
-          <em>In practice:</em> Add a line to the pull request like “Tried streaming, but the proxy buffers anything under 4 KB. Switched to polling.”
+          <em>In practice:</em> Add a line to the pull request like “Tried caching the results, but people saw old ones. Loading fewer at a time instead.”
         </p>
         <div>
           <p>
@@ -430,7 +323,7 @@
           Turn every resolved bug or hard-won lesson into an executable check.
         </p>
         <p class="practice">
-          <em>In practice:</em> After fixing a bug that only appeared around midnight UTC, add a test pinned to 2026-03-08T23:59:59Z.
+          <em>In practice:</em> After fixing a bug with names that have an apostrophe, add a test that uses one.
         </p>
         <div>
           <p>
@@ -445,41 +338,11 @@
           A diagnostic script written once is worth keeping, documented, where the next agent will look.
         </p>
         <p class="practice">
-          <em>In practice:</em> Commit the script that you used to find orphaned records as scripts/check_orphans.py, with a line at the top about what it does.
+          <em>In practice:</em> Commit the script that you used to find duplicate records, with a line at the top about what it does.
         </p>
         <div>
           <p>
             Agents write a lot of small scripts to inspect data or reproduce a bug, and most of them disappear with the session. The next agent then writes the same script again, possibly with a new mistake in it. Keep the ones that are likely to be needed again, and delete them when they stop working.
-          </p>
-        </div>
-      </article>
-
-      <article id="institutional-memory">
-        <h3><a href="#institutional-memory">Artifacts as the Record</a></h3>
-        <p>
-          A decision that survives only in a conversation does not survive.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> When you agree on an API change in Slack, update the schema file and put the reason in the pull request.
-        </p>
-        <div>
-          <p>
-            Agents usually can’t see the chat where something was decided, and people have trouble finding it a month later too. Put the decision in the code, the commit message, a test or an issue, along with the reason and the options that you turned down. The same idea will probably come up again, and the reason is what tells an agent whether it still applies.
-          </p>
-        </div>
-      </article>
-
-      <article id="reconsideration">
-        <h3><a href="#reconsideration">Staleness Checks</a></h3>
-        <p>
-          Before relying on a saved note or rule, verify what has changed since it was written.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Start the note with “Verified against schema v14, 2026-10. Check again if users.email_verified changes.”
-        </p>
-        <div>
-          <p>
-            Nothing fails when a note goes out of date, so agents can keep following it long after it stopped being true. Naming the version or file that it depends on gives them something quick to check. The same goes for workarounds and rejected ideas. If a comment says which library bug a workaround is for, anyone can tell when it’s safe to remove.
           </p>
         </div>
       </article>

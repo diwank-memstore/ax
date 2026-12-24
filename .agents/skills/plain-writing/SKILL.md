@@ -69,9 +69,9 @@ These are word for word from another model's draft of the same page. The ideas a
 
 | Part | What it does |
 | --- | --- |
-| Title | Names the idea in a short noun phrase, the way the sciences do, so that people can refer to it. “Proxy Gaps” works. “Say what the test leaves out” doesn't, because there's nothing to attach it to. Use an established name if the reader would know it. Keep a verb where it's clearly better, as in “Test the Seams”. |
+| Title | Names the idea in a short noun phrase, the way the sciences do, so that people can refer to it. “Contained Uncertainty” works. “Keep going on everything else” doesn't, because there's nothing to attach it to. Use an established name if the reader would know it. Keep a verb where it's clearly better, as in “Encode Lessons as Regression Tests”. |
 | Claim | Says something the reader can agree or disagree with, in plainer words than the title. Usually one sentence. |
-| In practice | One thing you could go and do today, such as a comment to write or a line for `AGENTS.md`. Show the exact words, and keep the details to what the point needs. |
+| In practice | One thing you could go and do today, such as a comment to write or a line for `AGENTS.md`. Pick a situation that anyone who builds software would recognize, without needing a particular tool, language or product. “After fixing a bug with names that have an apostrophe, add a test that uses one” works better than a test pinned to an exact time in UTC. Use exact words where they help. |
 | Paragraph | Follows on from the example, in about 40 to 65 words. It gives the reason, what to do when things go differently, or who else is affected. It doesn't repeat the claim. |
 
 The first three show while the row is closed, so they have to make sense without the paragraph.

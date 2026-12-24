@@ -30,7 +30,7 @@ test('The guide has the same principles as the page, with the same labels and cl
   const page = all(read('site/principles.md'), /^### (.+\n\n.+)$/gm)
   assert.deepEqual(guided.map((g) => g.label + '. ' + g.title + '\n\n' + g.claim), page)
   assert.deepEqual(guided.map((g) => slug(g.anchor)), ids)
-  assert(guide.includes('same twenty-three principles') && html.includes('What follows are twenty-three principles') && ids.length === 23)
+  assert(guide.includes('same fourteen principles') && html.includes('What follows are fourteen principles') && ids.length === 14)
   assert.equal(all(guide, /^(\*\*To test it:\*\*)/gm).length, ids.length)
 })
 
@@ -39,6 +39,7 @@ test('The afterword lists every principle and links to its entry in the guide', 
 })
 
 test('Links to principles by their old names still work', () => {
+  // Some of these have been dropped. Their links lead to the section they were in.
   const names = 'defaults locality actionable-feedback discrimination recoverability handoff independent-verification composition familiarity persistence disclosure interaction-economy epistemic-independence discovery-and-applicability authority locality-of-uncertainty latitude budget proxies toolmaking institutional-memory decision-context reconsideration taste-by-example'
   for (const [i, name] of names.split(' ').entries()) {
     assert(guide.includes('<a id="' + (i + 1) + '-' + name + '"></a>'), name)
@@ -59,7 +60,7 @@ test('The Markdown version matches the page', () => {
   const md = read('site/principles.md')
   assert.equal(md, markdown(html, read('site/ask.html')), 'Run node scripts/site-markdown.mjs')
   assert.equal(all(md, /^### (.+)$/gm).length, ids.length)
-  const labels = [4, 7, 5, 7].flatMap((n, i) => Array.from({ length: n }, (_, j) => 'ABCD'[i] + (j + 1)))
+  const labels = [3, 4, 3, 4].flatMap((n, i) => Array.from({ length: n }, (_, j) => 'ABCD'[i] + (j + 1)))
   assert.deepEqual(all(md, /^### (\w+)\./gm), labels)
   assert.equal(all(md, /^(\*In practice:\*)/gm).length, ids.length)
   assert(!/<(?!https:)|&\w+;/.test(md), 'Expected no HTML')
@@ -68,7 +69,7 @@ test('The Markdown version matches the page', () => {
 test('The afterword calls a principle untested exactly when the guide does', () => {
   const evidence = guide.slice(guide.indexOf('### Evidence so far'), guide.indexOf('### Four kinds'))
   const tested = all(evidence, /^\| ([A-D]\d(?:, [A-D]\d)*) \|/gm).flatMap((labels) => labels.split(', '))
-  assert.equal(tested.length, 4)
+  assert.equal(tested.length, 3)
   assert.deepEqual(rows.filter((r) => r[5] !== 'Untested').map((r) => r[4]).sort(), tested.sort())
 })
 
