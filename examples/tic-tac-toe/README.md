@@ -22,6 +22,8 @@ Open `.ax/book/index.html`. The headings in [AX.mdx](AX.mdx) give the book its o
 
 ## Try a change
 
-In a disposable copy, change `nextStarter` in `rules.ts` to always return the opposite of `opener`. Rebuild in the same directory. The two cases where the opening player lost now fail. The map opens the affected branch, and **Changes** lists the updated code and results. The agreed rule stays the same.
+In a disposable copy, change `nextStarter` in `rules.ts` to always return the opposite of `opener`. Rebuild in the same directory. Two decisions now fail, one for each case where the opening player lost.
+
+The book reports five failed checks because the game also tests those same cases and plays through one of them in the terminal. Open **Map** to see where the failures occurred. **Changes** shows that the code and the results changed while the agreed rule stayed the same.
 
 Run `node --test test/*.test.ts` to run the game tests on their own.
