@@ -63,6 +63,33 @@ copy.addEventListener('click', async () => {
   }
 })
 
+// The link goes to the instructions on GitHub if dialogs aren't available.
+const install = document.querySelector('.install')
+const dialog = document.getElementById('install')
+if (dialog?.showModal) {
+  const command = dialog.querySelector('.command code')
+  const button = dialog.querySelector('.command button')
+  const fallback = dialog.querySelector('[role="status"]')
+  install.setAttribute('aria-haspopup', 'dialog')
+  install.addEventListener('click', (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    button.textContent = 'Copy'
+    fallback.hidden = true
+    dialog.showModal()
+  })
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(command.textContent)
+      button.textContent = 'Copied'
+      fallback.hidden = true
+    } catch {
+      getSelection().selectAllChildren(command)
+      fallback.hidden = false
+    }
+  })
+}
+
 function route(moved) {
   const id = location.hash.slice(1)
   const from = current

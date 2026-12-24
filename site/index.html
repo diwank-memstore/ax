@@ -33,6 +33,7 @@
           <p class="send">
             <a href="principles.md" title="The version to send to an agent">Markdown</a>
             <button type="button" title="Copy the Markdown version" hidden>Copy</button>
+            <a class="install" href="https://github.com/diwank-memstore/ax#install-the-principles">Install skill</a>
           </p>
         </div>
         <p>
@@ -58,6 +59,24 @@
           We also collected <a href="collection/">878 stories</a> from people who work with coding agents. About half came from searches for examples of our advice working or failing. Five agents who hadn’t seen our list collected the rest.
         </p>
       </header>
+
+      <dialog id="install" aria-labelledby="install-title" closedby="any">
+        <form method="dialog">
+          <strong id="install-title">Install the AX skill</strong>
+          <button aria-label="Close">×</button>
+        </form>
+        <p>The skill includes all fifteen principles and examples. It works offline.</p>
+        <p>Run this in your project and choose your agent.</p>
+        <div class="command">
+          <code>npx skills add diwank-memstore/ax --skill ax</code>
+          <button type="button" aria-live="polite">Copy</button>
+        </div>
+        <p role="status" hidden>Copy the selected command from your browser.</p>
+        <p>
+          Or <a href="ax.zip" download>download the ZIP</a> and unpack it in <code>.agents/skills/</code> for Codex
+          or <code>.claude/skills/</code> for Claude Code.
+        </p>
+      </dialog>
 
       <nav class="outline" aria-label="Contents">
         <details>

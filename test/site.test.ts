@@ -114,6 +114,14 @@ test('Installing just skills/ax gives an agent every principle, example and deci
   assert.match(installed, /^## Contained Uncertainty$/m)
 })
 
+test('The install dialog and README offer the same skill', () => {
+  const command = 'npx skills add diwank-memstore/ax --skill ax'
+  assert(html.includes('<code>' + command + '</code>'))
+  assert(read('README.md').includes('\n' + command + '\n'))
+  assert(html.includes('href="ax.zip" download'))
+  assert(read('.github/workflows/pages.yml').includes('git archive --output=site/ax.zip HEAD:skills ax'))
+})
+
 test('The afterword calls a principle untested exactly when the guide does', () => {
   const evidence = guide.slice(guide.indexOf('### Evidence so far'), guide.indexOf('### Four kinds'))
   const tested = all(evidence, /^\| ([A-E]\d(?:, [A-E]\d)*) \|/gm).flatMap((labels) => labels.split(', '))
@@ -179,7 +187,11 @@ test('Links within the site lead somewhere', () => {
       if (id) assert(read('site/' + target).includes('id="' + id + '"'), page + ': ' + link)
     }
   assert(files.length >= 5)
-  for (const file of files) assert(existsSync(join(root, 'site', file)), file)
+  for (const file of files) {
+    // Pages builds this archive from the skill folder before it checks the links.
+    if (file === 'ax.zip' && !existsSync(join(root, 'site', file))) assert(existsSync(join(root, 'skills/ax/SKILL.md')))
+    else assert(existsSync(join(root, 'site', file)), file)
+  }
   // These were sections of the first page, and other pages may still link to them.
   for (const id of ['ax', 'ask-or-proceed']) assert(html.includes('id="' + id + '"'), id)
   assert(read('site/ax.html').includes('id="ask-or-proceed"'))
