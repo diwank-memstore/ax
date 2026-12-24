@@ -6,7 +6,7 @@
     <title>Principles of Agent Experience</title>
     <meta
       name="description"
-      content="Agent experience is good engineering for a collaborator with no memory of yesterday. Twenty-two principles for making a codebase legible to coding agents."
+      content="Agent experience is good engineering for a collaborator with no memory of yesterday. Twenty-three principles for making a codebase legible to coding agents."
     />
     <meta name="color-scheme" content="light dark" />
     <link
@@ -25,31 +25,26 @@
       </a>
       <header>
         <h1>Principles of Agent Experience</h1>
+        <div class="under">
+          <p class="subtitle">
+            Making a codebase that agents can learn, change safely and hand on.
+          </p>
+          <p class="send">
+            <a href="principles.md" title="The version to send to an agent">Markdown</a>
+            <button type="button" title="Copy the Markdown version" hidden>Copy</button>
+          </p>
+        </div>
         <p>
           We have long designed software for people and called the craft user experience. We have designed tools for programmers and called it developer experience. Now a third collaborator reads our repositories, runs our tests and writes our code: the coding agent.
         </p>
         <p>
-          Agent experience (AX) is not a separate discipline from good engineering. It is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent arrives with no memory of yesterday, so those habits have to carry more of the load.
-        </p>
-        <p>
-          An agent can spend a whole day in your project, make sound decisions and leave clean code behind. The next morning, it opens the repository as if it had never seen it. The work survives only if the repository carries it forward.
-        </p>
-        <p>
-          Picture a strong engineer who is replaced every morning by another strong engineer. The same sensible idea comes up twice. An obvious shortcut gets re-explained, though it already failed last week. The friction is not a shortage of skill. It is a shortage of continuity.
-        </p>
-        <p>
-          A person who joins a team absorbs unspoken context over weeks of conversation and code review. An agent does not get those weeks. It can ask questions, but it rarely knows which ones matter.
+          Much of agent experience (AX) is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent arrives with no memory of yesterday, so those habits have to carry more of the load. The rest is new, because agents work differently from people.
         </p>
         <p>
           While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely fail because the code is too hard. More often, they’re missing something that was said in an earlier conversation and never made it into the repository. The work looks finished and the tests pass, but it isn’t what was asked for.
         </p>
         <p>
-          What follows are twenty-two principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
-        </p>
-        <p class="hint">Open any principle to see why it matters.</p>
-        <p class="send">
-          To send this to an agent, use <a href="principles.md">the Markdown version</a>.
-          <button type="button" hidden>Copy it</button>
+          What follows are twenty-three principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
         </p>
       </header>
 
@@ -57,6 +52,7 @@
         <details>
           <summary>Contents</summary>
           <ul>
+            <li><a href="#why-new-principles">Why We Need New Principles</a></li>
             <li>
               <a href="#getting-oriented">Orientation</a>
               <ul>
@@ -74,6 +70,7 @@
                 <li><a href="#proxies">Proxy Gaps</a></li>
                 <li><a href="#authority">Provenance of Authority</a></li>
                 <li><a href="#latitude">Bounded Latitude</a></li>
+                <li><a href="#taste-by-example">Taste by Example</a></li>
                 <li><a href="#epistemic-independence">Adversarial Review</a></li>
               </ul>
             </li>
@@ -102,6 +99,31 @@
           </ul>
         </details>
       </nav>
+
+      <hr />
+      <h2 id="why-new-principles">Why We Need New Principles</h2>
+      <p>
+        An agent can spend a whole day in your project, make sound decisions and leave clean code behind. The next morning, it opens the repository as if it had never seen it.
+      </p>
+      <p>
+        <strong>Implicit Context.</strong> A person who joins a team absorbs unspoken context over weeks of conversation and code review. An agent only has the task and the tools it was given, and it may guess at the rest without saying so.
+      </p>
+      <p>
+        <strong>Pretraining Bias.</strong> Agents fall back on what was common in their training, which can be out of date. It’s also why their writing and design start to look the same after a while.
+      </p>
+      <p>
+        <strong>Harness Dependence.</strong> What an agent sees and remembers depends on the program running it. Loading everything upfront tends to hurt, so point to things that it can look up when it needs them.
+      </p>
+      <p>
+        <strong>Sense of Time.</strong> Agents don’t notice time passing unless they check, and their estimates of how long a task will take are often far off.
+      </p>
+      <p>
+        <strong>Unusual Strengths.</strong> Agents don’t get bored, and they can read through a lot of evidence at once or try several ideas in parallel. They do best when the requirements are complete and they can check their own work.
+      </p>
+      <p>
+        Most of the principles below help with the gaps, and a few are about making good use of the strengths.
+      </p>
+      <p class="hint">Open any principle to see why it matters.</p>
 
       <hr />
       <h2 id="getting-oriented">Orientation</h2>
@@ -245,6 +267,21 @@
         <span id="decision-context"></span>
       </article>
 
+      <article id="taste-by-example">
+        <h3><a href="#taste-by-example">Taste by Example</a></h3>
+        <p>
+          Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Keep a short file of sentences you’ve rejected, each with a line on what was wrong, and link to it from AGENTS.md.
+        </p>
+        <div>
+          <p>
+            “Make it clean and modern” means something different to everyone, and an agent will usually answer it with whatever was most common in its training. Two or three examples of each kind are enough to start with. Add to them when you turn something down, and replace them once everything starts to look like the examples.
+          </p>
+        </div>
+      </article>
+
       <article id="epistemic-independence">
         <h3><a href="#epistemic-independence">Adversarial Review</a></h3>
         <p>
@@ -381,7 +418,7 @@
         </p>
         <div>
           <p>
-            The code only shows what you ended up with, so the next agent may well try the approach that you already ruled out. A few lines are enough, as long as they cover what is still open and what to do first. Update or delete the note once the work lands, because agents will follow an old one too.
+            The code only shows what you ended up with, so the next agent may well try the approach that you already ruled out. A few lines are enough, as long as they cover what is still open and what to do first. Keep them current while you work, since a session can be cut off at any point. Update or delete the note once the work lands, because agents will follow an old one too.
           </p>
         </div>
       </article>

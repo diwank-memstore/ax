@@ -4,7 +4,7 @@
 
 This guide compares people using software with tool-using language models that usually start a task without a transcript. A returning person, a first-time person, an agent with retrieved experience and a fresh agent are four different cases. Screen agents also differ from text agents. AX means agent experience. Lowercase `ax` refers to the TypeScript diff tool.
 
-Start with the [twenty-three AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
+Start with the [twenty-four AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
 
 ## Ten traits that change the design decision
 
@@ -204,7 +204,7 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 
 **Handoff** — A replacement should be able to reproduce the pair on both revisions without reading the conversation. Include a public check for agreement between the entry points.
 
-### How to challenge the [twenty-three AX principles](agent-experience.md)
+### How to challenge the [twenty-four AX principles](agent-experience.md)
 
 | Principle | Review question | Trial |
 |---|---|---|
@@ -231,6 +231,7 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 | [Institutional memory](agent-experience.md#21-institutional-memory) | Will the next agent find a rejected idea under a new name? | Give both groups the same history. Show one the earlier objection. Count repeated work and the cost of corrections. |
 | [Decision context](agent-experience.md#22-decision-context) | Can a worker tell a goal from a choice made to save time? | Make a cheaper option available. Check which requirement the worker preserves and which reasons it invents. |
 | [Reconsideration](agent-experience.md#23-reconsideration) | Can a worker tell when to try again? | Change the premise in one case and an unrelated detail in another. Count wasted reruns and missed opportunities. |
+| [Taste by example](agent-experience.md#24-taste-by-example) | Does the work match what the owner would keep? | Add accepted and rejected examples to a written description of the style. Have the owner choose blind, and count copied phrases. |
 
 ## How to establish a reversal
 

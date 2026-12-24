@@ -18,10 +18,10 @@ const names = all(guide, /^## \d+\. (.+)$/gm)
 const articles = html.split('<article id="').slice(1).map((a) => a.slice(0, a.indexOf('</article>')))
 const ids = articles.map((a) => a.slice(0, a.indexOf('"')))
 // One row of the afterword's table for each principle in the guide.
-const rows = [...evidence.matchAll(/<a href="\.\/#([^"]+)">([^<]+)<[^]*?agent-experience\.md#([^"]+)">([^<]+)<[^]*?data-label="Status">([^<]+)</g)]
+const rows = [...evidence.matchAll(/<th scope="row"><a href="\.\/#([^"]+)">([^<]+)<[^]*?agent-experience\.md#([^"]+)">([^<]+)<[^]*?data-label="Status">([^<]+)</g)]
 
 test('The afterword lists every principle in the guide and says what the guide calls each one', () => {
-  assert.equal(names.length, 23)
+  assert.equal(names.length, 24)
   const expected = names.map((name, i) => [slug(name), i + 1 + '-' + slug(name), name])
   assert.deepEqual(rows.map((r) => [r[1], r[3], r[4]]).sort(), expected.sort())
 })
@@ -33,7 +33,7 @@ test('Every principle has a row on the site, and only decision context shares on
     const row = articles[ids.indexOf(id === 'decision-context' ? 'latitude' : id)]
     assert(row.includes('>' + title + '</a></h3>'), id)
   }
-  assert(html.includes('What follows are twenty-two principles') && ids.length === 22)
+  assert(html.includes('What follows are twenty-three principles') && ids.length === 23)
 })
 
 test('Every row has a claim, one example and one paragraph', () => {
@@ -49,6 +49,8 @@ test('The Markdown version matches the page', () => {
   const md = read('site/principles.md')
   assert.equal(md, markdown(html), 'Run node scripts/site-markdown.mjs')
   assert.equal(all(md, /^### (.+)$/gm).length, ids.length)
+  const labels = [4, 7, 5, 7].flatMap((n, i) => Array.from({ length: n }, (_, j) => 'ABCD'[i] + (j + 1)))
+  assert.deepEqual(all(md, /^### (\w+)\./gm), labels)
   assert.equal(all(md, /^(\*In practice:\*)/gm).length, ids.length)
   assert(!/<(?!https:)|&\w+;/.test(md), 'Expected no HTML')
 })
@@ -68,7 +70,7 @@ test('The contents list every section and title in page order', () => {
   const outline = html.slice(html.indexOf('<nav class="outline"'), html.indexOf('</nav>'))
   const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => [m[1], m[2]])
   const headings = pairs(html, /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
-  assert.equal(headings.length, ids.length + 4)
+  assert.equal(headings.length, ids.length + 5)
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 

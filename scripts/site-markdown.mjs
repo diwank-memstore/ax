@@ -11,13 +11,14 @@ export function markdown(html) {
     part
       .replace(/<a href="([^"]+)">([^]*?)<\/a>/g, (_, to, name) => '[' + name + '](' + new URL(to, home) + ')')
       .replace(/<\/?em>/g, '*')
+      .replace(/<\/?strong>/g, '**')
       .replace(/<[^>]+>/g, '')
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>')
       .replace(/&amp;/g, '&')
       .replace(/\s+/g, ' ')
       .trim()
-  const paragraphs = (part) => [...part.matchAll(/<p(?: id="[^"]+"| class="practice")?>([^]*?)<\/p>/g)].map((m) => text(m[1]))
+  const paragraphs = (part) => [...part.matchAll(/<p(?: id="[^"]+"| class="(?:practice|subtitle)")?>([^]*?)<\/p>/g)].map((m) => text(m[1]))
   const intro = html.slice(html.indexOf('<header>'), html.indexOf('</header>'))
   const out = [
     '# Principles of Agent Experience',
@@ -25,9 +26,15 @@ export function markdown(html) {
     ...paragraphs(intro),
   ]
   const body = html.slice(html.indexOf('</nav>'))
-  for (const [, , section, id, article] of body.matchAll(/<h2( id="[^"]+")>([^<]+)<\/h2>|<article id="([^"]+)">([^]*?)<\/article>/g)) {
-    if (section) out.push('## ' + text(section))
-    else out.push('### ' + text(article.match(/<h3><a[^>]*>([^<]+)</)[1]), ...paragraphs(article), '<' + home + '#' + id + '>')
+  // The same labels that the stylesheet shows: A, A1, A2, B and so on.
+  let part = 64
+  let count = 0
+  for (const [, name, section, prose, id, article] of body.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>([^]*?)(?=<article|<hr|<footer)|<article id="([^"]+)">([^]*?)<\/article>/g)) {
+    if (section) {
+      count = 0
+      const label = name === 'why-new-principles' ? '' : String.fromCharCode(++part) + '. '
+      out.push('## ' + label + text(section), ...paragraphs(prose))
+    } else out.push('### ' + String.fromCharCode(part) + ++count + '. ' + text(article.match(/<h3><a[^>]*>([^<]+)</)[1]), ...paragraphs(article), '<' + home + '#' + id + '>')
   }
   out.push('## More', ...paragraphs(html.slice(html.indexOf('<footer>'))))
   return out.join('\n\n') + '\n'

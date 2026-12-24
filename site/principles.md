@@ -2,23 +2,35 @@
 
 If someone sent you this, use the principles that fit the task you were given. They don’t widen its scope. The page for people is at https://diwank-memstore.github.io/ax/.
 
+Making a codebase that agents can learn, change safely and hand on.
+
 We have long designed software for people and called the craft user experience. We have designed tools for programmers and called it developer experience. Now a third collaborator reads our repositories, runs our tests and writes our code: the coding agent.
 
-Agent experience (AX) is not a separate discipline from good engineering. It is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent arrives with no memory of yesterday, so those habits have to carry more of the load.
-
-An agent can spend a whole day in your project, make sound decisions and leave clean code behind. The next morning, it opens the repository as if it had never seen it. The work survives only if the repository carries it forward.
-
-Picture a strong engineer who is replaced every morning by another strong engineer. The same sensible idea comes up twice. An obvious shortcut gets re-explained, though it already failed last week. The friction is not a shortage of skill. It is a shortage of continuity.
-
-A person who joins a team absorbs unspoken context over weeks of conversation and code review. An agent does not get those weeks. It can ask questions, but it rarely knows which ones matter.
+Much of agent experience (AX) is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent arrives with no memory of yesterday, so those habits have to carry more of the load. The rest is new, because agents work differently from people.
 
 While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely fail because the code is too hard. More often, they’re missing something that was said in an earlier conversation and never made it into the repository. The work looks finished and the tests pass, but it isn’t what was asked for.
 
-What follows are twenty-two principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
+What follows are twenty-three principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
 
-## Orientation
+## Why We Need New Principles
 
-### Contextual Discovery
+An agent can spend a whole day in your project, make sound decisions and leave clean code behind. The next morning, it opens the repository as if it had never seen it.
+
+**Implicit Context.** A person who joins a team absorbs unspoken context over weeks of conversation and code review. An agent only has the task and the tools it was given, and it may guess at the rest without saying so.
+
+**Pretraining Bias.** Agents fall back on what was common in their training, which can be out of date. It’s also why their writing and design start to look the same after a while.
+
+**Harness Dependence.** What an agent sees and remembers depends on the program running it. Loading everything upfront tends to hurt, so point to things that it can look up when it needs them.
+
+**Sense of Time.** Agents don’t notice time passing unless they check, and their estimates of how long a task will take are often far off.
+
+**Unusual Strengths.** Agents don’t get bored, and they can read through a lot of evidence at once or try several ideas in parallel. They do best when the requirements are complete and they can check their own work.
+
+Most of the principles below help with the gaps, and a few are about making good use of the strengths.
+
+## A. Orientation
+
+### A1. Contextual Discovery
 
 A tool’s documentation belongs where the agent is already looking, and it must say when the tool does not apply.
 
@@ -28,7 +40,7 @@ An agent can only use the commands it finds, and it often settles for the first 
 
 <https://diwank-memstore.github.io/ax/#discovery-and-applicability>
 
-### Sensible Defaults
+### A2. Sensible Defaults
 
 The obvious first command should run with no flags, environment variables or config files.
 
@@ -38,7 +50,7 @@ If the command that looks right needs a config file first, an agent may skip the
 
 <https://diwank-memstore.github.io/ax/#defaults>
 
-### Least Astonishment
+### A3. Least Astonishment
 
 A familiar name promises familiar behavior, so any departure has to be declared at the point of use.
 
@@ -48,7 +60,7 @@ Borrowing names from Git, npm or POSIX means that agents already know most of ho
 
 <https://diwank-memstore.github.io/ax/#familiarity>
 
-### Upfront Limitations
+### A4. Upfront Limitations
 
 A verdict is only as honest as the caveats printed beside it.
 
@@ -58,9 +70,9 @@ A report often gets passed along as its first line, so anything that changes the
 
 <https://diwank-memstore.github.io/ax/#disclosure>
 
-## Verification & Governance
+## B. Verification & Governance
 
-### Locality of Rules
+### B1. Locality of Rules
 
 A rule should live once, beside the code it governs, not in a wiki or in five copies.
 
@@ -70,7 +82,7 @@ When the same rule is written in five places, somebody eventually updates four o
 
 <https://diwank-memstore.github.io/ax/#locality>
 
-### Discriminating Tests
+### B2. Discriminating Tests
 
 Name the most plausible mistake, and write a test that fails on that mistake.
 
@@ -80,7 +92,7 @@ If the right code and the likely mistake both pass, the test hasn’t told you a
 
 <https://diwank-memstore.github.io/ax/#discrimination>
 
-### Proxy Gaps
+### B3. Proxy Gaps
 
 A passing test often measures something smaller than what you actually want, so make sure to write down what it leaves out.
 
@@ -90,7 +102,7 @@ Agents tend to treat passing tests as the goal, and the next one to change this 
 
 <https://diwank-memstore.github.io/ax/#proxies>
 
-### Provenance of Authority
+### B4. Provenance of Authority
 
 A decision without a named author and a stated scope cannot be told apart from a guess.
 
@@ -100,7 +112,7 @@ An agent that finds a rule with no name on it has to either follow it everywhere
 
 <https://diwank-memstore.github.io/ax/#authority>
 
-### Bounded Latitude
+### B5. Bounded Latitude
 
 Hard requirements often sit right next to shortcuts and suggestions in the code, and can look just like them. So make sure to label them as such.
 
@@ -110,7 +122,17 @@ This way, other agents tasked with speeding up startup will know the constraints
 
 <https://diwank-memstore.github.io/ax/#latitude>
 
-### Adversarial Review
+### B6. Taste by Example
+
+Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.
+
+*In practice:* Keep a short file of sentences you’ve rejected, each with a line on what was wrong, and link to it from AGENTS.md.
+
+“Make it clean and modern” means something different to everyone, and an agent will usually answer it with whatever was most common in its training. Two or three examples of each kind are enough to start with. Add to them when you turn something down, and replace them once everything starts to look like the examples.
+
+<https://diwank-memstore.github.io/ax/#taste-by-example>
+
+### B7. Adversarial Review
 
 Two agents with the same objective share the same blind spots, so give the reviewer a different question.
 
@@ -120,9 +142,9 @@ A reviewer who is asked “does this look right?” tends to read the code the w
 
 <https://diwank-memstore.github.io/ax/#epistemic-independence>
 
-## Execution
+## C. Execution
 
-### Contained Uncertainty
+### C1. Contained Uncertainty
 
 One open question pauses only the work that depends on it. Everything else proceeds.
 
@@ -132,7 +154,7 @@ When something is unclear, it’s easy for an agent to stop completely, or to gu
 
 <https://diwank-memstore.github.io/ax/#locality-of-uncertainty>
 
-### Batched Checks
+### C2. Batched Checks
 
 Every round trip costs an agent time and context. Group the checks that don’t depend on each other.
 
@@ -142,7 +164,7 @@ An agent that sees every problem before it starts fixing can tell when two failu
 
 <https://diwank-memstore.github.io/ax/#interaction-economy>
 
-### Resource Budgets
+### C3. Resource Budgets
 
 Agents usually can’t tell how much time or money a task is worth to you unless you tell them before they start.
 
@@ -152,7 +174,7 @@ With a limit, an agent can use the whole budget without checking in, and knows w
 
 <https://diwank-memstore.github.io/ax/#budget>
 
-### Independent Verification
+### C4. Independent Verification
 
 The judge of a piece of work should not be the one who wrote it.
 
@@ -162,7 +184,7 @@ When the same agent writes the code and the tests, a misunderstanding can end up
 
 <https://diwank-memstore.github.io/ax/#independent-verification>
 
-### Test the Seams
+### C5. Test the Seams
 
 Correct parts can still make a wrong whole.
 
@@ -172,9 +194,9 @@ Each part can pass its own tests while the code that joins them breaks something
 
 <https://diwank-memstore.github.io/ax/#composition>
 
-## Continuity & Handoff
+## D. Continuity & Handoff
 
-### Actionable Errors
+### D1. Actionable Errors
 
 A failure message should carry its own reproduction: input, expectation, result and command.
 
@@ -184,7 +206,7 @@ Whoever reads the error usually wasn’t there when it happened, and an agent ma
 
 <https://diwank-memstore.github.io/ax/#actionable-feedback>
 
-### Idempotent Recovery
+### D2. Idempotent Recovery
 
 A workflow that fails halfway should be safe to run again from the start.
 
@@ -194,17 +216,17 @@ Agents get interrupted, and the next one often doesn’t know how far the last o
 
 <https://diwank-memstore.github.io/ax/#recoverability>
 
-### Structured Handoffs
+### D3. Structured Handoffs
 
 The next reader needs the state, the constraints, the failed paths and the next step.
 
 *In practice:* Add a line to the pull request like “Tried streaming, but the proxy buffers anything under 4 KB. Switched to polling.”
 
-The code only shows what you ended up with, so the next agent may well try the approach that you already ruled out. A few lines are enough, as long as they cover what is still open and what to do first. Update or delete the note once the work lands, because agents will follow an old one too.
+The code only shows what you ended up with, so the next agent may well try the approach that you already ruled out. A few lines are enough, as long as they cover what is still open and what to do first. Keep them current while you work, since a session can be cut off at any point. Update or delete the note once the work lands, because agents will follow an old one too.
 
 <https://diwank-memstore.github.io/ax/#handoff>
 
-### Encode Lessons as Regression Tests
+### D4. Encode Lessons as Regression Tests
 
 Turn every resolved bug or hard-won lesson into an executable check.
 
@@ -214,7 +236,7 @@ Notes only help if somebody reads them, while a failing test stops whoever bring
 
 <https://diwank-memstore.github.io/ax/#persistence>
 
-### Reusable Diagnostics
+### D5. Reusable Diagnostics
 
 A diagnostic script written once is worth keeping, documented, where the next agent will look.
 
@@ -224,7 +246,7 @@ Agents write a lot of small scripts to inspect data or reproduce a bug, and most
 
 <https://diwank-memstore.github.io/ax/#toolmaking>
 
-### Artifacts as the Record
+### D6. Artifacts as the Record
 
 A decision that survives only in a conversation does not survive.
 
@@ -234,7 +256,7 @@ Agents usually can’t see the chat where something was decided, and people have
 
 <https://diwank-memstore.github.io/ax/#institutional-memory>
 
-### Staleness Checks
+### D7. Staleness Checks
 
 Before relying on a saved note or rule, verify what has changed since it was written.
 
