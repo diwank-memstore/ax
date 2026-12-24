@@ -4,17 +4,20 @@ If someone sent you this, use the principles that fit the task you were given. T
 
 Making a codebase that agents can learn, change safely and hand on.
 
-A coding agent needs to learn what you want, how your project works and how to check its changes. Agent experience (AX) is how easy your project makes that work. These fifteen principles cover choices you can make, from where you put a rule to how someone reviews a change.
+We have long designed software for people and called the craft user experience. We have designed tools for programmers and called it developer experience. A third collaborator, the coding agent, now reads our repositories, runs our tests and writes our code.
 
-In a [tic-tac-toe exercise](https://diwank-memstore.github.io/ax/evidence.html), we wanted beginners to have a chance of winning. One agent described the computer opponent it had built as beatable. That was true when the person went first. When the computer went first, we tried all 94 possible games against it. The best a person could do was draw.
+Much of agent experience (AX) is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent can arrive with no memory of yesterday’s discussion, so those habits have to carry more of the load.
 
-The agent’s tests passed. A test for a human win from each starting position would have caught the problem. Even then, knowing that a person can win tells you very little about whether a beginner can find the winning moves.
+While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely failed because the code was too hard. More often, they were missing something that was said in an earlier conversation and never made it into the repository. The work looked finished and the tests passed, but it wasn’t what we’d asked for.
 
-Agents make mistakes, and so do we. How soon can you tell, and how much work will it take to put things right? Count the time someone spends reviewing the change, too. A mistake you could fix in a minute today can take hours to undo once other work depends on it.
+Agents make mistakes, and so do we. When we set up a project, there are two costs we try to keep down.
 
-A project should get easier to work on as agents work on it. If you keep the program that played all those games, the next agent can run it whenever it changes how the computer plays.
+- **Verification.** How soon can we tell whether we got what we asked for, and how much work does it take to check? If an agent spends five minutes making a change and we spend an hour reviewing it, most of the work is still ours.
+- **Reversibility.** If we got it wrong, or simply changed our minds, what would it take to undo the change? A mistake we could fix in a minute today may take days to undo once other work depends on it.
 
-We collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. We looked for examples of the twelve principles we had at the time, and asked five readers who hadn’t seen the list to collect stories on their own.
+We’d like a project to get easier to work on because agents have worked on it. When we went from twelve to fifteen principles, a [script](https://github.com/diwank-memstore/ax/blob/main/scripts/site-check.mjs) we’d kept from an earlier redesign caught a problem with this page. The last entry in the contents no longer fit on short screens. We fixed that and added a check for an even shorter screen, so the next agent can test both with one command.
+
+We also collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half came from searches for examples of our advice working or failing. Five agents who hadn’t seen our list collected the rest.
 
 ## Why We Need New Principles
 
@@ -100,17 +103,17 @@ An agent working on startup time needs to know that offline search is a requirem
 
 ### C1. Locality of Change
 
-You should be able to change a rule without editing every caller that uses it.
+Keep the implementation of a shared rule in one place so you can change it without editing every caller.
 
-*In practice:* Let the game decide who starts a rematch. The terminal and web page can ask the game whose turn it is.
+*In practice:* Have the website and the app call the same function to work out the discount. Save the amount on the order so the receipt shows what the customer paid.
 
-If both interfaces work out who starts, an agent might update one and miss the other. Each edit needs review and may interfere with another agent working on that interface. If [the rule is still in doubt](https://diwank-memstore.github.io/ax/ask.html#contained-uncertainty), both interfaces can use the current answer until the owner decides.
+If the app has its own copy of the rule, an agent can update the website and miss the app. Even when it finds both copies, someone has to review both edits. Keeping the calculation in one place also lets other agents work on the checkout while [the terms of a discount are still open](https://diwank-memstore.github.io/ax/ask.html#contained-uncertainty).
 
 <https://diwank-memstore.github.io/ax/#locality-of-change>
 
 ### C2. Isolation of Work
 
-An agent should be able to try a change without affecting other work or anyone using the product.
+Give agents a place to try changes without affecting other work or anyone using the product.
 
 *In practice:* Give every test run a separate inbox. The agent can open a password reset email there and follow the link.
 
@@ -120,7 +123,7 @@ Two agents can run in separate copies of the code and still read each other’s 
 
 ### C3. Reversibility
 
-It should be possible to undo a change without losing other work done since.
+Undoing one change should leave unrelated work intact.
 
 *In practice:* Record the contacts added by an import. If someone asks to undo it a week later, show which of those contacts have been edited and let them keep those edits.
 
@@ -132,7 +135,7 @@ The import may have worked exactly as requested. Restoring last week’s backup 
 
 ### D1. Verifiability
 
-An agent should be able to see what its work did and check it against what was asked for.
+Make the effects of a change visible so an agent can check them against what was asked for.
 
 *In practice:* Import a file with three contacts, one of them a duplicate. Show which two were added and which one was skipped, and let the agent look up all three afterwards.
 
@@ -142,17 +145,17 @@ An import can report the right counts and still skip the wrong person. Make it c
 
 ### D2. Independent Verification
 
-An agent should be able to check its work against expectations set independently of the change.
+The author of a change shouldn’t be able to make it pass by weakening the check.
 
-*In practice:* If an agent changes a function and its tests, run the original tests against the new function too. Check which expectations changed and who agreed to those changes.
+*In practice:* If a patch changes a function and its tests, run the original tests against the new function too. Show the reviewer which expectations changed.
 
-An agent can misunderstand a request and write tests that repeat the mistake. A second agent can share the same assumption. For a request to undo the last import, ask a reviewer to find a way for one person to undo someone else’s import. Ask for a case you can run so you can check the reviewer’s answer too.
+The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
 
 <https://diwank-memstore.github.io/ax/#independent-verification>
 
 ### D3. Reviewable Changes
 
-A reviewer should be able to tell what changed for the user and judge each decision on its own.
+Show what changed for the user in a way that lets a reviewer judge each decision on its own.
 
 *In practice:* A patch adds a computer opponent and changes who starts a rematch. Let the reviewer accept the opponent and keep the old rule that the loser starts.
 
@@ -184,11 +187,11 @@ A later agent can see the code but may not know why an approach was rejected. Re
 
 ### E3. Encode Lessons
 
-Keep discoveries in a form and place that later agents can use.
+Turn each bug you fix into a regression test, and keep the tools you’d use again.
 
-*In practice:* Turn the input that exposed a bug into a regression test. If the script that found it could help with other bugs, keep the script and explain how to run it.
+*In practice:* If an import drops the last row of a large file, add a test that checks for that row. Keep the script that made the file if it will help test other imports.
 
-An agent that starts tomorrow may have the fix and none of the work that led to it. A [test](https://diwank-memstore.github.io/ax/stories/persistence.html) can catch the same mistake again. A [tool](https://diwank-memstore.github.io/ax/stories/toolmaking.html) can help with a whole family of problems. Check that someone starting from a clean checkout can find it and tell when to use it.
+The next agent can run the [test](https://diwank-memstore.github.io/ax/stories/persistence.html) without knowing the history of the bug. It can also use the [script](https://diwank-memstore.github.io/ax/stories/toolmaking.html) to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout.
 
 <https://diwank-memstore.github.io/ax/#persistence>
 

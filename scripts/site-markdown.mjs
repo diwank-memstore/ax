@@ -19,11 +19,12 @@ export function markdown(html, ask) {
       .replace(/\s+/g, ' ')
       .trim()
   const paragraphs = (part) => [...part.matchAll(/<p(?: id="[^"]+"| class="(?:practice|subtitle)")?>([^]*?)<\/p>/g)].map((m) => text(m[1]))
+  const bullets = (list) => [...list.matchAll(/<li>([^]*?)<\/li>/g)].map((m) => '- ' + text(m[1])).join('\n')
   const intro = html.slice(html.indexOf('<header>'), html.indexOf('</header>'))
   const out = [
     '# Principles of Agent Experience',
     'If someone sent you this, use the principles that fit the task you were given. They don’t widen its scope. The page for people is at ' + home + '.',
-    ...paragraphs(intro),
+    ...intro.split(/(<ul>[^]*?<\/ul>)/).flatMap((part) => part.startsWith('<ul>') ? bullets(part) : paragraphs(part)),
   ]
   const body = html.slice(html.indexOf('</nav>'), html.indexOf('<section class="comments">'))
   // The same labels that the stylesheet shows: A, A1, A2, B and so on.

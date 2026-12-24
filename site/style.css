@@ -67,6 +67,13 @@ blockquote,
 .outline {
   margin-top: 1.65em;
 }
+header > ul {
+  margin-top: 0.82em;
+  padding-left: 2ch;
+}
+header > ul > li + li {
+  margin-top: 0.82em;
+}
 hr {
   height: 1px;
   margin-top: 3.3em;

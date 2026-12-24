@@ -175,17 +175,17 @@ In [the tic-tac-toe exercise](continuity.md), the person playing the owner appro
 
 ### C1. Locality of Change
 
-**You should be able to change a rule without editing every caller that uses it.**
+**Keep the implementation of a shared rule in one place so you can change it without editing every caller.**
 
-Suppose the game, web page and terminal each decide who starts a rematch. Changing the rule requires three edits, and a reviewer must check that they agree. If the game makes the decision, both interfaces can display the next player without implementing the rule themselves. Only share the rule if it should change for both interfaces together.
+Suppose a shop offers a discount on orders of five items or more. If the website and app each count the items themselves, an agent changing the threshold has to find both copies. Let both ask the same pricing code for the discount. Save the amount on the order so that a receipt printed next month still shows what the customer paid.
 
-**To test it:** Change the rule while a second agent edits the web page. Play the same game in both interfaces. Check whether the results agree, whether the change touched unrelated code and what edits the agents had to reconcile.
+**To test it:** Lower the threshold from five items to four while a second agent edits the checkout page. Try the same four-item order on the website and in the app. Check that both show the new price and that reprinting an earlier receipt gives the original amount. Count the edits the two agents had to reconcile.
 
 <a id="isolation-of-work"></a>
 
 ### C2. Isolation of Work
 
-**An agent should be able to try a change without affecting other work or anyone using the product.**
+**Give agents a place to try changes without affecting other work or anyone using the product.**
 
 Give each project copy its own test accounts, mailboxes and queues. If workers share a queue, a test in one checkout may pass because a worker from the other checkout picked up the job. Let the agent inspect outgoing mail without sending it to a real recipient.
 
@@ -195,7 +195,7 @@ Give each project copy its own test accounts, mailboxes and queues. If workers s
 
 ### C3. Reversibility
 
-**It should be possible to undo a change without losing other work done since.**
+**Undoing one change should leave unrelated work intact.**
 
 A disposable checkout makes it easy to discard a failed experiment. A customer may also need to undo an address book import that succeeded last week. Keep a record of the contacts the import added and the changes made to them since. If it is unclear what to keep, show the conflicts before removing anything.
 
@@ -207,7 +207,7 @@ A disposable checkout makes it easy to discard a failed experiment. A customer m
 
 ### D1. Verifiability
 
-**An agent should be able to see what its work did and check it against what was asked for.**
+**Make the effects of a change visible so an agent can check them against what was asked for.**
 
 An import can report two new contacts and one duplicate even when it skipped the wrong person. Let the agent look up each address and compare the saved details with the input, and report which checks ran. In `ax`, a comparison with no usable inputs has to leave the question open.
 
@@ -220,23 +220,23 @@ In [our tic-tac-toe exercise](continuity.md), we could count all the games a hum
 
 ### D2. Independent Verification
 
-**An agent should be able to check its work against expectations set independently of the change.**
+**The author of a change shouldn’t be able to make it pass by weakening the check.**
 
-If code and tests change together, run the original tests against the new code. Check any changed expectations against the request. You can also run the new tests on the old code to see whether they would have caught the original bug.
+Keep the original tests available outside the patch, for example in the base revision. Run them against the new code even if the author deleted them. A failure can be the intended result of a rule change. Check that the person who owns the rule approved it. For a bug fix, run the new test against the old code too, so you know whether it would have caught the bug.
 
 For “let me undo the last import”, the author and reviewer could both take “last” to mean the latest import in the workspace. Ask the reviewer whether one person can undo another’s import. Try importing a file as Alice, opening the undo dialog and then importing a second file as Bob. Which file does Alice remove when she confirms? Whether that should be allowed is a question for [whoever owns the decision](#ask-or-proceed).
 
 - **What the reviewer sees.** If you want their own reading of the request, get it before showing them the code. For an adversarial review, show them the patch.
 - **Which model it is.** Another model may notice something else, although [models from different companies can make the same mistakes](https://proceedings.mlr.press/v267/kim25e.html).
-- **What you ask for.** Ask for a case that breaks the code and let the reviewer say when they can’t find one.
+- **What you ask for.** For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
 
-**To test it:** Use four groups on the same tasks. Vary whether the reviewer sees the solution, and whether they're asked to describe the expected behavior or to break it. Include some good changes so that you can count false alarms. Then look at which serious bugs only one group found, and which ones everybody missed.
+**To test it:** Break a feature and weaken its test in the same patch. See whether the reviewer spots the failure and can name the rule that changed. Repeat with an approved rule change to see whether the reviewer can tell the two cases apart.
 
 <a id="reviewable-changes"></a>
 
 ### D3. Reviewable Changes
 
-**A reviewer should be able to tell what changed for the user and judge each decision on its own.**
+**Show what changed for the user in a way that lets a reviewer judge each decision on its own.**
 
 A patch might add a computer opponent and change rematches to alternating starters. The opponent can work with either rematch rule, so let the reviewer accept the opponent without accepting the rule change. Show a game where X starts and O wins. Under the old rule, X starts the rematch as the loser. Under the new rule, O starts because the starters alternate.
 
@@ -275,7 +275,7 @@ If an investigation ends with an open question, leave the possible answers and a
 
 ### E3. Encode Lessons
 
-**Keep discoveries in a form and place that later agents can use.**
+**Turn each bug you fix into a regression test, and keep the tools you’d use again.**
 
 When one call hung, `ax` used to lose the results of every earlier call. [The test for it](../test/evidence.test.ts) runs with the usual test command, so a new agent will find out if the bug comes back.
 

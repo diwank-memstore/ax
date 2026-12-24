@@ -185,6 +185,10 @@ async function otherPages() {
   const stories = await open({}, 'collection/#D1')
   await stories.locator('#D1 .st').first().waitFor()
   check('a link to a topic in the collection opens its stories', (await stories.locator('#D1 .st').count()) > 5)
+  const labels = await stories.locator('#p details').evaluateAll((rows) =>
+    rows.map((row) => [row.id, row.querySelector('summary b').textContent]),
+  )
+  check('all fourteen collection labels match the story codes', labels.length === 14 && labels.every(([id, label]) => id === label))
   for (const [alias, id] of [['epistemic-independence', 'independent-verification'], ['toolmaking', 'persistence'], ['locality-of-uncertainty', 'locality-of-change']]) {
     const linked = await open({}, '#' + alias)
     check('the old link to ' + alias + ' opens ' + id, (await opened(linked)) === id)

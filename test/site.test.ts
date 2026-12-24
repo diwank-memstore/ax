@@ -54,6 +54,9 @@ test('Links to principles by their old names still work', () => {
 })
 
 test('Each principle has one example and explanation. Only the claims we studied carry story counts', () => {
+  // This list is independent of the wording match in the generator. Losing a mark needs review too.
+  const marked = ['discovery-and-applicability', 'defaults', 'familiarity', 'locality', 'taste-by-example', 'recoverability', 'handoff']
+  assert.deepEqual(ids.filter((_, i) => articles[i].includes('class="spark"')), marked)
   const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; label?: string; claim: string }[] }
   for (const [i, article] of articles.entries()) {
     const [closed, rest] = article.split('<div>')
@@ -76,6 +79,8 @@ test('The Markdown version matches the page', () => {
   assert.equal(all(md, /^### ([A-E]\d\. .+)$/gm).length, ids.length)
   const labels = [3, 3, 3, 3, 3].flatMap((n, i) => Array.from({ length: n }, (_, j) => 'ABCDE'[i] + (j + 1)))
   assert.deepEqual(all(md, /^### (\w+)\./gm), labels)
+  const intro = md.split('## Why We Need New Principles')[0]
+  assert.deepEqual(all(intro, /^- \*\*([^.]+)\.\*\*/gm), ['Verification', 'Reversibility'])
   assert.equal(all(md, /^(\*In practice:\*)/gm).length, ids.length)
   assert(!/<(?!https:)|&\w+;/.test(md), 'Expected no HTML')
 })
@@ -136,6 +141,8 @@ test('The collection of stories has what its page counts', () => {
   const page = read('site/collection/index.html')
   const stories: { g: string; u: string; q: string; ck: boolean }[] = JSON.parse(read('site/collection/stories.json'))
   assert(html.includes('<a href="collection/">' + stories.length + ' stories</a>'))
+  const codes = new Set(stories.map((s) => s.g).filter((g) => /^[A-D]\d+$/.test(g)))
+  assert.equal(codes.size, 14)
   assert(page.includes('only ' + stories.filter((s) => s.ck).length + ' of the ' + stories.length + ' come from'))
   assert(stories.every((s) => s.u.startsWith('https://') && s.q))
   for (const file of all(page, /url\((\.\.[^)]+)\)/g)) assert(existsSync(join(root, 'site/collection', file)), file)

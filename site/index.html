@@ -36,22 +36,26 @@
           </p>
         </div>
         <p>
-          A coding agent needs to learn what you want, how your project works and how to check its changes. Agent experience (AX) is how easy your project makes that work. These fifteen principles cover choices you can make, from where you put a rule to how someone reviews a change.
+          We have long designed software for people and called the craft user experience. We have designed tools for programmers and called it developer experience. A third collaborator, the coding agent, now reads our repositories, runs our tests and writes our code.
         </p>
         <p>
-          In a <a href="evidence.html">tic-tac-toe exercise</a>, we wanted beginners to have a chance of winning. One agent described the computer opponent it had built as beatable. That was true when the person went first. When the computer went first, we tried all 94 possible games against it. The best a person could do was draw.
+          Much of agent experience (AX) is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent can arrive with no memory of yesterday’s discussion, so those habits have to carry more of the load.
         </p>
         <p>
-          The agent’s tests passed. A test for a human win from each starting position would have caught the problem. Even then, knowing that a person can win tells you very little about whether a beginner can find the winning moves.
+          While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely failed because the code was too hard. More often, they were missing something that was said in an earlier conversation and never made it into the repository. The work looked finished and the tests passed, but it wasn’t what we’d asked for.
         </p>
         <p>
-          Agents make mistakes, and so do we. How soon can you tell, and how much work will it take to put things right? Count the time someone spends reviewing the change, too. A mistake you could fix in a minute today can take hours to undo once other work depends on it.
+          Agents make mistakes, and so do we. When we set up a project, there are two costs we try to keep down.
+        </p>
+        <ul>
+          <li><strong>Verification.</strong> How soon can we tell whether we got what we asked for, and how much work does it take to check? If an agent spends five minutes making a change and we spend an hour reviewing it, most of the work is still ours.</li>
+          <li><strong>Reversibility.</strong> If we got it wrong, or simply changed our minds, what would it take to undo the change? A mistake we could fix in a minute today may take days to undo once other work depends on it.</li>
+        </ul>
+        <p>
+          We’d like a project to get easier to work on because agents have worked on it. When we went from twelve to fifteen principles, a <a href="https://github.com/diwank-memstore/ax/blob/main/scripts/site-check.mjs">script</a> we’d kept from an earlier redesign caught a problem with this page. The last entry in the contents no longer fit on short screens. We fixed that and added a check for an even shorter screen, so the next agent can test both with one command.
         </p>
         <p>
-          A project should get easier to work on as agents work on it. If you keep the program that played all those games, the next agent can run it whenever it changes how the computer plays.
-        </p>
-        <p>
-          We collected <a href="collection/">878 stories</a> from people who work with coding agents. We looked for examples of the twelve principles we had at the time, and asked five readers who hadn’t seen the list to collect stories on their own.
+          We also collected <a href="collection/">878 stories</a> from people who work with coding agents. About half came from searches for examples of our advice working or failing. Five agents who hadn’t seen our list collected the rest.
         </p>
       </header>
 
@@ -128,7 +132,7 @@
         The cost of finding a command may fall as agents get better at reading code. The cost of reviewing their work can still go up if they produce more of it.
       </p>
       <p class="legend">
-        Each mark is a <a href="stories.html">story</a>. We show marks only where the claim is the same as in the twelve principles we studied. Read them <a href="reading.html">with some care</a>.
+        Each mark is a <a href="stories.html">story</a>. We show marks only where the wording of the principle still matches the claim we studied. Read them <a href="reading.html">with some care</a>.
       </p>
       <ul class="key">
         <li class="yes">Agree</li>
@@ -276,14 +280,14 @@
       <article id="locality-of-change">
         <h3><a href="#locality-of-change">Locality of Change</a></h3>
         <p>
-          You should be able to change a rule without editing every caller that uses it.
+          Keep the implementation of a shared rule in one place so you can change it without editing every caller.
         </p>
         <p class="practice">
-          <em>In practice:</em> Let the game decide who starts a rematch. The terminal and web page can ask the game whose turn it is.
+          <em>In practice:</em> Have the website and the app call the same function to work out the discount. Save the amount on the order so the receipt shows what the customer paid.
         </p>
         <div>
           <p id="locality-of-uncertainty">
-            If both interfaces work out who starts, an agent might update one and miss the other. Each edit needs review and may interfere with another agent working on that interface. If <a href="ask.html#contained-uncertainty">the rule is still in doubt</a>, both interfaces can use the current answer until the owner decides.
+            If the app has its own copy of the rule, an agent can update the website and miss the app. Even when it finds both copies, someone has to review both edits. Keeping the calculation in one place also lets other agents work on the checkout while <a href="ask.html#contained-uncertainty">the terms of a discount are still open</a>.
           </p>
         </div>
       </article>
@@ -291,7 +295,7 @@
       <article id="isolation-of-work">
         <h3><a href="#isolation-of-work">Isolation of Work</a></h3>
         <p>
-          An agent should be able to try a change without affecting other work or anyone using the product.
+          Give agents a place to try changes without affecting other work or anyone using the product.
         </p>
         <p class="practice">
           <em>In practice:</em> Give every test run a separate inbox. The agent can open a password reset email there and follow the link.
@@ -306,7 +310,7 @@
       <article id="reversibility">
         <h3><a href="#reversibility">Reversibility</a></h3>
         <p>
-          It should be possible to undo a change without losing other work done since.
+          Undoing one change should leave unrelated work intact.
         </p>
         <p class="practice">
           <em>In practice:</em> Record the contacts added by an import. If someone asks to undo it a week later, show which of those contacts have been edited and let them keep those edits.
@@ -324,7 +328,7 @@
       <article id="verifiability">
         <h3><a href="#verifiability">Verifiability</a></h3>
         <p>
-          An agent should be able to see what its work did and check it against what was asked for.
+          Make the effects of a change visible so an agent can check them against what was asked for.
         </p>
         <p class="practice">
           <em>In practice:</em> Import a file with three contacts, one of them a duplicate. Show which two were added and which one was skipped, and let the agent look up all three afterwards.
@@ -339,14 +343,14 @@
       <article id="independent-verification">
         <h3><a href="#independent-verification">Independent Verification</a></h3>
         <p>
-          An agent should be able to check its work against expectations set independently of the change.
+          The author of a change shouldn’t be able to make it pass by weakening the check.
         </p>
         <p class="practice">
-          <em>In practice:</em> If an agent changes a function and its tests, run the original tests against the new function too. Check which expectations changed and who agreed to those changes.
+          <em>In practice:</em> If a patch changes a function and its tests, run the original tests against the new function too. Show the reviewer which expectations changed.
         </p>
         <div>
           <p id="epistemic-independence">
-            An agent can misunderstand a request and write tests that repeat the mistake. A second agent can share the same assumption. For a request to undo the last import, ask a reviewer to find a way for one person to undo someone else’s import. Ask for a case you can run so you can check the reviewer’s answer too.
+            The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
           </p>
         </div>
       </article>
@@ -354,7 +358,7 @@
       <article id="reviewable-changes">
         <h3><a href="#reviewable-changes">Reviewable Changes</a></h3>
         <p>
-          A reviewer should be able to tell what changed for the user and judge each decision on its own.
+          Show what changed for the user in a way that lets a reviewer judge each decision on its own.
         </p>
         <p class="practice">
           <em>In practice:</em> A patch adds a computer opponent and changes who starts a rematch. Let the reviewer accept the opponent and keep the old rule that the loser starts.
@@ -416,14 +420,14 @@
       <article id="persistence">
         <h3><a href="#persistence">Encode Lessons</a></h3>
         <p>
-          Keep discoveries in a form and place that later agents can use.
+          Turn each bug you fix into a regression test, and keep the tools you’d use again.
         </p>
         <p class="practice">
-          <em>In practice:</em> Turn the input that exposed a bug into a regression test. If the script that found it could help with other bugs, keep the script and explain how to run it.
+          <em>In practice:</em> If an import drops the last row of a large file, add a test that checks for that row. Keep the script that made the file if it will help test other imports.
         </p>
         <div>
           <p id="toolmaking">
-            An agent that starts tomorrow may have the fix and none of the work that led to it. A <a href="stories/persistence.html">test</a> can catch the same mistake again. A <a href="stories/toolmaking.html">tool</a> can help with a whole family of problems. Check that someone starting from a clean checkout can find it and tell when to use it.
+            The next agent can run the <a href="stories/persistence.html">test</a> without knowing the history of the bug. It can also use the <a href="stories/toolmaking.html">script</a> to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout.
           </p>
         </div>
       </article>
