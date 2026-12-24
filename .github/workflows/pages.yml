@@ -1,10 +1,16 @@
 # Publishes site/ to GitHub Pages. In the repository settings, set the Pages
-# source to GitHub Actions once before the first run. The site has no build step.
+# source to GitHub Actions once before the first run.
 name: Publish site
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/pages.yml]
+    paths:
+      - 'site/**'
+      - 'examples/tic-tac-toe/**'
+      - 'reader/**'
+      - 'src/**'
+      - 'package*.json'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 concurrency:
@@ -24,7 +30,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - run: npm ci --ignore-scripts
       - run: node --test test/site.test.ts
+      - name: Build the two-player example from the checked-in specification
+        working-directory: examples/tic-tac-toe
+        run: ../../bin/ax view --run --include-source --out ../../site/tic-tac-toe
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

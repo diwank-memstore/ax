@@ -66,16 +66,44 @@ function local(root: string, path: string) {
   return readFileSync(full, 'utf8')
 }
 
+// Inside a book, calls use paths relative to its AX.mdx. Compare both Git
+// snapshots in repository coordinates, even if a book moved or was deleted.
+function bookPrefix(path: string, has: (file: string) => boolean) {
+  for (let i = path.lastIndexOf('/'); i > 0; i = path.lastIndexOf('/', i - 1)) {
+    const prefix = path.slice(0, i + 1)
+    if (has(prefix + 'AX.mdx')) return prefix
+  }
+  return ''
+}
+
 export function entries(root: string, base: string) {
-  const paths = (list: string) => list.split('\0').filter((f) => f.endsWith(suffix))
-  const old = paths(git(root, 'ls-tree', '-r', '-z', '--name-only', base)).flatMap((p) =>
-    parse(p, git(root, 'show', base + ':' + p)),
+  function collect(
+    paths: Set<string>,
+    read: (file: string) => string | undefined,
+    has: (file: string) => boolean,
+  ) {
+    return [...paths]
+      .filter((p) => p.endsWith(suffix))
+      .flatMap((path) => {
+        const text = read(path)
+        if (text === undefined) return []
+        const prefix = bookPrefix(path, has)
+        return parse(path, text).map((e) => ({ ...e, expr: prefix + e.expr }))
+      })
+  }
+  const before = new Set(git(root, 'ls-tree', '-r', '-z', '--name-only', base).split('\0'))
+  const after = new Set(
+    git(root, 'ls-files', '-co', '-z', '--exclude-standard', '--', '*' + suffix).split('\0'),
   )
-  const now = paths(git(root, 'ls-files', '-co', '-z', '--exclude-standard', '--', '*' + suffix)).flatMap(
-    (p) => {
-      const text = local(root, p)
-      return text === undefined ? [] : parse(p, text)
-    },
+  const old = collect(
+    before,
+    (p) => git(root, 'show', base + ':' + p),
+    (p) => before.has(p),
+  )
+  const now = collect(
+    after,
+    (p) => local(root, p),
+    (p) => local(root, p) !== undefined,
   )
   return { old, now }
 }
@@ -88,6 +116,9 @@ export function append(root: string, module: string, entry: Entry) {
     spawnSync('git', ['check-ignore', '--', path], { cwd: root }).status !== 1
   )
     throw Error('Cannot write a decision through a link or to an ignored path')
+  const prefix = bookPrefix(path, (p) => local(root, p) !== undefined)
+  if (!entry.expr.startsWith(prefix)) throw Error('Expected a call within ' + prefix)
+  entry = { ...entry, expr: entry.expr.slice(prefix.length) }
   const body = section(entry)
   if (Object.values(entry).some((s) => s && /[\r\n]/.test(s))) throw Error('Use single-line fields.')
   parse(path, body)

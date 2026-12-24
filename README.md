@@ -24,6 +24,10 @@ Check whether the approved behavior changed or only its example needs replacing.
 
 `ax diff` found the call that gives a different answer. `ax test` ran the old tests as well as the new ones, so deleting the test didn't hide the change. Neither of them knows which answer you want, so that part is still up to you or the agent. We left some lines out of the output to keep it short.
 
+## A specification you can run
+
+Open the [tic-tac-toe book](https://diwank-memstore.github.io/ax/tic-tac-toe/) and replay the first round. X starts and O wins. The loser starts the rematch, so X goes first again. If you’d simply alternated starters, O would go first. [Try that change in the game](examples/tic-tac-toe/) and see which examples fail.
+
 ## Install it
 
 You need Node 24, npm, Git and a POSIX shell.

@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { repo } from './repo.ts'
-import { compileBook, editions } from '../src/book.ts'
+import { buildBook, compileBook, editions } from '../src/book.ts'
 
 const decision = [
   '## Round up a partial hour.',
@@ -162,4 +163,83 @@ test('a heading linked to its original anchor keeps its history when renamed', a
     ordinary.root.children.map((s) => s.id),
     ['summary', 'summary-2'],
   )
+})
+test('each book resolves its own modules while repository checks still cover nested decisions', async (t) => {
+  const child = 'packages/child/'
+  const root = repo(t, {
+    'AX.mdx': '# Parent',
+    'meter.ts': meter.replace('ceil', 'floor'),
+    'meter.ax.mdx': decision.replace('returns 2', 'returns 1'),
+    [child + 'AX.mdx']: '# Child',
+    [child + 'meter.ts']: meter,
+    [child + 'meter.ax.mdx']: decision,
+  })
+  for (const prefix of ['', child]) {
+    const r = await root.ax(['view', '--run', '--json'], '', join(root.cwd, prefix))
+    assert.equal(r.code, 0, r.err)
+    assert.deepEqual(JSON.parse(r.out).counts, { pass: 1, fail: 0, unknown: 0, idle: 0 })
+  }
+  const { checkRecords, load } = await import('../src/answers.ts')
+  const ids = () =>
+    load(root.cwd, 'main')
+      .now.map((a) => a.cases[0].id)
+      .sort()
+  assert.deepEqual(ids(), ['meter.ts#charge', child + 'meter.ts#charge'])
+  assert.equal(checkRecords(root.cwd, 'main').kept.length, 2)
+  const added = await root.ax([
+    'answer',
+    'Two hours',
+    '--mdx',
+    '--expr',
+    child + 'meter.ts#charge(120)',
+    '--want',
+    '2',
+    '--by',
+    'Reviewer',
+    '--source',
+    'test',
+  ])
+  assert.equal(added.code, 0, added.err)
+  assert.match(readFileSync(join(root.cwd, child, 'meter.ax.mdx'), 'utf8'), /^meter.ts#charge\(120\)$/m)
+  assert.equal(checkRecords(root.cwd, 'main').kept.length, 3)
+  root.put(child + 'meter.ts', meter.replace('ceil', 'floor'))
+  assert.deepEqual(
+    checkRecords(root.cwd, 'main').broken.map((b) => b.id),
+    [child + 'meter.ts#charge'],
+  )
+  rmSync(join(root.cwd, child, 'AX.mdx'))
+  assert.equal(load(root.cwd, 'main').edited.length, 1)
+  // The original still runs in the child. The unscoped copy now also fails against the parent.
+  assert.deepEqual(
+    checkRecords(root.cwd, 'main')
+      .broken.map((b) => b.id)
+      .sort(),
+    ['meter.ts#charge', child + 'meter.ts#charge'],
+  )
+})
+
+test('the published example replays the game, its six approved calls and the original tests', async (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'ax-sample-'))
+  t.after(() => rmSync(out, { recursive: true, force: true }))
+  const sample = join(import.meta.dirname, '../examples/tic-tac-toe')
+  const built = await buildBook(sample, out, true, true)
+  const b = JSON.parse(readFileSync(join(out, 'ax-book.json'), 'utf8'))
+  assert.deepEqual(built.counts, { pass: 19, fail: 0, unknown: 0, idle: 0 })
+  type Node = {
+    id: string
+    children: Node[]
+    blocks: { kind: string; checks?: unknown[]; frames?: unknown[] }[]
+  }
+  const flat = (s: Node): Node[] => [s, ...s.children.flatMap(flat)]
+  const nodes = flat(b.root)
+  const blocks = nodes.flatMap((n) => n.blocks)
+  const count = (kind: string) => blocks.filter((b) => b.kind === kind).flatMap((b) => b.checks || []).length
+  assert.equal(count('tests'), 11)
+  assert.equal(count('decisions'), 6)
+  assert.deepEqual(
+    blocks.filter((b) => b.kind === 'trace').map((b) => b.frames?.length),
+    [7, 10],
+  )
+  assert(nodes.some((n) => n.id === 'who-goes-first'))
+  assert(nodes.some((n) => n.id === 'the-six-possible-outcomes'))
 })

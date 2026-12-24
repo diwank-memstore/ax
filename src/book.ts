@@ -2,6 +2,7 @@ import ts from 'typescript'
 import { createHash } from 'node:crypto'
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -113,6 +114,7 @@ function markdown(n: Node): string {
 }
 
 function readTree(dir: string, out: string, prefix = '', files: Files = Object.create(null)) {
+  if (prefix && lstatSync(join(dir, 'AX.mdx'), {throwIfNoEntry:false})?.isFile()) return files
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const path = join(dir, e.name),
       key = prefix + e.name
