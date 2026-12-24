@@ -186,8 +186,11 @@ export function files() {
   const compared = topics.filter((t) => t.agree).sort((a, b) => (a.code < b.code ? -1 : 1))
   const rows = collectionRows(topics)
   let page = read('site/collection/index.html')
-  for (const kind of ['principle', 'asking', 'agents', 'earlier'])
-    page = page.replace(new RegExp(`(<div data-rows="${kind}">)[^]*?(\\n</div><!-- ${kind} -->)`), (_, open, close) => open + rows(kind) + close)
+  for (const kind of ['principle', 'asking', 'agents', 'earlier']) {
+    const pattern = new RegExp(`(<div data-rows="${kind}">)[^]*?(\\n</div><!-- ${kind} -->)`)
+    if (!pattern.test(page)) throw new Error('No rows for ' + kind)
+    page = page.replace(pattern, (_, open, close) => open + rows(kind) + close)
+  }
   return {
     'site/index.html': frontPage(front, of('principle').filter((t) => claims[t.id] === t.claim)),
     'site/stories.html': stories,

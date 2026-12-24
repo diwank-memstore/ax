@@ -133,7 +133,10 @@ test('The evidence on the site matches the stories it comes from', () => {
   for (const topic of pages)
     for (const story of [...topic.stories!, ...(topic.earlier?.stories ?? [])]) {
       assert(story.title && story.quote, topic.id)
-      assert(collection.some((s) => s.u === story.url && letters[s.k] === story.kind), topic.id + ': ' + story.url)
+      // A page can be sorted differently under two topics, so prefer its label under this one.
+      const same = collection.filter((s) => s.u === story.url)
+      const own = same.filter((s) => s.p?.includes(topic.id) || (topic.code && (s.g === topic.code || s.m?.includes(topic.code))))
+      assert((own.length ? own : same).some((s) => letters[s.k] === story.kind), topic.id + ': ' + story.url)
     }
 })
 

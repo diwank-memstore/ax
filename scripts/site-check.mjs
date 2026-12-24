@@ -192,6 +192,8 @@ async function otherPages() {
   await stories.click('[data-only="version"]')
   const after = await shown()
   check('a filter in the collection narrows the stories', after > 0 && after < before)
+  await stories.click('[data-k="contradicts"]')
+  check('a filter in the collection hides the rows with nothing to show', !(await stories.locator('#recoverability').isVisible()) && (await stories.locator('#authority').isVisible()))
   const code = await open({}, 'collection/#C3')
   await code.locator('#earlier-independent-verification .st').first().waitFor()
   check('a link with an old code opens the stories it was for', true)

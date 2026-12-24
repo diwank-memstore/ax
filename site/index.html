@@ -132,7 +132,7 @@
         The cost of finding a command may fall as agents get better at reading code. The cost of reviewing their work can still go up if they produce more of it.
       </p>
       <p class="legend">
-        Each mark is a <a href="stories.html">story</a>. Some principles have fewer because we rewrote them and searched again. Read them <a href="reading.html">with some care</a>.
+        Each mark is a <a href="stories.html">story</a>. Some principles have fewer because they’re new, or because we rewrote them and searched again. Read them <a href="reading.html">with some care</a>.
       </p>
       <ul class="key">
         <li class="yes">Agree</li>
@@ -298,7 +298,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="2 agree, 1 only sometimes, 3 related"><i class="yes" style="flex-grow: 2"></i><i class="some" style="flex-grow: 1"></i><i class="near" style="flex-grow: 3"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">2 agree</li><li class="some">1 only sometimes</li><li class="near">3 related</li></ul>
-            <p>People describe agents missing one of several copies of a rule, or writing new copies. In a 70,000-line app, a quick reminder was enough. Nobody tried the same change with the rule in one place and in several.</p>
+            <p>People describe agents changing one place and missing another, or writing new copies of code that was already there. In a 70,000-line app, a quick reminder was enough. Nobody tried the same change with the rule in one place and in several.</p>
             <p><a href="stories/locality-of-change.html">Stories and studies</a></p>
           </section>
         </div>
@@ -385,7 +385,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="1 only sometimes, 17 related"><i class="some" style="flex-grow: 1"></i><i class="near" style="flex-grow: 17"></i></span>
             <ul class="key" aria-hidden="true"><li class="some">1 only sometimes</li><li class="near">17 related</li></ul>
-            <p>None of these stories shows an agent weakening a check to pass, so they hardly test this. In one, an agent kept code that it knew broke the spec, after guessing that a hidden check probably wouldn’t notice.</p>
+            <p>These stories hardly test this. The clearest example is under <a href="stories/persistence.html">Encode Lessons</a>, where an agent broke a database schema and rewrote the tests to match. In one story here, an agent kept code that it knew broke the spec, after guessing that a hidden check probably wouldn’t notice.</p>
             <p><a href="stories/independent-verification.html">Stories and studies</a></p>
           </section>
         </div>
@@ -474,7 +474,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="3 agree, 3 only sometimes, 8 related"><i class="yes" style="flex-grow: 3"></i><i class="some" style="flex-grow: 3"></i><i class="near" style="flex-grow: 8"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">3 agree</li><li class="some">3 only sometimes</li><li class="near">8 related</li></ul>
-            <p>People do turn bugs and repeated mistakes into checks, but none of these stories shows one stopping an agent from repeating a mistake. In one port, the agent rewrote the tests instead.</p>
+            <p>People do turn bugs and repeated mistakes into checks. In an earlier test, agents often broke a written rule and never broke it as a lint rule, but we found nothing like that for regression tests. In one port, the agent broke the database schema and rewrote the tests to match.</p>
             <p><a href="stories/persistence.html">Stories and studies</a></p>
           </section>
         </div>

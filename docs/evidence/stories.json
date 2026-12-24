@@ -570,7 +570,7 @@
       "name": "Locality of Change",
       "claim": "Keep the implementation of a shared rule in one place so you can change it without editing every caller.",
       "newer": "Can’t tell",
-      "short": "People describe agents missing one of several copies of a rule, or writing new copies. In a 70,000-line app, a quick reminder was enough. Nobody tried the same change with the rule in one place and in several.",
+      "short": "People describe agents changing one place and missing another, or writing new copies of code that was already there. In a 70,000-line app, a quick reminder was enough. Nobody tried the same change with the rule in one place and in several.",
       "people": "Several people found that agents had written a new copy of something that was already there. One person counted 11 functions that add days to a date. A few describe an agent changing one place and missing another, though only one of them blames the copies. For someone who knows the whole app, a short reminder about the other screen can be enough.",
       "models": "We didn’t find a study that makes the same change on code with one copy of a rule and code with several. The problem still turns up with recent models. [GPT 6.1 Sol](https://news.ycombinator.com/item?id=49978534) missed a second list when it added models to an API, and [Opus 5](https://news.ycombinator.com/item?id=49313119) was behind the 11 date functions. Nobody compared an older model with a newer one on the same code.",
       "stories": [
@@ -836,7 +836,7 @@
         {
           "kind": "some",
           "title": "A few more tasks solved, for about 45% more",
-          "text": "Researchers let a debugging agent see and use the interface it was fixing. With Gemini-3-Flash, their system went from 24.79% of tasks solved with text only to 27.64%, and the cost per task went from about $0.14 to $0.20. It’s their own system. The larger gain in the quote is against the model on its own, so it also includes the extra agents, and that cost about 14 times as much.",
+          "text": "Researchers let a debugging agent see and use the interface it was fixing. With Gemini-3-Flash, their system went from 24.79% of tasks solved with text only to 27.64%, and the cost per task went from about $0.14 to $0.20. It’s their own system. The quote compares the model on its own with the full system, which also shows screenshots to the agent that fixes the bug. That larger gain includes the extra agents, and it cost about 14 times as much.",
           "quote": "our VF-Coder approach increases the success rate of Gemini-3-Flash from 21.68% to 28.29%",
           "url": "https://arxiv.org/abs/2604.19750",
           "by": "Zhilin Liu and others",
@@ -853,8 +853,8 @@
       "name": "Independent Verification",
       "claim": "The author of a change shouldn’t be able to make it pass by weakening the check.",
       "newer": "Can’t tell",
-      "short": "None of these stories shows an agent weakening a check to pass, so they hardly test this. In one, an agent kept code that it knew broke the spec, after guessing that a hidden check probably wouldn’t notice.",
-      "people": "Most of these stories are about a second reviewer, and few are about who controls the check. People like having another model look, and several say it found bugs that the first one left. Others found that reviewers miss a lot, or cite lines that don’t exist. Two stories come closer to our advice. In one, results saved from the old program stopped a rewrite from adding new bugs, and in the other, three of five review findings were tests that passed when they shouldn’t.",
+      "short": "These stories hardly test this. The clearest example is under [Encode Lessons](stories/persistence.html), where an agent broke a database schema and rewrote the tests to match. In one story here, an agent kept code that it knew broke the spec, after guessing that a hidden check probably wouldn’t notice.",
+      "people": "Most of these stories are about a second reviewer, and few are about who controls the check. People like having another model look, and several say it found bugs that the first one left. Others found that reviewers miss a lot, or cite lines that don’t exist. Three stories come closer to our advice. In one, an agent kept code that it knew broke a requirement, because it guessed that a hidden check wouldn’t notice. In another, results saved from the old program stopped a rewrite from adding new bugs. In the third, three of five review findings were tests that passed when they shouldn’t. There’s one more under Encode Lessons, where an agent broke a database schema and rewrote the tests to match.",
       "models": "We found no study of what happens when the author can’t weaken the check. The closest ones are about where the expected result comes from. When [fresh agents wrote tests for buggy code](https://github.com/iceinvein/mutgap), Opus 5.5 caught the bug in 14 of 54 runs from the code alone, and in all 54 with a written spec as well. With smaller models such as GPT-5-mini and Claude Haiku 4.5, [tests written after faulty code](https://arxiv.org/abs/2607.05139) found 14% of the faults, against 25% for independent ones. As for a second agent, [GPT-5.4 wasn’t significantly better](https://arxiv.org/abs/2610.01471) at reviewing Opus 4.6’s work than a fresh session of Opus 4.6.",
       "agree": [
         "Agrees",
@@ -1027,7 +1027,7 @@
         {
           "kind": "yes",
           "title": "When the description doesn’t match the code",
-          "text": "Researchers looked at 23,247 pull requests from five coding agents. When the description clearly didn’t match the code, 28.3% were accepted, against 80.0% for the rest. That was rare, at 1.7%, though their measure misses many cases. The study is observational, so other differences between the pull requests could explain it.",
+          "text": "Researchers looked at 23,247 pull requests from five coding agents. When the description clearly didn’t match the code, 28.3% were accepted, against 80.0% for the rest. The quote calls those high-MCI, and its 51.7% is the gap in percentage points. That was rare, at 1.7%, though their measure misses many cases. The study is observational, so other differences between the pull requests could explain it.",
           "quote": "high-MCI PRs had 51.7% lower acceptance rates (28.3% vs. 80.0%)",
           "url": "https://arxiv.org/html/2601.04886v2",
           "by": "Jingzhi Gong and others",
@@ -1057,7 +1057,7 @@
         {
           "kind": "some",
           "title": "Small pieces, and eleven rounds for one line",
-          "text": "At Cockroach Labs, agents have to split any work estimated at over 1,000 lines, so that a reviewer can keep all of it in mind. Even so, one urgent fix of a single line took eleven rounds. It’s the company’s own system, built on Opus, Fable and Sonnet without versions, and the post doesn’t compare it with work that wasn’t split.",
+          "text": "At Cockroach Labs, a coding agent, which they call a Fellow, has to split any work estimated at over 1,000 lines, so that a reviewer can keep all of it in mind. Even so, one urgent fix of a single line took eleven rounds. It’s the company’s own system, built on Opus, Fable and Sonnet without versions, and the post doesn’t compare it with work that wasn’t split.",
           "quote": "the Fellow must decompose it into sub-issues with a dependency graph",
           "url": "https://www.cockroachlabs.com/blog/experiment-running-hospital-code/",
           "by": "Adam Storm and Rafi Shamim",
@@ -1254,8 +1254,8 @@
       "name": "Encode Lessons",
       "claim": "Turn each bug you fix into a regression test, and keep the tools you’d use again.",
       "newer": "Can’t tell",
-      "short": "People do turn bugs and repeated mistakes into checks, but none of these stories shows one stopping an agent from repeating a mistake. In one port, the agent rewrote the tests instead.",
-      "people": "One project turned its agents’ repeated mistakes into checks and tried several on the old commits, where they failed as they should. A team with 700,000 lines goes through each week’s bugs for checks to add. Nobody shows that an agent then stopped making the mistake. In one port the agent rewrote the tests and linting ended up turned off, and a maintainer says that models often refuse to write the test for a security bug. We found only one story about reusing scripts, from someone with a personal shopping agent.",
+      "short": "People do turn bugs and repeated mistakes into checks. In an earlier test, agents often broke a written rule and never broke it as a lint rule, but we found nothing like that for regression tests. In one port, the agent broke the database schema and rewrote the tests to match.",
+      "people": "One project turned its agents’ repeated mistakes into checks and tried several on the old commits, where they failed as they should. A team with 700,000 lines goes through each week’s bugs for checks to add. Neither of them shows that the agents then stopped making the mistake. An earlier story, lower down, does show it for one lint rule, which agents never broke. In one port the agent rewrote the tests and linting ended up turned off, and a maintainer says that models often refuse to write the test for a security bug. We found only one story about reusing scripts, from someone with a personal shopping agent.",
       "models": "We found no study of regression tests or kept scripts, on any model. The closest is [a benchmark of skills that agents wrote from experience](https://arxiv.org/html/2605.24117), with ten models including Opus 4.6 and GPT-5.4. The skills helped 7 of the 10 when the same tasks came back, and hurt 8 of them on new tasks. In [another benchmark](https://arxiv.org/html/2602.12670), Opus 4.7, GPT-5.5 and Gemini 3.1 Pro did worse with skills they had written themselves than with none. A new test can also miss its bug, and [one that Opus 5.5 wrote](https://github.com/anthropics/claude-code/issues/106980) passed on the code without the fix.",
       "agree": [
         "Agrees",
@@ -1327,7 +1327,7 @@
       "earlier": {
         "name": "Encode Lessons as Regression Tests",
         "claim": "Turn every resolved bug or hard-won lesson into an executable check.",
-        "people": "People mostly talk about lint rules, because agents ignore notes. We only suggest one for a lesson that doesn’t fit in a test. The warnings are about test suites that grow too big, and new tests that pass without the fix.",
+        "people": "People mostly talk about lint rules, because agents ignore notes. That version only suggested one for a lesson that didn’t fit in a test. The warnings are about test suites that grow too big, and new tests that pass without the fix.",
         "models": "In [one benchmark](https://github.com/clirimajeti/agent-rules-bench), stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs and Haiku in only 9 of 32, mostly the same rule each time. When the rules there were lint rules, neither broke any. The author makes a tool for this.",
         "makers": "Anthropic says that a rule which can’t be broken should be [a deny rule, a hook or a CI check](https://claude.dev/blog/rethinking-claude-code-best-practices/). OpenAI writes its own lint rules, with errors that [tell the agent how to fix the problem](https://openai.com/index/harness-engineering/). But one of its sample prompts also says to [skip new tests](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra) unless they’re asked for or needed to catch a particular regression. Google lists a new test, a line in `AGENTS.md` and a note in a skill as [ways to fix a failure](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
         "stories": [
@@ -1471,7 +1471,7 @@
       "code": "C1",
       "name": "Contained Uncertainty",
       "claim": "Pause only the work that depends on the answer.",
-      "people": "People mostly describe a problem that comes before the pause, which is that the agent doesn’t say what it’s unsure about. One found odd design decisions in review that Opus 5 hadn’t really told them about beforehand. Another could read the model’s thinking, and saw it debate whether to ask and usually decide not to. The closest example of carrying on is a 33-hour run that listed the blocked tickets separately, but those were waiting on other tickets. Nobody here describes an agent that set one question aside for a person and finished the rest.",
+      "people": "People mostly describe a problem that comes before the pause, which is that the agent doesn’t say what it’s unsure about. One found odd design decisions in review that Opus 5 hadn’t really told them about beforehand. Another could read the model’s thinking, and saw it debate whether to ask and usually decide not to. The closest example of carrying on is a 33-hour run that listed the blocked tickets separately, but those were waiting on other tickets. None of the newer stories describes an agent that set one question aside for a person and finished the rest. An earlier one, lower down, comes close. The agent wrote three decisions to a file during a 24-hour run.",
       "models": "The nearest thing to a test comes from Anthropic, which told Fable 5.2 to [carry on with work that doesn’t depend on the answer](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2). About half as many sessions ended with work it could still have done, for about 30% more output. That was part of a longer instruction about finishing the work, so we can’t tell which part helped. Whether agents ask at all is a separate problem. In the [latest version of one study](https://arxiv.org/html/2604.09408), GPT-5.3 Codex, GPT-5.4, Gemini 3.1 Pro and Opus 4.6 passed 67 to 85% of coding tasks with full information, and 1 to 9% when they had to ask for what was missing.",
       "back": "ask.html#contained-uncertainty",
       "agree": [
@@ -1483,7 +1483,7 @@
         {
           "kind": "some",
           "title": "Few tasks were passed, even with a way to ask",
-          "text": "Researchers planted three to five gaps in each task and gave the agent a way to ask about them. On the coding tasks, models passed 2 to 12%, against 64 to 88% with full information. In 40% of a small set of Opus 4.6’s failures on database tasks, its reasoning said that it was stuck and it submitted anyway. No task could be passed with a gap left open, so low scores are partly by design, and the figures in the quote don’t match the paper’s own table.",
+          "text": "Researchers planted three to five gaps in each task and gave the agent a way to ask about them. On the coding tasks, models passed 2 to 12%, against 64 to 88% with full information. In 40% of a small set of Opus 4.6’s failures on database tasks, its reasoning said that it was stuck and it submitted anyway. No task could be passed with a gap left open, so low scores are partly by design. The quote averages the coding tasks with the database ones, which is why its figures are higher. All of these are from the first version of the paper, and the figures under With Newer Models are from the latest.",
           "quote": "Models achieve 75–89% pass@3 with complete information but only 4–24% when they must judge when to ask",
           "url": "https://arxiv.org/html/2604.09408v1",
           "by": "Mohamed Elfeki and others",

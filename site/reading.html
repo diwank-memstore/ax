@@ -29,7 +29,7 @@
       <section>
         <h2 id="causes">People guess at the cause</h2>
         <p>
-          We went through 539 stories from our first search where something went wrong, and looked at how the writer knew the cause. Mostly, they had worked it out from what they saw.
+          The first time, we collected 878 stories. We searched for 418 of them, and agents who hadn’t seen our list took the other 460 from long discussions. Something went wrong in 539 of them, so we looked at how the writer knew the cause. Mostly, they had worked it out from what they saw.
         </p>
         <table>
           <thead>
@@ -58,7 +58,7 @@
       <section>
         <h2 id="models">Older models are mixed in</h2>
         <p>
-          Only about a third of the stories from the first search name a model, and half of those don’t say which version. So we often can’t tell whether a problem is already gone. We looked for the version in the second search, and 103 of the 147 stories give one. In the 49 earlier stories that compare a newer or stronger model with an older one, 35 say that it did better.
+          Only about a third of those 878 stories name a model, and half of those don’t say which version. So we often can’t tell whether a problem is already gone. We looked for the version in the second search, and 103 of the 147 stories give one. In the 49 earlier stories that compare a newer or stronger model with an older one, 35 say that it did better.
         </p>
         <p>
           So we looked for studies that tried a principle on several models, and gave those more weight than the stories. Four of the <a href="stories.html#principles">fifteen principles</a> seem to last with newer models, and the advice on examples may be fading. For nine we can’t tell, usually because nobody has tested the advice itself.
@@ -69,7 +69,7 @@
       <section>
         <h2 id="size">Small and large projects are mixed too</h2>
         <p>
-          Fewer than one in five stories from the first search give any hint of how big the project was, and most of those are small. The second time we looked for it and still found it in only 29 of 147. A rule that a team needs with a million lines of code may be a waste of time in a weekend project, and we can’t tell from this which ones those are.
+          Fewer than one in five of the 878 stories give any hint of how big the project was, and most of those are small. The second time we looked for it and still found it in only 29 of 147. A rule that a team needs with a million lines of code may be a waste of time in a weekend project, and we can’t tell from this which ones those are.
         </p>
         <p>
           We didn’t find a study that changed only the size. <a href="https://sourcegraph.com/blog/why-coding-agents-fail-large-codebases">Sourcegraph</a>, which sells code search, found that its tools hurt a little in codebases under 400,000 lines and helped in larger ones.
@@ -86,7 +86,7 @@
           About half of the stories we searched for come from Hacker News, and most of the rest from GitHub, blogs and papers. Another 542 come from long discussions, nearly all on Hacker News. Reddit doesn’t allow automated reading, so it’s missing. People mostly write when something surprised or annoyed them, so we hear less about the times when nothing went wrong.
         </p>
         <p>
-          Agents did the searching and the sorting, including the call on whether a story agrees with us. They’re made by Anthropic, whose advice is one of the three that <a href="makers.html">we compare</a>. In the first search, a second agent opened 99 of the stories again, and corrected the ones that we had told too strongly. In the second, it opened every story, and sorted nearly a third of them differently.
+          Agents did the searching and the sorting, including the call on whether a story agrees with us. They’re made by Anthropic, whose advice is one of the three that <a href="makers.html">we compare</a>. In the first search, a second agent opened 99 of the stories again, and corrected the ones that we had told too strongly. In the second, it opened every story, and sorted nearly a third of them differently. Then we changed the wording of some principles and sorted their stories once more. That changed 35 of the labels, nearly all of them to Related.
         </p>
       </section>
 
@@ -99,11 +99,14 @@
         <ul>
           <li>Someone did something and saw what happened. We left out opinions and predictions.</li>
           <li>We had opened the page and could copy the exact words.</li>
-          <li>It bears on what the principle says, for or against. Being about the same subject isn’t enough to agree.</li>
+          <li>It bears on what the principle says. If it’s only about the same subject, we marked it Related, and 60 of the 147 are.</li>
           <li>It isn’t mainly selling something. If it’s about the author’s own tool, we say so.</li>
         </ul>
         <p>
-          Then we preferred stories that name the model’s version, the program that ran it, the size of the project and whether it was new, and that explain how the writer knew the cause. At least a third of the searches looked for the advice failing or being unnecessary. That left 147 stories, and 36 of them compare two versions of something.
+          Then we preferred stories that name the model’s version, the program that ran it, the size of the project and whether it was new, and that explain how the writer knew the cause. That left 147 stories, and 36 of them compare two versions of something. A few sources bear on more than one principle and are counted once for each, so the 147 come from 141 pages.
+        </p>
+        <p>
+          We wanted at least a third of the searches to look for the advice failing or being unnecessary. Only about a quarter did, so there may be more against us than we found.
         </p>
         <p>
           Being picky has a bias too. People who write down the version and count their runs are often testing a tool of their own or trying out a new model, so we hear less from everyone else.
@@ -117,7 +120,7 @@
           We use the stories to learn what people run into and what they’ve tried. They’re good at showing a problem that we hadn’t thought of, or a fix that backfired. We don’t use them to say how common something is, or that a principle works.
         </p>
         <p>
-          This changed how we read two of the earlier principles. People talk about Adversarial Review a lot, but few of them mean changing the question. In the most direct test it made almost no difference, so we trust it less than the talk suggests. For Independent Verification, we’re most sure of the problem, which is that agents say they’ve finished when they haven’t. Studies find it too, including with newer models.
+          This changed how we read two of the earlier principles. Adversarial Review said to give the reviewer a different question from the author’s. People talk about reviewers a lot, but few of them mean changing the question. In the most direct test it made almost no difference, so we trust it less than the talk suggests. Independent Verification used to say that the judge of a piece of work should not be the one who wrote it. There we’re most sure of the problem, which is that agents say they’ve finished when they haven’t. Studies find it too, including with newer models.
         </p>
         <p>
           The next step is to test the principles ourselves, on the same task and with more than one model. <a href="evidence.html">The afterword</a> has what we’ve tried so far.
