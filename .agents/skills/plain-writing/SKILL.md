@@ -105,7 +105,7 @@ For install steps, warnings and tables, put one action in each sentence and star
 
 ## If you're editing the website
 
-Leave each `id` alone so that old links keep working. Titles appear in the page, in the contents and in the afterword's table, so change all three. If you add a principle, add it to the [full guide](../../../docs/agent-experience.md) and update the counts. The labels, like B3, follow the order of the page, so adding a principle in the middle changes the ones after it. Run `node scripts/site-markdown.mjs` after any change to `site/index.html`, so that the version for agents matches. Then run `node --test test/site.test.ts`.
+Leave each `id` alone so that old links keep working. Titles appear in the page, in the contents and in the afterword's table, so change all three. The [full guide](../../../docs/agent-experience.md) uses the same titles, labels and claims in the same order, and so does the table at the end of [the UX comparison](../../../docs/ux-to-ax.md). The tests check that they match. If you add a principle, add it to all of them and update the counts. The labels, like B3, follow the order of the page, so adding a principle in the middle changes the ones after it. Run `node scripts/site-markdown.mjs` after any change to `site/index.html`, so that the version for agents matches. Then run `node --test test/site.test.ts`.
 
 Run `node scripts/site-check.mjs /tmp/shots` as well. It opens the pages in a browser and tries the clicks and keys. It needs Playwright. Look at the screenshots, because it can't tell you whether a page looks right.
 

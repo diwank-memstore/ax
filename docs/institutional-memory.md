@@ -6,7 +6,7 @@ That’s a useful test for a coding agent. Could it find the objection while you
 
 We checked the examples on five releases of [Prettier](https://github.com/prettier/prettier). We also [tried the search](prettier-retrieval.md). Its first three results missed the very comment that explained why the decision was worth revisiting.
 
-**The agent trial is a proposal.** Today `ax` can replay [decisions someone records](answers.md). It doesn’t build this history automatically. This trial tests [institutional memory, decision context and reconsideration](agent-experience.md#21-institutional-memory).
+**The agent trial is a proposal.** Today `ax` can replay [decisions someone records](answers.md). It doesn’t build this history automatically. This trial tests [Artifacts as the Record](agent-experience.md#21-institutional-memory), [Bounded Latitude](agent-experience.md#22-decision-context) and [Staleness Checks](agent-experience.md#23-reconsideration).
 
 ## Give two agents the same job in 2020 and 2022
 
