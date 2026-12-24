@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 
 // @ts-expect-error The script is plain JavaScript.
-import { markdown } from '../scripts/site-markdown.mjs'
+import { markdown, skillReferences } from '../scripts/site-markdown.mjs'
 // @ts-expect-error The script is plain JavaScript.
 import { files as evidenceFiles } from '../scripts/site-evidence.mjs'
 
@@ -92,6 +92,26 @@ test('The copy for agents includes when to ask, what can proceed and both decisi
   assert.match(ask, /^\| --- \| --- \|$/m)
   assert.match(ask, /^\| --- \| --- \| --- \|$/m)
   assert.match(ask, /^> .*monthly.*yearly/m)
+})
+
+test('Installing just skills/ax gives an agent every principle, example and decision table', () => {
+  const dir = 'skills/ax/'
+  const skill = read(dir + 'SKILL.md')
+  assert.match(skill, /^---\nname: ax\ndescription: .+\n---\n/)
+  const links = all(skill, /\]\((references\/[\w-]+\.md)\)/g)
+  const page = read('site/principles.md')
+  const files = skillReferences(page)
+  assert.deepEqual(links, Object.keys(files).map((file) => 'references/' + file))
+  assert.deepEqual(readdirSync(join(root, dir, 'references')).sort(), Object.keys(files).sort())
+  for (const [file, body] of Object.entries(files))
+    assert.equal(read(dir + 'references/' + file), body, 'Run node scripts/site-markdown.mjs')
+  const installed = links.map((link) => read(dir + link)).join('\n')
+  const entries = /^#{2,3} ([A-E]\d\. .+\n\n.+\n\n\*In practice:\* .+)$/gm
+  assert.deepEqual(all(installed, entries), all(page, entries), 'Run node scripts/site-markdown.mjs')
+  assert.equal(all(installed, entries).length, ids.length)
+  assert.deepEqual(all(installed, /^(\| .+)$/gm), all(page, /^(\| .+)$/gm))
+  assert.match(installed, /^## Timely Decisions$/m)
+  assert.match(installed, /^## Contained Uncertainty$/m)
 })
 
 test('The afterword calls a principle untested exactly when the guide does', () => {
