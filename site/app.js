@@ -57,7 +57,7 @@ copy.addEventListener('click', async () => {
     const response = await fetch('principles.md')
     if (!response.ok) throw new Error(String(response.status))
     await navigator.clipboard.writeText(await response.text())
-    copy.textContent = 'Copied'
+    copy.ariaLabel = copy.title = 'Copied'
   } catch {
     location.href = 'principles.md'
   }
