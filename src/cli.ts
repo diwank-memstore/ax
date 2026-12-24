@@ -22,7 +22,8 @@ ax review main --goal "..." --run  also run selected local checks on trusted cod
 ax review main --goal "..." --agent  let a full model write probes, then rerun them locally
 ax ask main                  what still needs a decision, and which decisions this breaks
 ax answer RULE --expr 'cart.ts#fee(4)' --want 0 --scope standard --by NAME --source WHERE
-ax answer --help              exact calls, properties, witnesses and approval
+ax answer RULE --free 'cart.ts#tags' --within 'test/check.ts#sameTags' --scope standard --by NAME --source WHERE
+ax answer --help              exact calls, properties, witnesses, approval and what is free to change
 ax verify                    verify reviewed behaviors in AX.md against node:test
 
 Use --json for machine output or --out FILE to write JSON (Markdown for bootstrap).
@@ -34,6 +35,10 @@ For one exceptional outcome use --expr 'cart.ts#fee(-1)' --throws RangeError or 
 Repeat --expr and --want in matching order to group explicitly approved cases.
 A property is proposed unless --status approved explicitly cites approval of that check.
 Use a pure synchronous export returning true or {holds:boolean,cases:positiveInteger}.
+If part of a result is free to change, name the function and say how far it may go:
+  ax answer 'Order of tags is arbitrary' --free 'cart.ts#tags' --within 'test/check.ts#sameTags' --scope standard --by Owner --source PR-42
+--within names a pure export that takes (before, after, args) and returns true if that change is fine. Use --within any if nobody minds at all.
+ax stops asking about the changes it covers and still shows them. It asks if a call goes further, throws or changes its arguments.
 A witness defaults to true. Change it with --witness-want JSON. A witness alone records an example only.
 Use --why for the rationale. --reject and --want take JSON. These forms run no target code.
 Use ax ask HEAD in a trusted checkout to replay. Review ax.answers.jsonl before committing.
@@ -66,6 +71,8 @@ const {
     status: { type: 'string' },
     witness: { type: 'string' },
     'witness-want': { type: 'string' },
+    free: { type: 'string' },
+    within: { type: 'string' },
     keep: { type: 'string' },
     by: { type: 'string' },
     source: { type: 'string' },
@@ -158,6 +165,7 @@ async function main() {
       records.edited.length ||
       records.proposed.length ||
       records.stale.length ||
+      records.free.length ||
       records.gaps.length
     if (v.json || v.out) output(present ? { ...body, decisions: records } : body)
     if (!v.json) {
@@ -229,7 +237,7 @@ async function main() {
     const { decide, explicit, save } = await import('./answers.ts')
     const [ref, rule, ...only] = args
     const decision = () => {
-      if (v.expr !== undefined || v.property !== undefined || v.witness !== undefined) {
+      if ([v.expr, v.property, v.witness, v.free, v.within].some((x) => x !== undefined)) {
         if (args.length !== 1 || v.keep || v.report)
           throw Error('Use ax answer RULE --expr CALL ... without a Git ref. See ax answer --help.')
         const count = v.expr?.length ?? 1
@@ -268,13 +276,16 @@ async function main() {
     if (!v.json)
       console.log(
         'Recorded ' +
-          (answer.property ?? (answer.cases.length ? 'exact call' : 'witness only')) +
+          (answer.property ??
+            (answer.free ? 'free to change' : answer.cases.length ? 'exact call' : 'witness only')) +
           ' · ' +
           answer.rule +
           ' · ' +
           (answer.scope ?? 'exact call') +
           '\n' +
-          JSON.stringify({ cases: answer.cases, witness: answer.witness }) +
+          (answer.free
+            ? answer.free + ' within ' + answer.within
+            : JSON.stringify({ cases: answer.cases, witness: answer.witness })) +
           '\nReview ax.answers.jsonl and run ax ask HEAD in a trusted checkout.',
       )
     return

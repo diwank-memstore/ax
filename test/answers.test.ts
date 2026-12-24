@@ -73,6 +73,21 @@ test('Keeping the old outcome rejects the new one, and either accepts both', (t)
   assert.deepEqual([settled.broken.length, settled.questions.length, settled.kept.length], [0, 0, 4])
 })
 
+test('Either means the two answers on record, and a third one breaks the decision', (t) => {
+  const fee = (free: string) => 'export function fee(n: number) { return ' + free + ' }'
+  const repo = fixture(t, fee('5'), fee('n === 4 ? 0 : 5'))
+  repo.put('api.test.ts', "import { fee } from './api'; fee(4)")
+  save(repo.dir, decide(repo.report(), { rule: 'Four may ship free', by: 'Owner A', source: 'PR 1', keep: 'either' }))
+  for (const body of ['5', '0']) {
+    repo.put('api.ts', fee(body))
+    assert.deepEqual([repo.ask().kept.length, repo.ask().broken.length], [1, 0], body)
+  }
+  repo.put('api.ts', fee('99'))
+  const settled = repo.ask()
+  assert.equal(settled.broken.length, 1)
+  assert.match(describe(settled), /BREAKS A DECISION  Four may ship free[^]*wanted 5 or 0, got 99/)
+})
+
 test('Nobody can record an answer without a person and a source, or remove one quietly', (t) => {
   const repo = fixture(t, loose, strict)
   const report = repo.report()
