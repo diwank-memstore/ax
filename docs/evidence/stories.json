@@ -492,6 +492,7 @@
     },
     {
       "id": "locality-of-uncertainty",
+      "back": "ask.html#contained-uncertainty",
       "claim": "One open question pauses only the work that depends on it. Everything else proceeds.",
       "agree": [
         "Agrees",
