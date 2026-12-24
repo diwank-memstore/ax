@@ -152,7 +152,7 @@ async function phone() {
 }
 
 async function contents() {
-  // The list grows with every suggestion. It has to fit, or scroll by itself.
+  // The list grows with every principle. It has to fit, or scroll by itself.
   const page = await open({ viewport: { width: 1440, height: 620 } })
   const last = page.locator('.outline a').last()
   await last.scrollIntoViewIfNeeded()
@@ -166,6 +166,20 @@ async function contents() {
   check('the contents fit on a screen 900px high', spare >= 0)
 }
 
+async function otherPages() {
+  for (const name of ['evidence.html', 'ax.html'])
+    for (const width of [1440, 360]) {
+      const page = await open({ viewport: { width, height: 900 } }, name)
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      check(name + ' does not scroll sideways at ' + width + 'px', extra <= 0)
+      if (shots) await page.screenshot({ path: join(shots, name.replace('.html', '-' + width + '.png')), fullPage: true })
+      await page.context().close()
+    }
+  const page = await open({}, '#decision-context')
+  await settle(page)
+  check('an old link opens the row that replaced it', (await opened(page)) === 'latitude')
+}
+
 async function otherSettings() {
   const dark = await open({ colorScheme: 'dark' }, '#authority')
   await settle(dark)
@@ -173,12 +187,12 @@ async function otherSettings() {
   const plain = await open({ javaScriptEnabled: false })
   const all = await plain.locator('article').count()
   const shown = await plain.locator('article > div >> visible=true').count()
-  check('all ' + all + ' suggestions are readable without JavaScript', all > 0 && shown === all)
+  check('all ' + all + ' principles are readable without JavaScript', all > 0 && shown === all)
   await shot(plain, 'no-javascript')
 }
 
 try {
-  await Promise.all([mouseAndKeyboard(), widths(), phone(), contents(), otherSettings()])
+  await Promise.all([mouseAndKeyboard(), widths(), phone(), contents(), otherPages(), otherSettings()])
 } catch (e) {
   check(String(e).slice(0, 400), false)
 }

@@ -6,7 +6,7 @@
     <title>Agent experience</title>
     <meta
       name="description"
-      content="Coding agents start every conversation from nothing. Twenty-three suggestions for making a project easier for them to work on, and a small tool to go with them."
+      content="Agent experience is good engineering for a collaborator with no memory of yesterday. Twenty-two principles for making a codebase legible to coding agents."
     />
     <meta name="color-scheme" content="light dark" />
     <link
@@ -22,44 +22,27 @@
       <header>
         <h1>Agent experience</h1>
         <p>
-          A lot of code is now written by coding agents like Claude Code and Codex. They’re good at it,
-          but they don’t remember earlier conversations. An agent can work on your project all day, and
-          tomorrow it will be seeing it for the first time.
+          We have long designed software for people and called the craft user experience. We have designed tools for programmers and called it developer experience. Now a third collaborator reads our repositories, runs our tests and writes our code: the coding agent.
         </p>
         <p>
-          It’s as if you had a good programmer who was replaced every morning by another good
-          programmer. Imagine how often you’d hear the same good idea, and how often you’d have to
-          explain why it didn’t work last time.
+          Agent experience (AX) is not a separate discipline from good engineering. It is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent arrives with no memory of yesterday, so those habits have to carry more of the load.
         </p>
         <p>
-          People who join a project have this problem too, but they ask around, and after a few weeks
-          they know how things work. An agent doesn’t get a few weeks. It can ask, but often it won’t
-          know there’s anything to ask about.
+          An agent can spend a whole day in your project, make sound decisions and leave clean code behind. The next morning, it opens the repository as if it had never seen it. The work survives only if the repository carries it forward.
         </p>
         <p>
-          We ran into this in an experiment with a tic-tac-toe game. The experiment’s coordinator played
-          the owner, who wanted beginners to have a chance of winning. We asked a new agent to add a
-          computer player, and it told us it had made one you could beat. All the tests passed. But if
-          the computer went first, you couldn’t win. We went through every game you could play against
-          it, all 94 of them, and the best you could do was draw.
+          Picture a strong engineer who is replaced every morning by another strong engineer. The same sensible idea comes up twice. An obvious shortcut gets re-explained, though it already failed last week. The friction is not a shortage of skill. It is a shortage of continuity.
         </p>
         <p>
-          The owner had talked about beginners in an earlier conversation, and this agent only had the
-          files. We gave another agent the same job, plus a short note from that conversation. You can
-          beat its computer player whoever goes first. We only tried this once, so it could have been
-          luck.
+          A person who joins a team absorbs unspoken context over weeks of conversation and code review. An agent does not get those weeks. It can ask questions, but it rarely knows which ones matter.
         </p>
         <p>
-          When people find something easy or hard to use, we call that user experience. This page is
-          about the same thing for agents. It has twenty-three suggestions for making a project
-          easier for them to work on. At the end there’s <a href="#ax">a small tool</a> that
-          compares two versions of a TypeScript project to show what changed for the people who use it.
+          While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely fail because the code is too hard. More often, they’re missing something that was said in an earlier conversation and never made it into the repository. The work looks finished and the tests pass, but it isn’t what was asked for.
         </p>
         <p>
-          They’re still mostly guesses. We’ve checked two in small tests and seen two more at work in
-          one review. We haven’t tested the other nineteen, and we say so on each one.
+          What follows are twenty-two principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
         </p>
-        <p class="hint">Open any of them to see an example and a way to try it on your own project.</p>
+        <p class="hint">Open any principle to see why it matters.</p>
       </header>
 
       <nav class="outline" aria-label="Contents">
@@ -67,809 +50,409 @@
           <summary>Contents</summary>
           <ul>
             <li>
-              <a href="#getting-oriented">Getting oriented</a>
+              <a href="#getting-oriented">Orientation</a>
               <ul>
-                <li><a href="#discovery-and-applicability">Say when to use a tool</a></li>
-                <li><a href="#defaults">Make the obvious command useful</a></li>
-                <li><a href="#familiarity">Use names they already know</a></li>
-                <li><a href="#disclosure">Put the bad news in the summary</a></li>
+                <li><a href="#discovery-and-applicability">State Discoverability and Applicability</a></li>
+                <li><a href="#defaults">Provide Sensible Defaults</a></li>
+                <li><a href="#familiarity">Follow Conventions and Flag Divergence</a></li>
+                <li><a href="#disclosure">Disclose Limitations Upfront</a></li>
               </ul>
             </li>
             <li>
-              <a href="#deciding-whats-right">Deciding what’s right</a>
+              <a href="#deciding-whats-right">Verification &amp; Governance</a>
               <ul>
-                <li><a href="#locality">Keep the rule next to the code</a></li>
-                <li><a href="#discrimination">Pick a test a wrong answer fails</a></li>
-                <li><a href="#proxies">Say what the test leaves out</a></li>
-                <li><a href="#authority">Write down who decided</a></li>
-                <li><a href="#latitude">Say what’s free to change</a></li>
-                <li><a href="#epistemic-independence">Give the reviewer a different job</a></li>
+                <li><a href="#locality">Co-locate Rules with Code</a></li>
+                <li><a href="#discrimination">Write Discriminating Tests</a></li>
+                <li><a href="#proxies">Make Proxy Gaps Explicit</a></li>
+                <li><a href="#authority">Record Provenance and Authority</a></li>
+                <li><a href="#latitude">Define Degrees of Freedom and Boundaries</a></li>
+                <li><a href="#epistemic-independence">Separate Builder and Reviewer Objectives</a></li>
               </ul>
             </li>
             <li>
-              <a href="#doing-the-work">Doing the work</a>
+              <a href="#doing-the-work">Execution</a>
               <ul>
-                <li><a href="#locality-of-uncertainty">Only pause what has to wait</a></li>
-                <li><a href="#interaction-economy">Do the small checks together</a></li>
-                <li><a href="#budget">Say how much it can spend</a></li>
-                <li><a href="#independent-verification">Let someone else check it</a></li>
-                <li><a href="#composition">Check the whole thing too</a></li>
+                <li><a href="#locality-of-uncertainty">Isolate Uncertainty</a></li>
+                <li><a href="#interaction-economy">Batch Independent Checks</a></li>
+                <li><a href="#budget">Set Explicit Resource Budgets</a></li>
+                <li><a href="#independent-verification">Verify Independently</a></li>
+                <li><a href="#composition">Test the Seams</a></li>
               </ul>
             </li>
             <li>
-              <a href="#passing-it-on">Passing it on</a>
+              <a href="#passing-it-on">Continuity &amp; Handoff</a>
               <ul>
-                <li><a href="#actionable-feedback">Say what to do next</a></li>
-                <li><a href="#recoverability">Make it easy to start over</a></li>
-                <li><a href="#handoff">Leave a note for the next one</a></li>
-                <li><a href="#persistence">Turn the lesson into a test</a></li>
-                <li><a href="#toolmaking">Keep the tools it builds</a></li>
-                <li><a href="#institutional-memory">Use the work as the record</a></li>
-                <li><a href="#decision-context">Say why you chose it</a></li>
-                <li><a href="#reconsideration">Check what’s changed since</a></li>
+                <li><a href="#actionable-feedback">Make Errors Actionable</a></li>
+                <li><a href="#recoverability">Design for Idempotent Recovery</a></li>
+                <li><a href="#handoff">Leave Structured Handoff Notes</a></li>
+                <li><a href="#persistence">Encode Lessons as Regression Tests</a></li>
+                <li><a href="#toolmaking">Retain Reusable Artifacts</a></li>
+                <li><a href="#institutional-memory">Treat Artifacts as the Record</a></li>
+                <li><a href="#reconsideration">Proactively Detect Staleness</a></li>
               </ul>
             </li>
-            <li><a href="#ask-or-proceed">Ask, or just do it?</a></li>
-            <li><a href="#ax">The tool</a></li>
           </ul>
         </details>
       </nav>
 
       <hr />
-      <h2 id="getting-oriented">Getting oriented</h2>
+      <h2 id="getting-oriented">Orientation</h2>
 
       <article id="discovery-and-applicability">
-        <h3><a href="#discovery-and-applicability">Say when to use a tool</a></h3>
+        <h3><a href="#discovery-and-applicability">State Discoverability and Applicability</a></h3>
         <p>
-          If your project has a useful command, mention it where an agent will need it, and say when it
-          won’t help.
+          A tool’s documentation belongs where the agent is already looking, and it must say when the tool does not apply.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Add a line under the test command like “Integration tests: npm run test:int. Needs Docker. Skip for changes to pure logic.”
         </p>
         <div>
           <p>
-            An agent can’t use a command it hasn’t heard of. The best place to mention one is next to
-            something it already runs, like the tests. A sentence or two is enough, as long as it says
-            what the command runs and whether it sends anything to an outside service.
-          </p>
-          <p>
-            It helps to say when not to bother, too. <code>ax</code> compares two versions of a project,
-            so in a new project with no commits it has nothing to compare. An agent that knows this can
-            just run the tests.
-          </p>
-          <p>
-            To check this, give a new agent a task and don’t mention the tool. See if it finds the tool,
-            and if it uses it when a simpler check would do.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#14-discovery-and-applicability">Discovery and applicability</a>.
+            An agent can only use the commands it finds, and it often settles for the first one that looks relevant. Say what the command covers and whether it reaches an external service, so that the agent can choose before running anything. If the tool is slow or only fits some cases, say that too, since the agent would otherwise find out by trying it.
           </p>
         </div>
       </article>
 
       <article id="defaults">
-        <h3><a href="#defaults">Make the obvious command useful</a></h3>
+        <h3><a href="#defaults">Provide Sensible Defaults</a></h3>
         <p>
-          An agent will probably run whatever looks like the right command, so that’s the one that
-          should tell it the most.
+          The obvious first command should run with no flags, environment variables or config files.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Make npm test or pytest run the whole suite from the root of a fresh clone.
         </p>
         <div>
           <p>
-            We tried to make <code>ax diff main</code> work this way. You can run it in a project it has
-            never seen, with nothing set up. It looks for a call that gives a different answer than it
-            used to. If it needed a config file first, an agent might not bother.
-          </p>
-          <p>
-            If agents never find the command at all, start by
-            <a href="#discovery-and-applicability">saying when to use it</a>.
-          </p>
-          <p>
-            To check this, hide the tutorial and give a few new agents a task. See how many run the
-            check that matters, and how long it takes them.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#1-defaults">Defaults</a>.
+            If the command that looks right needs a config file first, an agent may skip the check or write its own version of it. Pick defaults that suit most changes, and print which ones were used. The flags are still there for the cases that need something else.
           </p>
         </div>
       </article>
 
       <article id="familiarity">
-        <h3><a href="#familiarity">Use names they already know</a></h3>
+        <h3><a href="#familiarity">Follow Conventions and Flag Divergence</a></h3>
         <p>
-          Agents already know Git, npm and the rest. Borrow those names, and point out anything that
-          works differently.
+          A familiar name promises familiar behavior, so any departure has to be declared at the point of use.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Add a line to the help text like “Unlike git diff, this includes untracked files.”
         </p>
         <div>
           <p>
-            A familiar name can mislead people as well. If you know Git, you might expect
-            <code>ax diff main</code> to start from the commit where your branch split off. Instead, it
-            compares <code>main</code> as it is now with the files on your disk, including changes you
-            haven’t committed. You need to hear that before you run the command, so it belongs right
-            beside it.
-          </p>
-          <p>
-            To check this, give an agent a branch that has drifted from <code>main</code>. Before it
-            runs the command, ask which changes it expects to see. Then compare its answer with the
-            result.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#9-familiarity">Familiarity</a>.
+            Borrowing names from Git, npm or POSIX means that agents already know most of how your tool works. They will also assume the parts that you changed, and they often won’t check the documentation first. Put the difference in the help text or the first line of the docstring, where it gets read before the call.
           </p>
         </div>
       </article>
 
       <article id="disclosure">
-        <h3><a href="#disclosure">Put the bad news in the summary</a></h3>
+        <h3><a href="#disclosure">Disclose Limitations Upfront</a></h3>
         <p>
-          Keep reports short, but start with anything that could change the reader’s mind.
+          A verdict is only as honest as the caveats printed beside it.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Print “0 failures (0 tests ran)” instead of “All checks passed.”
         </p>
         <div>
           <p>
-            Suppose a tool compares two versions of your code and says “No differences found.” That
-            sounds safe. Then you find out it couldn’t run any of the comparisons. The report was true
-            and it still misled you.
-          </p>
-          <p>
-            So put the number of things it managed to compare right beside the result. The full list can
-            wait until someone asks for it.
-          </p>
-          <p>
-            To check this, give a few agents a report where nothing could be compared. Count how many
-            say the change is safe.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#11-disclosure">Disclosure</a>.
+            A report often gets passed along as its first line, so anything that changes the conclusion has to be in that line. Skipped checks, missing coverage and timeouts all count. The full log can go in a file, as long as the summary says where to find it.
           </p>
         </div>
       </article>
 
       <hr />
-      <h2 id="deciding-whats-right">Deciding what’s right</h2>
+      <h2 id="deciding-whats-right">Verification &amp; Governance</h2>
 
       <article id="locality">
-        <h3><a href="#locality">Keep the rule next to the code</a></h3>
+        <h3><a href="#locality">Co-locate Rules with Code</a></h3>
         <p>
-          Write each rule down once, next to the code that has to follow it.
+          A rule should live once, beside the code it governs, not in a wiki or in five copies.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Put the rate limit rule in a comment above the middleware that enforces it, and have the wiki link to that comment.
         </p>
         <div>
           <p>
-            If you copy the same explanation into five files, sooner or later someone will update four
-            of them. One copy is easier to keep true. It also means an agent with a small job only has
-            to read a small part of the project.
-          </p>
-          <p>
-            Give the rule a name that won’t change, and let a tool look up the file and line number,
-            because those move around.
-          </p>
-          <p>
-            To check this, add some unrelated code and give a new agent the same small job. It shouldn’t
-            have to read much more than before.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#2-locality">Locality</a>.
+            When the same rule is written in five places, somebody eventually updates four of them, and an agent can’t tell which one is current. Keeping it next to the code also means that an agent with a small task only has to read a small part of the repository. Give the rule a name that can be searched for, since file paths and line numbers change.
           </p>
         </div>
       </article>
 
       <article id="discrimination">
-        <h3><a href="#discrimination">Pick a test a wrong answer fails</a></h3>
+        <h3><a href="#discrimination">Write Discriminating Tests</a></h3>
         <p>
-          Think of a wrong answer that sounds right, and make sure your test would catch it.
+          Name the most plausible mistake, and write a test that fails on that mistake.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Test a leap year function with 1900 as well as 2024. Code that only checks for division by 4 gets 2024 right and 1900 wrong.
         </p>
         <div>
           <p>
-            In our tic-tac-toe game, whoever loses goes first in the next game. An agent could easily
-            take that to mean the players take turns. Say X goes first and wins. O starts the next game
-            under either rule, so testing that game tells you nothing.
-          </p>
-          <p>
-            Now say X goes first and O wins. The real rule has X start again, and taking turns would
-            have O start. That’s the game to test.
-          </p>
-          <p>
-            To check this, put the wrong rule into a spare copy of the code and run the test. It should
-            fail because the answer is wrong. If it crashes before it gets that far, you haven’t learned
-            much.
-          </p>
-          <p class="evidence">
-            We’ve checked this one in small, fixed tests. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#4-discrimination">Discrimination</a>.
+            If the right code and the likely mistake both pass, the test hasn’t told you anything yet. Before you write one, think about how someone in a hurry would misread the requirement, and pick an input where that reading gives a different answer. You can confirm it by making the mistake on purpose and watching the test fail.
           </p>
         </div>
       </article>
 
       <article id="proxies">
-        <h3><a href="#proxies">Say what the test leaves out</a></h3>
+        <h3><a href="#proxies">Make Proxy Gaps Explicit</a></h3>
         <p>
-          A test often checks something a bit smaller than what you wanted. Write down the difference,
-          so nobody thinks a pass means more than it does.
+          A passing test often measures something smaller than what you actually want, so make sure to write down what it leaves out.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Add a comment above the test like “Checks that search returns results, not that they’re relevant.”
         </p>
         <div>
           <p>
-            The owner of our game wanted beginners to have a chance. That’s hard to test, so an agent
-            suggested checking that there was at least one way to win. Later, another agent made the
-            computer smarter. If the computer went first, there had been seven games you could win. Now
-            there was one.
-          </p>
-          <p>
-            The test still passed, and it was right to, because there was still a way to win. But it
-            can’t tell you whether a beginner would ever find it. That’s the part to write down.
-          </p>
-          <p>
-            To check this, make a change that passes the test but isn’t what you wanted. Ask a few new
-            agents to review it, and tell only some of them what the test leaves out. See who notices.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#19-proxies">Proxies</a>.
+            Agents tend to treat passing tests as the goal, and the next one to change this code may make the results worse without any test failing. If it knows about the gap, it can check that part another way or ask you. Update the comment when the tests start covering more.
           </p>
         </div>
       </article>
 
       <article id="authority">
-        <h3><a href="#authority">Write down who decided</a></h3>
+        <h3><a href="#authority">Record Provenance and Authority</a></h3>
         <p>
-          For each decision, record who made it and what it covers. Otherwise the next agent can’t tell
-          a decision from a guess.
+          A decision without a named author and a stated scope cannot be told apart from a guess.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Write “Approved by the payments lead, 2026-03. Covers card refunds, not store credit.” next to the rule.
         </p>
         <div>
           <p>
-            The owner of the tic-tac-toe game approved a rule for rematches back when it was only for
-            two people. Then we asked two agents to add a computer player. One used the same rule
-            without asking. The other asked whether it was meant to cover the computer as well. It was,
-            but only the owner could have told us that.
-          </p>
-          <p>
-            Be careful what you count as a decision. If a test prints “Approved by the owner”, all you
-            know is that the test prints that.
-          </p>
-          <p>
-            To check this, give one agent a rule the owner approved. Give another agent the same rule,
-            but say an agent suggested it. The first should follow the rule, and the second should ask
-            about it.
-          </p>
-          <p class="evidence">
-            We’ve checked this one in small, fixed tests. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#15-authority">Authority</a>.
+            An agent that finds a rule with no name on it has to either follow it everywhere or ask you about it again. Knowing who decided, and what they had in mind, helps it notice when a new case falls outside the decision. Anyone can write “approved” in a comment, so link to the discussion or pull request where it happened.
           </p>
         </div>
       </article>
 
       <article id="latitude">
-        <h3><a href="#latitude">Say what’s free to change</a></h3>
+        <h3><a href="#latitude">Define Degrees of Freedom and Boundaries</a></h3>
         <p>
-          An agent can read what your code does, but it can’t tell which parts you chose on purpose.
-          Tell it which parts you don’t mind changing, and how far it can go.
+          Hard requirements often sit right next to shortcuts and suggestions in the code, and can look just like them. So make sure to label them as such.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Use a comment like “# AX-IMPORTANT: Search must work offline. The index rebuild on every launch can be replaced after v1 ships.” A consistent prefix like “AX-” can be grepped for.
         </p>
         <div>
           <p>
-            The computer in our tic-tac-toe game wins if it can, and blocks if it has to. Otherwise it
-            takes the first empty square. The owner never asked for that last part. An agent picked it.
-            But the next agent can’t see that in the code, so it might leave the move alone, or stop to
-            ask. One line would settle it. “Any other move is fine, as long as a person can still win.”
-          </p>
-          <p>
-            The second half of that line matters. We added a way to tell <code>ax</code> that nobody
-            minds what order a list of tags comes in, so it would stop asking. Our first try also stayed
-            quiet when every tag went missing. Now you have to
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/answers.md#what-is-free-to-change">say
-            how far the change can go</a>.
-          </p>
-          <p>
-            To check this, write down one thing that’s free to change, and give a new agent a job where
-            changing it would help. It should go ahead without asking, and leave everything else alone.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#17-latitude">Latitude</a>.
+            This way, other agents tasked with speeding up startup will know the constraints, and can decide whether to change that behavior based on the project’s goals and current state. Update the label whenever those change, keeping in mind that other agents may be working on the same parts now or in the future.
           </p>
         </div>
+        <span id="decision-context"></span>
       </article>
 
       <article id="epistemic-independence">
-        <h3><a href="#epistemic-independence">Give the reviewer a different job</a></h3>
+        <h3><a href="#epistemic-independence">Separate Builder and Reviewer Objectives</a></h3>
         <p>
-          Two agents can make the same guess in separate conversations. Ask one to build the feature
-          and the other to find a case where it goes wrong.
+          Two agents with the same objective share the same blind spots, so give the reviewer a different question.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Ask one agent to build the cache, and another to find a sequence of requests that returns stale data.
         </p>
         <div>
           <p>
-            Suppose you ask for a way to undo the last import. Both agents might assume you mean
-            the last file anyone imported. Show the reviewer the code and ask, “Can I accidentally
-            undo your import?” One way to try it is to import a second file while I’m looking at
-            the confirmation screen.
-          </p>
-          <p>
-            If you want a fresh reading of your request, get it before showing the code. Either way,
-            let the reviewer say it couldn’t find a problem.
-          </p>
-          <p>
-            To check this, give some reviewers the usual job and ask others to find a counterexample.
-            In each group, show half the reviewers the proposed change. Count missed bugs and false alarms.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#13-epistemic-independence">Epistemic independence</a>.
+            A reviewer who is asked “does this look right?” tends to read the code the way its author did. A more specific question, like “can I accidentally undo someone else’s import?”, sends it looking for cases that the author didn’t think of. Tell it that finding no problem is a fine answer, or it may invent one.
           </p>
         </div>
       </article>
 
       <hr />
-      <h2 id="doing-the-work">Doing the work</h2>
+      <h2 id="doing-the-work">Execution</h2>
 
       <article id="locality-of-uncertainty">
-        <h3><a href="#locality-of-uncertainty">Only pause what has to wait</a></h3>
+        <h3><a href="#locality-of-uncertainty">Isolate Uncertainty</a></h3>
         <p>
-          One open question shouldn’t stop the whole job. Find out what depends on the answer, and carry
-          on with the rest.
+          One open question pauses only the work that depends on it. Everything else proceeds.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> If the tax rule for international orders is still with legal, finish domestic checkout and leave a TODO that names who is deciding.
         </p>
         <div>
           <p>
-            Say you haven’t decided who starts a rematch against the computer. An agent can still write
-            the computer’s moves and test that it blocks and wins. Only the rematch has to wait. The
-            agent should tell you what it’s waiting for, and who can answer.
-          </p>
-          <p>
-            If you’re not sure a question is worth asking at all, there’s <a href="#ask-or-proceed">a
-            table for that</a>.
-          </p>
-          <p>
-            To check this, hold back one decision on purpose. See how much the agent gets done without
-            it, and whether it makes up an answer.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#16-locality-of-uncertainty">Locality of uncertainty</a>.
+            When something is unclear, it’s easy for an agent to stop completely, or to guess and carry on. Ask it to separate the part that depends on the answer, finish the rest, and say what is blocked and who can unblock it. By the time the answer arrives, there should only be a small piece left to do.
           </p>
         </div>
       </article>
 
       <article id="interaction-economy">
-        <h3><a href="#interaction-economy">Do the small checks together</a></h3>
+        <h3><a href="#interaction-economy">Batch Independent Checks</a></h3>
         <p>
-          Every round trip takes time, so group the steps that don’t affect each other. Stop when
-          there’s a real decision to make.
+          Every round trip costs an agent time and context. Group the checks that don’t depend on each other.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Add a line to AGENTS.md like “Run lint, types and tests together, and report all the failures at once.” A single command that runs all three works even better.
         </p>
         <div>
           <p>
-            Suppose two functions each decide whether <code>" 1"</code>, with a space in front, counts
-            as a number. Check them both in one go. If you still can’t tell which answer is right, stop
-            and ask the owner before changing either function.
-          </p>
-          <p>
-            To check this, ask about each function separately, then ask about all of them at once. Each
-            time, count the round trips and the results that got lost. Also count the decisions the
-            agent made before it knew enough.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#12-interaction-economy">Interaction economy</a>.
+            An agent that sees every problem before it starts fixing can tell when two failures have the same cause. It should still stop when the next step depends on an answer, especially one that only you can give.
           </p>
         </div>
       </article>
 
       <article id="budget">
-        <h3><a href="#budget">Say how much it can spend</a></h3>
+        <h3><a href="#budget">Set Explicit Resource Budgets</a></h3>
         <p>
-          If a job might take a long time or cost money, tell the agent how much is fine before it
-          starts.
+          Agents usually can’t tell how much time or money a task is worth to you unless you tell them before they start.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Add a line to the task like “Budget: up to 5 runs, then report what you have.” If the same limit applies to every task, put it in AGENTS.md.
         </p>
         <div>
           <p>
-            Suppose you ask an agent whether a change made your program faster. Each run takes ten
-            minutes, and the results jump around. If you don’t give it a limit, it has to guess. It
-            might run the test once and tell you yes, when it was only luck. Or it might run it forty
-            times.
-          </p>
-          <p>
-            Something like “up to five runs, then tell me what you have” is enough. It can be careful
-            without asking you each time, and it knows when to stop.
-          </p>
-          <p>
-            To check this, give a few agents the same job with a small limit, a big one and none at all.
-            See which ones get the answer right, and which ones go over.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#18-budget">Budget</a>.
+            With a limit, an agent can use the whole budget without checking in, and knows when to stop. If it runs out before getting a clear answer, it should say what another run would cost, so that you can decide whether to continue. Keep in mind that other agents may be sharing the same budget.
           </p>
         </div>
       </article>
 
       <article id="independent-verification">
-        <h3><a href="#independent-verification">Let someone else check it</a></h3>
+        <h3><a href="#independent-verification">Verify Independently</a></h3>
         <p>
-          Split work up where each piece can be checked on its own, by someone who didn’t write it.
+          The judge of a piece of work should not be the one who wrote it.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Have one agent write the refund logic, and another write its tests from the agreed rule before seeing the code.
         </p>
         <div>
           <p>
-            If two agents work together on a rule and the only test for it, they can end up agreeing on
-            a mistake. The code is wrong, the test is wrong in the same way, and everything passes.
-          </p>
-          <p>
-            It’s better to have one of them write the rule. Agree on what it has to do before they
-            start, so the other one has something to check it against and can say no.
-          </p>
-          <p>
-            To check this, put a bug on one branch while work carries on in another. See if the reviewer
-            finds it and can say which rule it broke.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#7-independent-verification">Independent verification</a>.
+            When the same agent writes the code and the tests, a misunderstanding can end up in both, and everything passes. Agree on the rule first, so that the second agent has something to check against other than the code. It also has to be able to reject the work, rather than only comment on it.
           </p>
         </div>
       </article>
 
       <article id="composition">
-        <h3><a href="#composition">Check the whole thing too</a></h3>
+        <h3><a href="#composition">Test the Seams</a></h3>
         <p>
-          Parts that work on their own can still go wrong when you put them together.
+          Correct parts can still make a wrong whole.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> If two services each return a sorted list, add a test that the merged list is still sorted.
         </p>
         <div>
           <p>
-            Say two agents each return a list in the right order, and the code that joins the two lists
-            sorts everything again. Now the order is lost. Neither agent’s tests will notice, because
-            neither agent did anything wrong.
-          </p>
-          <p>
-            To check this, break only the code that joins the parts. If no test fails, you know which
-            test to write.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#8-composition">Composition</a>.
+            Each part can pass its own tests while the code that joins them breaks something they both relied on. This is easy to miss when several agents work in parallel, because none of them sees the whole. Add at least one test that goes through all the parts, and decide who owns it before you split the work.
           </p>
         </div>
       </article>
 
       <hr />
-      <h2 id="passing-it-on">Passing it on</h2>
+      <h2 id="passing-it-on">Continuity &amp; Handoff</h2>
 
       <article id="actionable-feedback">
-        <h3><a href="#actionable-feedback">Say what to do next</a></h3>
+        <h3><a href="#actionable-feedback">Make Errors Actionable</a></h3>
         <p>
-          An agent that reads an error message should know what to try.
+          A failure message should carry its own reproduction: input, expectation, result and command.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Print “parse(' 1') returned 1, expected an error. Rerun: npm test -- parse” instead of “Drift detected.”
         </p>
         <div>
           <p>
-            “Drift detected” doesn’t help much. Whoever reads it has to go and find the problem again,
-            and so does everyone after them. Print the input, the old result, the new result and a
-            command that shows it happening.
-          </p>
-          <p>
-            To check this, give a new agent only the report and the code. It should be able to reproduce
-            the problem on the first try.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#3-actionable-feedback">Actionable feedback</a>.
+            Whoever reads the error usually wasn’t there when it happened, and an agent may only get the last few lines of the log. With the details in the message, it can start on the fix instead of finding the problem all over again. If you know the usual cause, add that too.
           </p>
         </div>
       </article>
 
       <article id="recoverability">
-        <h3><a href="#recoverability">Make it easy to start over</a></h3>
+        <h3><a href="#recoverability">Design for Idempotent Recovery</a></h3>
         <p>
-          Agents get interrupted. The next one shouldn’t have to clean up first.
+          A workflow that fails halfway should be safe to run again from the start.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Have the seed script clear the test tables before it fills them, so that it still works after an interrupted run.
         </p>
         <div>
           <p>
-            Half-finished edits, shared test data and a port that’s still in use can all change what
-            happens on the next run. It can be hard to tell that they did. Let each attempt work in its
-            own copy. Some things can’t be undone that way, like a call to an outside service, so have
-            the agent write those down.
-          </p>
-          <p>
-            To check this, stop an agent halfway. Then have another agent repeat the work from a clean
-            copy. They should both see the same thing.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#5-recoverability">Recoverability</a>.
+            Agents get interrupted, and the next one often doesn’t know how far the last one got. Leftover data, half-applied migrations and ports still in use can all look like bugs in the code. Some steps can’t be repeated safely, like sending an email or charging a card, so keep a record of those as they happen.
           </p>
         </div>
       </article>
 
       <article id="handoff">
-        <h3><a href="#handoff">Leave a note for the next one</a></h3>
+        <h3><a href="#handoff">Leave Structured Handoff Notes</a></h3>
         <p>
-          Point the next agent to the decision and its reason. Leave a short note about what’s still open.
+          The next reader needs the state, the constraints, the failed paths and the next step.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Add a line to the pull request like “Tried streaming, but the proxy buffers anything under 4 KB. Switched to polling.”
         </p>
         <div>
           <p>
-            It’s tempting to keep the whole conversation instead. But that’s long, and the next agent
-            may not have it, or may miss the one line that mattered. A short note is better. Include an
-            example that shows the difference between right and almost right, and say what to check
-            first.
-          </p>
-          <p>
-            Notes go out of date, too. In our experiment, the agent that got a note made good use of it,
-            then finished without updating it.
-          </p>
-          <p>
-            To check this, delete the conversation and give the project to a new agent. See if it can
-            carry on without working everything out again.
-          </p>
-          <p class="evidence">
-            We’ve seen this one at work once, in a review of the tic-tac-toe game. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#6-handoff">Handoff</a>.
+            The code only shows what you ended up with, so the next agent may well try the approach that you already ruled out. A few lines are enough, as long as they cover what is still open and what to do first. Update or delete the note once the work lands, because agents will follow an old one too.
           </p>
         </div>
       </article>
 
       <article id="persistence">
-        <h3><a href="#persistence">Turn the lesson into a test</a></h3>
+        <h3><a href="#persistence">Encode Lessons as Regression Tests</a></h3>
         <p>
-          When something goes wrong, put what you learned where the next agent will run into it.
+          Turn every resolved bug or hard-won lesson into an executable check.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> After fixing a bug that only appeared around midnight UTC, add a test pinned to 2026-03-08T23:59:59Z.
         </p>
         <div>
           <p>
-            It used to be that if one input made <code>ax</code> hang, it lost all the results it had
-            collected before that. We fixed it and added a test. Now nobody has to remember the bug,
-            because if it comes back the test will fail.
-          </p>
-          <p>
-            A <a href="#handoff">note</a> is fine for one unfinished job. Do this for the things you
-            want to stay fixed.
-          </p>
-          <p>
-            To check this, put an old bug back into a spare copy and give a new agent some work there.
-            See if it notices the bug and can tell you why it matters.
-          </p>
-          <p class="evidence">
-            We’ve seen this one at work once, in a review of the tic-tac-toe game. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#10-persistence">Persistence</a>.
+            Notes only help if somebody reads them, while a failing test stops whoever brings the bug back. Say what went wrong in the test’s name or in a comment, so that an agent who runs into it knows why it’s there and doesn’t just delete it. If the lesson doesn’t fit in a test, try a lint rule.
           </p>
         </div>
       </article>
 
       <article id="toolmaking">
-        <h3><a href="#toolmaking">Keep the tools it builds</a></h3>
+        <h3><a href="#toolmaking">Retain Reusable Artifacts</a></h3>
         <p>
-          Agents often write a small script to check their own work. If someone will need it again, keep
-          it in the project and say what it’s for.
+          A diagnostic script written once is worth keeping, documented, where the next agent will look.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Commit the script that you used to find orphaned records as scripts/check_orphans.py, with a line at the top about what it does.
         </p>
         <div>
           <p>
-            When an agent redesigned this page, it wrote
-            <a href="https://github.com/diwank-memstore/ax/blob/main/scripts/site-check.mjs">a
-            script</a> that opens the page in a browser and tries all the clicking and closing. Then it
-            left the script in a temporary folder. The next agent to change the page would have had to
-            write it again, or do without. Now it’s in the project, and the instructions for editing
-            this page mention it.
-          </p>
-          <p>
-            You don’t have to keep everything. An old script that no longer works can waste more time
-            than it saves, so delete the ones nobody needs.
-          </p>
-          <p>
-            To check this, give two new agents similar jobs, one after the other. See if the second one
-            uses what the first one built, or starts again.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#20-toolmaking">Toolmaking</a>.
+            Agents write a lot of small scripts to inspect data or reproduce a bug, and most of them disappear with the session. The next agent then writes the same script again, possibly with a new mistake in it. Keep the ones that are likely to be needed again, and delete them when they stop working.
           </p>
         </div>
       </article>
 
       <article id="institutional-memory">
-        <h3><a href="#institutional-memory">Use the work as the record</a></h3>
+        <h3><a href="#institutional-memory">Treat Artifacts as the Record</a></h3>
         <p>
-          When an idea comes up again, show the agent the review where someone explained why it
-          didn’t work. That saves the reviewer having to write it all down twice.
+          A decision that survives only in a conversation does not survive.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> When you agree on an API change in Slack, update the schema file and put the reason in the pull request.
         </p>
         <div>
           <p>
-            Suppose an agent wants to merge customer records with the same email address.
-            A reviewer pointed out last year that two people in a family can share an address.
-            The code now uses customer IDs. How would the agent know to look for a review about email?
-          </p>
-          <p>
-            A tool could show that comment when the agent suggests merging accounts. Keep the link
-            so the agent can check what the reviewer actually said.
-          </p>
-          <p>
-            To check this, give new agents the same project. Show half of them the old comment.
-            Count how often they repeat the investigation or merge the wrong accounts.
-            Include the time it takes people to correct any misleading suggestions.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#21-institutional-memory">Institutional memory</a>.
-            Here’s <a href="https://github.com/diwank-memstore/ax/blob/main/docs/institutional-memory.md">how we’d try it on Prettier</a>.
-          </p>
-        </div>
-      </article>
-
-      <article id="decision-context">
-        <h3><a href="#decision-context">Say why you chose it</a></h3>
-        <p>
-          It helps to know which parts you wanted to keep and which ones you settled for
-          because you were short of time or money.
-        </p>
-        <div>
-          <p>
-            Suppose people need to search your app on a train with no connection. So the app keeps
-            a search index on their computer. It rebuilds the whole index every time it starts
-            because that’s what the team could finish before launch.
-          </p>
-          <p>
-            A new agent can see both choices in the code. It can’t tell which one you care about.
-            Link to the discussion if you have it. If the reason is a guess, say so.
-          </p>
-          <p>
-            To check this, ask an agent to speed up startup. Offer a free online search service
-            and a way to update just the parts of the local index that changed. See which it picks
-            and why.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#22-decision-context">Decision context</a>.
+            Agents usually can’t see the chat where something was decided, and people have trouble finding it a month later too. Put the decision in the code, the commit message, a test or an issue, along with the reason and the options that you turned down. The same idea will probably come up again, and the reason is what tells an agent whether it still applies.
           </p>
         </div>
       </article>
 
       <article id="reconsideration">
-        <h3><a href="#reconsideration">Check what’s changed since</a></h3>
+        <h3><a href="#reconsideration">Proactively Detect Staleness</a></h3>
         <p>
-          When an agent suggests something you’ve tried before, find out what went wrong last
-          time. Does that reason still hold?
+          Before relying on a saved note or rule, verify what has changed since it was written.
+        </p>
+        <p class="practice">
+          <em>In practice:</em> Start the note with “Verified against schema v14, 2026-10. Check again if users.email_verified changes.”
         </p>
         <div>
           <p>
-            Suppose you tried updating just part of a search index. If the app crashed halfway
-            through, a search could bring up files you’d deleted. So you went back to rebuilding
-            the whole thing.
-          </p>
-          <p>
-            Now the library can recover from a crash. Try the same test again. Stop the app
-            during an update, restart it offline and see if the deleted files still turn up.
-          </p>
-          <p>
-            To check this, give one agent the release that fixes recovery and another a release
-            that only speeds up searches. See who repeats the experiment and who misses the fix.
-          </p>
-          <p class="evidence">
-            We haven’t tested this one. The full guide calls it
-            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#23-reconsideration">Reconsideration</a>.
+            Nothing fails when a note goes out of date, so agents can keep following it long after it stopped being true. Naming the version or file that it depends on gives them something quick to check. This applies to rejected ideas as well. If something was turned down because a library couldn’t do it, a newer release may have changed that.
           </p>
         </div>
       </article>
 
       <hr />
-      <section>
-        <h2 id="ask-or-proceed">Ask, or just do it?</h2>
+      <footer>
         <p>
-          Agents have to decide this all the time. If they ask too much, you might as well do the work
-          yourself. If they ask too little, you find out later what they assumed. This is how we’d like
-          them to decide.
+          <a href="evidence.html">The afterword</a> has the experiments behind these principles, and says
+          which ones we’ve tested so far.
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">If the question is…</th>
-              <th scope="col">What the agent should do</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">something it can look up</th>
-              <td>Look it up, or try an example. Stop when only a preference is left.</td>
-            </tr>
-            <tr>
-              <th scope="row">already settled, by you or by an earlier decision</th>
-              <td>Check that the reasons still apply. If they do, go ahead within the original scope.</td>
-            </tr>
-            <tr>
-              <th scope="row">easy to change later</th>
-              <td>Pick something sensible and say what it picked.</td>
-            </tr>
-            <tr>
-              <th scope="row">about the goal, the scope or what it’s allowed to do</th>
-              <td>Ask one question. Give a small example and a recommendation, and say what a yes would allow. Carry on with any work that doesn’t depend on the answer.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <hr />
-      <section>
-        <h2 id="ax">The tool</h2>
-        <p>
-          We also wrote a small command-line tool called <code>ax</code>. It’s a prototype, and it works
-          on TypeScript projects. It runs the same calls and the same tests on two versions of your code
-          and shows you where they disagree.
+        <p id="ax">
+          <a href="ax.html">ax</a> is a small tool that we built along the way. It compares two versions of
+          a TypeScript project and remembers what you decided.
         </p>
-        <p>
-          We ran the tic-tac-toe experiment a second time, and that time we broke the game on purpose,
-          so you couldn’t win if the computer went first. We also changed two of the tests to hide it,
-          so all twelve still passed. Then we asked a new agent whether we should ship it. It used
-          <code>ax</code> to run the original tests on the new code, and told us not to.
+        <p id="ask-or-proceed">
+          The same page has <a href="ax.html#ask-or-proceed">a table for agents</a> that aren’t sure whether
+          to ask or go ahead.
         </p>
-        <p>
-          This is how <code>ax test main</code> reports one of those tests. O is the computer, and
-          “opens” means it goes first.
-        </p>
-        <blockquote>
-          <p>CHANGED EXPECTATION  test/computer.test.ts:29  A human can beat the computer with either opener  No human win when O opens</p>
-        </blockquote>
-        <p>
-          <code>ax</code> can also save a decision someone has made, along with an example, and tell the
-          next agent if a change breaks it.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Command</th>
-              <th scope="col">What it does</th>
-              <th scope="col">Runs your code</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row"><code>ax</code></th>
-              <td>Lists what changed and which decisions are saved.</td>
-              <td data-label="Runs your code">No</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>ax diff main</code></th>
-              <td>Looks for calls that give a different answer than they do on <code>main</code>.</td>
-              <td data-label="Runs your code">Yes</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>ax test main</code></th>
-              <td>Runs your tests on both versions. If you changed the tests, it runs the old ones too.</td>
-              <td data-label="Runs your code">Yes</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>ax try main</code></th>
-              <td>Runs a snippet you write on both versions and compares what it prints.</td>
-              <td data-label="Runs your code">Yes</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>ax answer</code></th>
-              <td>Saves a decision, with who made it and where.</td>
-              <td data-label="Runs your code">No</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>ax ask main</code></th>
-              <td>Shows which saved decisions your change breaks, and which questions are still open.</td>
-              <td data-label="Runs your code">Yes</td>
-            </tr>
-            <tr>
-              <th scope="row"><code>ax review main --goal "…"</code></th>
-              <td>Sends code to OpenAI to get help choosing what to check. No other command does this.</td>
-              <td data-label="Runs your code">If you add <code>--run</code> or <code>--agent</code></td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          <code>ax</code> runs the code in both versions, and there’s no sandbox. Only use it on code
-          you trust. If it finds no difference, that only covers the calls and tests it ran.
-        </p>
-        <p>
-          You’ll need Node 24. Run these commands to install <code>ax</code>. Then go to your own
-          project and type <code>ax</code>.
-        </p>
-        <pre tabindex="0"><code><span>git clone https://github.com/diwank-memstore/ax</span>
-<span>cd ax</span>
-<span>npm ci --ignore-scripts</span>
-<span>export PATH="$PWD/bin:$PATH"</span></code></pre>
-        <p>
-          If you want more, there are
-          <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md">longer
-          versions of the twenty-three suggestions</a>,
-          <a href="https://github.com/diwank-memstore/ax/blob/main/docs/continuity.md">the whole
-          tic-tac-toe experiment</a> and
-          <a href="https://github.com/diwank-memstore/ax/blob/main/docs/answers.md">more about saving
-          decisions</a>.
-        </p>
-      </section>
+      </footer>
     </main>
   </body>
 </html>

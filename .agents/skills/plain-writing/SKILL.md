@@ -1,89 +1,95 @@
 ---
 name: plain-writing
-description: Write or edit text that newcomers to this project read, such as the website in site/, the README, introductions, error messages and pull request descriptions. Use it before changing that text, or when someone says it reads like AI, is hard to follow or doesn't say what it's about.
+description: Write or edit the prose in this project, such as the website in site/, the README, introductions, error messages and pull request descriptions. Use it before changing that text, or when someone says it reads like AI, sounds sing-song, feels mushy or is hard to follow.
 ---
 
 # Plain writing
 
-The first version of our website opened with an example and never said what it was about. One of its headings was “Epistemic independence”. The owner said it read like AI slop and asked for simple, gentle, friendly prose. This is what we learned from fixing it.
+This is the voice the project's owner picked, and what we learned while trying to match it. The best examples are the pages in [site/](../../../site/index.html). Read a few rows aloud before you write anything.
 
-The owner asked for four things: explain what it's about first, follow Paul Graham's advice on writing, use ASD-STE100 where it reads better, and keep future edits consistent. The details below are our working notes. Change them when you learn something better.
+The owner gave four instructions to the model whose draft they liked best. Start with these:
 
-## Say what it's about first
+1. Give each principle a better title, the way the sciences name theirs.
+2. Add a brief, one-line example of how it works in the real world.
+3. Leave out qualifier tags like “untested”.
+4. Avoid hedging.
 
-Assume the reader has never heard of this project. Tell them, in this order:
+Be gentle in the introduction and crisp in the principles.
 
-1. What's going on, in words they already know.
-2. What goes wrong. One true story works better than a general claim.
-3. What this page has in it, and who it's for.
-4. How sure we are.
-5. What they can do next.
+## Who it's for
 
-The introduction in [site/index.html](../../../site/index.html) is the example to follow. If you can't get started, explain the thing to a friend and write down what you said.
+Write for someone who thinks like an engineer, whether or not that's their job. You can say “idempotent” or “invariant” when it's the right word, as long as the next line makes it clear.
 
-If you're short of space, keep the problem and the story, and shorten the rest. On a page inside `docs/`, one short paragraph about the project is enough. Then get to what that page is for.
+## Sound like someone passing on how they work
 
-If you're only changing the introduction, read on into the next section. Explain any word there that the reader won't know yet. If the rest of the page still sounds different, tell the person you're working for.
+This is the hard part. Most drafts that fail are correct and well organized, and still sound like a machine being profound. Here is one principle in three versions.
 
-## Write the way you talk
+> Code preserves a compromise as faithfully as a goal, and nothing in it tells them apart.
 
-Read each sentence and ask whether you'd say it to a friend. If you wouldn't, write what you'd say instead.
+Both halves are the same length, so it swings. Code doesn't “preserve” anything “faithfully” either.
 
-Use ordinary words. If you need a technical term, explain it the first time. If a sentence runs past about 25 words, see if it's really two. Then cut whatever the reader wouldn't miss.
+> Requirements and shortcuts look the same in code, so label the shortcuts.
 
-A page title should say what the page is about. Inside the page, make each heading a plain sentence that's useful by itself. Someone who reads only the headings should still learn something.
+This is better, but it's still a verdict. The words that connect the two ideas are gone.
 
-| Old heading | New heading |
+> Hard requirements often sit right next to shortcuts and suggestions in the code, and can look just like them. So make sure to label them as such.
+
+This is the one to aim for. It's close to how the owner wrote it, off the cuff.
+
+- **Keep the connecting words.** “So that you can decide”, “since”, “as long as” and “keep in mind” carry the reasoning. Taking them out to sound crisp leaves a row of separate statements.
+- **If you can hear a rhythm, flatten it.** Look for balanced halves, a string of short sentences, and a last line that's there to sound good.
+- **Stop at the useful detail.** The paragraph is done once the reader knows what to do and why.
+- **Trust the reader.** Give the constraints and let them decide. This goes for agents too.
+- **Think about who else is there.** Other agents may be working on the same thing now or later.
+- **Subtract at the end.** Write it, then cut words and details until only the meaning is left.
+
+“Often” and “usually” are fine when they say how common something is. Hedging is sounding unsure of your own advice.
+
+A phrase that works once turns into a pattern when you repeat it. “This way,” and “so make sure to” both did. Read the openings of all the paragraphs in a row, and change the ones that match.
+
+## The shape of a principle
+
+| Part | What it does |
 | --- | --- |
-| Disclosure | Put the bad news in the summary |
-| Epistemic independence | Get second opinions separately |
-| Locality of uncertainty | Only pause what has to wait |
+| Title | Names an idea that the reader can place, in a few words. “Make Proxy Gaps Explicit” works. “Say what the test leaves out” doesn't, because there's nothing to attach it to. |
+| Claim | Says something the reader can agree or disagree with, in plainer words than the title. Usually one sentence. |
+| In practice | One thing you could go and do today, such as a comment to write or a line for `AGENTS.md`. Show the exact words, and keep the details to what the point needs. |
+| Paragraph | Follows on from the example, in about 40 to 65 words. It gives the reason, what to do when things go differently, or who else is affected. It doesn't repeat the claim. |
 
-The formal names still matter, because the [full guide](../../../docs/agent-experience.md) uses them. Put them in a note at the end with a link.
+The first three show while the row is closed, so they have to make sense without the paragraph.
+
+Leave out anything that doesn't help the reader apply the principle. Evidence goes in [the afterword](../../../site/evidence.html), and the tool has [its own page](../../../site/ax.html).
+
+## The introduction
+
+Name the subject in the first two paragraphs, starting from something the reader knows. Then say what goes wrong, give one picture of it, and say what the page has. It can take its time, and it can have a line or two that turns a phrase. The principles shouldn't.
+
+## Believe it, and keep the facts exact
+
+The principles are a manifesto. State them with conviction, and don't stop to say how well each one has been tested. The afterword has the evidence for and against, and it should be as plain about what failed as about what worked.
+
+Being bold about a principle doesn't cover a report of what happened. That has to match the record.
+
+- Check every story and number against its source. The tic-tac-toe ones are in [docs/continuity.md](../../../docs/continuity.md).
+- Don't let a verb add something. We once wrote that an agent used a rule “silently”. The record only shows that it didn't ask.
+- Check what an example says about a real tool. We described `git diff main` wrongly in several drafts. It compares with `main` itself, and `git diff main...` starts from where the branch split off.
+- Examples under “In practice” are illustrations, so don't write them as if they happened to us.
+
+## Work from the owner's words
+
+If the owner writes something rough, edit it lightly. Fix facts, ambiguity and repetition, and leave their connecting words alone. If you change the meaning, say so. When you replace text they've already approved, show them the old and new versions.
+
+If they say a draft sounds off, ask which sentence stops sounding right first. Their rewrite of one paragraph is worth more than a new rule in this file.
 
 ## Use short steps for instructions
 
-ASD-STE100 is a set of rules for writing maintenance manuals. We borrow from it for checks, install steps, warnings and tables. It sounds stiff in introductions and stories, so leave those conversational. We also keep contractions, which it doesn't allow.
-
-- Put one action in each sentence, and start with the verb.
-- If something has to happen first, say it first. “Before it runs the command, ask which changes it expects to see.”
-- Use one word for each thing. The website had “rule” and “promise” for the same idea, and now it's always “rule”.
-- In a warning, give the reason and then the instruction. “`ax` runs the code in both versions, and there's no sandbox. Only use it on code you trust.”
-- End with something the reader can type or do.
-
-## Take out the AI habits
-
-These are all from our first version.
-
-| Before | What's wrong | After |
-| --- | --- | --- |
-| An agent can visit the same repository a hundred times and arrive each time as a stranger. | It sounds deep, and nobody talks like that. | An agent can work on your project all day, and tomorrow it will be seeing it for the first time. |
-| **Try it.** Take away the tutorial. Do new agents still find the check that matters, and how long does it take them? | The same bold label was on all sixteen. | To check this, hide the tutorial and give a few new agents a task. See how many run the check that matters, and how long it takes them. |
-| A handoff carries one unfinished task. Persistence keeps a lesson for every task after it. | It's a slogan made of our own jargon. | A note is fine for one unfinished job. Do this for the things you want to stay fixed. |
-
-Look for these as well:
-
-- “It's not X, it's Y” when nobody said X.
-- A short last line that repeats the paragraph.
-- Three things in a list because three sounds good.
-- Dashes holding sentences together.
-
-## Keep the facts exact
-
-Friendly text can still be wrong. Our rewrite said an agent used an old rule “without mentioning it”. The record only shows that it didn't ask, so we changed it to that.
-
-- Check every story and number against its source. The tic-tac-toe ones are in [docs/continuity.md](../../../docs/continuity.md).
-- Say how strong the evidence is. “We only tried this once, so it could have been luck.”
-- Copy requests and command output exactly.
-- If you don't have a real example, say it's made up, or start it with “suppose”.
+For install steps, warnings and tables, put one action in each sentence and start with the verb. If something has to happen first, say it first. In a warning, give the reason and then the instruction.
 
 ## If you're editing the website
 
-Each suggestion has a title, one or two sentences of advice, an example, and a paragraph that starts “To check this,”. It ends with a note that says whether we've tested it and what the guide calls it. Leave the `id` alone so old links keep working.
+Leave each `id` alone so that old links keep working. Titles appear in the page, in the contents and in the afterword's table, so change all three. If you add a principle, add it to the [full guide](../../../docs/agent-experience.md) and update the counts. Then run `node --test test/site.test.ts`.
 
-Titles appear on the page and in the contents. Change both, then run `node --test test/site.test.ts`. If you add a suggestion, add an entry for it to the full guide too, and update the places that say how many there are.
-
-Then run `node scripts/site-check.mjs /tmp/shots`. It opens the page in a browser, tries the clicks and keys, and checks that it still works with JavaScript turned off. It needs Playwright. Look at the screenshots it leaves in `/tmp/shots`, because it can't tell you whether the page looks right.
+Run `node scripts/site-check.mjs /tmp/shots` as well. It opens the pages in a browser and tries the clicks and keys. It needs Playwright. Look at the screenshots, because it can't tell you whether a page looks right.
 
 The owner has already decided some things about how it looks. Ask before you change these:
 
@@ -94,9 +100,7 @@ The owner has already decided some things about how it looks. Ask before you cha
 
 ## Before you finish
 
-1. Read it all out loud. Fix every place where you stumble.
-2. Read only the headings, in order. See if they make sense without the text.
-3. Check each fact against its source again.
-4. Give the introduction to someone who hasn't seen the project, or to a new agent. Ask what it's about. If they can't tell you, rewrite it. If there's nobody to ask, say that you skipped this step.
-
-Paul Graham's essays are short and worth reading first: [Write Like You Talk](https://paulgraham.com/talk.html), [Write Simply](https://paulgraham.com/simply.html), [Writing, Briefly](https://paulgraham.com/writing44.html) and [How to Write Usefully](https://paulgraham.com/useful.html).
+1. Read it aloud, and flatten whatever sings.
+2. Read only the titles and claims, in order.
+3. Read only the first few words of each paragraph, and look for a pattern.
+4. Check each fact against its source again.
