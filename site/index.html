@@ -6,7 +6,7 @@
     <title>Principles of Agent Experience</title>
     <meta
       name="description"
-      content="Agent experience is good engineering for a collaborator with no memory of yesterday. Fourteen principles for making a codebase legible to coding agents."
+      content="Agent experience is good engineering for a collaborator with no memory of yesterday. Twelve principles for making a codebase legible to coding agents."
     />
     <meta name="color-scheme" content="light dark" />
     <link
@@ -45,7 +45,7 @@
           While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely fail because the code is too hard. More often, they’re missing something that was said in an earlier conversation and never made it into the repository. The work looks finished and the tests pass, but it isn’t what was asked for.
         </p>
         <p>
-          What follows are fourteen principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
+          What follows are twelve principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
         </p>
       </header>
 
@@ -66,7 +66,6 @@
               <a href="#deciding-whats-right">Verification &amp; Governance</a>
               <ul>
                 <li><a href="#locality">Locality of Rules</a></li>
-                <li><a href="#authority">Provenance of Authority</a></li>
                 <li><a href="#taste-by-example">Taste by Example</a></li>
                 <li><a href="#epistemic-independence">Adversarial Review</a></li>
               </ul>
@@ -75,7 +74,6 @@
               <a href="#doing-the-work">Execution</a>
               <ul>
                 <li><a href="#locality-of-uncertainty">Contained Uncertainty</a></li>
-                <li><a href="#budget">Resource Budgets</a></li>
                 <li><a href="#independent-verification">Independent Verification</a></li>
               </ul>
             </li>
@@ -169,7 +167,7 @@
 
       <hr />
       <!-- Old links to principles that used to be in this section. -->
-      <span id="discrimination"></span><span id="proxies"></span><span id="latitude"></span><span id="decision-context"></span>
+      <span id="discrimination"></span><span id="proxies"></span><span id="latitude"></span><span id="decision-context"></span><span id="authority"></span>
       <h2 id="deciding-whats-right">Verification &amp; Governance</h2>
 
       <article id="locality">
@@ -183,21 +181,6 @@
         <div>
           <p>
             When the same rule is written in five places, somebody eventually updates four of them, and an agent can’t tell which one is current. Keeping it next to the code also means that an agent with a small task only has to read a small part of the repository. Give the rule a name that can be searched for, since file paths and line numbers change.
-          </p>
-        </div>
-      </article>
-
-      <article id="authority">
-        <h3><a href="#authority">Provenance of Authority</a></h3>
-        <p>
-          A decision without a named author and a stated scope cannot be told apart from a guess.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Write something like “Agreed with the support lead in March. Covers refunds, not exchanges.” next to the rule.
-        </p>
-        <div>
-          <p>
-            An agent that finds a rule with no name on it has to either follow it everywhere or ask you about it again. Knowing who decided, and what they had in mind, helps it notice when a new case falls outside the decision. Anyone can write “approved” in a comment, so link to the discussion or pull request where it happened.
           </p>
         </div>
       </article>
@@ -234,7 +217,7 @@
 
       <hr />
       <!-- Old links to principles that used to be in this section. -->
-      <span id="interaction-economy"></span><span id="composition"></span>
+      <span id="interaction-economy"></span><span id="composition"></span><span id="budget"></span>
       <h2 id="doing-the-work">Execution</h2>
 
       <article id="locality-of-uncertainty">
@@ -248,21 +231,6 @@
         <div>
           <p>
             When something is unclear, it’s easy for an agent to stop completely, or to guess and carry on. Ask it to separate the part that depends on the answer, finish the rest, and say what is blocked and who can unblock it. By the time the answer arrives, there should only be a small piece left to do.
-          </p>
-        </div>
-      </article>
-
-      <article id="budget">
-        <h3><a href="#budget">Resource Budgets</a></h3>
-        <p>
-          Agents usually can’t tell how much time or money a task is worth to you unless you tell them before they start.
-        </p>
-        <p class="practice">
-          <em>In practice:</em> Add a line to the task like “Try this up to five times, then tell me what you have.” If the same limit applies to every task, put it in AGENTS.md.
-        </p>
-        <div>
-          <p>
-            With a limit, an agent can use the whole budget without checking in, and knows when to stop. If it runs out before getting a clear answer, it should say what another run would cost, so that you can decide whether to continue. Keep in mind that other agents may be sharing the same budget.
           </p>
         </div>
       </article>

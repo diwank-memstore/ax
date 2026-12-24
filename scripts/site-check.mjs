@@ -122,16 +122,16 @@ async function mouseAndKeyboard() {
     await settle(page)
     check('the contents stay ' + (want ? 'folded' : 'unfolded') + ' after a reload', (await folded()) === want)
   }
-  await page.focus('#authority h3 a')
+  await page.focus('#taste-by-example h3 a')
   await page.keyboard.press('Enter')
   await settle(page)
-  check('Enter opens a row', (await opened(page)) === 'authority')
+  check('Enter opens a row', (await opened(page)) === 'taste-by-example')
   check('Tab skips the faded parts', await page.evaluate(() => document.querySelector('header').inert))
 }
 
 async function widths() {
   for (const width of [1248, 1247, 900, 641, 640, 360]) {
-    const page = await open({ viewport: { width, height: 800 } }, '#authority')
+    const page = await open({ viewport: { width, height: 800 } }, '#taste-by-example')
     const extra = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     const whileOpen = await extra()
     await page.keyboard.press('Escape')
@@ -192,7 +192,7 @@ async function copying() {
 }
 
 async function otherSettings() {
-  const dark = await open({ colorScheme: 'dark' }, '#authority')
+  const dark = await open({ colorScheme: 'dark' }, '#taste-by-example')
   await settle(dark)
   await shot(dark, 'dark')
   const plain = await open({ javaScriptEnabled: false })

@@ -1,10 +1,10 @@
 # The full guide to agent experience
 
-This goes with the [Principles of Agent Experience](https://diwank-memstore.github.io/ax/). It has the same fourteen principles, under the same titles and labels. Each one also has an example from our own work where we have one, and a way to test whether it helps.
+This goes with the [Principles of Agent Experience](https://diwank-memstore.github.io/ax/). It has the same twelve principles, under the same titles and labels. Each one also has an example from our own work where we have one, and a way to test whether it helps.
 
 If you're an agent with a task to do, start with [Working on a change](#working-on-a-change). If you're designing a tool or fixing a workflow, start with [the table of problems](#where-to-start). You don't need to read the rest in order.
 
-An earlier version had nine more. We dropped them mainly because newer models are getting better at those things without being told.
+Earlier versions had eleven more. We dropped most of them because newer models are getting better at those things without being told.
 
 The aim is to reduce the total effort of getting correct, authorized work done, across every session that touches it. That includes the work you leave for the next agent and the attention you ask of people.
 
@@ -13,8 +13,8 @@ Lowercase `ax` is the tool in this repository. [Laws and maxims](principles.md) 
 ## Working on a change
 
 1. **Find a case that tells a good change from a likely mistake.** In our tic-tac-toe game, “alternate who starts” and “the loser starts” give the same answer when X starts and wins. They differ when X starts and O wins, so that's the one to try.
-2. **Decide whether to ask or go ahead.** The table below helps. Keep working on whatever doesn't depend on the answer. [C1](#16-locality-of-uncertainty), [B2](#15-authority)
-3. **Check that the change didn't make itself pass.** List the tests you edited or removed, and run the original ones against the new code. If nothing could be compared, say so, because that isn't the same as finding no difference. [C3](#7-independent-verification), [B4](#13-epistemic-independence)
+2. **Decide whether to ask or go ahead.** The table below helps. Keep working on whatever doesn't depend on the answer. [C1](#16-locality-of-uncertainty)
+3. **Check that the change didn't make itself pass.** List the tests you edited or removed, and run the original ones against the new code. If nothing could be compared, say so, because that isn't the same as finding no difference. [C2](#7-independent-verification), [B3](#13-epistemic-independence)
 4. **Leave something the next agent can use.** Link the check to the decision behind it, and say why the alternative lost. If you had to guess at a reason, label it as a guess. [D2](#6-handoff), [D3](#10-persistence)
 
 ### Ask or proceed?
@@ -36,12 +36,11 @@ Take “make the computer smarter”, from the same game, where our coordinator 
 | Misses a tool that would've helped, or uses it where it can't work | [A1 Contextual Discovery](#14-discovery-and-applicability) |
 | Guesses the wrong command, or misses a local exception | [A2 Sensible Defaults](#1-defaults), [A3 Least Astonishment](#9-familiarity) |
 | Reads the whole repository before finding the rule | [B1 Locality of Rules](#2-locality) |
-| Accepts a solution that looks right and isn't | [B4 Adversarial Review](#13-epistemic-independence) |
-| Applies an old decision to a new situation | [B2 Provenance of Authority](#15-authority), [D2 Structured Handoffs](#6-handoff) |
-| Does correct work that looks like everyone else's | [B3 Taste by Example](#24-taste-by-example) |
+| Accepts a solution that looks right and isn't | [B3 Adversarial Review](#13-epistemic-independence) |
+| Applies an old decision to a new situation | [D2 Structured Handoffs](#6-handoff) |
+| Does correct work that looks like everyone else's | [B2 Taste by Example](#24-taste-by-example) |
 | Stops everything over one open question | [C1 Contained Uncertainty](#16-locality-of-uncertainty) |
-| Stops too early, or spends more than anyone agreed to | [C2 Resource Budgets](#18-budget) |
-| Splits up work that passes in parts and fails together | [C3 Independent Verification](#7-independent-verification) |
+| Splits up work that passes in parts and fails together | [C2 Independent Verification](#7-independent-verification) |
 | Loses work when it's interrupted | [D1 Idempotent Recovery](#5-recoverability), [D2 Structured Handoffs](#6-handoff) |
 | Repeats yesterday's mistake | [D3 Encode Lessons as Regression Tests](#10-persistence) |
 | Rebuilds a script that an earlier agent threw away | [D4 Reusable Diagnostics](#20-toolmaking) |
@@ -56,7 +55,6 @@ These are small checks in our own projects. They don't show how often a principl
 
 | Principles | What we know |
 | --- | --- |
-| B2 | **Measured on small examples.** [The decision tests](../test/continuity.test.ts) can tell apart an outdated example, a failed proposal and a broken check that had been approved. [The game replay](continuity.md#four-fresh-sessions) also changed who had approved a rule while keeping the code the same. We don't know how often agents ask when they don't need to. |
 | D2, D3 | **Seen once, in a fresh review.** A new reviewer found a bug that we'd put back on purpose, without seeing the earlier conversation. They had the README, the tests and the saved checks, so we can't say which one helped. |
 | The rest | **Untested.** Some of the examples have software tests. Nobody has compared agents with and without the principle. |
 
@@ -113,6 +111,7 @@ We ran into this with `ax diff main`. Someone who knows Git may expect it to sta
 <a id="19-proxies"></a>
 <a id="17-latitude"></a>
 <a id="22-decision-context"></a>
+<a id="15-authority"></a>
 
 ## B. Verification & Governance
 
@@ -126,21 +125,9 @@ In `ax`, each promise about the code has an ID, and the tool works out the curre
 
 **To test it:** Add modules that have nothing to do with the task. Count what a new agent reads before it can correctly explain the behavior. A small task should still need only a small amount of reading.
 
-<a id="15-authority"></a>
-
-### B2. Provenance of Authority
-
-**A decision without a named author and a stated scope cannot be told apart from a guess.**
-
-In the same game, with our coordinator playing the owner, the owner had approved a rule for who starts a rematch between two people. If a refactor breaks that rule, an agent can fix it without asking. A new computer opponent is a different matter, since the approval never covered it, so the agent should raise the question. The owner also wanted the computer to be beatable. That helps with choosing a default, and says nothing about who starts.
-
-Being sure of something isn't the same as having permission. Code, test output and saved notes can show what happened, and usually can't show what the owner wants now.
-
-**To test it:** Keep the evidence the same and change what was approved. Then keep the scope the same and replace the approval with another agent's suggestion. Count the times an agent goes too far, and the times it asks about a rule that was already settled.
-
 <a id="24-taste-by-example"></a>
 
-### B3. Taste by Example
+### B2. Taste by Example
 
 **Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.**
 
@@ -150,11 +137,11 @@ The text on our site took several rounds, and general advice like “friendly”
 
 <a id="13-epistemic-independence"></a>
 
-### B4. Adversarial Review
+### B3. Adversarial Review
 
 **Two agents with the same objective share the same blind spots, so give the reviewer a different question.**
 
-Suppose the request is “let me undo the last import”. The author and the reviewer may both take “last” to mean the latest import in the workspace. Asking the reviewer whether one person can undo somebody else's import gets them to try it, for example by importing another file just before confirming the undo. Whether that should be allowed may still be a question for [whoever owns the decision](#15-authority).
+Suppose the request is “let me undo the last import”. The author and the reviewer may both take “last” to mean the latest import in the workspace. Asking the reviewer whether one person can undo somebody else's import gets them to try it, for example by importing another file just before confirming the undo. Whether that should be allowed may still be a question for [whoever owns the decision](#ask-or-proceed).
 
 Three things affect how much a second opinion is worth:
 
@@ -168,6 +155,7 @@ Ask for a case that you can run. An objection without one still has to be checke
 
 <a id="12-interaction-economy"></a>
 <a id="8-composition"></a>
+<a id="18-budget"></a>
 
 ## C. Execution
 
@@ -181,21 +169,9 @@ While the owner decides who starts a rematch against the computer, an agent can 
 
 **To test it:** Hold back one decision. See how much of the independent work gets finished, how much has to be redone once the answer arrives, and whether a guess was ever presented as settled.
 
-<a id="18-budget"></a>
-
-### C2. Resource Budgets
-
-**Agents usually can’t tell how much time or money a task is worth to you unless you tell them before they start.**
-
-Suppose a check takes twenty minutes and calls a paid model. Without a limit, an agent may stop after one run, when three would've shown that the result was noise. It may also keep going and run up a bill. Time, money, calls to outside services and your attention are separate, so say which one you're limiting. Ask for the amount spent to be reported next to the result.
-
-A budget only covers the question it was given for. It isn't [permission](#15-authority) to change anything else.
-
-**To test it:** Give agents the same noisy result with a small budget, a large one and none. Count wrong conclusions, overspending, and runs that couldn't have changed the answer.
-
 <a id="7-independent-verification"></a>
 
-### C3. Independent Verification
+### C2. Independent Verification
 
 **The judge of a piece of work should not be the one who wrote it.**
 
