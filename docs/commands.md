@@ -28,6 +28,12 @@ Ordinary Markdown is enough. Start with one title and use consecutive heading le
 
 A heading normally determines its link. When renaming a section, keep the old link with `## [Production Code](#production-files)`. The book can then treat the rename as a text edit.
 
+### Several books in one repository
+
+Each folder with an `AX.mdx` starts a separate book. Run `ax view` from the book’s folder. A parent book leaves out its nested books. The [two-player game](../examples/tic-tac-toe/) is one such example.
+
+In a decision file, use paths relative to the nearest enclosing `AX.mdx`, or the repository root if there is none. Repository commands such as `ax ask` still check all the books. Give `ax answer --mdx` a repository-relative call and it writes the local path. Moving a book boundary can change what a path refers to, so check existing calls when you add or remove an `AX.mdx`.
+
 ### Optional details
 
 - `<Why>` and `<How>` contain explanations. `<Question>` marks an open decision.

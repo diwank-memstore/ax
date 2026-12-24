@@ -1,0 +1,65 @@
+## X opens and X wins. O opens next.
+
+- By Example house rule
+- Source test/RULES.md
+- On 2026-12-24
+
+```ax
+rules.ts#nextStarter("X","X")
+returns "O"
+```
+
+## X opens and O wins. X opens next.
+
+- By Example house rule
+- Source test/RULES.md
+- On 2026-12-24
+
+```ax
+rules.ts#nextStarter("X","O")
+returns "X"
+```
+
+## X opens and the round ends in a draw. O opens next.
+
+- By Example house rule
+- Source test/RULES.md
+- On 2026-12-24
+
+```ax
+rules.ts#nextStarter("X","draw")
+returns "O"
+```
+
+## O opens and X wins. O opens next.
+
+- By Example house rule
+- Source test/RULES.md
+- On 2026-12-24
+
+```ax
+rules.ts#nextStarter("O","X")
+returns "O"
+```
+
+## O opens and O wins. X opens next.
+
+- By Example house rule
+- Source test/RULES.md
+- On 2026-12-24
+
+```ax
+rules.ts#nextStarter("O","O")
+returns "X"
+```
+
+## O opens and the round ends in a draw. X opens next.
+
+- By Example house rule
+- Source test/RULES.md
+- On 2026-12-24
+
+```ax
+rules.ts#nextStarter("O","draw")
+returns "X"
+```

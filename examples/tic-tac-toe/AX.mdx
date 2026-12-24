@@ -1,0 +1,126 @@
+# Tic-tac-toe
+
+Two people play on one terminal. X starts. The first player to get three marks in a row wins.
+
+Run `node play.ts` in the game folder with Node 24. Each empty square shows its number. Type the number and press Enter to play there. For example, `5` takes the center.
+
+<Code src="play.ts#L103-L124" />
+
+<Trace start="game.ts#start" step="game.ts#move" inputs='["1","4","2","5","9","6"]' grid="board" columns="3" expect='{"result":"O"}'>
+
+**X starts again**
+
+O wins across the middle row. By default the loser starts the rematch, so X gets the first move again.
+
+[See all six outcomes](#the-six-possible-outcomes)
+
+</Trace>
+
+## [Round Rules](#playing-a-round)
+
+Three marks in a row, column or diagonal win. A full board with no winner is a draw.
+
+<Code src="game.ts#start" />
+
+### [Turn Order](#taking-turns)
+
+X and O take turns claiming empty squares. Play stops as soon as someone wins or the board fills.
+
+<Code src="game.ts#render" />
+
+<Tests file="test/game.test.ts" name="Every legal game stops at its first win or a full board, with either opener" />
+
+### [Invalid Moves](#trying-again)
+
+A rejected move costs no turn. The game accepts a single digit from 1 to 9, with spaces on either side. If X takes `5` and O enters `5` or `2x`, the board stays the same and O tries again.
+
+<Code src="game.ts#move" />
+
+<Tests file="test/game.test.ts" name="A rejected move costs no turn" />
+
+### [Last-Move Wins](#winning-on-the-last-move)
+
+A winning line on the ninth move still counts as a win.
+
+<Why>The last move also fills the board. Checking for a full board first would give the players a draw.</Why>
+
+<Trace start="game.ts#start" step="game.ts#move" inputs='["1","2","3","4","6","5","8","7","9"]' grid="board" columns="3" expect='{"result":"X"}'>
+
+X takes `9` to complete the right column.
+
+</Trace>
+
+<Tests file="test/game.test.ts" name="A win on the last square takes precedence over a draw" />
+
+## [Rematches](#playing-again)
+
+A rematch clears the board. Both players keep their marks and the score. The game names the next starter and asks whether to play again. Enter `y` or `yes` to play, `n` or `no` to finish.
+
+<Code src="play.ts#L119-L124" />
+
+### [Opening Move](#who-goes-first)
+
+Unless the players [choose another rule](#agreeing-on-a-different-opener), the loser starts the rematch. After a draw, whoever went second starts.
+
+> Alice starts as X and Bob wins as O. Alice starts again. If they took turns starting, Bob would go first.
+
+#### [Rematch Outcomes](#the-six-possible-outcomes)
+
+<How>After a draw, `nextStarter` needs the previous starter to work out who went second.</How>
+
+<Decisions src="rules.ax.mdx" />
+
+<Tests file="test/rematch.test.ts" />
+
+### [Scorekeeping](#keeping-score)
+
+The score counts each player’s wins and the number of draws. An O win followed by a draw gives `X 0   O 1   Draws 1`.
+
+<Code src="play.ts#L103-L108" />
+
+<Tests file="test/cli.test.ts" name="O wins. X opens the next round. A draw then gives O the opening move." />
+
+## [House Rules](#choosing-house-rules)
+
+Before playing, you can choose who starts each rematch or load a rule you saved earlier.
+
+<Code src="play.ts#L97-L103" />
+
+### [Starter Selection](#agreeing-on-a-different-opener)
+
+Run `node play.ts --choose` to alternate starters or let the loser start. If you choose the loser, decide whether to keep or switch starters after a draw.
+
+<Code src="play.ts#L43-L58" />
+
+#### [Rule Approval](#saving-an-agreement)
+
+The game shows all six outcomes. Confirm them to play, or decline to end the session without saving.
+
+Add `--save` to write the approved rule to a new file. Existing files stay intact. Use `--rules` to play with it again.
+
+```sh
+node play.ts --choose --save our-rules.md
+node play.ts --rules our-rules.md
+```
+
+<Code src="play.ts#L73-L89" />
+
+<Tests file="test/cli.test.ts" name="Three rule choices, explicit approval and safe reuse of the saved examples" />
+
+### [Session Exit](#ending-a-session)
+
+Enter `q` at any prompt to quit. Every session starts with an empty board and a score of zero, even with saved rules.
+
+<Code src="play.ts#ask" />
+
+#### [Resignation](#if-a-player-resigns)
+
+Players can’t resign just one round. Quitting ends the session for both players.
+
+<Code src="play.ts#L109-L121" />
+
+<Question>
+
+If a player resigns and both want a rematch, should the resignation count as a loss when deciding who starts?
+
+</Question>
