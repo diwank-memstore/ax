@@ -1,6 +1,7 @@
 node_modules/
 runs/
 .ax/
+site/ax.zip
 *.local.html
 .env
 .env.*

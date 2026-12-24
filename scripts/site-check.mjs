@@ -1,4 +1,5 @@
 // Open site/ in a browser, use it the way a reader would and report what broke.
+//   git archive --output=site/ax.zip HEAD:skills ax   # include the Pages download check
 //   node scripts/site-check.mjs [folder for screenshots]
 // Needs Playwright with Chromium, which is not a dependency of ax.
 import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -16,7 +17,7 @@ try {
 const site = join(import.meta.dirname, '../site')
 const shots = process.argv[2]
 if (shots) mkdirSync(shots, { recursive: true })
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8', '.json': 'application/json' }
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8', '.json': 'application/json', '.zip': 'application/zip' }
 const server = createServer((request, response) => {
   const path = new URL(request.url, 'http://local').pathname.replace(/^\/ax\/?/, '').replace(/(^|\/)$/, '$1index.html')
   const file = join(site, path)
@@ -146,6 +147,7 @@ async function phone() {
   const page = await open({ viewport: { width: 375, height: 780 }, isMobile: true, hasTouch: true })
   await shot(page, 'phone')
   await page.locator('#defaults').tap()
+  await page.locator('#defaults.open').waitFor()
   await settle(page)
   check('a tap opens a row', (await opened(page)) === 'defaults')
   await shot(page, 'phone-open')
@@ -213,6 +215,40 @@ async function copying() {
   await page.waitForFunction(() => document.querySelector('.send button').textContent === 'Copied')
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   check('the button copies the Markdown version', copied === readFileSync(join(site, 'principles.md'), 'utf8'))
+
+  const link = page.locator('.install')
+  await link.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Install the AX skill' })
+  await dialog.waitFor()
+  await shot(page, 'install')
+  const archive = join(site, 'ax.zip')
+  if (existsSync(archive)) {
+    const pending = page.waitForEvent('download')
+    await dialog.locator('[download]').click()
+    const zip = await pending
+    check('the ZIP link downloads the packaged skill', zip.suggestedFilename() === 'ax.zip' && readFileSync(await zip.path()).equals(readFileSync(archive)))
+  }
+  const command = 'npx skills add diwank-memstore/ax --skill ax'
+  await dialog.getByRole('button', { name: 'Copy' }).click()
+  await dialog.getByText('Copied', { exact: true }).waitFor()
+  check('install copies just the command', (await page.evaluate(() => navigator.clipboard.readText())) === command)
+  await page.keyboard.press('Escape')
+  check('Escape returns to the install link', await link.evaluate((el) => !document.querySelector('dialog').open && document.activeElement === el))
+  await link.click()
+  await page.mouse.click(10, 10)
+  check('clicking the margin closes the dialog', !(await dialog.isVisible()))
+
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await link.click()
+  await shot(page, 'install-phone')
+  check('the command fits on a small phone', await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
+  await dialog.getByRole('button', { name: 'Copy' }).click()
+  check('if copying fails, the command is selected', (await page.evaluate(() => getSelection().toString())) === command)
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  check('Close dismisses the install dialog', !(await dialog.isVisible()))
 }
 
 async function otherSettings() {
@@ -220,6 +256,7 @@ async function otherSettings() {
   await settle(dark)
   await shot(dark, 'dark')
   const plain = await open({ javaScriptEnabled: false })
+  check('without JavaScript the install link opens the README', (await plain.locator('.install').getAttribute('href')) === 'https://github.com/diwank-memstore/ax#install-the-principles')
   const all = await plain.locator('article').count()
   const shown = await plain.locator('article > div >> visible=true').count()
   check('all ' + all + ' principles are readable without JavaScript', all > 0 && shown === all)

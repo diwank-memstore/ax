@@ -1,6 +1,6 @@
 // Write site/principles.md, the version of the page for sending to agents.
 //   node scripts/site-markdown.mjs
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const home = 'https://diwank-memstore.github.io/ax/'
@@ -53,4 +53,26 @@ export function markdown(html, ask) {
   return out.join('\n\n') + '\n'
 }
 
-if (import.meta.main) writeFileSync(join(site, 'principles.md'), markdown(readFileSync(join(site, 'index.html'), 'utf8'), readFileSync(join(site, 'ask.html'), 'utf8')))
+// An installer copies just skills/ax. Keep each topic readable on its own.
+export function skillReferences(md) {
+  const files = {}
+  for (const part of md.split(/^## /m)) {
+    const title = part.split('\n', 1)[0]
+    if (!/^[A-E]\. /.test(title) && title !== 'Ask or Proceed') continue
+    const name = title.replace(/^[A-E]\. /, '').toLowerCase().replaceAll(' ', '-')
+    const body = part
+      .replace(/^### /gm, '## ')
+      .replace(/^<https:\/\/.+>\n\n?/gm, '')
+      .replace(/\[([^\]]+)\]\(https:\/\/[^)]+\)/g, '$1')
+    files[name + '.md'] = '# ' + body.trimEnd() + '\n'
+  }
+  return files
+}
+
+if (import.meta.main) {
+  const md = markdown(readFileSync(join(site, 'index.html'), 'utf8'), readFileSync(join(site, 'ask.html'), 'utf8'))
+  writeFileSync(join(site, 'principles.md'), md)
+  const references = join(site, '../skills/ax/references')
+  mkdirSync(references, { recursive: true })
+  for (const [file, body] of Object.entries(skillReferences(md))) writeFileSync(join(references, file), body)
+}

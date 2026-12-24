@@ -4,7 +4,7 @@ Coding agents write good code and then forget everything about it. The next one 
 
 `ax` helps it notice. It runs the same calls and the same tests on two versions of a TypeScript project and shows you where they disagree. It can also save a decision that someone has made, so that the next agent hears about it when a change breaks it.
 
-It's a research prototype, and it comes out of [our principles of agent experience](https://diwank-memstore.github.io/ax/). If you're sending those to an agent, use [the Markdown version](site/principles.md).
+It's a research prototype, and it comes out of [our principles of agent experience](https://diwank-memstore.github.io/ax/). You can [give the principles to a coding agent](#install-the-principles) in any project.
 
 ## An example
 
@@ -29,6 +29,22 @@ Check whether the approved behavior changed or only its example needs replacing.
 Open the [tic-tac-toe book](https://diwank-memstore.github.io/ax/tic-tac-toe/) and replay the first round. X starts and O wins. The loser starts the rematch, so X goes first again. If you’d simply alternated starters, O would go first. [Try that change in the game](examples/tic-tac-toe/) and see which examples fail.
 
 ## Install it
+
+### Install the principles
+
+The [AX skill](skills/ax/SKILL.md) includes the fifteen principles, examples and guidance on when to ask for a decision. It works offline with projects in any programming language. You can skip the CLI installation below.
+
+From your project directory, run this command and choose your coding agent.
+
+```sh
+npx skills add diwank-memstore/ax --skill ax
+```
+
+To install by hand, copy the entire [skills/ax](skills/ax/) folder into `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Keep the `references` folder beside `SKILL.md`.
+
+Try “Use AX to review our last change. What would the next agent have trouble checking or undoing? Show me one example.” You can also [send the guide as a single Markdown file](site/principles.md).
+
+### Install the CLI
 
 You need Node 24, npm, Git and a POSIX shell.
 

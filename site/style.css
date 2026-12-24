@@ -184,24 +184,78 @@ td code::after {
   color: var(--soft);
 }
 .send {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto;
   flex: none;
   align-items: baseline;
   align-self: flex-start;
-  gap: 2ch;
+  column-gap: 2ch;
 }
-.send button {
+.install {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+.send button,
+#install button {
   padding: 0;
   border: 0;
   background: none;
+  color: inherit;
   font: inherit;
   text-decoration: underline;
   text-decoration-color: var(--mark);
   text-underline-offset: 0.25em;
   cursor: pointer;
 }
-.send button:hover {
+.send button:hover,
+.send a:hover {
   color: var(--ink);
+}
+#install {
+  width: min(62ch, 100% - 2rem);
+  margin: auto;
+  padding: clamp(1rem, 4vw, 3ch);
+  border: 1px solid var(--mark);
+  background: var(--sheet);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#install::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+#install form,
+#install .command {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5em 1ch;
+}
+#install p,
+#install .command {
+  margin-top: 1em;
+}
+#install .command {
+  background: var(--tint);
+  padding: 0.7em 1ch;
+}
+#install .command code {
+  user-select: all;
+}
+#install form button {
+  font-size: 1.4em;
+  line-height: 1;
+  padding-inline: 0.25em;
+  text-decoration: none;
+}
+#install form {
+  align-items: center;
+}
+#install button:hover {
+  text-decoration-color: currentcolor;
+}
+html:has(#install[open]) {
+  overflow: hidden;
 }
 .practice {
   color: var(--soft);
@@ -549,7 +603,18 @@ pre span::before {
     gap: 0.82em;
   }
   .send {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    column-gap: 1.35ch;
     align-self: flex-end;
+  }
+  #install {
+    line-height: 1.45;
+  }
+  #install p,
+  #install .command {
+    margin-top: 0.75em;
   }
   h1::before,
   h2::before {
