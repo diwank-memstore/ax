@@ -28,7 +28,7 @@ Before you edit prose, such as `site/` or the README, use the
   still open. Keep independent work moving while waiting for a decision.
 - When an idea comes up again, find the earlier objection and check what
   changed. Link the review or test that explains the tradeoff. Distinguish a
-  [goal from a shortcut](docs/agent-experience.md#22-decision-context).
+  goal from a shortcut.
   Keep the scope and source with the check. Label inferred reasons.
 
 ## Before handing off

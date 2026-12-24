@@ -87,7 +87,7 @@ Use these as review criteria under the conditions stated. They extend the [AX pr
 
 **Where to apply them.** [Remembering answers](answers.md) is a useful place to test consent. A grouped question can show one of several differences. The CLI requires explicit expressions when a selection would approve more than one. An agent's proposed interpretation stays provisional until the owner accepts that property. See the [session exercise](continuity.md) for a different risk, extending an earlier rule into a new mode.
 
-A decision can outlive one of its reasons. When a proposal comes up again, [recover the tradeoff](agent-experience.md#22-decision-context) from the original work. Check which reason still applies. A cheaper implementation can remove an objection about cost while leaving the caller’s requirement intact. A summary of the discussion carries no new authority.
+A decision can outlive one of its reasons. When a proposal comes up again, recover the tradeoff from the original work. Check which reason still applies. A cheaper implementation can remove an objection about cost while leaving the caller’s requirement intact. A summary of the discussion carries no new authority.
 
 ## Laws for interpreting `ax` evidence
 
