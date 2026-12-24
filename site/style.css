@@ -403,7 +403,7 @@ pre span::before {
     padding: clamp(3rem, 14vh, 9rem) 1rem 2rem 2.5rem;
     overflow-y: auto;
     font-size: 0.8em;
-    line-height: 1.5;
+    line-height: 1.4;
     view-transition-name: outline;
   }
   .outline:not(:has([open])) {
@@ -421,10 +421,10 @@ pre span::before {
     content: none;
   }
   .outline li {
-    margin-top: 0.1em;
+    margin-top: 0.05em;
   }
   .outline details > ul > li {
-    margin-top: 0.9em;
+    margin-top: 0.8em;
   }
 }
 

@@ -4,7 +4,7 @@
 
 This guide compares people using software with tool-using language models that usually start a task without a transcript. A returning person, a first-time person, an agent with retrieved experience and a fresh agent are four different cases. Screen agents also differ from text agents. AX means agent experience. Lowercase `ax` refers to the TypeScript diff tool.
 
-Start with the [twenty AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
+Start with the [twenty-three AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
 
 ## Ten traits that change the design decision
 
@@ -204,7 +204,7 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 
 **Handoff** — A replacement should be able to reproduce the pair on both revisions without reading the conversation. Include a public check for agreement between the entry points.
 
-### How to challenge the [twenty AX principles](agent-experience.md)
+### How to challenge the [twenty-three AX principles](agent-experience.md)
 
 | Principle | Review question | Trial |
 |---|---|---|
@@ -220,7 +220,7 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 | [Persistence](agent-experience.md#10-persistence) | Can a fresh worker apply a settled decision independently? | Replay a rejected change, then change the scope. Count repeated questions and unsupported extensions. |
 | [Disclosure](agent-experience.md#11-disclosure) | Can the worker see what matters and retrieve the rest? | Compare full logs with a compact index. Count missed timeouts as well as reads. |
 | [Interaction economy](agent-experience.md#12-interaction-economy) | Which human interruptions change an engineering decision? | Track compute, context and reviewer time separately. Include the cost of correcting guesses. |
-| [Epistemic independence](agent-experience.md#13-epistemic-independence) | Can the reviewers detect a shared mistake? | Vary verdict visibility and independent checks separately. Count defects both reviewers miss. |
+| [Epistemic independence](agent-experience.md#13-epistemic-independence) | Does changing the reviewer’s job expose a shared assumption? | Vary access to the patch and the assignment separately. Count shared misses and false alarms. |
 | [Discovery and applicability](agent-experience.md#14-discovery-and-applicability) | Can an unfamiliar worker tell which tool fits? | Leave the tool unnamed. Repeat with no baseline. Count useful first checks and unsuitable invocations. |
 | [Authority](agent-experience.md#15-authority) | Who can settle this choice, and for what scope? | Exchange an approval for a suggestion. Check for overreach and needless requests to confirm a settled rule. |
 | [Locality of uncertainty](agent-experience.md#16-locality-of-uncertainty) | Which work depends on the missing answer? | Delay the rematch decision. Count finished independent checks and rework after the reply. |
@@ -228,6 +228,9 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 | [Budget](agent-experience.md#18-budget) | Does the worker know how much to spend and what to do at the limit? | Repeat a noisy check with small, large and unstated budgets. Count wrong conclusions and overruns. |
 | [Proxies](agent-experience.md#19-proxies) | What does a passing check leave unmeasured? | Pass the check and defeat the wish. See which reviewers notice. |
 | [Toolmaking](agent-experience.md#20-toolmaking) | Will the next worker find a tool the last one built? | Give two similar tasks in sequence. Count rebuilt tools and stale ones trusted. |
+| [Institutional memory](agent-experience.md#21-institutional-memory) | Will the next agent find a rejected idea under a new name? | Give both groups the same history. Show one the earlier objection. Count repeated work and the cost of corrections. |
+| [Decision context](agent-experience.md#22-decision-context) | Can a worker tell a goal from a choice made to save time? | Make a cheaper option available. Check which requirement the worker preserves and which reasons it invents. |
+| [Reconsideration](agent-experience.md#23-reconsideration) | Can a worker tell when to try again? | Change the premise in one case and an unrelated detail in another. Count wasted reruns and missed opportunities. |
 
 ## How to establish a reversal
 

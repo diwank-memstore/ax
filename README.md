@@ -8,7 +8,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 
 - **Specify what a caller can rely on.** Choose an example that separates two plausible implementations. Both sorted and stable deduplication pass on `[a, b, a]`. Only stable deduplication returns `[b, a]` for `[b, a, b]`. See [laws for specifications and abstractions](docs/principles.md).
 - **Make the strength of the evidence visible.** “No difference found” requires at least one comparable pair. Otherwise a broken runner could look like a successful refactor. See [Grice’s four maxims for specs, APIs and maps](docs/principles.md#grices-four-maxims).
-- **Design for a fresh agent.** Put a concrete input, a source location and the next check together. When a mistake recurs, turn the lesson into a contract, diagnostic or test that the next worker will encounter. See [twenty principles of agent experience](docs/agent-experience.md).
+- **Design for a fresh agent.** Put a concrete input, a source location and the next check together. When a mistake recurs, turn the lesson into a contract, diagnostic or test that the next worker will encounter. See [twenty-three principles of agent experience](docs/agent-experience.md).
 
 ## Project guide
 

@@ -26,16 +26,19 @@ Before you edit text that newcomers read, such as `site/` or the README, use the
   input at the boundary. Use familiar names and flag surprising local behavior.
 - Verify what you can locally. Ask about the smallest consequential choice
   still open. Keep independent work moving while waiting for a decision.
-- When a decision changes the work, save the scope, source and reason by
-  the relevant check. Separate approved rules from proposed defaults.
+- When an idea comes up again, find the earlier objection and check what
+  changed. Link the review or test that explains the tradeoff. Distinguish a
+  [goal from a shortcut](docs/agent-experience.md#22-decision-context).
+  Keep the scope and source with the check. Label inferred reasons.
 
 ## Before handing off
 
 - For a fix, run the regression test against the old and new code. For a
   refactor, compare observations. Report edited and removed checks. Run the
   original checks against the new code. Explain failures before updating examples.
-- Record an independent verdict before reading another reviewer’s conclusion.
-  Challenge shared assumptions with a counterexample or a separate check.
+- For a fresh opinion, record it before reading the first verdict. For a
+  challenge, show the patch and ask a reviewer to find the smallest case
+  that breaks it. Reproduce the failure before reporting a defect.
 - Leave a reproducible case, next check and remaining gap. Check that the
   [next session](docs/continuity.md) can find the current rule and tell
   when to reopen it. Update stale guidance. See [laws and maxims](docs/principles.md).

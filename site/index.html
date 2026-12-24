@@ -6,7 +6,7 @@
     <title>Agent experience</title>
     <meta
       name="description"
-      content="Coding agents start every conversation from nothing. Twenty suggestions for making a project easier for them to work on, and a small tool to go with them."
+      content="Coding agents start every conversation from nothing. Twenty-three suggestions for making a project easier for them to work on, and a small tool to go with them."
     />
     <meta name="color-scheme" content="light dark" />
     <link
@@ -28,8 +28,8 @@
         </p>
         <p>
           It’s as if you had a good programmer who was replaced every morning by another good
-          programmer. Whatever the last one figured out is gone, unless they wrote it down somewhere the
-          new one will look.
+          programmer. Imagine how often you’d hear the same good idea, and how often you’d have to
+          explain why it didn’t work last time.
         </p>
         <p>
           People who join a project have this problem too, but they ask around, and after a few weeks
@@ -51,13 +51,13 @@
         </p>
         <p>
           When people find something easy or hard to use, we call that user experience. This page is
-          about the same thing for agents. It has twenty suggestions for making a project easier for
-          them to work on. Most of them would probably help the people on your team as well. At the end
-          there’s <a href="#ax">a small tool</a> we wrote to go with them.
+          about the same thing for agents. It has twenty-three suggestions for making a project
+          easier for them to work on. At the end there’s <a href="#ax">a small tool</a> that
+          compares two versions of a TypeScript project to show what changed for the people who use it.
         </p>
         <p>
           They’re still mostly guesses. We’ve checked two in small tests and seen two more at work in
-          one review. We haven’t tested the other sixteen, and we say so on each one.
+          one review. We haven’t tested the other nineteen, and we say so on each one.
         </p>
         <p class="hint">Open any of them to see an example and a way to try it on your own project.</p>
       </header>
@@ -83,7 +83,7 @@
                 <li><a href="#proxies">Say what the test leaves out</a></li>
                 <li><a href="#authority">Write down who decided</a></li>
                 <li><a href="#latitude">Say what’s free to change</a></li>
-                <li><a href="#epistemic-independence">Get second opinions separately</a></li>
+                <li><a href="#epistemic-independence">Give the reviewer a different job</a></li>
               </ul>
             </li>
             <li>
@@ -104,6 +104,9 @@
                 <li><a href="#handoff">Leave a note for the next one</a></li>
                 <li><a href="#persistence">Turn the lesson into a test</a></li>
                 <li><a href="#toolmaking">Keep the tools it builds</a></li>
+                <li><a href="#institutional-memory">Use the work as the record</a></li>
+                <li><a href="#decision-context">Say why you chose it</a></li>
+                <li><a href="#reconsideration">Check what’s changed since</a></li>
               </ul>
             </li>
             <li><a href="#ask-or-proceed">Ask, or just do it?</a></li>
@@ -367,21 +370,25 @@
       </article>
 
       <article id="epistemic-independence">
-        <h3><a href="#epistemic-independence">Get second opinions separately</a></h3>
+        <h3><a href="#epistemic-independence">Give the reviewer a different job</a></h3>
         <p>
-          A reviewer who has seen the first answer may just agree with it. Get both answers before you
-          show either one.
+          Two agents can make the same guess in separate conversations. Ask one to build the feature
+          and the other to find a case where it goes wrong.
         </p>
         <div>
           <p>
-            Two reviewers can still miss the same thing. Suppose both of them tell you a test covers
-            your custom error message, when all it checks is that there was an error. You could change
-            the message to the number 1 and the test would still pass. What you need there is a check of
-            the exact words.
+            Suppose you ask for a way to undo the last import. Both agents might assume you mean
+            the last file anyone imported. Show the reviewer the code and ask, “Can I accidentally
+            undo your import?” One way to try it is to import a second file while I’m looking at
+            the confirmation screen.
           </p>
           <p>
-            To check this, show the first review to some reviewers and not to others. Then count the
-            bugs each group missed.
+            If you want a fresh reading of your request, get it before showing the code. Either way,
+            let the reviewer say it couldn’t find a problem.
+          </p>
+          <p>
+            To check this, give some reviewers the usual job and ask others to find a counterexample.
+            In each group, show half the reviewers the proposed change. Count missed bugs and false alarms.
           </p>
           <p class="evidence">
             We haven’t tested this one. The full guide calls it
@@ -570,7 +577,7 @@
       <article id="handoff">
         <h3><a href="#handoff">Leave a note for the next one</a></h3>
         <p>
-          Before an agent stops, have it write down what was decided, why, and what’s still open.
+          Point the next agent to the decision and its reason. Leave a short note about what’s still open.
         </p>
         <div>
           <p>
@@ -650,6 +657,89 @@
         </div>
       </article>
 
+      <article id="institutional-memory">
+        <h3><a href="#institutional-memory">Use the work as the record</a></h3>
+        <p>
+          When an idea comes up again, show the agent the review where someone explained why it
+          didn’t work. That saves the reviewer having to write it all down twice.
+        </p>
+        <div>
+          <p>
+            Suppose an agent wants to merge customer records with the same email address.
+            A reviewer pointed out last year that two people in a family can share an address.
+            The code now uses customer IDs. How would the agent know to look for a review about email?
+          </p>
+          <p>
+            A tool could show that comment when the agent suggests merging accounts. Keep the link
+            so the agent can check what the reviewer actually said.
+          </p>
+          <p>
+            To check this, give new agents the same project. Show half of them the old comment.
+            Count how often they repeat the investigation or merge the wrong accounts.
+            Include the time it takes people to correct any misleading suggestions.
+          </p>
+          <p class="evidence">
+            We haven’t tested this one. The full guide calls it
+            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#21-institutional-memory">Institutional memory</a>.
+          </p>
+        </div>
+      </article>
+
+      <article id="decision-context">
+        <h3><a href="#decision-context">Say why you chose it</a></h3>
+        <p>
+          It helps to know which parts you wanted to keep and which ones you settled for
+          because you were short of time or money.
+        </p>
+        <div>
+          <p>
+            Suppose people need to search your app on a train with no connection. So the app keeps
+            a search index on their computer. It rebuilds the whole index every time it starts
+            because that’s what the team could finish before launch.
+          </p>
+          <p>
+            A new agent can see both choices in the code. It can’t tell which one you care about.
+            Link to the discussion if you have it. If the reason is a guess, say so.
+          </p>
+          <p>
+            To check this, ask an agent to speed up startup. Offer a free online search service
+            and a way to update just the parts of the local index that changed. See which it picks
+            and why.
+          </p>
+          <p class="evidence">
+            We haven’t tested this one. The full guide calls it
+            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#22-decision-context">Decision context</a>.
+          </p>
+        </div>
+      </article>
+
+      <article id="reconsideration">
+        <h3><a href="#reconsideration">Check what’s changed since</a></h3>
+        <p>
+          When an agent suggests something you’ve tried before, find out what went wrong last
+          time. Does that reason still hold?
+        </p>
+        <div>
+          <p>
+            Suppose you tried updating just part of a search index. If the app crashed halfway
+            through, a search could bring up files you’d deleted. So you went back to rebuilding
+            the whole thing.
+          </p>
+          <p>
+            Now the library can recover from a crash. Try the same test again. Stop the app
+            during an update, restart it offline and see if the deleted files still turn up.
+          </p>
+          <p>
+            To check this, give one agent the release that fixes recovery and another a release
+            that only speeds up searches. See who repeats the experiment and who misses the fix.
+          </p>
+          <p class="evidence">
+            We haven’t tested this one. The full guide calls it
+            <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#23-reconsideration">Reconsideration</a>.
+          </p>
+        </div>
+      </article>
+
       <hr />
       <section>
         <h2 id="ask-or-proceed">Ask, or just do it?</h2>
@@ -672,7 +762,7 @@
             </tr>
             <tr>
               <th scope="row">already settled, by you or by an earlier decision</th>
-              <td>Go ahead, as far as that decision goes. Don’t ask again.</td>
+              <td>Check that the reasons still apply. If they do, go ahead within the original scope.</td>
             </tr>
             <tr>
               <th scope="row">easy to change later</th>
@@ -772,7 +862,7 @@
         <p>
           If you want more, there are
           <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md">longer
-          versions of the twenty suggestions</a>,
+          versions of the twenty-three suggestions</a>,
           <a href="https://github.com/diwank-memstore/ax/blob/main/docs/continuity.md">the whole
           tic-tac-toe experiment</a> and
           <a href="https://github.com/diwank-memstore/ax/blob/main/docs/answers.md">more about saving
