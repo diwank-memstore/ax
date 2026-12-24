@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { describe, judge, lineDiff, tryBoth, type Run } from '../src/try.ts'
 
@@ -21,11 +21,14 @@ function fixture(t: TestContext) {
   mkdirSync(join(dir, 'node_modules'))
   symlinkSync('../lib', join(dir, 'node_modules/linked'))
   git('init', '-q', '-b', 'main')
-  git('add', '-A')
   const id = ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgSign=false']
-  git(...id, 'commit', '-qm', 'base')
+  const commit = (message: string) => {
+    git('add', '-A')
+    git(...id, 'commit', '-qm', message)
+  }
+  commit('base')
   put('lib/api.ts', 'export class Count { constructor(private n = 0) {} async up() { return (this.n += 2) } }')
-  return { dir, git }
+  return { dir, git, put, commit }
 }
 
 test('One probe compares stateful async code and leaves the checkout alone', async (t) => {
@@ -137,4 +140,55 @@ test('Dependencies behind several links load, and a dangling link does not stop 
   assert.equal(trial.verdict, 'same', trial.why + trial.before.err)
   assert.match(trial.before.out, /^installed .*\/real\n$/)
   assert.match(git('status', '--porcelain'), /lib\/node_modules/)
+})
+
+test('Both sides use the checkout dependencies when the base tracks a node_modules link', async (t) => {
+  const { dir, git, commit } = fixture(t)
+  const store = mkdtempSync(join(tmpdir(), 'ax-try-deps-'))
+  t.after(() => rmSync(store, { recursive: true, force: true }))
+  for (const name of ['old', 'new']) {
+    mkdirSync(join(store, name, 'dep'), { recursive: true })
+    writeFileSync(join(store, name, 'dep/index.js'), `module.exports = '${name}'`)
+  }
+  const link = (name: string) => {
+    rmSync(join(dir, 'node_modules'), { recursive: true })
+    // A relative link dangles in a copy, so keeping the one from Git also fails.
+    symlinkSync(join('..', basename(store), name), join(dir, 'node_modules'))
+  }
+  // Setup errors name a random directory. Compare the code, which repeats.
+  const seen = () =>
+    tryBoth(dir, 'main', "import dep from 'dep'; console.log(dep)").then(
+      (trial) => [trial.verdict, trial.before.out, trial.after.out],
+      (e) => [e.code],
+    )
+  link('old')
+  commit('track the link')
+  assert.match(git('ls-files', '-s', 'node_modules'), /^120000 /)
+  assert.deepEqual(await seen(), ['same', 'old\n', 'old\n'])
+  link('new')
+  assert.deepEqual(await seen(), ['same', 'new\n', 'new\n'])
+  assert.equal(readFileSync(join(store, 'old/dep/index.js'), 'utf8'), "module.exports = 'old'")
+})
+
+test('A dependency link never replaces a tracked directory or anything behind a linked parent', async (t) => {
+  const { dir, git, put, commit } = fixture(t)
+  const store = mkdtempSync(join(tmpdir(), 'ax-try-deps-'))
+  t.after(() => rmSync(store, { recursive: true, force: true }))
+  symlinkSync('outside', join(store, 'node_modules'))
+  symlinkSync(store, join(dir, 'pkg'))
+  put('vendor/node_modules/dep/index.js', '')
+  git('add', '-f', 'vendor')
+  commit('track a linked parent and a vendored directory')
+  const probe = "console.log('ran')"
+
+  rmSync(join(dir, 'pkg'))
+  mkdirSync(join(dir, 'pkg'))
+  symlinkSync(store, join(dir, 'pkg/node_modules'))
+  await assert.rejects(tryBoth(dir, 'main', probe), /Linked dependency directory: pkg\/node_modules/)
+  assert.equal(readlinkSync(join(store, 'node_modules')), 'outside')
+
+  rmSync(join(dir, 'pkg'), { recursive: true })
+  rmSync(join(dir, 'vendor/node_modules'), { recursive: true })
+  symlinkSync(store, join(dir, 'vendor/node_modules'))
+  await assert.rejects(tryBoth(dir, 'main', probe), { code: 'EEXIST' })
 })

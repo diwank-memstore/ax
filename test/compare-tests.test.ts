@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test, { type TestContext } from 'node:test'
@@ -219,4 +219,19 @@ test('fees',()=>assert.equal(value,JSON.parse(readFileSync(new URL('../fixtures/
   assert.equal(report.summary.distinguishes, 1)
   assert.equal(report.baseline?.summary.regression, 1)
   assert.deepEqual(report.changedChecks, [{ file: 'fixtures/fees.json', change: 'edited' }])
+})
+
+test('Baseline tests still run when the base tracks a node_modules link beside them', async (t) => {
+  const { dir, put, git } = fixture(t)
+  symlinkSync('absent', join(dir, 'test/node_modules'))
+  git('add', 'test/node_modules')
+  const id = ['-c', 'user.name=Test', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgSign=false']
+  git(...id, 'commit', '-qm', 'track the link')
+  put('test/api.test.ts', input + "test('now',()=>assert.equal(value,2))")
+  // The baseline pass writes the old test tree, link included, into both copies.
+  const seen = await compareTests(dir, 'main').then(
+    (report) => [report.summary.distinguishes, report.baseline?.summary.regression],
+    (e) => [e.code],
+  )
+  assert.deepEqual(seen, [1, 1])
 })
