@@ -88,7 +88,8 @@ a:hover {
 }
 a:focus-visible,
 summary:focus-visible,
-pre:focus-visible {
+pre:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 0.2em;
 }
@@ -121,6 +122,23 @@ td code::before,
 td code::after {
   content: '`' / '';
   color: var(--mark);
+}
+.send,
+.send button {
+  color: var(--soft);
+}
+.send button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--mark);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.send button:hover {
+  color: var(--ink);
 }
 .practice {
   color: var(--soft);

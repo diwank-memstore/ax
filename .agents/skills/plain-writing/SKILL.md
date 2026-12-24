@@ -47,11 +47,28 @@ This is the one to aim for. It's close to how the owner wrote it, off the cuff.
 
 A phrase that works once turns into a pattern when you repeat it. “This way,” and “so make sure to” both did. Read the openings of all the paragraphs in a row, and change the ones that match.
 
+## Sentences to avoid
+
+These are word for word from another model's draft of the same page. The ideas are fine, and several of its titles and examples made it onto the site. If one of your sentences would fit in this table, rewrite it.
+
+| Sentence | What gives it away |
+| --- | --- |
+| Every living codebase carries two histories. | It opens with a riddle. Say what the page is about. |
+| An agent can spend all Tuesday refactoring your project and open it on Wednesday morning as a complete stranger. | The weekdays and the stranger are there for drama. |
+| Nothing in the repository was broken; the context was simply absent. | It's a balanced pair, and it says “the agent didn't know” in a grander way. |
+| Prose warnings decay or go unread; executable assertions hold the line automatically. | Another balanced pair. Warnings don't decay, and tests don't hold a line. |
+| Unusual workarounds without context paralyze future sessions: cautious agents preserve obsolete hacks forever, while bold ones rip out essential guards. | It invents two characters so that the halves can mirror each other. |
+| Half-reverted experiments—stray helper functions, mutated test fixtures, lingering schema tweaks—poison future sessions that mistake leftover scaffolding for intentional design. | Three examples with matching adjectives sit between dashes, and then something gets poisoned. |
+| Without a record of rejected paths, tomorrow’s agent will march straight back into the same trap. | It's a small action scene. “The next agent may try it again” is enough. |
+| Preserving clean diagnostic helpers turns one session’s effort into permanent leverage for every session that follows. | It sells the idea instead of saying what to do with the script. |
+| Whenever a bug, edge case, or misinterpretation is uncovered, encode the lesson directly into the test suite so the project’s floor only moves upward. | The advice is fine until the metaphor at the end. |
+| A tool that fails to execute its checks and prints "No errors found" states a literal truth that produces a false conclusion. | “Literal truth” and “false conclusion” are paired for effect. Say that the report is misleading. |
+
 ## The shape of a principle
 
 | Part | What it does |
 | --- | --- |
-| Title | Names an idea that the reader can place, in a few words. “Make Proxy Gaps Explicit” works. “Say what the test leaves out” doesn't, because there's nothing to attach it to. |
+| Title | Names the idea in a short noun phrase, the way the sciences do, so that people can refer to it. “Proxy Gaps” works. “Say what the test leaves out” doesn't, because there's nothing to attach it to. Use an established name if the reader would know it. Keep a verb where it's clearly better, as in “Test the Seams”. |
 | Claim | Says something the reader can agree or disagree with, in plainer words than the title. Usually one sentence. |
 | In practice | One thing you could go and do today, such as a comment to write or a line for `AGENTS.md`. Show the exact words, and keep the details to what the point needs. |
 | Paragraph | Follows on from the example, in about 40 to 65 words. It gives the reason, what to do when things go differently, or who else is affected. It doesn't repeat the claim. |
@@ -87,7 +104,7 @@ For install steps, warnings and tables, put one action in each sentence and star
 
 ## If you're editing the website
 
-Leave each `id` alone so that old links keep working. Titles appear in the page, in the contents and in the afterword's table, so change all three. If you add a principle, add it to the [full guide](../../../docs/agent-experience.md) and update the counts. Then run `node --test test/site.test.ts`.
+Leave each `id` alone so that old links keep working. Titles appear in the page, in the contents and in the afterword's table, so change all three. If you add a principle, add it to the [full guide](../../../docs/agent-experience.md) and update the counts. Run `node scripts/site-markdown.mjs` after any change to `site/index.html`, so that the version for agents matches. Then run `node --test test/site.test.ts`.
 
 Run `node scripts/site-check.mjs /tmp/shots` as well. It opens the pages in a browser and tries the clicks and keys. It needs Playwright. Look at the screenshots, because it can't tell you whether a page looks right.
 
