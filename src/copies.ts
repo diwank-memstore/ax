@@ -9,6 +9,7 @@ import {
   realpathSync,
   rmSync,
   symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -126,10 +127,15 @@ export async function withCopies<T>(
     }
     for (const tree of [before, after])
       for (const dep of deps) {
-        const parent = dirname(join(tree, dep))
+        const to = join(tree, dep)
+        const parent = dirname(to)
         mkdirSync(parent, { recursive: true })
         if (realpathSync(parent) !== parent) throw Error('Linked dependency directory: ' + dep)
-        symlinkSync(installed(dep), join(tree, dep))
+        // Git already wrote a link tracked in the base, which may point somewhere
+        // else. Unlink it only after the check above, so the removal stays inside
+        // the copy. A tracked directory is source, so let symlinkSync reject it.
+        if (lstatSync(to, { throwIfNoEntry: false })?.isSymbolicLink()) unlinkSync(to)
+        symlinkSync(installed(dep), to)
       }
     const hook = join(temp, 'hook.mjs')
     writeFileSync(hook, guard(root, temp))
