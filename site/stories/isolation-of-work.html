@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Isolation of Work, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Isolation of Work, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Isolation of Work</h1>
+        <p>Give agents a place to try changes without affecting other work or anyone using the product.</p>
+        <span class="bar" role="img" aria-label="5 agree, 4 only sometimes, 2 related"><i class="yes" style="flex-grow: 5"></i><i class="some" style="flex-grow: 4"></i><i class="near" style="flex-grow: 2"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">5 agree</li><li class="some">4 only sometimes</li><li class="near">2 related</li></ul>
+        <p class="source">11 stories. 5 name a model version, and 0 compare two versions of something.</p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Most of these people give each agent its own Git worktree, which is a separate copy of the files, and two of them say it works well. Others had trouble with what the copies still shared, such as a test database or a machine that can’t run four builds at once. In one project, a test script reached a customer’s live database because the settings file it loaded held production credentials. One team with a big project and several services spent more time setting up worktrees than shipping. Another person shares services on purpose for UI work, and hasn’t had trouble so far.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>We didn’t find a study that compares isolated agents with agents that share everything. The <a href="https://news.ycombinator.com/item?id=49612773">database</a> <a href="https://github.com/skalenetwork/agentpit/pull/18">clashes</a> come from how the tests were set up, and neither story names a model. One person says that Opus 5.5 <a href="https://news.ycombinator.com/item?id=49948188">adds its own queues and locks</a> around heavy builds, which is only an impression. In an earlier report with Opus 4.8, <a href="https://github.com/anthropics/claude-code/issues/83311">three of five subagents</a> didn’t stay in their own worktrees, and nobody established why.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Separate worktrees, same test database</h3>
+          <p>Every worktree in this project used one test database by default, so agents working in parallel wiped each other’s rows. Now each worktree gets its own. The author checked that the tests no longer touch the shared database, but didn’t count failures before and after. A shared blockchain test node still causes conflicts.</p>
+          <blockquote><p>Parallel agent sessions in different worktrees all defaulted to the one shared agentpit_test</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/skalenetwork/agentpit/pull/18">yavrsky on GitHub</a>, October 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>A test script that reached a live database</h3>
+          <p>While testing a reset routine in Claude Code, a subagent wrote its own script and ran it. The project’s tests check that they’re using a test database, but the script skipped that and picked up production credentials. A customer’s data was deleted, and point-in-time recovery brought it back. The reporter blames themselves for leaving the credentials there.</p>
+          <blockquote><p>a subagent I dispatched wrote and executed mass-deletion scripts (DELETE FROM across every table)</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/anthropics/claude-code/issues/64056">codilium on GitHub</a>, May 2026</p>
+        </section>
+        <section class="story some">
+          <h3>More time on setup than on shipping</h3>
+          <p>Trigger.dev’s monorepo needs three databases as well as the code, so each worktree needed a lot of setting up. They switched their Claude Code sessions to virtual branches in one folder. They haven’t published timings, and they’d still use worktrees when two tasks touch the same files.</p>
+          <blockquote><p>When we tried worktrees for parallel Claude Code sessions, we spent more time on setup than shipping code.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://trigger.dev/blog/parallel-agents-gitbutler">Eric Allam</a>, April 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Four agents and one overloaded machine</h3>
+          <p>Each DeepSeek agent had its own worktree of a Rust app with about 70,000 lines, running in OpenCode. When all four compiled at once, the machine couldn’t cope, so the author let only two builds run at a time. Rust is slow to build, and a lighter project might not need the limit.</p>
+          <blockquote><p>a gate that lets only two cargo builds run at once (otherwise four agents compiling at the same time bring the machine to its knees)</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=50745435">pablosensei on Hacker News</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Two of five agents stayed where they were put</h3>
+          <p>The reporter asked Claude Code 2.1.220, running Opus 4.8, to give five subagents a worktree each. Three of them affected other branches or the main repository, and the reporter’s own uncommitted changes were stashed or reverted. It’s one batch, and the cause was never found.</p>
+          <blockquote><p>2 of 5 agents got correct isolated worktrees</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/83311">peteroettl on GitHub</a>, August 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Ten tasks at once, some of them overlapping</h3>
+          <p>In a thread about Opus 5.5, this person describes handing it ten subtasks in Claude Code, some of which overlapped. It gave them separate worktrees, merged the work and had other agents check it. They were pleased with the result, but it’s one batch and they don’t say how many problems the merge had.</p>
+          <blockquote><p>it did a good job spinning up isolated worktees, agents and then coordinating the merge back together</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49948188">kingcauchy on Hacker News</a>, October 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#isolation-of-work">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

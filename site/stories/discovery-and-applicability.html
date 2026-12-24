@@ -21,20 +21,21 @@
       <header>
         <h1>Contextual Discovery</h1>
         <p>A tool’s documentation belongs where the agent is already looking, and it must say when the tool does not apply.</p>
-        <span class="bar" role="img" aria-label="10 agree, 8 only sometimes, 1 disagrees, 4 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 8"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 4"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">10 agree</li><li class="some">8 only sometimes</li><li class="no">1 disagrees</li><li class="near">4 related</li></ul>
+        <span class="bar" role="img" aria-label="12 agree, 13 only sometimes, 1 disagrees, 4 related"><i class="yes" style="flex-grow: 12"></i><i class="some" style="flex-grow: 13"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 4"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">12 agree</li><li class="some">13 only sometimes</li><li class="no">1 disagrees</li><li class="near">4 related</li></ul>
+        <p class="source">30 stories. 4 name a model version, and 4 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>Most people agree that exact build and test commands are worth writing down. The usual complaint is that agents read them and run the familiar command anyway, so a few people turn to changing the tool or adding a hook. Saying when a tool doesn’t apply mostly comes up on GitHub, as rules about slow test suites.</p>
+        <p>Most people agree that exact build and test commands are worth writing down. The usual complaint is that agents read them and run the familiar command anyway, so a few people turn to changing the tool or adding a hook. One person did both the writing and the hook, and says that Opus still ran its own test command most of the time. Another found that GPT-6.1 Sol followed the same prompt better than Opus and Sonnet 5.5. Saying when a tool doesn’t apply mostly comes up on GitHub, as rules about slow test suites.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>Agents can’t use what they never see. In <a href="https://arxiv.org/html/2608.16630">one study</a> across several models, none finished a task when key facts were left out, and nearly all did well once the facts were in the prompt. We found no test of the second half, saying when a tool doesn’t apply.</p>
+        <p>Agents can’t use what they never see. In <a href="https://arxiv.org/html/2608.16630">one study</a> across several models, none finished a task when key facts were left out, and nearly all did well once the facts were in the prompt. In <a href="https://arxiv.org/abs/2602.11988">another</a>, with Sonnet 4.5, GPT-5.2, GPT-5.1 Mini and Qwen3-30B-Coder, agents used a tool much more when the context file named it, but the files cost more to run and didn’t clearly solve more tasks. <a href="https://arxiv.org/abs/2602.14878">Rewriting tool descriptions</a> helped GPT-4.1 and three open models overall, and made about 17% of cases worse. We found no test of the second half by itself, saying when a tool doesn’t apply.</p>
       </section>
 
       <hr />
@@ -79,6 +80,24 @@
           <p>This person argues that most of an <code>AGENTS.md</code> is unnecessary, because Claude and Cursor found, built and tested their projects without being told how.</p>
           <blockquote><p>easily find, build and run tests autonomously without even describing these projects.</p></blockquote>
           <p class="source">Disagrees. <a href="https://news.ycombinator.com/item?id=44969016">throwmeaway222 on Hacker News</a>, August 2025</p>
+        </section>
+        <section class="story some">
+          <h3>The exact command was in every skill, and Opus used its own</h3>
+          <p>This person wrote the steps for running a Rust test suite in <code>CLAUDE.md</code>, repeated them in every skill, and added a hook that explains them again when it rejects a run. They say that Opus still picks its own command about 90% of the time, and waits out the hook so it can run the suite again. That figure is an estimate and not a count, and they don’t give a version.</p>
+          <blockquote><p>CLAUDE.md has the exact steps and commands for running the test suite, every invoked skill explains the same, and the hook rejects repeated attempts with the same explanation. It STILL, 90% of the time, uses whatever command it wants</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=48428224">whoami4041 on Hacker News</a>, June 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Agents used the tools a file named, at a higher cost</h3>
+          <p>Researchers gave agents 138 tasks from 12 repositories, with and without a context file. Agents used <code>uv</code> 1.6 times per task when the file mentioned it, and almost never otherwise. But neither generated files nor the developers’ own clearly raised the number of tasks solved, and the generated ones cost over 20% more on average. It covers Sonnet 4.5 in Claude Code, two GPT-5 models in Codex and a Qwen model, with one try per task.</p>
+          <blockquote><p>providing context files does not generally improve task success rates</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/abs/2602.11988">Thibaud Gloaguen and others</a>, February 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Saying what a tool replaces</h3>
+          <p>The author changed only the instructions for their code-reading tool, so that its description says which tools it’s meant to replace. Sonnet went from using it 89% of the time to 98%. Haiku got to only 42%. They don’t give the model versions, and say they can’t afford many repeat runs.</p>
+          <blockquote><p>Making the replacement relationship explicit in the tool description was worth more than all the search ranking work in v0.4.0.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=47042108">jahala on Hacker News</a>, February 2026</p>
         </section>
       </section>
 

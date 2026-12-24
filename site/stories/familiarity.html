@@ -21,20 +21,21 @@
       <header>
         <h1>Least Astonishment</h1>
         <p>A familiar name promises familiar behavior, so any departure has to be declared at the point of use.</p>
-        <span class="bar" role="img" aria-label="6 agree, 5 only sometimes, 7 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 7"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">6 agree</li><li class="some">5 only sometimes</li><li class="near">7 related</li></ul>
+        <span class="bar" role="img" aria-label="7 agree, 5 only sometimes, 9 related"><i class="yes" style="flex-grow: 7"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 9"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">7 agree</li><li class="some">5 only sometimes</li><li class="near">9 related</li></ul>
+        <p class="source">21 stories. 1 names a model version, and 3 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>Agents carry habits over from popular tools and often skip the help text. We say to declare the difference. Three people who logged their agents’ calls would rather accept the wrong guess, or correct it in the reply.</p>
+        <p>Agents carry habits over from popular tools and often skip the help text. We say to declare the difference. Three people who logged their agents’ calls would rather accept the wrong guess, or correct it in the reply, and LangChain did both in its own tool. In one case, a <code>grep</code> left out some files without saying so, and two files that were still needed got deleted.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>Newer models still go by habit. In <a href="https://context7.com/guides/why-ai-coding-agents-use-outdated-apis">one test</a> by a company that sells a docs tool, Sonnet 5.5 gave only the old API in 43 of 94 answers. <a href="https://dev.to/frr149/agentic-experience-1324-calls-to-my-cli-159-error-rate-5dkm">Tool logs</a> show the same wrong guesses again and again, though they don’t say which model made them.</p>
+        <p>Newer models still go by habit. In <a href="https://context7.com/guides/why-ai-coding-agents-use-outdated-apis">one test</a> by a company that sells a docs tool, Sonnet 5.5 gave only the old API in 43 of 94 answers. LangChain saw agents <a href="https://langchain.com/blog/building-a-cli-for-coding-agents">try flags that didn’t exist</a> in a benchmark that ran Opus 5.5 and Haiku 5.5. <a href="https://dev.to/frr149/agentic-experience-1324-calls-to-my-cli-159-error-rate-5dkm">Tool logs</a> show the same wrong guesses again and again, though they don’t say which model made them. We found no test of whether declaring the difference prevents the mistake.</p>
       </section>
 
       <hr />
@@ -79,6 +80,18 @@
           <p>A reply to someone who said to turn an agent’s wrong guess into the right option. This person says it’s the agent’s behavior that should be fixed, and that a serious project wouldn’t add options because a model imagined them.</p>
           <blockquote><p>No, fix the agents behavior, dont change the CLI to accommodate it.</p></blockquote>
           <p class="source">Related. <a href="https://news.ycombinator.com/item?id=48054704">tfrancisl on Hacker News</a>, May 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>The search came back empty, so two files were deleted</h3>
+          <p>Claude Code’s <code>grep</code> skips files that match <code>.gitignore</code>, even ones that Git tracks, and it didn’t say so. The writer’s check for whether some files were still used came back clean, and two were deleted that ten other pages still loaded. They reproduced the empty result in version 2.1.217, and the same search found the text once the filter was turned off. They don’t say whether an agent or a person ran the check.</p>
+          <blockquote><p>it's what caused a real (if small) regression in my own project</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/anthropics/claude-code/issues/91040">pflagerd on GitHub</a>, October 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The same hidden filter kept secrets out of view</h3>
+          <p>Someone tested the same <code>grep</code> on a tiny project with made-up secrets, 20 runs each way, using Opus 5.5 in Claude Code 2.1.354. When Git ignored the secrets file, no run opened it. When it wasn’t ignored, every search of the whole project read it. They suggested a notice that says how many files were skipped, but didn’t test one, and their lab belongs to the maker of a competing tool.</p>
+          <blockquote><p>So if grep just stops filtering, normal searches will start reading people's .env.</p></blockquote>
+          <p class="source">Related. <a href="https://github.com/anthropics/claude-code/issues/108309">Jvc0n on GitHub</a>, December 2026</p>
         </section>
       </section>
 

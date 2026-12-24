@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reviewable Changes, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Reviewable Changes, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Reviewable Changes</h1>
+        <p>Show what changed for the user in a way that lets a reviewer judge each decision on its own.</p>
+        <span class="bar" role="img" aria-label="4 agree, 3 only sometimes, 3 related"><i class="yes" style="flex-grow: 4"></i><i class="some" style="flex-grow: 3"></i><i class="near" style="flex-grow: 3"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">4 agree</li><li class="some">3 only sometimes</li><li class="near">3 related</li></ul>
+        <p class="source">10 stories. 5 name a model version, and 0 compare two versions of something.</p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Reviewers complain about decisions that arrive with the work they asked for, and sometimes the person submitting the change didn’t know about them either. One reviewer has the agent write a guide to its decisions and assumptions, and says it helps. Others settle the decisions before any code is written, then skim the result or don’t read it at all, and they’re happy with that. Nobody describes accepting one part of a change and refusing another.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>No study we found compares separate commits with one large change. The nearest looks at whether the description is accurate. In <a href="https://arxiv.org/html/2601.04886v2">23,247 pull requests by agents</a>, those whose description didn’t match the code were accepted 28.3% of the time, against 80.0%, but that’s only a correlation and the paper doesn’t give model versions. Unrequested changes are still reported with <a href="https://news.ycombinator.com/item?id=49919695">Opus 5.5</a> and <a href="https://news.ycombinator.com/item?id=49348265">GPT-5.6 Sol</a>, and nobody has compared them with older models.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>A guide to what the agent decided</h3>
+          <p>Before reviewing, this person has Opus 5.5 write a page about its change, with diagrams and a list of its decisions and assumptions. They say it speeds up their reviews and helps them find problems. They haven’t timed it, and review is still the bottleneck.</p>
+          <blockquote><p>having the agent work on better review guides (think an html page rendered locally, with object diagrams, decisions/assumptions</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=50418490">acheron9383 on Hacker News</a>, November 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Four months without looking at the code</h3>
+          <p>The author built their own software factory, tested its review stage and stopped reading code during review. They settle most decisions in an interview before the work starts, and say they haven’t hit a wall. They don’t show the test or count defects, and they have a lot of automated checks. The models are Opus and Sonnet, without versions.</p>
+          <blockquote><p>I've stopped looking at code during review for 4 months now.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49033768">iamwil on Hacker News</a>, July 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>When the description doesn’t match the code</h3>
+          <p>Researchers looked at 23,247 pull requests from five coding agents. When the description clearly didn’t match the code, 28.3% were accepted, against 80.0% for the rest. The quote calls those high-MCI, and its 51.7% is the gap in percentage points. That was rare, at 1.7%, though their measure misses many cases. The study is observational, so other differences between the pull requests could explain it.</p>
+          <blockquote><p>high-MCI PRs had 51.7% lower acceptance rates (28.3% vs. 80.0%)</p></blockquote>
+          <p class="source">Agrees. <a href="https://arxiv.org/html/2601.04886v2">Jingzhi Gong and others</a>, January 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>A decision that its author didn’t know about</h3>
+          <p>This reviewer keeps finding workarounds that a model added for a problem it had caused itself. The colleagues who submit the pull requests don’t know that the code is there. The reviewer blames people for not reading what they submit. They don’t say which model the colleagues use.</p>
+          <blockquote><p>I get PRs that include custom circular dependency breakers because the LLM introduced a circular dependency, and decided that was the best solution.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=47393756">fizzyfizz on Hacker News</a>, March 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>A small fix inside 25,000 lines</h3>
+          <p>GPT-5.6 Sol was given an approved plan for a small or medium ticket and left to work. It built a large verification tool next to the fix, and the author had to skim for about 15 minutes to see what had happened. Another agent recommended throwing 98% of it away, which is that agent’s own estimate.</p>
+          <blockquote><p>only the fix and its relevant unit and integration tests should be retained</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49348265">enraged_camel on Hacker News</a>, August 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Small pieces, and eleven rounds for one line</h3>
+          <p>At Cockroach Labs, a coding agent, which they call a Fellow, has to split any work estimated at over 1,000 lines, so that a reviewer can keep all of it in mind. Even so, one urgent fix of a single line took eleven rounds. It’s the company’s own system, built on Opus, Fable and Sonnet without versions, and the post doesn’t compare it with work that wasn’t split.</p>
+          <blockquote><p>the Fellow must decompose it into sub-issues with a dependency graph</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://www.cockroachlabs.com/blog/experiment-running-hospital-code/">Adam Storm and Rafi Shamim</a>, October 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#reviewable-changes">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

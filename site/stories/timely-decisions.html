@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Timely Decisions, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Timely Decisions, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Timely Decisions</h1>
+        <p>Ask when the person can judge the consequences and there’s still time to change course.</p>
+        <span class="bar" role="img" aria-label="3 agree, 3 only sometimes, 4 related"><i class="yes" style="flex-grow: 3"></i><i class="some" style="flex-grow: 3"></i><i class="near" style="flex-grow: 4"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">3 agree</li><li class="some">3 only sometimes</li><li class="near">4 related</li></ul>
+        <p class="source">10 stories. 9 name a model version, and 2 compare two versions of something.</p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Several people want wrong assumptions out of the way before the agent builds anything. One spent almost 6 hours on questions before a 25-hour run, and another expects to redo a lot of work if they skip the plan. It doesn’t catch everything. After a long exchange of questions with Opus 5.5, one person still found four or five issues by stepping through the code. Questions also take effort to answer, and users of both Claude Code and Codex had one close before they’d finished replying.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>We found <a href="https://arxiv.org/html/2605.07937">one study</a> that changes when the answer arrives. On one benchmark, a missing goal had to be settled in about the first tenth of the run, while on the coding benchmark a late answer was still better than none. It used GPT-5.2, Sonnet 4.5 and other models from around then, with only a few tasks in some groups. <a href="https://arxiv.org/html/2502.13069v3">Another study</a> found that being able to ask helps, but didn’t test when. Nothing here tests the timing with newer models, or tries sending questions together or leaving time overnight for a reply.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Wrong assumptions show up in the plan</h3>
+          <p>On a project of about 33,000 lines, GPT-5.6 Sol still makes conceptual mistakes when it plans. The author corrects them there, and sometimes starts the plan again. The rework they avoid is their own prediction, and they were reading a plan, not answering a question.</p>
+          <blockquote><p>Not planning and catching these errors, and just letting the agents code their code, would mean I'd have to rollback and redo many times.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49853202">epihelix on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Six hours of questions, then a run of 25 hours</h3>
+          <p>A developer with no Swift experience let GPT-5.6 Sol in Codex question them until a feature was fully described. The answers became almost 20 issues, and the agent worked through them for about a day. They were impressed, but they can’t judge the code, and there was no run without the questions.</p>
+          <blockquote><p>After almost 6 hours and a huge amount of questions, the feature that I wanted to be implemented was done.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49108025">dreambiggg on Hacker News</a>, July 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A missing goal matters early, but not always</h3>
+          <p>Researchers inserted a missing detail at different points in a run. The quote is about one benchmark, and the coding one came out differently. There, a goal given 90% of the way through still beat never giving it, at 0.71 against 0.46. The models included GPT-5.2 and Sonnet 4.5. The groups were small, and the smallest had five results, each from one model on one task.</p>
+          <blockquote><p>goal clarification loses nearly all value after 10% of execution</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/html/2605.07937">Gulati and others</a>, May 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The questions missed some wrong assumptions</h3>
+          <p>Opus 5.5 and the author used around 500,000 tokens on a spec before Opus wrote over 7,000 lines. Going through the code in a debugger still turned up four or five issues. One was a wrong assumption about which models were available, and another was a missing check. We don’t know how many the questions prevented.</p>
+          <blockquote><p>me and Opus both asked clarifying questions to each other to nail down specifics</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=50499849">esalman on Hacker News</a>, November 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A lot of questions, and often needed ones</h3>
+          <p>Opus 5.5 asked so often that the author now sends its questions to Fable first, and answers only what’s left. They say it’s less of a strain. They changed other parts of the setup at the same time, so their guess about the speed doesn’t tell us much about the questions.</p>
+          <blockquote><p>It tends to ask me a lot of questions (sometimes questions it should be able to figure out itself, but often questions it cannot)</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=50807803">programjames on Hacker News</a>, December 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The question closed before the answer was typed</h3>
+          <p>Three times in one session, Claude Code dismissed a question while the person was still writing a reply with several parts. The model was Fable 5. A maintainer later said that questions no longer continue on their own by default. The report was written by Claude Code for the user, without logs.</p>
+          <blockquote><p>the prompt is auto-dismissed after ~60 seconds</p></blockquote>
+          <p class="source">Related. <a href="https://github.com/anthropics/claude-code/issues/73490">benhhack on GitHub</a>, July 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../ask.html#timely-decisions">Back to Ask or Proceed</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

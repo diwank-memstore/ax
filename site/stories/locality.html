@@ -21,20 +21,21 @@
       <header>
         <h1>Locality of Rules</h1>
         <p>A rule should live once, beside the code it governs, not in a wiki or in five copies.</p>
-        <span class="bar" role="img" aria-label="4 agree, 11 only sometimes, 1 disagrees, 7 related"><i class="yes" style="flex-grow: 4"></i><i class="some" style="flex-grow: 11"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 7"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">4 agree</li><li class="some">11 only sometimes</li><li class="no">1 disagrees</li><li class="near">7 related</li></ul>
+        <span class="bar" role="img" aria-label="5 agree, 13 only sometimes, 1 disagrees, 9 related"><i class="yes" style="flex-grow: 5"></i><i class="some" style="flex-grow: 13"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 9"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">5 agree</li><li class="some">13 only sometimes</li><li class="no">1 disagrees</li><li class="near">9 related</li></ul>
+        <p class="source">28 stories. 6 name a model version, and 6 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>Stale and mismatched copies come up a lot. Keeping the rule in a comment beside the code is contested, since some people find that agents miss comments, and that comments go stale too. Others keep one central file and point to it by name.</p>
+        <p>Stale and mismatched copies come up a lot. One person found that the rules copied into their 64 agent files already disagreed. Keeping the rule in a comment beside the code is contested, since some people find that agents miss comments, and that comments go stale too. A rule in a folder’s own <code>CLAUDE.md</code> can also be missed, because Claude Code doesn’t load it when the files are read through Bash. Others keep one central file and point to it by name.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>In <a href="https://arxiv.org/abs/2612.09551">one study</a>, a weaker model, gpt-oss-120b, broke a rule in 2% of runs when the rule came just before the task, and in 38% when it was in <code>AGENTS.md</code>. The two setups differed in other ways too, so distance may not explain all of that.</p>
+        <p>Nothing we found compares a rule beside the code with the same rule in a wiki. In <a href="https://arxiv.org/abs/2612.09551">one study</a>, a weaker model, gpt-oss-120b, broke a rule in 2% of runs when the rule came just before the task, and in 38% when it was in <code>AGENTS.md</code>, but the two setups differed in other ways too. Copies that disagree have been tested on newer models. With <a href="https://developer.microsoft.com/blog/do-inconsistent-docs-hurt-ai-coding-agents/">an outdated docs page</a>, Sonnet 5.5 used the old endpoints in 10 of 15 runs and Haiku 5.5 in 5 of 14, while GPT-6.1 Terra never did. In <a href="https://arxiv.org/html/2610.30571">another study</a>, Sonnet 5.5 and GPT-6 Sol followed an outdated instruction file over the existing code in 90% of choices, until one added sentence told them to follow the code.</p>
       </section>
 
       <hr />
@@ -85,6 +86,18 @@
           <p>The author moved some code and deleted a helper, but didn’t update <code>CLAUDE.md</code>. A few days later, the agent looked for the helper where the file said it was, didn’t find it, and wrote it again. The post ends by promoting the author’s own tool.</p>
           <blockquote><p>What I did not do was open CLAUDE.md. It was three weeks old. It still said &quot;auth lives in utils.ts.&quot;</p></blockquote>
           <p class="source">Related. <a href="https://dev.to/alfredoizjr/your-claudemd-is-lying-to-your-agent-why-a-stale-instructions-file-is-worse-than-none-34od">Alfredo Izquierdo</a>, June 2026</p>
+        </section>
+        <section class="story some">
+          <h3>One outdated page, three models</h3>
+          <p>The author ran agents in VS Code with an outdated docs page or a corrected one. The old page led Sonnet 5.5 to the wrong endpoints in 10 of 15 runs and Haiku 5.5 in 5 of 14, but never GPT-6.1 Terra. The agents recovered once they got a 404, so the mistake mostly cost tokens. The docs were kept outside the project on purpose, and the author promotes the product they describe.</p>
+          <blockquote><p>Agents often noticed that two pages disagreed, and still followed the wrong page first.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://developer.microsoft.com/blog/do-inconsistent-docs-hurt-ai-coding-agents/">Waldek Mastykarz</a>, November 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The rule was in the folder, and nobody loaded it</h3>
+          <p>A review of a pull request found nothing, and then the maintainer pointed to a rule in <code>tests/CLAUDE.md</code> that it broke. Six sessions had read files in that folder through Bash, which doesn’t load the folder’s instructions. The author, a bot account, reproduced it but didn’t name a model. Their fix tells the reviewer to read those files itself.</p>
+          <blockquote><p>Claude Code loads a subdirectory's `CLAUDE.md` only when the `Read` tool opens a file in that subtree.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/max-sixty/tend/issues/1711">cargo-affected-bot on GitHub</a>, November 2026</p>
         </section>
       </section>
 

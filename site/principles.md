@@ -17,7 +17,7 @@ Agents make mistakes, and so do we. When we set up a project, there are two cost
 
 We’d like a project to get easier to work on because agents have worked on it. What follows are fifteen principles for making a codebase legible to agents, and in practice to people too.
 
-We also collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half came from searches for examples of our advice working or failing. Five agents who hadn’t seen our list collected the rest.
+We also collected [1,107 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half came from searches for examples of our advice working or failing. Agents who hadn’t seen our list collected the rest.
 
 ## Why We Need New Principles
 
@@ -63,7 +63,7 @@ A familiar name promises familiar behavior, so any departure has to be declared 
 
 *In practice:* If a delete command archives an item, say so in the first line of its help text.
 
-An agent may know how to use a familiar command and assume it behaves like the original in every respect. Put differences in the help text or at the start of the docstring so the agent can see them before calling it.
+An agent that recognizes a command may run it without reading the help. Explain any differences at the start of the help text or docstring. If a difference affects the result, show it in the output too. For example, delete report.csv could print “Archived report.csv”.
 
 <https://diwank-memstore.github.io/ax/#familiarity>
 
@@ -139,7 +139,7 @@ Make the effects of a change visible so an agent can check them against what was
 
 *In practice:* Import a file with three contacts, one of them a duplicate. Show which two were added and which one was skipped, and let the agent look up all three afterwards.
 
-An import can report the right counts and still skip the wrong person. Make it cheap to check the result while the change is small. If a check didn’t run or only covered part of the request, show that with the result so the next agent knows what’s left to check.
+An import can report the right counts and still skip the wrong person. Make it easy to check the result while the change is small. When you report a check, say what it covered and what’s still untested. If you’ve since changed how the importer handles duplicates, mention that alongside the earlier test result.
 
 <https://diwank-memstore.github.io/ax/#verifiability>
 
@@ -149,7 +149,7 @@ The author of a change shouldn’t be able to make it pass by weakening the chec
 
 *In practice:* If a patch changes a function and its tests, run the original tests against the new function too. Show the reviewer which expectations changed.
 
-The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
+The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it the original request and a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
 
 <https://diwank-memstore.github.io/ax/#independent-verification>
 
@@ -189,7 +189,7 @@ A later agent can see the code but may not know why an approach was rejected. Re
 
 Turn each bug you fix into a regression test, and keep the tools you’d use again.
 
-*In practice:* If an import drops the last row of a large file, add a test that checks for that row. Keep the script that made the file if it will help test other imports.
+*In practice:* If an import drops the last row of a large file, add a test that checks for that row. Run the test without the fix and confirm that it fails because the row is missing. Keep the script that generated the file if it would help test other imports.
 
 The next agent can run the [test](https://diwank-memstore.github.io/ax/stories/persistence.html) without knowing the history of the bug. It can also use the [script](https://diwank-memstore.github.io/ax/stories/toolmaking.html) to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout.
 

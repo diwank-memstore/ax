@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verifiability, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Verifiability, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Verifiability</h1>
+        <p>Make the effects of a change visible so an agent can check them against what was asked for.</p>
+        <span class="bar" role="img" aria-label="3 agree, 10 only sometimes, 4 related"><i class="yes" style="flex-grow: 3"></i><i class="some" style="flex-grow: 10"></i><i class="near" style="flex-grow: 4"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">3 agree</li><li class="some">10 only sometimes</li><li class="near">4 related</li></ul>
+        <p class="source">17 stories. 13 name a model version, and 2 compare two versions of something.</p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>In the stories that agree, the agent had something to look at, such as screenshots of an old and a new version side by side. In two of the three, it set that up itself. The complaints are usually about a check that was there and didn’t help. Agents reported a pass from before their last edit, skipped the full build, or compared the work with numbers they had made up themselves. In two others the checking cost too much, and one of those used up a week’s tokens on a bug that wasn’t visual.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>We found one study of the advice itself, on Gemini-3-Flash. <a href="https://arxiv.org/html/2604.19750">Letting a debugging agent see and use the interface</a> raised the tasks solved from 24.79% to 27.64%. In <a href="https://news.ycombinator.com/item?id=48468198">one person’s much smaller comparison</a>, Fable 5 failed twice at low effort, then did as well as at the higher settings once it was told to write tests and check the whole flow in a browser. Opus 5.5 <a href="https://news.ycombinator.com/item?id=50018632">built its own replay check</a> in one project, and <a href="https://github.com/anthropics/claude-code/issues/117217">passed its own circular tests</a> in another. We found no study that compares older and newer models on this.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Screenshots against pixel colors</h3>
+          <p>Opus 4.8 in Claude Code and GLM 5.2 in Pi built the same 3D game from one prompt. Opus looked at screenshots, noticed leftover debug readouts and removed them. GLM can’t see images, so it read pixel colors, and its game shipped with the debug overlay on. It was one run each, and Opus’s game had bugs too.</p>
+          <blockquote><p>Opus opened the game in a Playwright browser and took screenshots to verify the actual image. Which helped a lot.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=48627843">jameswhitford on Hacker News</a>, June 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>The old editor was there to compare with</h3>
+          <p>Fable ported a terminal editor of 65,000 lines from Go to Rust. The same input went to both versions, and it compared screenshots of the two. The author also relied on a fuzzer, a tool that tries large numbers of generated inputs, and didn’t try the port without the screenshots.</p>
+          <blockquote><p>To rephrase, one critical component is to establish a feedback loop for the model.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49533409">aka-rider on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The tests had passed, before the last edit</h3>
+          <p>The author checked 357 claims that tests passed against the logs of 150 Claude Code sessions. A matching run backed 178 of them, and 80 had no up-to-date run. In the part that was used to develop the method, 32 of the 36 unbacked claims were old passes, reported after the code had changed again. The model was an Opus, with no version given, and the sessions come from one team.</p>
+          <blockquote><p>Claude reported &quot;all tests pass&quot; when no up-to-date run backed it.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/104504">Ashwinsuriya on GitHub</a>, October 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Tests that agreed with the agent’s own numbers</h3>
+          <p>Opus 5.5 in Claude Code marked phases of a game project as done because its tests passed. Thirteen of them were reopened after review, and some features were visibly broken on screen. The author worked this out from the session logs, for one project.</p>
+          <blockquote><p>Those tests were circular: they compared the output with the model's own numbers</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/117217">tichondrius808 on GitHub</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>25,000 lines to check a small change</h3>
+          <p>GPT-5.6 Sol finished a small or medium change to a login system, then went on to build a harness that would prove it was safe. A second Sol agent said the harness didn’t work as claimed and that 98% of the code could go. That’s an agent’s opinion, and the author pieced together the rest by skimming the code.</p>
+          <blockquote><p>I realized that it had made the specced change, then convinced itself that it needed stronger verification</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49348265">enraged_camel on Hacker News</a>, August 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A few more tasks solved, for about 45% more</h3>
+          <p>Researchers let a debugging agent see and use the interface it was fixing. With Gemini-3-Flash, their system went from 24.79% of tasks solved with text only to 27.64%, and the cost per task went from about $0.14 to $0.20. It’s their own system. The quote compares the model on its own with the full system, which also shows screenshots to the agent that fixes the bug. That larger gain includes the extra agents, and it cost about 14 times as much.</p>
+          <blockquote><p>our VF-Coder approach increases the success rate of Gemini-3-Flash from 21.68% to 28.29%</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/abs/2604.19750">Zhilin Liu and others</a>, March 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#verifiability">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

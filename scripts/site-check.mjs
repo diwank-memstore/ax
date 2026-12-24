@@ -174,7 +174,7 @@ async function contents() {
 }
 
 async function otherPages() {
-  for (const name of ['evidence.html', 'ax.html', 'ask.html', 'collection/', 'stories.html', 'reading.html', 'makers.html', 'stories/epistemic-independence.html'])
+  for (const name of ['evidence.html', 'ax.html', 'ask.html', 'collection/', 'stories.html', 'reading.html', 'makers.html', 'stories/epistemic-independence.html', 'stories/independent-verification.html', 'stories/recoverability.html'])
     for (const width of [1440, 360]) {
       const page = await open({ viewport: { width, height: 900 } }, name)
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
@@ -182,13 +182,21 @@ async function otherPages() {
       if (shots) await page.screenshot({ path: join(shots, name.replace(/\.html$|\/$/, '').replace('/', '-') + '-' + width + '.png'), fullPage: true })
       await page.context().close()
     }
-  const stories = await open({}, 'collection/#D1')
-  await stories.locator('#D1 .st').first().waitFor()
-  check('a link to a topic in the collection opens its stories', (await stories.locator('#D1 .st').count()) > 5)
-  const labels = await stories.locator('#p details').evaluateAll((rows) =>
-    rows.map((row) => [row.id, row.querySelector('summary b').textContent]),
-  )
-  check('all fourteen collection labels match the story codes', labels.length === 14 && labels.every(([id, label]) => id === label))
+  const stories = await open({}, 'collection/#recoverability')
+  await stories.locator('#recoverability .st').first().waitFor()
+  check('a link to a topic in the collection opens its stories', (await stories.locator('#recoverability .st').count()) > 5)
+  const labels = await stories.locator('[data-rows="principle"] summary b').allTextContents()
+  check('the collection has all fifteen principles in order', labels.join(' ') === 'A1 A2 A3 B1 B2 B3 C1 C2 C3 D1 D2 D3 E1 E2 E3')
+  const shown = () => stories.locator('#recoverability .st').count()
+  const before = await shown()
+  await stories.click('[data-only="version"]')
+  const after = await shown()
+  check('a filter in the collection narrows the stories', after > 0 && after < before)
+  await stories.click('[data-k="contradicts"]')
+  check('a filter in the collection hides the rows with nothing to show', !(await stories.locator('#recoverability').isVisible()) && (await stories.locator('#authority').isVisible()))
+  const code = await open({}, 'collection/#C3')
+  await code.locator('#earlier-independent-verification .st').first().waitFor()
+  check('a link with an old code opens the stories it was for', true)
   for (const [alias, id] of [['epistemic-independence', 'independent-verification'], ['toolmaking', 'persistence'], ['locality-of-uncertainty', 'locality-of-change']]) {
     const linked = await open({}, '#' + alias)
     check('the old link to ' + alias + ' opens ' + id, (await opened(linked)) === id)

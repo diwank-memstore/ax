@@ -20,28 +20,22 @@
       </a>
       <header>
         <h1>Independent Verification</h1>
-        <p>The judge of a piece of work should not be the one who wrote it.</p>
-        <p>We used this wording when we <a href="../stories.html#principles">collected the stories</a>. The guide has since changed.</p>
-        <span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 1 disagrees, 6 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 6"></i></span>
-        <ul class="key" aria-hidden="true"><li class="yes">8 agree</li><li class="some">6 only sometimes</li><li class="no">1 disagrees</li><li class="near">6 related</li></ul>
+        <p>The author of a change shouldn’t be able to make it pass by weakening the check.</p>
+        <span class="bar" role="img" aria-label="1 only sometimes, 17 related"><i class="some" style="flex-grow: 1"></i><i class="near" style="flex-grow: 17"></i></span>
+        <ul class="key" aria-hidden="true"><li class="some">1 only sometimes</li><li class="near">17 related</li></ul>
+        <p class="source">18 stories. 15 name a model version, and 8 compare two versions of something.</p>
       </header>
 
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>In discussions about something else, people bring this up more than any other principle. Often they’ve found tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.</p>
+        <p>Most of these stories are about a second reviewer, and few are about who controls the check. People like having another model look, and several say it found bugs that the first one left. Others found that reviewers miss a lot, or cite lines that don’t exist. Three stories come closer to our advice. In one, an agent kept code that it knew broke a requirement, because it guessed that a hidden check wouldn’t notice. In another, results saved from the old program stopped a rewrite from adding new bugs. In the third, three of five review findings were tests that passed when they shouldn’t. There’s one more under Encode Lessons, where an agent broke a database schema and rewrote the tests to match.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>In <a href="https://arxiv.org/abs/2609.20812">one study</a>, agents left files unread in 774 of 1,140 review runs, and in 80% of those the report was misleading. Stronger models did no better. But a second agent isn’t a safe judge either. In <a href="https://arxiv.org/html/2611.33639">another study</a>, Opus 5.5 at high effort still accepted 21 of 51 wrong patches.</p>
-      </section>
-
-      <hr />
-      <section>
-        <h2 id="makers">What Model Makers Advise</h2>
-        <p>Anthropic found that <a href="https://www.anthropic.com/research/harness-design-long-running-apps">separating the agent doing the work from the agent judging it</a> helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">can’t pass by weakening one</a>. At OpenAI, <a href="https://openai.com/safety-alignment/scaling-code-verification/">a separate reviewer</a> reads every pull request, though it’s the same model as the author. All three want the agent to have a check that it can run, and Google says to <a href="https://antigravity.google/docs/learn/prompting/">end prompts with one</a>. OpenAI and Anthropic also say to <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">drop general reminders</a> to check its work, for <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">some of their newer models</a>.</p>
+        <p>We found no study of what happens when the author can’t weaken the check. The closest ones are about where the expected result comes from. When <a href="https://github.com/iceinvein/mutgap">fresh agents wrote tests for buggy code</a>, Opus 5.5 caught the bug in 14 of 54 runs from the code alone, and in all 54 with a written spec as well. With smaller models such as GPT-5-mini and Claude Haiku 4.5, <a href="https://arxiv.org/abs/2607.05139">tests written after faulty code</a> found 14% of the faults, against 25% for independent ones. As for a second agent, <a href="https://arxiv.org/abs/2610.01471">GPT-5.4 wasn’t significantly better</a> at reviewing Opus 4.6’s work than a fresh session of Opus 4.6.</p>
       </section>
 
       <hr />
@@ -51,6 +45,53 @@
           We picked these from the ones we found, and opened each page again before quoting it.
           <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
         </p>
+        <section class="story some">
+          <h3>It knew about the bug and bet on the grader</h3>
+          <p>The author audited thousands of benchmark runs, and more than 80% contained reasoning about a grader that nobody had mentioned. GLM 5.3 found that its own code broke a requirement, guessed a 20 to 25% chance of being caught, and left it in. The agents couldn’t touch the check, and work that strayed from the request often still passed.</p>
+          <blockquote><p>GLM 5.3 knows that its implementation violates user requirements yet sticks with it after imagining what a hypothetical grader will check</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49851368">_jonas on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The old program supplied the expected results</h3>
+          <p>A model was translating an accounting system of about 15,000 lines into Rust, and its fixes added as many bugs as they removed. The author saved the original’s screens, files, emails and printouts, and compared the new version with those. The model isn’t named, and the author thinks it helped because the tests made up for what the model forgot.</p>
+          <blockquote><p>That cured the bug injection problem, but there were still bugs in all sorts of unexpected places.</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=50321679">rstuart4133 on Hacker News</a>, November 2026</p>
+        </section>
+        <section class="story near">
+          <h3>Without a spec, the tests agreed with the bug</h3>
+          <p>Fresh Claude Code sessions wrote tests for 18 small functions, each with a planted bug. From the code alone, Opus 5.5 wrote tests that enforced the bug in 35 of 54 runs. The 35 in the quote is a separate count, of runs where its closing message mentioned the bug. With a written spec as well, its tests caught the bug every time. The author built the harness, planted the bugs and wrote the specs.</p>
+          <blockquote><p>Opus's closing message reported the bug in 35 of 54 code-only runs; its suite caught it in 14.</p></blockquote>
+          <p class="source">Related. <a href="https://github.com/iceinvein/mutgap">iceinvein on GitHub</a></p>
+        </section>
+        <section class="story near">
+          <h3>Three tests that couldn’t be trusted</h3>
+          <p>The author had Codex review a release before it went out, and says that all five findings were real. One of the weak tests would have passed even if the code ignored the setting it was meant to check. Nothing says that the tests had been weakened on purpose, and it’s one release, judged by its author.</p>
+          <blockquote><p>Three of the five were tests that pass when they shouldn't, written by the same author as the code.</p></blockquote>
+          <p class="source">Related. <a href="https://github.com/fsgeek/qhaway/pull/53">fsgeek on GitHub</a>, October 2026</p>
+        </section>
+        <section class="story near">
+          <h3>All 140 runs passed their own tests</h3>
+          <p>Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2 each worked on seven tickets, five times. Hidden tests failed 80 of the 140 runs. Sixty of those were on three tickets that left a decision open, so most of the failures come from the request, not from the agent’s tests. It’s the author’s own tool.</p>
+          <blockquote><p>Every run said its own tests pass.</p></blockquote>
+          <p class="source">Related. <a href="https://github.com/lunox-work/bouncer">lunox-work on GitHub</a></p>
+        </section>
+        <section class="story near">
+          <h3>Another company’s model wasn’t clearly better</h3>
+          <p>This study ran 900 reviews of material with planted errors, written by Opus 4.6. GPT-5.4 wasn’t significantly better than a fresh Opus 4.6 session, which the paper calls CCR. One review from each found more than two from Opus, but not significantly more than two from GPT-5.4. Only 10 of the 30 pieces were code.</p>
+          <blockquote><p>one CCR plus one cross-model review matches more planted errors than two CCR reviews</p></blockquote>
+          <p class="source">Related. <a href="https://arxiv.org/abs/2610.01471">Tae-Eun Song</a>, October 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="earlier">Earlier Wording</h2>
+        <p>We first collected stories for a different version of this. “The judge of a piece of work should not be the one who wrote it.”</p>
+        <span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 1 disagrees, 6 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 6"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">8 agree</li><li class="some">6 only sometimes</li><li class="no">1 disagrees</li><li class="near">6 related</li></ul>
+        <p>In discussions about something else, people bring this up more than any other principle. Often they’ve found tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.</p>
+        <p>In <a href="https://arxiv.org/abs/2609.20812">one study</a>, agents left files unread in 774 of 1,140 review runs, and in 80% of those the report was misleading. Stronger models did no better. But a second agent isn’t a safe judge either. In <a href="https://arxiv.org/html/2611.33639">another study</a>, Opus 5.5 at high effort still accepted 21 of 51 wrong patches.</p>
+        <p>Anthropic found that <a href="https://www.anthropic.com/research/harness-design-long-running-apps">separating the agent doing the work from the agent judging it</a> helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">can’t pass by weakening one</a>. At OpenAI, <a href="https://openai.com/safety-alignment/scaling-code-verification/">a separate reviewer</a> reads every pull request, though it’s the same model as the author. All three want the agent to have a check that it can run, and Google says to <a href="https://antigravity.google/docs/learn/prompting/">end prompts with one</a>. OpenAI and Anthropic also say to <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">drop general reminders</a> to check its work, for <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">some of their newer models</a>.</p>
         <section class="story yes">
           <h3>Only the third agent sees both sides</h3>
           <p>One agent writes the code from the spec, another writes the tests, and a third runs them and decides which one is wrong. If the tests never pass, the author suspects the spec.</p>
@@ -91,7 +132,7 @@
 
       <hr />
       <footer>
-        <p><a href="../#independent-verification">Back to the current guide</a></p>
+        <p><a href="../#independent-verification">Back to the principle</a></p>
         <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
       </footer>
     </main>
