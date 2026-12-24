@@ -12,28 +12,38 @@ const html = read('site/index.html')
 const evidence = read('site/evidence.html')
 const guide = read('docs/agent-experience.md')
 const all = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => m[1])
-const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-')
-const names = all(guide, /^## \d+\. (.+)$/gm)
+const slug = (anchor: string) => anchor.replace(/^\d+-/, '')
+// Each principle in the guide has the anchors that old links use, then a label, a title and a claim.
+const guided = [...guide.matchAll(/((?:<a id="[^"]+"><\/a>\n)+)\n### ([A-D]\d)\. (.+)\n\n\*\*(.+)\*\*\n/g)].map((m) => ({
+  anchor: all(m[1], /id="([^"]+)"/g)[0],
+  label: m[2],
+  title: m[3],
+  claim: m[4],
+}))
 
 const articles = html.split('<article id="').slice(1).map((a) => a.slice(0, a.indexOf('</article>')))
 const ids = articles.map((a) => a.slice(0, a.indexOf('"')))
 // One row of the afterword's table for each principle in the guide.
 const rows = [...evidence.matchAll(/<th scope="row"><a href="\.\/#([^"]+)">([^<]+)<[^]*?agent-experience\.md#([^"]+)">([^<]+)<[^]*?data-label="Status">([^<]+)</g)]
 
-test('The afterword lists every principle in the guide and says what the guide calls each one', () => {
-  assert.equal(names.length, 24)
-  const expected = names.map((name, i) => [slug(name), i + 1 + '-' + slug(name), name])
-  assert.deepEqual(rows.map((r) => [r[1], r[3], r[4]]).sort(), expected.sort())
+test('The guide has the same principles as the page, with the same labels and claims', () => {
+  const page = all(read('site/principles.md'), /^### (.+\n\n.+)$/gm)
+  assert.deepEqual(guided.map((g) => g.label + '. ' + g.title + '\n\n' + g.claim), page)
+  assert.deepEqual(guided.map((g) => slug(g.anchor)), ids)
+  assert(guide.includes('same twenty-three principles') && html.includes('What follows are twenty-three principles') && ids.length === 23)
+  assert.equal(all(guide, /^(\*\*To test it:\*\*)/gm).length, ids.length)
 })
 
-test('Every principle has a row on the site, and only decision context shares one', () => {
-  assert.deepEqual([...ids, 'decision-context'].sort(), names.map(slug).sort())
-  assert(articles[ids.indexOf('latitude')].includes('id="decision-context"'))
-  for (const [, id, title] of rows) {
-    const row = articles[ids.indexOf(id === 'decision-context' ? 'latitude' : id)]
-    assert(row.includes('>' + title + '</a></h3>'), id)
+test('The afterword lists every principle and links to its entry in the guide', () => {
+  assert.deepEqual(rows.map((r) => r.slice(1, 5)), guided.map((g) => [slug(g.anchor), g.title, g.anchor, g.label]))
+})
+
+test('Links to principles by their old names still work', () => {
+  const names = 'defaults locality actionable-feedback discrimination recoverability handoff independent-verification composition familiarity persistence disclosure interaction-economy epistemic-independence discovery-and-applicability authority locality-of-uncertainty latitude budget proxies toolmaking institutional-memory decision-context reconsideration taste-by-example'
+  for (const [i, name] of names.split(' ').entries()) {
+    assert(guide.includes('<a id="' + (i + 1) + '-' + name + '"></a>'), name)
+    assert(html.includes('id="' + name + '"'), name)
   }
-  assert(html.includes('What follows are twenty-three principles') && ids.length === 23)
 })
 
 test('Every row has a claim, one example and one paragraph', () => {
@@ -56,14 +66,10 @@ test('The Markdown version matches the page', () => {
 })
 
 test('The afterword calls a principle untested exactly when the guide does', () => {
-  const row = guide.match(/^\| ([\d–, ]+) \| \*\*Untested/m)
-  assert(row, 'Expected the untested row in “Evidence so far”')
-  const untested = row[1].split(', ').flatMap((part) => {
-    const [from, to = from] = part.split('–').map(Number)
-    return names.slice(from - 1, to).map(slug)
-  })
-  const shown = rows.filter((r) => r[5] === 'Untested').map((r) => r[1])
-  assert.deepEqual(shown.sort(), untested.sort())
+  const evidence = guide.slice(guide.indexOf('### Evidence so far'), guide.indexOf('### Four kinds'))
+  const tested = all(evidence, /^\| ([A-D]\d(?:, [A-D]\d)*) \|/gm).flatMap((labels) => labels.split(', '))
+  assert.equal(tested.length, 4)
+  assert.deepEqual(rows.filter((r) => r[5] !== 'Untested').map((r) => r[4]).sort(), tested.sort())
 })
 
 test('The contents list every section and title in page order', () => {
@@ -90,9 +96,8 @@ test('Links within the site lead somewhere', () => {
 })
 
 test('The Markdown and offline UX guides include each principle in order', () => {
-  const md = read('docs/ux-to-ax.md')
-  const links = all(md, /^\| \[.+?\]\(agent-experience\.md#([^)]+)\) \|/gm)
-  assert.deepEqual(links, names.map((name, i) => i + 1 + '-' + slug(name)))
+  const links = [...read('docs/ux-to-ax.md').matchAll(/^\| \[(.+?)\]\(agent-experience\.md#([^)]+)\) \|/gm)].map((m) => [m[1], m[2]])
+  assert.deepEqual(links, guided.map((g) => [g.label + ' ' + g.title, g.anchor]))
   const offline = all(read('docs/ux-to-ax.html'), /<div class="principle"><b>([^<]+)<\/b>/g)
-  assert.deepEqual(offline, names)
+  assert.deepEqual(offline, guided.map((g) => g.label + ' ' + g.title))
 })

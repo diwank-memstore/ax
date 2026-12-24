@@ -75,7 +75,7 @@ For example, a list of seen keys and a set are related when they answer every me
 
 ## Five laws for delegated decisions
 
-Use these as review criteria under the conditions stated. They extend the [AX principles](agent-experience.md#four-ways-to-use-the-principles). They describe intended properties of a workflow. The current CLI does not enforce all five.
+Use these as review criteria under the conditions stated. They extend the [AX principles](agent-experience.md). They describe intended properties of a workflow. The current CLI does not enforce all five.
 
 | Law | What must hold | Counterexample to try |
 | --- | --- | --- |
