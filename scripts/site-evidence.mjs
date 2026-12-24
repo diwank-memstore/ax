@@ -104,7 +104,7 @@ function storyPage(topic, earlier) {
 
       <hr />
       <footer>
-        <p><a href="../${topic.back.replace('./', '')}">Back to ${earlier ? 'the current guide' : topic.label ? 'the principle' : topic.back === 'ask.html' ? 'Ask or Proceed' : 'Why We Need New Principles'}</a></p>
+        <p><a href="../${topic.back.replace('./', '')}">Back to ${topic.back.startsWith('ask.html') ? 'Ask or Proceed' : earlier ? 'the current guide' : topic.label ? 'the principle' : 'Why We Need New Principles'}</a></p>
         <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
       </footer>
     </main>

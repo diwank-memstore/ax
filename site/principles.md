@@ -15,7 +15,7 @@ Agents make mistakes, and so do we. When we set up a project, there are two cost
 - **Verification.** How soon can we tell whether we got what we asked for, and how much work does it take to check? If an agent spends five minutes making a change and we spend an hour reviewing it, most of the work is still ours.
 - **Reversibility.** If we got it wrong, or simply changed our minds, what would it take to undo the change? A mistake we could fix in a minute today may take days to undo once other work depends on it.
 
-We’d like a project to get easier to work on because agents have worked on it. When we went from twelve to fifteen principles, a [script](https://github.com/diwank-memstore/ax/blob/main/scripts/site-check.mjs) we’d kept from an earlier redesign caught a problem with this page. The last entry in the contents no longer fit on short screens. We fixed that and added a check for an even shorter screen, so the next agent can test both with one command.
+We’d like a project to get easier to work on because agents have worked on it. What follows are fifteen principles for making a codebase legible to agents, and in practice to people too.
 
 We also collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half came from searches for examples of our advice working or failing. Five agents who hadn’t seen our list collected the rest.
 
@@ -157,9 +157,9 @@ The author may have a good reason to change the rule. Keep the old check availab
 
 Show what changed for the user in a way that lets a reviewer judge each decision on its own.
 
-*In practice:* A patch adds a computer opponent and changes who starts a rematch. Let the reviewer accept the opponent and keep the old rule that the loser starts.
+*In practice:* If a change adds a search box and also changes the default sort order, put them in separate commits, so a reviewer can accept one without the other.
 
-Even a one-line change to a shared default can be hard to review. Show one game where the rules differ. If X starts and O wins, the old rule gives X the next opening move. The proposed rule alternates starters, so O would go first. On the next revision, show which of those decisions needs another look.
+Even a one-line change to a shared default can be hard to review, because the diff doesn’t show who it affects. Show the same list in the old order and the new one, so the reviewer can see what moved. When you revise the change, say what’s different since they last looked.
 
 <https://diwank-memstore.github.io/ax/#reviewable-changes>
 
