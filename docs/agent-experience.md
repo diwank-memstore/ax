@@ -319,7 +319,7 @@ This example is assembled from the [numeric-string report](../examples/results/n
 | Question | Should leading whitespace invalidate a numeric string for both public entry points? |
 | Evidence | Generated `" 1"` changes `isNumericString` from `true` to `false`. The assertion changes from returning `undefined` to throwing `TypeError`. |
 | Scope | Inspect `source/index.ts` and the seeds in `test/test.ts` at lines 589 and 594 in the baseline. Keep the comparator unchanged. |
-| Replay | After [preparing the checkouts](../README.md#reproduce-the-four-historical-comparisons), run `(cd runs/numeric && ../../bin/ax diff main --blind)` from the repository root. |
+| Replay | After [preparing the checkouts](how-it-works.md#reproduce-the-four-historical-comparisons), run `(cd runs/numeric && ../../bin/ax diff main --blind)` from the repository root. |
 | Closure | The API owner chooses the policy. Check the predicate and assertion together on accepted and rejected inputs, including trailing whitespace. Leave other whitespace classes open unless agreed. |
 
 ## When a swarm helps
