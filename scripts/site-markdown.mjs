@@ -37,13 +37,17 @@ export function markdown(html, ask) {
     } else out.push('### ' + String.fromCharCode(part) + ++count + '. ' + text(article.match(/<h3><a[^>]*>([^<]+)</)[1]), ...paragraphs(article.split('<section class="evidence">')[0]), '<' + home + '#' + id + '>')
   }
   // Ask or Proceed has its own page. Here it comes after the principles.
-  const row = (part) => '| ' + [...part.matchAll(/<t[hd][^>]*>([^]*?)<\/t[hd]>/g)].map((m) => text(m[1])).join(' | ') + ' |'
-  const [top, ...rows] = [...ask.matchAll(/<tr>([^]*?)<\/tr>/g)].map((m) => row(m[1]))
   const page = ask.slice(ask.indexOf('<h1>'), ask.indexOf('<section class="comments">'))
-  const [before, after] = page.split(/<table>[^]*<\/table>/)
-  const example = after.match(/<blockquote>([^]*?)<\/blockquote>/)
-  out.push('## Ask or Proceed', ...paragraphs(before), [top, '| --- | --- |', ...rows].join('\n'))
-  out.push('A good question looks like this:', '> ' + text(example[1]), '<' + home + 'ask.html>')
+  out.push('## Ask or Proceed')
+  for (const [, tag, body] of page.matchAll(/<(p|h2|table|blockquote)(?: id="[^"]+")?>([^]*?)<\/\1>/g)) {
+    if (tag === 'table') {
+      const [header, ...rows] = [...body.matchAll(/<tr>([^]*?)<\/tr>/g)].map((m) =>
+        [...m[1].matchAll(/<t[hd][^>]*>([^]*?)<\/t[hd]>/g)].map((c) => text(c[1])),
+      )
+      out.push([header, header.map(() => '---'), ...rows].map((cells) => '| ' + cells.join(' | ') + ' |').join('\n'))
+    } else out.push((tag === 'h2' ? '### ' : tag === 'blockquote' ? '> ' : '') + text(body))
+  }
+  out.push('<' + home + 'ask.html>')
   out.push('## More', ...paragraphs(html.slice(html.indexOf('<footer>'))))
   return out.join('\n\n') + '\n'
 }

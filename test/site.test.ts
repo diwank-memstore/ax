@@ -16,7 +16,7 @@ const guide = read('docs/agent-experience.md')
 const all = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => m[1])
 const slug = (anchor: string) => anchor.replace(/^\d+-/, '')
 // Each principle in the guide has the anchors that old links use, then a label, a title and a claim.
-const guided = [...guide.matchAll(/((?:<a id="[^"]+"><\/a>\n)+)\n### ([A-D]\d)\. (.+)\n\n\*\*(.+)\*\*\n/g)].map((m) => ({
+const guided = [...guide.matchAll(/((?:<a id="[^"]+"><\/a>\n)+)\n### ([A-E]\d)\. (.+)\n\n\*\*(.+)\*\*\n/g)].map((m) => ({
   anchor: all(m[1], /id="([^"]+)"/g)[0],
   label: m[2],
   title: m[3],
@@ -29,10 +29,14 @@ const ids = articles.map((a) => a.slice(0, a.indexOf('"')))
 const rows = [...evidence.matchAll(/<th scope="row"><a href="\.\/#([^"]+)">([^<]+)<[^]*?agent-experience\.md#([^"]+)">([^<]+)<[^]*?data-label="Status">([^<]+)</g)]
 
 test('The guide has the same principles as the page, with the same labels and claims', () => {
-  const page = all(read('site/principles.md'), /^### (.+\n\n.+)$/gm)
+  const page = all(read('site/principles.md'), /^### ([A-E]\d\. .+\n\n.+)$/gm)
   assert.deepEqual(guided.map((g) => g.label + '. ' + g.title + '\n\n' + g.claim), page)
   assert.deepEqual(guided.map((g) => slug(g.anchor)), ids)
-  assert(guide.includes('same twelve principles') && html.includes('What follows are twelve principles') && ids.length === 12)
+  assert.equal(ids.length, 15)
+  assert(guide.includes('same fifteen principles') && html.includes('fifteen principles'))
+  const groups = ['Discovery', 'Specification', 'Change', 'Verification', 'Continuity']
+  assert.deepEqual(all(guide, /^## [A-E]\. (.+)$/gm), groups)
+  assert.deepEqual(all(read('site/principles.md'), /^## [A-E]\. (.+)$/gm), groups)
   assert.equal(all(guide, /^(\*\*To test it:\*\*)/gm).length, ids.length)
 })
 
@@ -49,14 +53,18 @@ test('Links to principles by their old names still work', () => {
   }
 })
 
-test('Every row has a claim, one example, one paragraph and its evidence', () => {
+test('Each principle has one example and explanation. Only the claims we studied carry story counts', () => {
+  const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; label?: string; claim: string }[] }
   for (const [i, article] of articles.entries()) {
     const [closed, rest] = article.split('<div>')
     const [opened, stories] = rest.split('<section class="evidence">')
     assert.equal(all(closed, /(<p[ >])/g).length, 2, ids[i])
     assert.equal(all(closed, /(<p class="practice">\s*<em>In practice:<\/em>)/g).length, 1, ids[i])
     assert.equal(all(opened, /(<p[ >])/g).length, 1, ids[i])
-    assert.equal(all(closed, /(<span class="spark")/g).length, 1, ids[i])
+    const studied = topics.some((t) => t.label && t.id === ids[i] && t.claim === guided[i].claim)
+    assert.equal(all(closed, /(<span class="spark")/g).length, studied ? 1 : 0, ids[i])
+    assert.equal(Boolean(stories), studied, ids[i])
+    if (!studied) continue
     assert.equal(all(stories, /(<p[ >])/g).length, 2, ids[i])
     assert(stories.includes('href="stories/' + ids[i] + '.html"'), ids[i])
   }
@@ -65,16 +73,25 @@ test('Every row has a claim, one example, one paragraph and its evidence', () =>
 test('The Markdown version matches the page', () => {
   const md = read('site/principles.md')
   assert.equal(md, markdown(html, read('site/ask.html')), 'Run node scripts/site-markdown.mjs')
-  assert.equal(all(md, /^### (.+)$/gm).length, ids.length)
-  const labels = [3, 3, 2, 4].flatMap((n, i) => Array.from({ length: n }, (_, j) => 'ABCD'[i] + (j + 1)))
+  assert.equal(all(md, /^### ([A-E]\d\. .+)$/gm).length, ids.length)
+  const labels = [3, 3, 3, 3, 3].flatMap((n, i) => Array.from({ length: n }, (_, j) => 'ABCDE'[i] + (j + 1)))
   assert.deepEqual(all(md, /^### (\w+)\./gm), labels)
   assert.equal(all(md, /^(\*In practice:\*)/gm).length, ids.length)
   assert(!/<(?!https:)|&\w+;/.test(md), 'Expected no HTML')
 })
 
+test('The copy for agents includes when to ask, what can proceed and both decision tables', () => {
+  const ask = read('site/principles.md').split('## Ask or Proceed\n')[1].split('\n## More')[0]
+  assert.match(ask, /^### Timely Decisions$/m)
+  assert.match(ask, /^### Contained Uncertainty$/m)
+  assert.match(ask, /^\| --- \| --- \|$/m)
+  assert.match(ask, /^\| --- \| --- \| --- \|$/m)
+  assert.match(ask, /^> .*monthly.*yearly/m)
+})
+
 test('The afterword calls a principle untested exactly when the guide does', () => {
   const evidence = guide.slice(guide.indexOf('### Evidence so far'), guide.indexOf('### Four kinds'))
-  const tested = all(evidence, /^\| ([A-D]\d(?:, [A-D]\d)*) \|/gm).flatMap((labels) => labels.split(', '))
+  const tested = all(evidence, /^\| ([A-E]\d(?:, [A-E]\d)*) \|/gm).flatMap((labels) => labels.split(', '))
   assert.equal(tested.length, 2)
   assert.deepEqual(rows.filter((r) => r[5] !== 'Untested').map((r) => r[4]).sort(), tested.sort())
 })
@@ -92,14 +109,18 @@ test('The contents list every section and title in page order', () => {
   const outline = html.slice(html.indexOf('<nav class="outline"'), html.indexOf('</nav>'))
   const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => [m[1], m[2]])
   const headings = pairs(html.slice(0, html.indexOf('<section class="comments">')), /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
-  assert.equal(headings.length, ids.length + 5)
+  assert.equal(headings.length, ids.length + 6)
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 
 test('The evidence on the site matches docs/evidence/stories.json', () => {
   for (const [path, text] of Object.entries(evidenceFiles())) assert.equal(read(path), text, path + ' is out of date. Run node scripts/site-evidence.mjs')
-  const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; counts: number[]; stories: { kind: string; title: string; quote: string; url: string }[] }[] }
-  assert.deepEqual(topics.slice(0, ids.length).map((t) => t.id), ids)
+  const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; label?: string; claim: string; counts: number[]; stories: { kind: string; title: string; quote: string; url: string }[] }[] }
+  // The collection was classified against an earlier list. Keep the original questions and labels.
+  const studied = topics.filter((t) => t.label)
+  assert.deepEqual(studied.map((t) => t.label), 'A1 A2 A3 B1 B2 B3 C1 C2 D1 D2 D3 D4'.split(' '))
+  for (const t of studied) assert(t.claim && html.includes('id="' + t.id + '"'), t.id)
+  assert(!articles[ids.indexOf('persistence')].includes('class="spark"'), 'The old counts only cover regression tests')
   assert.deepEqual(readdirSync(join(root, 'site/stories')).sort(), topics.map((t) => t.id + '.html').sort())
   // The same stories as in the collection, which has each one's address and how it was sorted.
   const letters: Record<string, string> = { supports: 'yes', complicates: 'some', contradicts: 'no', adjacent: 'near', unprompted: 'yes' }
