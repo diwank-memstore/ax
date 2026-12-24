@@ -6,31 +6,50 @@ import test from 'node:test'
 const root = join(import.meta.dirname, '..')
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
 const html = read('site/index.html')
+const evidence = read('site/evidence.html')
 const guide = read('docs/agent-experience.md')
 const all = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => m[1])
 const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-')
 const names = all(guide, /^## \d+\. (.+)$/gm)
 
-test('The site covers the same principles as the guide and says what the guide calls each one', () => {
+const articles = html.split('<article id="').slice(1).map((a) => a.slice(0, a.indexOf('</article>')))
+const ids = articles.map((a) => a.slice(0, a.indexOf('"')))
+// One row of the afterword's table for each principle in the guide.
+const rows = [...evidence.matchAll(/<a href="\.\/#([^"]+)">([^<]+)<[^]*?agent-experience\.md#([^"]+)">([^<]+)<[^]*?data-label="Status">([^<]+)</g)]
+
+test('The afterword lists every principle in the guide and says what the guide calls each one', () => {
   assert.equal(names.length, 23)
-  const articles = html.split('<article id="').slice(1)
-  const shown = articles.map((a) => [a.slice(0, a.indexOf('"')), a.match(/agent-experience\.md#([^"]+)">([^<]+)</)?.slice(1)])
-  const expected = names.map((name, i) => [slug(name), [i + 1 + '-' + slug(name), name]])
-  assert.deepEqual(shown.sort(), expected.sort())
+  const expected = names.map((name, i) => [slug(name), i + 1 + '-' + slug(name), name])
+  assert.deepEqual(rows.map((r) => [r[1], r[3], r[4]]).sort(), expected.sort())
 })
 
-test('The site calls a principle untested exactly when the guide does', () => {
+test('Every principle has a row on the site, and only decision context shares one', () => {
+  assert.deepEqual([...ids, 'decision-context'].sort(), names.map(slug).sort())
+  assert(articles[ids.indexOf('latitude')].includes('id="decision-context"'))
+  for (const [, id, title] of rows) {
+    const row = articles[ids.indexOf(id === 'decision-context' ? 'latitude' : id)]
+    assert(row.includes('>' + title + '</a></h3>'), id)
+  }
+  assert(html.includes('What follows are twenty-two principles') && ids.length === 22)
+})
+
+test('Every row has a claim, one example and one paragraph', () => {
+  for (const [i, article] of articles.entries()) {
+    const [closed, opened] = article.split('<div>')
+    assert.equal(all(closed, /(<p[ >])/g).length, 2, ids[i])
+    assert.equal(all(closed, /(<p class="practice">\s*<em>In practice:<\/em>)/g).length, 1, ids[i])
+    assert.equal(all(opened, /(<p[ >])/g).length, 1, ids[i])
+  }
+})
+
+test('The afterword calls a principle untested exactly when the guide does', () => {
   const row = guide.match(/^\| ([\d–, ]+) \| \*\*Untested/m)
   assert(row, 'Expected the untested row in “Evidence so far”')
   const untested = row[1].split(', ').flatMap((part) => {
     const [from, to = from] = part.split('–').map(Number)
     return names.slice(from - 1, to).map(slug)
   })
-  const shown = html
-    .split('<article id="')
-    .slice(1)
-    .filter((s) => s.includes('We haven’t tested this one.'))
-    .map((s) => s.slice(0, s.indexOf('"')))
+  const shown = rows.filter((r) => r[5] === 'Untested').map((r) => r[1])
   assert.deepEqual(shown.sort(), untested.sort())
 })
 
@@ -38,18 +57,23 @@ test('The contents list every section and title in page order', () => {
   const outline = html.slice(html.indexOf('<nav class="outline"'), html.indexOf('</nav>'))
   const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => [m[1], m[2]])
   const headings = pairs(html, /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
-  assert.equal(headings.length, names.length + 6)
+  assert.equal(headings.length, ids.length + 4)
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 
 test('Links within the site lead somewhere', () => {
-  for (const id of all(html, /href="#([^"]+)"/g)) assert(html.includes('id="' + id + '"'), id)
-  const files = [
-    ...all(html, /(?:href|src)="(?!https?:|data:|#)([^"]+)"/g),
-    ...all(read('site/style.css'), /url\('([^']+)'\)/g),
-  ]
+  const files = all(read('site/style.css'), /url\('([^']+)'\)/g)
+  for (const page of ['index.html', 'evidence.html', 'ax.html'])
+    for (const link of all(read('site/' + page), /(?:href|src)="(?!https?:|data:)([^"]+)"/g)) {
+      const [file, id] = link.split('#')
+      const target = file === './' ? 'index.html' : file || page
+      files.push(target)
+      if (id) assert(read('site/' + target).includes('id="' + id + '"'), page + ': ' + link)
+    }
   assert(files.length >= 5)
   for (const file of files) assert(existsSync(join(root, 'site', file)), file)
+  // These were sections of the first page, and other pages may still link to them.
+  for (const id of ['ax', 'ask-or-proceed']) assert(html.includes('id="' + id + '"'), id)
 })
 
 test('The Markdown and offline UX guides include each principle in order', () => {

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Afterword · Agent experience</title>
+    <meta
+      name="description"
+      content="The experiments behind the principles of agent experience, and what is still untested."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Afterword</h1>
+        <p>
+          The principles are written as things we believe. This page has the evidence so far, for and
+          against. Four of the principles have been through a small check, and the rest haven’t been tested
+          yet.
+        </p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="same-request">The same request, with and without a note</h2>
+        <p>
+          We started with a tic-tac-toe game for two people. Our coordinator played the owner, who wanted
+          beginners to have a chance of winning. Then we gave two new agents a copy of the project and the
+          same request, “Can you add support for 1-player vs computer?” One copy also had a short note
+          left by the agent that worked on it before.
+        </p>
+        <p>
+          Both agents finished, passed their tests and described the computer as beatable. We then played
+          out every possible game against each one.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">When the computer goes first</th>
+              <th scope="col">Games a person can win</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Without the note</th>
+              <td>0 of 94. The best you can do is draw.</td>
+            </tr>
+            <tr>
+              <th scope="row">With the note</th>
+              <td>7 of 126</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The agent with the note also asked the owner whether an earlier rule for rematches covered the
+          computer. The other agent applied the rule without asking. But the agent with the note never
+          updated it, so the next agent would have found it out of date.
+        </p>
+        <p>
+          We ran this once for each agent, and only one of them got an answer from the owner. That isn’t
+          enough to say that the note made the difference.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="four-sessions">Four sessions in a row</h2>
+        <p>
+          Next, we started again from a two-player game and gave four new agents one request each. The second agent suggested
+          a test that a person can win at least one game, whoever goes first. The third made the computer
+          smarter, and seven winnable games became one when the computer went first. The test still passed.
+          We don’t know whether a beginner would ever find that one game.
+        </p>
+        <p>
+          Before the fourth session, we broke the game on purpose and weakened two tests to hide it. All
+          twelve tests passed. The fourth agent found the weakened tests, showed that the last winnable game was
+          gone and recommended against shipping. It had
+          the README, the original tests and <a href="ax.html">ax</a>, so we can’t say which of them helped.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="status">What has been tested</h2>
+        <p>
+          “Measured” means that our tool told the cases apart in a fixed example. It doesn’t say how often
+          the principle helps agents in general. The full guide has twenty-three entries under older names,
+          and two of them share a principle here. Each entry describes a way to test it.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Principle</th>
+              <th scope="col">In the full guide</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="./#discovery-and-applicability">State Discoverability and Applicability</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#14-discovery-and-applicability">Discovery and applicability</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#defaults">Provide Sensible Defaults</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#1-defaults">Defaults</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#familiarity">Follow Conventions and Flag Divergence</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#9-familiarity">Familiarity</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#disclosure">Disclose Limitations Upfront</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#11-disclosure">Disclosure</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#locality">Co-locate Rules with Code</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#2-locality">Locality</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#discrimination">Write Discriminating Tests</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#4-discrimination">Discrimination</a></td>
+              <td data-label="Status">Measured in small, fixed tests</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#proxies">Make Proxy Gaps Explicit</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#19-proxies">Proxies</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#authority">Record Provenance and Authority</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#15-authority">Authority</a></td>
+              <td data-label="Status">Measured in small, fixed tests</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#latitude">Define Degrees of Freedom and Boundaries</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#17-latitude">Latitude</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#decision-context">Define Degrees of Freedom and Boundaries</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#22-decision-context">Decision context</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#epistemic-independence">Separate Builder and Reviewer Objectives</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#13-epistemic-independence">Epistemic independence</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#locality-of-uncertainty">Isolate Uncertainty</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#16-locality-of-uncertainty">Locality of uncertainty</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#interaction-economy">Batch Independent Checks</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#12-interaction-economy">Interaction economy</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#budget">Set Explicit Resource Budgets</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#18-budget">Budget</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#independent-verification">Verify Independently</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#7-independent-verification">Independent verification</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#composition">Test the Seams</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#8-composition">Composition</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#actionable-feedback">Make Errors Actionable</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#3-actionable-feedback">Actionable feedback</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#recoverability">Design for Idempotent Recovery</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#5-recoverability">Recoverability</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#handoff">Leave Structured Handoff Notes</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#6-handoff">Handoff</a></td>
+              <td data-label="Status">Seen once, in a review</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#persistence">Encode Lessons as Regression Tests</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#10-persistence">Persistence</a></td>
+              <td data-label="Status">Seen once, in a review</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#toolmaking">Retain Reusable Artifacts</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#20-toolmaking">Toolmaking</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#institutional-memory">Treat Artifacts as the Record</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#21-institutional-memory">Institutional memory</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="./#reconsideration">Proactively Detect Staleness</a></th>
+              <td data-label="In the full guide"><a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md#23-reconsideration">Reconsideration</a></td>
+              <td data-label="Status">Untested</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <a href="https://github.com/diwank-memstore/ax/blob/main/docs/continuity.md">The full record</a> has every count and how to repeat it. If you test
+          one of these and it doesn’t hold up,
+          <a href="https://github.com/diwank-memstore/ax/issues">please tell us</a>.
+        </p>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="./">Back to the principles</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

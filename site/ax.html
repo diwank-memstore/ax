@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ax · Agent experience</title>
+    <meta
+      name="description"
+      content="A small tool that compares two versions of a TypeScript project and remembers what you decided."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>ax</h1>
+      <p>
+        <code>ax</code> is a small command-line tool for TypeScript projects. It runs the same calls and
+        the same tests on two versions of your code and shows you where they disagree. It can also save a
+        decision that someone has made, along with an example, and tell the next agent if a change breaks
+        it. It’s still a prototype.
+      </p>
+      <p>
+        In <a href="evidence.html">one of our experiments</a>, we broke a tic-tac-toe game on purpose and
+        changed two of its tests to hide it, so all twelve still passed. Then we asked a new agent whether
+        to ship it. It used <code>ax</code> to run the original tests on the new code, and told us not to.
+      </p>
+      <p>
+        This is how <code>ax test main</code> reports one of those tests. O is the computer, and
+        “opens” means it goes first.
+      </p>
+      <blockquote>
+        <p>CHANGED EXPECTATION  test/computer.test.ts:29  A human can beat the computer with either opener  No human win when O opens</p>
+      </blockquote>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Command</th>
+            <th scope="col">What it does</th>
+            <th scope="col">Runs your code</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>ax</code></th>
+            <td>Lists what changed and which decisions are saved.</td>
+            <td data-label="Runs your code">No</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>ax diff main</code></th>
+            <td>Looks for calls that give a different answer than they do on <code>main</code>.</td>
+            <td data-label="Runs your code">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>ax test main</code></th>
+            <td>Runs your tests on both versions. If you changed the tests, it runs the old ones too.</td>
+            <td data-label="Runs your code">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>ax try main</code></th>
+            <td>Runs a snippet you write on both versions and compares what it prints.</td>
+            <td data-label="Runs your code">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>ax answer</code></th>
+            <td>Saves a decision, with who made it and where.</td>
+            <td data-label="Runs your code">No</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>ax ask main</code></th>
+            <td>Shows which saved decisions your change breaks, and which questions are still open.</td>
+            <td data-label="Runs your code">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>ax review main --goal "…"</code></th>
+            <td>Sends code to OpenAI to get help choosing what to check. No other command does this.</td>
+            <td data-label="Runs your code">If you add <code>--run</code> or <code>--agent</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <code>ax</code> runs the code in both versions, and there’s no sandbox. Only use it on code
+        you trust. If it finds no difference, that only covers the calls and tests it ran.
+      </p>
+      <p>
+        You’ll need Node 24. Run these commands to install <code>ax</code>. Then go to your own
+        project and type <code>ax</code>.
+      </p>
+      <pre tabindex="0"><code><span>git clone https://github.com/diwank-memstore/ax</span>
+<span>cd ax</span>
+<span>npm ci --ignore-scripts</span>
+<span>export PATH="$PWD/bin:$PATH"</span></code></pre>
+      <p>
+        There’s more in <a href="https://github.com/diwank-memstore/ax/blob/main/docs/answers.md">the page about saving decisions</a> and
+        <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md">the full guide</a>.
+      </p>
+
+      <hr />
+      <section>
+        <h2 id="ask-or-proceed">Ask, or just do it?</h2>
+        <p>
+          Agents have to decide this all the time. If they ask too much, you might as well do the work
+          yourself. If they ask too little, you find out later what they assumed. This is how we’d like
+          them to decide.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">If the question is…</th>
+              <th scope="col">What the agent should do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">something it can look up</th>
+              <td>Look it up, or try an example. Stop when only a preference is left.</td>
+            </tr>
+            <tr>
+              <th scope="row">already settled, by you or by an earlier decision</th>
+              <td>Check that the reasons still apply. If they do, go ahead within the original scope.</td>
+            </tr>
+            <tr>
+              <th scope="row">easy to change later</th>
+              <td>Pick something sensible and say what it picked.</td>
+            </tr>
+            <tr>
+              <th scope="row">about the goal, the scope or what it’s allowed to do</th>
+              <td>Ask one question. Give a small example and a recommendation, and say what a yes would allow. Carry on with any work that doesn’t depend on the answer.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="./">Back to the principles</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -122,11 +122,11 @@ td code::after {
   content: '`' / '';
   color: var(--mark);
 }
-.evidence {
+.practice {
   color: var(--soft);
 }
 
-/* Each suggestion is a row. The whole row opens it, and the word on the right says so. */
+/* Each principle is a row. The whole row opens it, and the word on the right says so. */
 article {
   position: relative;
   margin-top: 1.65em;
@@ -275,8 +275,14 @@ tbody th {
 table:has(td + td) tbody th {
   width: 17ch;
 }
+#status ~ table tbody th {
+  width: 24ch;
+}
 table:has(td + td) thead th:last-child {
   width: 10ch;
+}
+#status ~ table thead th:last-child {
+  width: 18ch;
 }
 td {
   color: var(--soft);

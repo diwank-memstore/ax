@@ -1,5 +1,5 @@
 // The page reads top to bottom without this file. This adds focus mode.
-// Opening a suggestion fades everything around it, and its URL can be shared.
+// Opening a principle fades everything around it, and its URL can be shared.
 // Click outside it or press Escape to close it. The arrow keys move along.
 const root = document.documentElement
 const main = document.querySelector('main')
@@ -12,7 +12,7 @@ let current
 
 sheets.forEach((sheet, i) => {
   const nav = document.createElement('nav')
-  nav.setAttribute('aria-label', 'More suggestions')
+  nav.setAttribute('aria-label', 'More principles')
   const link = (to, rel, text) => to && nav.append(Object.assign(document.createElement('a'), { href: '#' + to.id, rel, textContent: text(name(to).textContent) }))
   link(sheets[i - 1], 'prev', (t) => '\u2039 ' + t)
   link(sheets[i + 1], 'next', (t) => t + ' \u203a')
@@ -52,7 +52,8 @@ addEventListener('scroll', locate, { passive: true })
 function route(moved) {
   const id = location.hash.slice(1)
   const from = current
-  const open = sheets.find((s) => s.id === id)
+  // An old link can point at an id inside the row that replaced it.
+  const open = document.getElementById(id)?.closest('article') ?? undefined
   const change = () => {
     const before = from && name(from).getBoundingClientRect().top
     from?.classList.remove('open')
