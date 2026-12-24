@@ -152,8 +152,8 @@
         <table>
           <tbody>
             <tr><th scope="row">Examples</th><td>Google says to <a href="https://aistudio.google.com/docs/prompting-strategies">always include some</a> in a prompt. Anthropic says that examples in tool descriptions <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">narrow what its newest models try</a>.</td></tr>
-            <tr><th scope="row">Self-checks</th><td>All three want the agent to have a check that it can run, and Google says to <a href="https://antigravity.google/docs/learn/prompting/">end every prompt with one</a>. OpenAI and Anthropic say to drop general reminders to check its work, for some of their newer models.</td></tr>
-            <tr><th scope="row">Who reviews</th><td>Anthropic uses <a href="https://code.claude.com/docs/en/best-practices">an agent that hasn’t seen the conversation</a>, and Google uses <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">a model from another family</a>. OpenAI cares most that the reviewer <a href="https://openai.com/safety-alignment/scaling-code-verification/">is right when it speaks up</a>.</td></tr>
+            <tr><th scope="row">Self-checks</th><td>Google says to <a href="https://antigravity.google/docs/learn/prompting/">end prompts with a check</a> that the agent can run. OpenAI and Anthropic want a check like that too, but say to drop general reminders to check its work for some of their newer models.</td></tr>
+            <tr><th scope="row">Who reviews</th><td>Anthropic uses <a href="https://code.claude.com/docs/en/best-practices">an agent that hasn’t seen the conversation</a>, and one Google post uses <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">a model from another family</a>. OpenAI cares most that the reviewer <a href="https://openai.com/safety-alignment/scaling-code-verification/">is right when it speaks up</a>.</td></tr>
             <tr><th scope="row">New tests</th><td>Google says to turn a failure into <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">a test, a rule or a note</a>. One of OpenAI’s sample prompts <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">skips new tests</a> unless there’s a reason for them.</td></tr>
           </tbody>
         </table>
@@ -179,7 +179,7 @@
       <section>
         <h2 id="caution">Before You Copy Their Advice</h2>
         <p>
-          Each company writes mostly about its own models and tools, and usually gives no numbers. Where they do, the tests are their own. Agents read these pages for us, and a second one checked their notes against the source. Those agents are made by Anthropic too.
+          Each company writes mostly about its own models and tools, and usually gives no numbers. Where they do, the tests are their own. Agents read these pages for us, and others opened each linked page again to check what we say about it. Those agents are made by Anthropic too.
         </p>
       </section>
 

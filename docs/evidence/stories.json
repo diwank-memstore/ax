@@ -20,7 +20,7 @@
       "short": "Most people agree that the exact commands are worth writing down, but agents often read them and run the familiar one anyway. Few people talk about saying when a tool doesn’t apply.",
       "people": "Most people agree that exact build and test commands are worth writing down. The usual complaint is that agents read them and run the familiar command anyway, so a few people turn to changing the tool or adding a hook. Saying when a tool doesn’t apply mostly comes up on GitHub, as rules about slow test suites.",
       "models": "Agents can’t use what they never see. In [one study](https://arxiv.org/html/2608.16630) across several models, none finished a task when key facts were left out, and nearly all did well once the facts were in the prompt. We found no test of the second half, saying when a tool doesn’t apply.",
-      "makers": "All three say that the short description decides whether a skill or tool gets used, so it should say when to use it. OpenAI asks for descriptions that are [as short as possible](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) and still clear about that, Anthropic wants a subagent’s description to give [trigger conditions](https://claude.com/resources/articles/subagents-in-claude-code) as well as what it can do, and Google points out that the description is [all the model sees](https://geminicli.com/docs/cli/skills-best-practices/) before it opens a skill. None of them has a general rule about saying when something doesn’t apply, though Anthropic says to do it for [the tool that starts subagents](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), and Google does it for [one of its own skills](https://aistudio.google.com/docs/coding-agents).",
+      "makers": "All three say that the short description decides whether a skill or tool gets used, so it should say when to use it. OpenAI asks for descriptions that are [as short as possible](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) and still clear about that, Anthropic wants a subagent’s description to give [trigger conditions](https://claude.com/resources/articles/subagents-in-claude-code) as well as what it can do, and Google points out that the description is [all the model sees](https://geminicli.com/docs/cli/skills-best-practices/) before it opens a skill. None of them has a general rule about saying when something doesn’t apply, though Anthropic says to do it for [the tool that starts subagents](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2).",
       "stories": [
         {
           "kind": "yes",
@@ -168,7 +168,7 @@
       "short": "People who logged their agents’ mistakes found the same wrong guesses again and again. Several go further than we do, and make the tool accept the wrong guess.",
       "people": "Agents carry habits over from popular tools and often skip the help text. We say to declare the difference. Three people who logged their agents’ calls would rather accept the wrong guess, or correct it in the reply.",
       "models": "Newer models still go by habit. In [one test](https://context7.com/guides/why-ai-coding-agents-use-outdated-apis) by a company that sells a docs tool, Sonnet 5.5 gave only the old API in 43 of 94 answers. [Tool logs](https://dev.to/frr149/agentic-experience-1324-calls-to-my-cli-159-error-rate-5dkm) show the same wrong guesses again and again, though they don’t say which model made them.",
-      "makers": "None of them gives this as general advice, but their own docs have plenty of examples. Claude Code reads `AGENTS.md` [only when there’s no `CLAUDE.md`](https://code.claude.com/docs/en/memory), so if you have both, it skips `AGENTS.md`. Google suggests a rules file that [names the old packages](https://aistudio.google.com/docs/coding-agents) agents should never use, because agents still suggest them.",
+      "makers": "None of them gives this as general advice, but their own docs have plenty of examples. Claude Code reads `AGENTS.md` [only when there’s no `CLAUDE.md`](https://code.claude.com/docs/en/memory), so if you have both, it skips `AGENTS.md` by default. Google suggests a rules file that [names the old packages](https://aistudio.google.com/docs/coding-agents) agents should never use, because agents still suggest them.",
       "stories": [
         {
           "kind": "yes",
@@ -410,7 +410,7 @@
       "short": "Most people mean a fresh session or another company’s model, and few talk about changing the question. In the most direct test we found, a “break it” question made almost no difference.",
       "people": "Most people who talk about this mean a fresh session or another company’s model. Few talk about changing the question, and the small tests of it disagree. Several people say that reviewers always find something.",
       "models": "In [the most direct test](https://github.com/nijkampr/project-scaffold/pull/62), with six planted defects and ten runs each way, reviewers who were also asked to break the code found a defect 40 times, against 39 for the others. The choice of reviewer and [how hard it works](https://arxiv.org/html/2611.33639) seem to matter more.",
-      "makers": "Anthropic warns that a reviewer asked to find problems [will always find something](https://code.claude.com/docs/en/best-practices), and says to ask only about gaps that affect whether the code is correct. OpenAI tuned its reviewer [to be right rather than to catch everything](https://openai.com/safety-alignment/scaling-code-verification/), because people start ignoring a noisy one. Google pairs [models from different families](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops), so that the reviewer doesn’t share the worker’s blind spots.",
+      "makers": "Anthropic warns that a reviewer asked to find problems [will always find something](https://code.claude.com/docs/en/best-practices), and says to ask only about gaps that affect whether the code is correct. OpenAI tuned its reviewer [to be right rather than to catch everything](https://openai.com/safety-alignment/scaling-code-verification/), because people start ignoring a noisy one. One Google post pairs [models from different families](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops), so that the reviewer doesn’t share the worker’s blind spots.",
       "stories": [
         {
           "kind": "yes",
@@ -504,7 +504,7 @@
       "short": "People often complain that an agent stopped all night over one early question, and also that agents guess. We found no test of whether setting the question aside works.",
       "people": "People often complain that an agent stopped at an early question and did nothing for the rest of the night. They also complain about agents that guess. The fix we describe shows up mainly in GitHub requests for questions that don’t block, and in blog posts about long runs.",
       "models": "We found no test of the principle. [One study](https://arxiv.org/html/2608.16630) found that whether an agent says it’s blocked, or carries on without a missing fact, depends almost entirely on the model.",
-      "makers": "OpenAI’s and Anthropic’s advice is close to ours. OpenAI says to [continue work that doesn’t depend on the answer](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra). When Anthropic told Fable 5.2 to [do the same](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), it stopped early about half as often while there was still work it could do. The cost was about 30% more output. Google mostly writes about how often an agent should interrupt you.",
+      "makers": "OpenAI’s and Anthropic’s advice is close to ours. OpenAI has a tool that lets the agent ask you something and [continue work that doesn’t depend on the answer](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra). When Anthropic told Fable 5.2 to [do the same](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), it was about half as likely to stop while there was still work it could do. The cost was about 30% more output. Google mostly writes about how often an agent should interrupt you.",
       "stories": [
         {
           "kind": "yes",
@@ -529,7 +529,7 @@
         {
           "kind": "some",
           "title": "A file for blocked decisions",
-          "text": "The author left Claude Code alone for 24 hours with 15 tasks, and told it to write down any decision that could go more than two ways. It wrote three. One was a real gap in the spec, one came from a badly worded task, and one rested on a version limit that wasn’t in the file.",
+          "text": "The author left Claude Code alone for 24 hours with 15 tasks, and told it to write down any decision that could go more than two ways. It wrote three. One was a real gap in the spec, one came from a badly worded task, and one rested on a version limit that didn’t exist.",
           "quote": "when it encounters something it is uncertain about, it will sometimes manufacture a reason for the uncertainty",
           "url": "https://dev.to/numbpill3d/i-let-claude-code-run-unsupervised-for-24-hours-heres-what-happened-179a",
           "by": "v. Splicer",
@@ -584,11 +584,11 @@
         6
       ],
       "unprompted": 41,
-      "newer": "Still a problem, but a second agent only helps a little",
-      "short": "People bring this up more than any other principle, usually after finding tests that check nothing. A second agent can be fooled too, so many trust a check that the author can’t edit.",
-      "people": "People bring this up more than any other principle, even in discussions about something else. Usually they’ve found tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.",
+      "newer": "Still a problem, and a second agent misses a lot too",
+      "short": "In discussions about something else, people bring this up more than any other principle, often after finding tests that check nothing. A second agent can be fooled too, so many trust a check that the author can’t edit.",
+      "people": "In discussions about something else, people bring this up more than any other principle. Often they’ve found tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.",
       "models": "In [one study](https://arxiv.org/abs/2609.20812), agents left files unread in 774 of 1,140 review runs, and in 80% of those the report was misleading. Stronger models did no better. But a second agent isn’t a safe judge either. In [another study](https://arxiv.org/html/2611.33639), Opus 5.5 at high effort still accepted 21 of 51 wrong patches.",
-      "makers": "Anthropic found that [separating the agent doing the work from the agent judging it](https://www.anthropic.com/research/harness-design-long-running-apps) helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent [can’t pass by weakening one](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops). At OpenAI, the agent checks its own work and then [a separate reviewer](https://openai.com/safety-alignment/scaling-code-verification/) reads every pull request, though it’s the same model. All three want the agent to have a check that it can run. They differ on general reminders to check its work. OpenAI and Anthropic say to [drop those](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) for [some of their newer models](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), and Google says to [end prompts with a check it can run](https://antigravity.google/docs/learn/prompting/).",
+      "makers": "Anthropic found that [separating the agent doing the work from the agent judging it](https://www.anthropic.com/research/harness-design-long-running-apps) helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent [can’t pass by weakening one](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops). At OpenAI, [a separate reviewer](https://openai.com/safety-alignment/scaling-code-verification/) reads every pull request, though it’s the same model as the author. All three want the agent to have a check that it can run, and Google says to [end prompts with one](https://antigravity.google/docs/learn/prompting/). OpenAI and Anthropic also say to [drop general reminders](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) to check its work, for [some of their newer models](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).",
       "stories": [
         {
           "kind": "yes",
@@ -613,7 +613,7 @@
         {
           "kind": "yes",
           "title": "Breaking the code to see if the tests notice",
-          "text": "Most of this person’s code was written by Claude. The author added a tool that changes the code on purpose and then runs the tests. Hundreds of the changes went unnoticed.",
+          "text": "Most of this person’s code was written by Claude. They added a tool that changes the code on purpose and then runs the tests. Hundreds of the changes went unnoticed.",
           "quote": "In the first run, it has returned hundreds of code changes confirming that the tests are biased. I haven't yet fixed those issues, but for now i am banking on this approach.",
           "url": "https://news.ycombinator.com/item?id=50164571",
           "by": "whysosuresh",
@@ -623,7 +623,7 @@
         {
           "kind": "some",
           "title": "Runs checked by a separate agent scored worse",
-          "text": "In 160 runs of one task, Dan Luu told agents to audit the work. Most checked their own. In 42 runs the agent used a separate one, and those runs scored worse. Luu isn’t sure that’s the cause, since agents may have asked for help when they were already in trouble.",
+          "text": "In 160 runs of one task, Dan Luu told agents to audit the work. Most checked their own. In 42 runs a separate agent did the checking, and those runs scored worse. Luu isn’t sure that’s the cause, since agents may have asked for help when they were already in trouble.",
           "quote": "42 used an independent agent, but these runs actually scored worse (it's possible this isn't causal and agents decided to spin off an independent audit because they were in a worse or harder situation).",
           "url": "https://danluu.com/agentic-testing/",
           "by": "Dan Luu",
@@ -672,7 +672,7 @@
       "short": "There are two kinds of story. Coding agents leave processes and full disks behind, and agents in production send or charge twice.",
       "people": "There are two kinds of story. Coding agents leave processes, worktrees and full disks behind, and agents in production send or charge twice. Several people would rather resume than start again, since starting again can waste hours.",
       "models": "This is about the system around the model. When [a refund went through but the reply was lost](https://community.crewai.com/t/at-least-once-tool-calls-retries-can-double-fire-your-side-effecting-tools-in-a-crew/7697/7), Sonnet 5.5 sent it again in 34 of 50 trials. Opus and Haiku never did.",
-      "makers": "Anthropic and Google write about picking the work up again. Anthropic says to save each result before the next step, and [not to repeat what the notes list as done](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6). Google uses [commits as checkpoints](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops). OpenAI says to [check what you have so far](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) when a usage limit stops the work. None of them says to make each step safe to repeat.",
+      "makers": "All three write about picking the work up again. If an agent repeats its steps, Anthropic suggests telling it to save each result before the next step, and [not to repeat what the notes list as done](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6). Google uses [commits as checkpoints](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops). OpenAI says to [check what you have so far](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) when a usage limit stops the work. None of them says to make each step safe to repeat.",
       "stories": [
         {
           "kind": "yes",
@@ -755,7 +755,7 @@
       "newer": "Seems to last",
       "short": "Most people agree that an agent should leave notes for the next one. They argue about notes going stale, and failed attempts get less attention than we give them.",
       "people": "Most people agree that an agent should leave notes for the next one, and prefer a handoff that the agent wrote itself to the automatic summary. They argue about notes going stale. Failed attempts, which we ask for, get less attention than the state and the next step.",
-      "models": "[When a long session was summarized](https://arxiv.org/html/2606.22528), agents that had never broken a rule before broke it 30% of the time afterwards. That’s the average, and it ranged from 0% to 59% depending on the model. [Notes also cut the cost of taking over](https://arxiv.org/html/2606.02875). They helped less with whether the task got solved, and that was only tested on smaller open models.",
+      "models": "In one study, agents never broke a rule until [a long session was summarized](https://arxiv.org/html/2606.22528). After that they broke it 30% of the time on average, and between 0% and 59% depending on the model. [Notes also cut the cost of taking over](https://arxiv.org/html/2606.02875). They helped less with whether the task got solved, and that was only tested on smaller open models.",
       "makers": "They all agree with this one. Anthropic tested a summary prompt that [keeps every file path](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) and records what was tried, including what came to nothing. It kept nearly all the paths, against just under 80% with the default prompt. OpenAI kept [a spec, a plan and a status file](https://developers.openai.com/blog/run-long-horizon-tasks-with-codex) through a run of 25 hours, and Google suggests [progress notes in Markdown](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
       "stories": [
         {
@@ -829,8 +829,8 @@
       "newer": "Depends on the model and the project",
       "short": "People mostly talk about lint rules, because agents ignore notes. In one test, a rule in a linked document was broken in 13 of 16 runs. It was never broken as a lint rule, and the agent also followed it when the text was always loaded.",
       "people": "People mostly talk about lint rules, because agents ignore notes. We only suggest one for a lesson that doesn’t fit in a test. The warnings are about test suites that grow too big, and new tests that pass without the fix.",
-      "models": "In [one benchmark](https://github.com/clirimajeti/agent-rules-bench), stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs, mostly the same rule each time. When the rules there were lint rules, neither Sonnet nor Haiku broke any. The author makes a tool for this.",
-      "makers": "Anthropic says that a rule which can’t be broken should be [a deny rule, a hook or a CI check](https://claude.dev/blog/rethinking-claude-code-best-practices/). OpenAI writes its own lint rules, with errors that [tell the agent how to fix the problem](https://openai.com/index/harness-engineering/). But one of its sample prompts also says to [skip new tests](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra) unless they’re asked for or needed to catch a particular regression. Google treats a new test, a line in `AGENTS.md` and a note in a skill [as equals](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
+      "models": "In [one benchmark](https://github.com/clirimajeti/agent-rules-bench), stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs and Haiku in only 9 of 32, mostly the same rule each time. When the rules there were lint rules, neither broke any. The author makes a tool for this.",
+      "makers": "Anthropic says that a rule which can’t be broken should be [a deny rule, a hook or a CI check](https://claude.dev/blog/rethinking-claude-code-best-practices/). OpenAI writes its own lint rules, with errors that [tell the agent how to fix the problem](https://openai.com/index/harness-engineering/). But one of its sample prompts also says to [skip new tests](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra) unless they’re asked for or needed to catch a particular regression. Google lists a new test, a line in `AGENTS.md` and a note in a skill as [ways to fix a failure](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
       "stories": [
         {
           "kind": "yes",
@@ -911,8 +911,8 @@
       ],
       "unprompted": 4,
       "newer": "Can’t tell",
-      "short": "Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. Few people write about this.",
-      "people": "Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. Few people write about this. One person argues for deleting by default, and two say that a new script takes them about ninety seconds.",
+      "short": "Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. We found few stories about keeping scripts.",
+      "people": "Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. We found few stories about keeping scripts. One person argues for deleting by default, and two say that a new script takes them about ninety seconds.",
       "models": "We found no test of it, on any model.",
       "makers": "Google puts steps that always run the same way into [a scripts folder](https://geminicli.com/docs/cli/skills-best-practices/) inside the skill, and wants their output kept short. Anthropic and OpenAI also mention that a skill can hold scripts. None of them says to keep the script that found a bug.",
       "stories": [
@@ -1006,7 +1006,7 @@
         {
           "kind": "yes",
           "title": "Fourteen empty messages",
-          "text": "A Slack agent got a turn for every message in a thread, and nobody had told it how to stay quiet. It posted fourteen messages with a single invisible character in each. The author thinks that was the cause, and added a rule about it.",
+          "text": "A Slack agent got a turn for every message in a thread, and nobody had told it how to stay quiet. It posted fourteen messages with a single invisible character in each. The author thinks the missing instruction was the cause, and added a rule that says how.",
           "quote": "The model wasn't broken. Its context was missing one line, so I added a rule that says exactly how to not answer.",
           "url": "https://dev.to/kenhyou/context-is-the-job-426n",
           "by": "kenhyou",
@@ -1226,7 +1226,7 @@
       ],
       "unprompted": 32,
       "short": null,
-      "people": "People bring this up a lot, as overnight runs, flaky tests and speeding things up. The good stories nearly always have something solid to check against. Trying ideas in parallel has the weakest support. One person ran out of attention, and in one test 63 of 64 agents ended up with the same idea.",
+      "people": "People bring this up a lot, as overnight runs, flaky tests and speeding things up. The good stories nearly always have something solid to check against. Trying ideas in parallel has the weakest support. One person says that switching between agents costs them more than it gains, and in one test 63 of 64 agents ended up with the same idea.",
       "makers": "All three write about long runs now. OpenAI describes [one that lasted 25 hours](https://developers.openai.com/blog/run-long-horizon-tasks-with-codex), and says to start with [an outcome, a way to check it and a constraint](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex). Anthropic says to give it [the full job, along with a way to check the result](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/). Google describes [a run of 11 hours overnight](https://codelabs.developers.google.com/harness-engineering-antigravity), and suggests [about 20 steps for each agent](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
       "stories": [
         {

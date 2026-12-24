@@ -34,13 +34,13 @@
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>In <a href="https://github.com/clirimajeti/agent-rules-bench">one benchmark</a>, stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs, mostly the same rule each time. When the rules there were lint rules, neither Sonnet nor Haiku broke any. The author makes a tool for this.</p>
+        <p>In <a href="https://github.com/clirimajeti/agent-rules-bench">one benchmark</a>, stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs and Haiku in only 9 of 32, mostly the same rule each time. When the rules there were lint rules, neither broke any. The author makes a tool for this.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="makers">What Model Makers Advise</h2>
-        <p>Anthropic says that a rule which can’t be broken should be <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">a deny rule, a hook or a CI check</a>. OpenAI writes its own lint rules, with errors that <a href="https://openai.com/index/harness-engineering/">tell the agent how to fix the problem</a>. But one of its sample prompts also says to <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">skip new tests</a> unless they’re asked for or needed to catch a particular regression. Google treats a new test, a line in <code>AGENTS.md</code> and a note in a skill <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">as equals</a>.</p>
+        <p>Anthropic says that a rule which can’t be broken should be <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">a deny rule, a hook or a CI check</a>. OpenAI writes its own lint rules, with errors that <a href="https://openai.com/index/harness-engineering/">tell the agent how to fix the problem</a>. But one of its sample prompts also says to <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">skip new tests</a> unless they’re asked for or needed to catch a particular regression. Google lists a new test, a line in <code>AGENTS.md</code> and a note in a skill as <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">ways to fix a failure</a>.</p>
       </section>
 
       <hr />

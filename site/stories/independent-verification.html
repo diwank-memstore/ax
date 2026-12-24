@@ -28,7 +28,7 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>People bring this up more than any other principle, even in discussions about something else. Usually they’ve found tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.</p>
+        <p>In discussions about something else, people bring this up more than any other principle. Often they’ve found tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.</p>
       </section>
 
       <hr />
@@ -40,7 +40,7 @@
       <hr />
       <section>
         <h2 id="makers">What Model Makers Advise</h2>
-        <p>Anthropic found that <a href="https://www.anthropic.com/research/harness-design-long-running-apps">separating the agent doing the work from the agent judging it</a> helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">can’t pass by weakening one</a>. At OpenAI, the agent checks its own work and then <a href="https://openai.com/safety-alignment/scaling-code-verification/">a separate reviewer</a> reads every pull request, though it’s the same model. All three want the agent to have a check that it can run. They differ on general reminders to check its work. OpenAI and Anthropic say to <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">drop those</a> for <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">some of their newer models</a>, and Google says to <a href="https://antigravity.google/docs/learn/prompting/">end prompts with a check it can run</a>.</p>
+        <p>Anthropic found that <a href="https://www.anthropic.com/research/harness-design-long-running-apps">separating the agent doing the work from the agent judging it</a> helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">can’t pass by weakening one</a>. At OpenAI, <a href="https://openai.com/safety-alignment/scaling-code-verification/">a separate reviewer</a> reads every pull request, though it’s the same model as the author. All three want the agent to have a check that it can run, and Google says to <a href="https://antigravity.google/docs/learn/prompting/">end prompts with one</a>. OpenAI and Anthropic also say to <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">drop general reminders</a> to check its work, for <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">some of their newer models</a>.</p>
       </section>
 
       <hr />
@@ -64,13 +64,13 @@
         </section>
         <section class="story yes">
           <h3>Breaking the code to see if the tests notice</h3>
-          <p>Most of this person’s code was written by Claude. The author added a tool that changes the code on purpose and then runs the tests. Hundreds of the changes went unnoticed.</p>
+          <p>Most of this person’s code was written by Claude. They added a tool that changes the code on purpose and then runs the tests. Hundreds of the changes went unnoticed.</p>
           <blockquote><p>In the first run, it has returned hundreds of code changes confirming that the tests are biased. I haven't yet fixed those issues, but for now i am banking on this approach.</p></blockquote>
           <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=50164571">whysosuresh on Hacker News</a>, October 2026</p>
         </section>
         <section class="story some">
           <h3>Runs checked by a separate agent scored worse</h3>
-          <p>In 160 runs of one task, Dan Luu told agents to audit the work. Most checked their own. In 42 runs the agent used a separate one, and those runs scored worse. Luu isn’t sure that’s the cause, since agents may have asked for help when they were already in trouble.</p>
+          <p>In 160 runs of one task, Dan Luu told agents to audit the work. Most checked their own. In 42 runs a separate agent did the checking, and those runs scored worse. Luu isn’t sure that’s the cause, since agents may have asked for help when they were already in trouble.</p>
           <blockquote><p>42 used an independent agent, but these runs actually scored worse (it's possible this isn't causal and agents decided to spin off an independent audit because they were in a worse or harder situation).</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://danluu.com/agentic-testing/">Dan Luu</a>, September 2026</p>
         </section>
