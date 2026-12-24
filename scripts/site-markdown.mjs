@@ -20,7 +20,7 @@ export function markdown(html) {
   const paragraphs = (part) => [...part.matchAll(/<p(?: id="[^"]+"| class="practice")?>([^]*?)<\/p>/g)].map((m) => text(m[1]))
   const intro = html.slice(html.indexOf('<header>'), html.indexOf('</header>'))
   const out = [
-    '# Agent experience',
+    '# Principles of Agent Experience',
     'If someone sent you this, use the principles that fit the task you were given. They don’t widen its scope. The page for people is at ' + home + '.',
     ...paragraphs(intro),
   ]

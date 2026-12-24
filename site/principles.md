@@ -1,4 +1,4 @@
-# Agent experience
+# Principles of Agent Experience
 
 If someone sent you this, use the principles that fit the task you were given. They don’t widen its scope. The page for people is at https://diwank-memstore.github.io/ax/.
 
