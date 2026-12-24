@@ -31,6 +31,8 @@ const results = []
 const check = (name, ok) => results.push({ name, ok: !!ok })
 async function open(options = {}, hash = '') {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options })
+  // Comments come from giscus.app. Leave it out, so that the check works offline.
+  await context.route('https://giscus.app/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
   const page = await context.newPage()
   page.setDefaultTimeout(4000)
   page.on('pageerror', (e) => check('page error: ' + e, false))
@@ -167,7 +169,7 @@ async function contents() {
 }
 
 async function otherPages() {
-  for (const name of ['evidence.html', 'ax.html'])
+  for (const name of ['evidence.html', 'ax.html', 'ask.html'])
     for (const width of [1440, 360]) {
       const page = await open({ viewport: { width, height: 900 } }, name)
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)

@@ -57,7 +57,7 @@ test('Every row has a claim, one example and one paragraph', () => {
 
 test('The Markdown version matches the page', () => {
   const md = read('site/principles.md')
-  assert.equal(md, markdown(html), 'Run node scripts/site-markdown.mjs')
+  assert.equal(md, markdown(html, read('site/ask.html')), 'Run node scripts/site-markdown.mjs')
   assert.equal(all(md, /^### (.+)$/gm).length, ids.length)
   const labels = [4, 7, 5, 7].flatMap((n, i) => Array.from({ length: n }, (_, j) => 'ABCD'[i] + (j + 1)))
   assert.deepEqual(all(md, /^### (\w+)\./gm), labels)
@@ -72,17 +72,26 @@ test('The afterword calls a principle untested exactly when the guide does', () 
   assert.deepEqual(rows.filter((r) => r[5] !== 'Untested').map((r) => r[4]).sort(), tested.sort())
 })
 
+test('Every page has its own comment thread', () => {
+  // Changing a term starts a new thread and leaves the old comments behind.
+  const terms = { 'index.html': 'Principles of Agent Experience', 'evidence.html': 'Afterword', 'ax.html': 'ax', 'ask.html': 'Ask or Proceed' }
+  for (const [page, term] of Object.entries(terms)) {
+    assert.deepEqual(all(read('site/' + page), /class="giscus" data-term="([^"]+)"/g), [term])
+    assert(read('site/' + page).includes('<script src="comments.js" type="module">'), page)
+  }
+})
+
 test('The contents list every section and title in page order', () => {
   const outline = html.slice(html.indexOf('<nav class="outline"'), html.indexOf('</nav>'))
   const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => [m[1], m[2]])
-  const headings = pairs(html, /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
+  const headings = pairs(html.slice(0, html.indexOf('<section class="comments">')), /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
   assert.equal(headings.length, ids.length + 5)
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 
 test('Links within the site lead somewhere', () => {
   const files = all(read('site/style.css'), /url\('([^']+)'\)/g)
-  for (const page of ['index.html', 'evidence.html', 'ax.html'])
+  for (const page of ['index.html', 'evidence.html', 'ax.html', 'ask.html'])
     for (const link of all(read('site/' + page), /(?:href|src)="(?!https?:|data:)([^"]+)"/g)) {
       const [file, id] = link.split('#')
       const target = file === './' ? 'index.html' : file || page
@@ -93,6 +102,7 @@ test('Links within the site lead somewhere', () => {
   for (const file of files) assert(existsSync(join(root, 'site', file)), file)
   // These were sections of the first page, and other pages may still link to them.
   for (const id of ['ax', 'ask-or-proceed']) assert(html.includes('id="' + id + '"'), id)
+  assert(read('site/ax.html').includes('id="ask-or-proceed"'))
 })
 
 test('The Markdown and offline UX guides include each principle in order', () => {

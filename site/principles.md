@@ -266,10 +266,27 @@ Nothing fails when a note goes out of date, so agents can keep following it long
 
 <https://diwank-memstore.github.io/ax/#reconsideration>
 
+## Ask or Proceed
+
+Agents have to decide this all the time. If they ask too much, you might as well do the work yourself. If they ask too little, you find out later what they assumed. This is how we’d like them to decide.
+
+| If the question is… | What the agent should do |
+| --- | --- |
+| something it can look up | Look it up, or try an example. Stop when only a preference is left. |
+| already settled, by you or by an earlier decision | Check that the reasons still apply. If they do, go ahead within the original scope. |
+| easy to change later | Pick something sensible and say what it picked. |
+| about the goal, the scope or what it’s allowed to do | Ask one question. Give a small example and a recommendation, and say what a yes would allow. Carry on with any work that doesn’t depend on the answer. |
+
+A good question looks like this:
+
+> When X starts and O wins, who starts the next game? I’d go with X, so that the loser gets the first move. If you say yes, I’ll use that for games between two people. I’d ask again before using it against the computer.
+
+<https://diwank-memstore.github.io/ax/ask.html>
+
 ## More
 
 [The afterword](https://diwank-memstore.github.io/ax/evidence.html) has the experiments behind these principles, and says which ones we’ve tested so far.
 
 [ax](https://diwank-memstore.github.io/ax/ax.html) is a small tool that we built along the way. It compares two versions of a TypeScript project and remembers what you decided.
 
-The same page has [a table for agents](https://diwank-memstore.github.io/ax/ax.html#ask-or-proceed) that aren’t sure whether to ask or go ahead.
+[Ask or Proceed](https://diwank-memstore.github.io/ax/ask.html) is a short table for agents that aren’t sure whether to ask or go ahead.
