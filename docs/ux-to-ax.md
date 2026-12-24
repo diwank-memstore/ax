@@ -4,7 +4,7 @@
 
 This guide compares people using software with tool-using language models that usually start a task without a transcript. A returning person, a first-time person, an agent with retrieved experience and a fresh agent are four different cases. Screen agents also differ from text agents. AX means agent experience. Lowercase `ax` refers to the TypeScript diff tool.
 
-Start with the [fourteen AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
+Start with the [twelve AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
 
 ## Ten traits that change the design decision
 
@@ -204,7 +204,7 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 
 **Handoff** — A replacement should be able to reproduce the pair on both revisions without reading the conversation. Include a public check for agreement between the entry points.
 
-### How to challenge the [fourteen AX principles](agent-experience.md)
+### How to challenge the [twelve AX principles](agent-experience.md)
 
 | Principle | Review question | Trial |
 |---|---|---|
@@ -212,12 +212,10 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 | [A2 Sensible Defaults](agent-experience.md#1-defaults) | How soon can a new worker get useful evidence? | Remove the tutorial. Measure time to the first check that could expose the mistake. |
 | [A3 Least Astonishment](agent-experience.md#9-familiarity) | Where does a familiar operation have surprising semantics? | Ask which tree and local edits a worker expects `ax diff main` to compare on a diverged branch. |
 | [B1 Locality of Rules](agent-experience.md#2-locality) | Does the relevant exception travel with the decision? | Add unrelated files. Count reads before the worker reaches the right promise. |
-| [B2 Provenance of Authority](agent-experience.md#15-authority) | Who can settle this choice, and for what scope? | Exchange an approval for a suggestion. Check for overreach and needless requests to confirm a settled rule. |
-| [B3 Taste by Example](agent-experience.md#24-taste-by-example) | Does the work match what the owner would keep? | Add accepted and rejected examples to a written description of the style. Have the owner choose blind, and count copied phrases. |
-| [B4 Adversarial Review](agent-experience.md#13-epistemic-independence) | Does changing the reviewer’s job expose a shared assumption? | Vary access to the patch and the assignment separately. Count shared misses and false alarms. |
+| [B2 Taste by Example](agent-experience.md#24-taste-by-example) | Does the work match what the owner would keep? | Add accepted and rejected examples to a written description of the style. Have the owner choose blind, and count copied phrases. |
+| [B3 Adversarial Review](agent-experience.md#13-epistemic-independence) | Does changing the reviewer’s job expose a shared assumption? | Vary access to the patch and the assignment separately. Count shared misses and false alarms. |
 | [C1 Contained Uncertainty](agent-experience.md#16-locality-of-uncertainty) | Which work depends on the missing answer? | Delay the rematch decision. Count finished independent checks and rework after the reply. |
-| [C2 Resource Budgets](agent-experience.md#18-budget) | Does the worker know how much to spend and what to do at the limit? | Repeat a noisy check with small, large and unstated budgets. Count wrong conclusions and overruns. |
-| [C3 Independent Verification](agent-experience.md#7-independent-verification) | Can another worker run the check independently? | Give a second worker the requirement and a faulty patch. Can they identify the broken promise? |
+| [C2 Independent Verification](agent-experience.md#7-independent-verification) | Can another worker run the check independently? | Give a second worker the requirement and a faulty patch. Can they identify the broken promise? |
 | [D1 Idempotent Recovery](agent-experience.md#5-recoverability) | Does partial evidence survive an interruption? | Hang one candidate call after a useful baseline result. Preserve both facts. |
 | [D2 Structured Handoffs](agent-experience.md#6-handoff) | Will a new worker find the reason and scope before acting? | Remove the conversation. Change one assumption and see if the worker notices. |
 | [D3 Encode Lessons as Regression Tests](agent-experience.md#10-persistence) | Can a fresh worker apply a settled decision independently? | Replay a rejected change, then change the scope. Count repeated questions and unsupported extensions. |

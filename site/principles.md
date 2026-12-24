@@ -10,7 +10,7 @@ Much of agent experience (AX) is good engineering, held to a stricter standard. 
 
 While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely fail because the code is too hard. More often, they’re missing something that was said in an earlier conversation and never made it into the repository. The work looks finished and the tests pass, but it isn’t what was asked for.
 
-What follows are fourteen principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
+What follows are twelve principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
 
 ## Why We Need New Principles
 
@@ -72,17 +72,7 @@ When the same rule is written in five places, somebody eventually updates four o
 
 <https://diwank-memstore.github.io/ax/#locality>
 
-### B2. Provenance of Authority
-
-A decision without a named author and a stated scope cannot be told apart from a guess.
-
-*In practice:* Write something like “Agreed with the support lead in March. Covers refunds, not exchanges.” next to the rule.
-
-An agent that finds a rule with no name on it has to either follow it everywhere or ask you about it again. Knowing who decided, and what they had in mind, helps it notice when a new case falls outside the decision. Anyone can write “approved” in a comment, so link to the discussion or pull request where it happened.
-
-<https://diwank-memstore.github.io/ax/#authority>
-
-### B3. Taste by Example
+### B2. Taste by Example
 
 Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.
 
@@ -92,7 +82,7 @@ Show the agent work you like and work you don’t, since a description of good t
 
 <https://diwank-memstore.github.io/ax/#taste-by-example>
 
-### B4. Adversarial Review
+### B3. Adversarial Review
 
 Two agents with the same objective share the same blind spots, so give the reviewer a different question.
 
@@ -114,17 +104,7 @@ When something is unclear, it’s easy for an agent to stop completely, or to gu
 
 <https://diwank-memstore.github.io/ax/#locality-of-uncertainty>
 
-### C2. Resource Budgets
-
-Agents usually can’t tell how much time or money a task is worth to you unless you tell them before they start.
-
-*In practice:* Add a line to the task like “Try this up to five times, then tell me what you have.” If the same limit applies to every task, put it in AGENTS.md.
-
-With a limit, an agent can use the whole budget without checking in, and knows when to stop. If it runs out before getting a clear answer, it should say what another run would cost, so that you can decide whether to continue. Keep in mind that other agents may be sharing the same budget.
-
-<https://diwank-memstore.github.io/ax/#budget>
-
-### C3. Independent Verification
+### C2. Independent Verification
 
 The judge of a piece of work should not be the one who wrote it.
 
