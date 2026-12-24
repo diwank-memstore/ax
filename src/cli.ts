@@ -28,6 +28,8 @@ ax review main --goal "..."   send code excerpts to OpenAI Decisions and plan a 
 ax review main --goal "..." --run  also run selected local checks on trusted code
 ax review main --goal "..." --agent  let a full model write probes, then rerun them locally
 ax ask main                  what still needs a decision, and which decisions this breaks
+ax ask main --ai             send the first open example to OpenAI for a neutral question
+ax answer RULE --mdx --expr 'cart.ts#fee(4)' --want 0 --by NAME --source WHERE
 ax answer RULE --expr 'cart.ts#fee(4)' --want 0 --scope standard --by NAME --source WHERE
 ax answer RULE --free 'cart.ts#tags' --within 'test/check.ts#sameTags' --scope standard --by NAME --source WHERE
 ax answer --help              exact calls, properties, witnesses, approval and what is free to change
@@ -36,6 +38,9 @@ ax verify                    verify reviewed behaviors in AX.md against node:tes
 Use --json for machine output or --out FILE to write JSON (Markdown for bootstrap).
 Trusted local source only. Diff executes code. No target package installation.`
 const answerHelp = `Record a repo-relative exported function call with JSON arguments. No diff needed.
+  ax answer 'Four items ship free' --mdx --expr 'cart.ts#fee(4)' --want 0 --by Owner --source PR-42
+--mdx writes one exact JSON return beside the source in *.ax.mdx. Only that call is covered.
+Add --ai to send the title, call and expected return to OpenAI for a scope and wording check.
   ax answer 'Four items ship free' --expr 'cart.ts#fee(4)' --want 0 --reject 5 --scope standard --by Owner --source PR-42 --why 'Include the threshold'
   ax answer 'Keep a free route' --property 'test/check.ts#hasFreeRoute()' --witness 'test/check.ts#isFree("ground")' --scope standard --by Owner --source PR-42
 For one exceptional outcome use --expr 'cart.ts#fee(-1)' --throws RangeError or --throws any.
@@ -51,6 +56,8 @@ Use --why for the rationale. --reject and --want take JSON. These forms run no t
 Use ax ask HEAD in a trusted checkout to replay. Review ax.answers.jsonl before committing.
 Legacy single difference runs both versions: ax answer main RULE --keep after --by NAME --source WHERE`
 const options = {
+  ai: { type: 'boolean' },
+  mdx: { type: 'boolean' },
   json: { type: 'boolean' },
   literal: { type: 'boolean' },
   blind: { type: 'boolean' },
@@ -170,6 +177,10 @@ function print(d: Report) {
 }
 async function main() {
   if (v.help) return console.log(cmd === 'answer' ? answerHelp : help)
+  if (v.out?.endsWith('.ax.mdx') || v.html?.endsWith('.ax.mdx'))
+    throw Error('Choose a report path outside the decision files.')
+  if (v.mdx && cmd !== 'answer') throw Error('Use --mdx with ax answer.')
+  if (v.ai && cmd !== 'ask' && !v.mdx) throw Error('Use --ai with ax ask or ax answer --mdx.')
   if (!cmd) {
     const { status } = await import('./status.ts')
     const r = status(process.cwd(), v.base ?? 'HEAD', !!v.run)
@@ -189,8 +200,8 @@ async function main() {
   }
   // Preserve machine output when no records are present. Never let an
   // unrelated passing probe override a broken or uncheckable decision.
-  function checked<T extends object>(result: T, base: string, exit: number, text: () => void) {
-    const records = checkRecords(process.cwd(), base)
+  function checked<T extends object>(result: T, base: string, exit: number, text: () => void,
+    records = checkRecords(process.cwd(), base)) {
     const { body, lines } = named(result, base)
     const present =
       records.kept.length ||
@@ -204,8 +215,10 @@ async function main() {
     if (v.json || v.out) output(present ? { ...body, decisions: records } : body)
     if (!v.json) {
       for (const line of lines) console.log(line)
+      const failed = records.broken.length || records.edited.length
+      if (failed) console.log(showRecords(records))
       text()
-      if (present) console.log(showRecords(records))
+      if (present && !failed) console.log(showRecords(records))
     }
     const status = decisionExit(records)
     process.exitCode = status === 1 || exit === 1 ? 1 : status || exit
@@ -232,17 +245,24 @@ async function main() {
   if (cmd === 'diff' || cmd === 'holes') {
     if (args.length !== 1) throw Error(help)
     const d = analyze(process.cwd(), args[0], v.literal ? 'literal' : v.blind ? 'blind' : 'full')
-    if (v.html) writeFileSync(v.html, render([d]))
     if (cmd === 'holes') {
+      if (v.html) writeFileSync(v.html, render([d]))
       // The list goes to stdout as plain JSON, so a caution belongs on stderr.
       for (const line of named(d, d.base).lines) console.error(line)
       return output(d.holes)
     }
-    const gap = nothingCompared(d.files, d.summary, args[0])
+    const records = checkRecords(process.cwd(), d.base)
+    let gap = nothingCompared(d.files, d.summary, args[0])
+    if (gap && (records.kept.length || records.broken.length)) {
+      const message = 'No comparable calls discovered. Saved decisions ran separately.'
+      d.notes = d.notes.map((note) => note === gap ? message : note)
+      gap = message
+    }
+    if (v.html) writeFileSync(v.html, render([d]))
     checked(d, d.base, gap ? 3 : 0, () => {
       print(d)
       if (gap) console.log(gap)
-    })
+    }, records)
     return
   }
   if (cmd === 'test' || cmd === 'try') {
@@ -273,14 +293,22 @@ async function main() {
     const { settle, describe } = await import('./answers.ts')
     const d = analyze(process.cwd(), args[0])
     const settled = settle(process.cwd(), d)
-    const { body, lines } = named(settled, d.base)
+    const first = settled.questions[0]
+    const review = v.ai && first
+      ? await (await import('./intent.ts')).inspect({ target: first.exports[0], ...first.example })
+      : undefined
+    const { body, lines } = named(review ? { ...settled, review } : settled, d.base)
+    if (review?.state === 'pass') lines.push('DRAFT  ' + review.question)
+    else if (review) console.error('AI review ' + review.state + '. ' + review.reason)
     if (v.json || v.out) output(body)
     if (!v.json) console.log([...lines, describe(settled)].join('\n'))
-    process.exitCode = decisionExit(settled)
+    process.exitCode = decisionExit(settled) || (review && review.state !== 'pass' ? 3 : 0)
     return
   }
   if (cmd === 'answer') {
-    const { decide, explicit, save } = await import('./answers.ts')
+    const { decide, explicit, save, saveMdx, mdxEntry, exactScope } = await import('./answers.ts')
+    if (v.mdx && (!v.expr || v.expr.length !== 1 || !v.want || v.scope !== undefined))
+      throw Error('Use --mdx with one --expr and --want. Scope is this call only.')
     const [ref, rule, ...only] = args
     const decision = () => {
       if ([v.expr, v.property, v.witness, v.free, v.within].some((x) => x !== undefined)) {
@@ -292,7 +320,8 @@ async function main() {
           if (list && list.length !== count)
             throw Error('Pair every --expr with its own --want and, if supplied, --reject.')
         const make = (i: number) =>
-          explicit(args[0], { ...v, expr: v.expr?.[i], want: v.want?.[i], reject: v.reject?.[i] })
+          explicit(args[0], { ...v, scope: v.mdx ? exactScope : v.scope,
+            expr: v.expr?.[i], want: v.want?.[i], reject: v.reject?.[i] })
         const a = make(0)
         for (let i = 1; i < count; i++) a.cases.push(...make(i).cases)
         if (new Set(a.cases.map((c) => JSON.stringify([c.id, c.args]))).size !== a.cases.length)
@@ -319,6 +348,24 @@ async function main() {
         scope: v.scope,
         why: v.why,
       }
+    }
+    if (v.mdx) {
+      const answer = decision()
+      const { rule, want } = mdxEntry(answer)
+      const { id, args } = answer.cases[0]
+      const review = v.ai
+        ? await (await import('./intent.ts')).inspect({ target: id, args, expected: JSON.parse(want), rule })
+        : undefined
+      if (review && review.state !== 'pass') {
+        console.error('AI review ' + review.state + '. ' + review.reason + ' No decision written.')
+        if (v.json || v.out) output({ review, saved: false })
+        process.exitCode = 3
+        return
+      }
+      const path = saveMdx(process.cwd(), answer)
+      if (v.json || v.out) output({ answer, path, review, saved: true })
+      if (!v.json) console.log('Recorded one exact call in ' + path + '. Review it and run ax ask HEAD.')
+      return
     }
     const answer = save(process.cwd(), decision())
     if (v.json || v.out) output(answer)

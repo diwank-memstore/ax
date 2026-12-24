@@ -8,6 +8,7 @@ import { graph } from './index.ts'
 import { replay } from './replay.ts'
 import type { Report, Sample } from './model.ts'
 import { testPath } from './paths.ts'
+import { entries, append, type Entry } from './mdx.ts'
 
 // A null want accepts any result. Only older records use it. An either records both answers.
 type Call = { id: string; args: unknown[]; want: string | null; or?: string; reject?: string }
@@ -51,12 +52,14 @@ export type Settled = {
 export type Question = {
   changed: string
   exports: string[]
+  open: number // differing calls in this group that remain undecided
   example: { call: string; before: string; after: string; origin: string }
   related: string[] // rules already decided for these exports
   recall: { query: string; context: string }
 }
 
 export const file = 'ax.answers.jsonl'
+export const exactScope = 'this call only'
 type Options = {
   expr?: string
   property?: string
@@ -219,6 +222,28 @@ export function explicit(rule: string, o: Options): Answer {
 export function expression(c: Pick<Call, 'id' | 'args'>) {
   return c.id + '(' + c.args.map((v) => JSON.stringify(v)).join(',') + ')'
 }
+
+// Both formats feed the very same validator and replay engine.
+function fromEntry(e: Entry) {
+  return { ...explicit(e.rule, { ...e, scope: exactScope }), on: e.on }
+}
+
+export function mdxEntry(a: Answer): Entry {
+  const [c] = a.cases
+  if (a.scope !== exactScope || a.property || a.free || a.witness ||
+      a.cases.length !== 1 || c.or !== undefined || c.want === null)
+    throw Error('Use --mdx with one --expr and --want. Scope is this call only.')
+  const entry = {
+    rule: a.rule, by: a.by, source: a.source, on: a.on, why: a.why,
+    expr: expression(c), want: c.want, reject: c.reject,
+  }
+  fromEntry(entry)
+  return entry
+}
+export function saveMdx(cwd: string, a: Answer) {
+  const root = git(cwd, 'rev-parse', '--show-toplevel').trimEnd()
+  return append(root, a.cases[0].id.split('#')[0], mdxEntry(a))
+}
 const key = (id: string, args: unknown[]) => id + JSON.stringify(args)
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
@@ -234,6 +259,9 @@ export function load(cwd: string, base: string) {
   // Ask whether the base has the file, so a corrupt one is an error and not an absence.
   const recorded = git(root, 'ls-tree', '--name-only', base, '--', file).trim()
   const old = recorded ? parse(git(root, 'show', base + ':' + file)) : []
+  const mdx = entries(root, base)
+  now.push(...mdx.now.map(fromEntry))
+  old.push(...mdx.old.map(fromEntry))
   const kept = new Set(now.map(decisionKey))
   return { root, now, old, edited: old.filter((a) => !kept.has(decisionKey(a))) }
 }
@@ -299,7 +327,7 @@ function replayRecords(cwd: string, base: string) {
     gaps: [],
   }
   const checks = new Map<Answer, Files>()
-  if (!now.length) return { out, checks }
+  if (!now.length && !edited.length) return { out, checks }
   const { before, after } = snapshot(cwd, base)
   // A changed test module must not rewrite both the question and the answer.
   // Preserve the old test helpers for an already committed decision.
@@ -321,7 +349,11 @@ function replayRecords(cwd: string, base: string) {
     }
     return { issue: hash ? 'Checker changed or missing.' : 'No recorded checker version.' }
   }
-  for (const answer of now) {
+  // Replay the original exact call even if removed. An edited replacement
+  // must not print HOLDS next to the original failure for the same input.
+  const originals = edited.filter((a) => !a.property && !a.free && !a.witness)
+  const pinnedCalls = new Set(originals.flatMap((a) => a.cases.map((c) => key(c.id, c.args))))
+  for (const answer of [...originals, ...now]) {
     const prior = recorded.get(decisionKey(answer))
     if (answer.free) {
       const id = answer.free
@@ -363,6 +395,7 @@ function replayRecords(cwd: string, base: string) {
       }
     }
     for (const c of answer.cases) {
+      if (!prior && !answer.property && pinnedCalls.has(key(c.id, c.args))) continue
       const seen = observe(files, c, !!answer.property)
       const row = { answer, id: c.id, args: c.args, got: seen.text, count: seen.count }
       const ok = seen.ok && accepts(c, seen.text)
@@ -462,7 +495,8 @@ export function settle(cwd: string, d: Report): Settled {
       f.differ = fits.length
       if (fits.length) f.example = show(fits[0])
     }
-    const hit = open.find((s) => !covered.has(s))
+    const remaining = open.filter((s) => !covered.has(s))
+    const hit = remaining[0]
     if (!hit) continue
     const changed = t.path[t.path.length - 1]
     const example = show(hit)
@@ -475,6 +509,7 @@ export function settle(cwd: string, d: Report): Settled {
     ]
     const q = groups.get(changed)
     if (q) {
+      q.open += remaining.length
       q.exports.push(t.id)
       q.related = [...new Set([...q.related, ...related])]
       continue
@@ -482,6 +517,7 @@ export function settle(cwd: string, d: Report): Settled {
     groups.set(changed, {
       changed,
       exports: [t.id],
+      open: remaining.length,
       example,
       related,
       recall: {
@@ -641,8 +677,9 @@ export function describe(s: Settled) {
         '  ' +
         q.example.before +
         ' → ' +
-        q.example.after,
+        q.example.after + '  [' + q.example.origin + ']',
     )
+    lines.push('  ' + q.exports[0] + ' · ' + q.open + (q.open === 1 ? ' open call' : ' open calls in this group'))
     if (q.exports.length > 1) lines.push('  One change reaches ' + q.exports.length + ' exports.')
     for (const r of q.related) lines.push('  Already decided for the same export: ' + r)
     lines.push('  recall: ' + q.recall.query)

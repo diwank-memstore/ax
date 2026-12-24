@@ -12,7 +12,7 @@ Read the file locations and proposed commands. To run that exact selection, run 
 
 ## What leaves the checkout
 
-Even a plan sends data. Use this command only on code you can share with OpenAI. Set `OPENAI_API_KEY` through your shell or a secret manager. Keep keys outside the checkout. The other commands work offline without this key.
+Even a plan sends data. Use this command only on code you can share with OpenAI. Set `OPENAI_API_KEY` through your shell or a secret manager. Keep keys outside the checkout. The other commands work offline unless you opt into [model checks for a question or decision](loop.md#optional-model-checks).
 
 The integration makes two or three requests to the [OpenAI Decisions API](https://developers.openai.com/api/docs/guides/decisions) using `gpt-6-luna`. Each invocation reports its request count and reported token usage.
 

@@ -1,0 +1,110 @@
+# From a changed call to an executable decision
+
+A change to the path filter made `ax` skip its own spec implementation.
+Should `production("src/spec.ts")` return `true` or `false`?
+The answer is in [scope.paths](../AX.md). The module `spec.ts` belongs to the
+application. The suffix `.spec.ts` marks a test.
+
+## What the loop must preserve
+
+| Step | What the caller can rely on |
+| --- | --- |
+| Observe | `ax diff main` works without annotations. It distinguishes baseline, generated and candidate inputs. A changed result supplies a question. |
+| Ask | `ax ask main` shows one example per group and counts the calls still open. An unknown export stays visible even if another call has a decision. |
+| Decide | A person or authorized delegate names the outcome, who decided and where. One call covers only those arguments. A model cannot supply the approval. |
+| Record | `ax answer --mdx` writes one readable check beside the module. There is no companion JSON record. |
+| Replay | `ax diff` and `ax ask` run saved checks locally, even on a clean tree or after the original input disappears. Editing or removing a decision relative to the base fails review. The original exact call still runs. |
+
+[Acceptance tests](../test/loop.test.ts) cover the loop. The existing [guarantees](../AX.md)
+and `ax.lock` still govern `ax verify`. This pilot adds no points to that score.
+
+## Walk through the change
+
+Use a trusted TypeScript checkout with a `main` branch. In this example the
+checkout contains the source and tests of `ax` before it had any saved decisions.
+The candidate adds `!p.endsWith('/spec.ts')` to the production filter.
+The [fault catalog](../scripts/faults.mjs) already contains that change.
+
+```sh
+ax diff main
+ax ask main --ai
+```
+
+The first command found one changed export. Four of 28 calls differed.
+One came from [a test](../test/source.test.ts) and three were variations.
+Eight other exports had no comparable calls. The first question was
+
+> Should `production("src/spec.ts")` return `true` (before) or `false` (after)?
+
+Check the source of authority. If nobody can settle the question, leave it open.
+Here the project owner delegated this choice and the existing rule settles it.
+The decision keeps this exact input visible.
+
+```sh
+ax answer 'Count src/spec.ts as production code' --mdx --ai \
+  --expr 'src/paths.ts#production("src/spec.ts")' --want true --reject false \
+  --by 'Codex (delegated)' --source 'AX.md · scope.paths' \
+  --why 'Skipping this module hides the implementation of ax verify.'
+ax ask main
+```
+
+Read the generated [paths.ax.mdx](../src/paths.ax.mdx) before committing it.
+With the fault still present, replay reports `wanted true, got false` and exits 1.
+The other three calls remain open. Fix the code and replay again.
+
+| Experiment in a disposable checkout | Discovery | Decision check | Exit |
+| --- | --- | --- | --- |
+| First diff | 4 differences and 8 unknown exports | No decisions | 0 |
+| Save one decision and ask | 3 other open calls and 8 unknown exports | Broken | 1 |
+| Repair and remove the original test file, then commit | No changes | Holds | 0 |
+| Reintroduce the fault | 0 comparable calls and 9 unknown exports | Broken | 1 |
+| Also flip or delete the saved result | 0 comparable calls and 9 unknown exports | Edited and broken | 1 |
+
+The first and fourth rows are why discovery and replay have separate counts.
+To repeat the last comparison offline, run `node --test test/loop.test.ts`.
+An exact replay says nothing about the whole input domain.
+
+## What runs
+
+`src/paths.ts` gets `src/paths.ax.mdx` by convention. Another call adds a
+section. Each section has a level-two title, an optional line explaining why,
+three bullets for attribution and a fenced `ax` block with one repo-relative
+call, `returns` and an optional `rejects`. Arguments and results are JSON.
+Only the expected result passes. The rejected value illustrates a mistake.
+
+This small subset of MDX renders as Markdown. The reader parses data and
+calls the existing TypeScript replay worker. It never imports MDX, evaluates
+JSX or uses the check to generate more examples. Invalid sections stop the
+run. Keep other prose, imports and components in ordinary MDX files.
+[Other decision kinds](answers.md) still use `ax.answers.jsonl`.
+
+## Optional model checks
+
+Use `--ai` only when the call and its values can go to OpenAI. Keep
+`OPENAI_API_KEY` outside the repository. The commands above work offline
+when you omit both `--ai` flags.
+
+- `ask --ai` sends only the first open example, including the export path,
+  call, origin and both observations. GPT-6.2 Astra at low reasoning and
+  [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+  drafts a question. The [Decisions API](https://developers.openai.com/api/docs/guides/decisions)
+  checks it with GPT-6 Luna. A rejected question stays hidden. The measured
+  example and the remaining gaps stay visible.
+- `answer --mdx --ai` sends the title, export, arguments and expected return to
+  [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
+  at low reasoning through Responses with a strict JSON schema. It checks
+  the title against that call. It does not receive the attribution, rationale
+  or rejected outcome. Anyone reviewing the change must check those themselves.
+
+Both reviewers choose among `exact`, `broader`, `conflict` and `unclear`.
+Only `exact` passes. Missing access, an invalid response or a held review
+warns and exits 3. A broken decision still takes precedence and exits 1.
+A failed AI-assisted write leaves the decision file untouched. Run without
+`--ai` to make an explicitly local decision. Replay never requires a model.
+
+In eight hand-labeled examples, Luna matched six labels and Terra matched
+eight. Luna treated “Four items ship free” as too broad for `fee(4)` and
+called a universal promise a conflict. Both held the universal promise.
+These examples guided the choice of reviewer for this pilot. They give
+little information about other repositories. Neither model authenticates
+the decision or verifies its source.

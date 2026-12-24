@@ -4,6 +4,8 @@
 
 ## An exact decision
 
+To keep one JSON return value next to its source, see [the executable MDX example](loop.md). The examples below use the original JSONL format.
+
 An owner says the loser opens next in two-player mode. When X opened and O won, alternating would reward O. Capture the case that distinguishes those interpretations. The example assumes the game exports `nextStarter` from `rules.ts`.
 
 ```sh
