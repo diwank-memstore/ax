@@ -22,4 +22,4 @@ A familiar name promises familiar behavior, so any departure has to be declared 
 
 *In practice:* If a delete command archives an item, say so in the first line of its help text.
 
-An agent may know how to use a familiar command and assume it behaves like the original in every respect. Put differences in the help text or at the start of the docstring so the agent can see them before calling it.
+An agent that recognizes a command may run it without reading the help. Explain any differences at the start of the help text or docstring. If a difference affects the result, show it in the output too. For example, delete report.csv could print “Archived report.csv”.

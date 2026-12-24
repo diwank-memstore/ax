@@ -218,7 +218,7 @@
         </p>
         <div>
           <p>
-            An agent may know how to use a familiar command and assume it behaves like the original in every respect. Put differences in the help text or at the start of the docstring so the agent can see them before calling it.
+            An agent that recognizes a command may run it without reading the help. Explain any differences at the start of the help text or docstring. If a difference affects the result, show it in the output too. For example, <code>delete report.csv</code> could print “Archived report.csv”.
           </p>
           <section class="evidence">
             <span class="bar" role="img" aria-label="6 agree, 5 only sometimes, 7 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 7"></i></span>
@@ -354,7 +354,7 @@
         </p>
         <div>
           <p>
-            An import can report the right counts and still skip the wrong person. Make it cheap to check the result while the change is small. If a check didn’t run or only covered part of the request, show that with the result so the next agent knows what’s left to check.
+            An import can report the right counts and still skip the wrong person. Make it easy to check the result while the change is small. When you report a check, say what it covered and what’s still untested. If you’ve since changed how the importer handles duplicates, mention that alongside the earlier test result.
           </p>
         </div>
       </article>
@@ -369,7 +369,7 @@
         </p>
         <div>
           <p id="epistemic-independence">
-            The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
+            The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it the original request and a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
           </p>
         </div>
       </article>
@@ -442,7 +442,7 @@
           Turn each bug you fix into a regression test, and keep the tools you’d use again.
         </p>
         <p class="practice">
-          <em>In practice:</em> If an import drops the last row of a large file, add a test that checks for that row. Keep the script that made the file if it will help test other imports.
+          <em>In practice:</em> If an import drops the last row of a large file, add a test that checks for that row. Run the test without the fix and confirm that it fails because the row is missing. Keep the script that generated the file if it would help test other imports.
         </p>
         <div>
           <p id="toolmaking">

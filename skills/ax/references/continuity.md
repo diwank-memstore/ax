@@ -20,6 +20,6 @@ A later agent can see the code but may not know why an approach was rejected. Re
 
 Turn each bug you fix into a regression test, and keep the tools you’d use again.
 
-*In practice:* If an import drops the last row of a large file, add a test that checks for that row. Keep the script that made the file if it will help test other imports.
+*In practice:* If an import drops the last row of a large file, add a test that checks for that row. Run the test without the fix and confirm that it fails because the row is missing. Keep the script that generated the file if it would help test other imports.
 
 The next agent can run the test without knowing the history of the bug. It can also use the script to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout.

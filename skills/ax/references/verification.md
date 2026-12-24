@@ -6,7 +6,7 @@ Make the effects of a change visible so an agent can check them against what was
 
 *In practice:* Import a file with three contacts, one of them a duplicate. Show which two were added and which one was skipped, and let the agent look up all three afterwards.
 
-An import can report the right counts and still skip the wrong person. Make it cheap to check the result while the change is small. If a check didn’t run or only covered part of the request, show that with the result so the next agent knows what’s left to check.
+An import can report the right counts and still skip the wrong person. Make it easy to check the result while the change is small. When you report a check, say what it covered and what’s still untested. If you’ve since changed how the importer handles duplicates, mention that alongside the earlier test result.
 
 ## D2. Independent Verification
 
@@ -14,7 +14,7 @@ The author of a change shouldn’t be able to make it pass by weakening the chec
 
 *In practice:* If a patch changes a function and its tests, run the original tests against the new function too. Show the reviewer which expectations changed.
 
-The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
+The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it the original request and a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
 
 ## D3. Reviewable Changes
 
