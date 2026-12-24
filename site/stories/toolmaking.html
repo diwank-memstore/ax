@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reusable Diagnostics, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Reusable Diagnostics, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Reusable Diagnostics</h1>
+        <p>A diagnostic script written once is worth keeping, documented, where the next agent will look.</p>
+        <span class="bar" role="img" aria-label="6 agree, 8 only sometimes, 3 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 8"></i><i class="near" style="flex-grow: 3"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">6 agree</li><li class="some">8 only sometimes</li><li class="near">3 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>There’s little talk about this. Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. Some people argue for deleting by default, now that writing a new one takes about ninety seconds.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>We found no test of it, on any model.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>Google puts steps that always run the same way into <a href="https://geminicli.com/docs/cli/skills-best-practices/">a scripts folder</a> inside the skill, and wants their output kept short. Anthropic and OpenAI also mention that a skill can hold scripts. None of them says to keep the script that found a bug.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>The scripts ended up in temporary folders</h3>
+          <p>Agents did write scripts when asked, but left them in temporary folders on the way to something else. So the author gave the job to a separate agent that builds tools, keeps them in one place and lists them. It made dozens in a couple of weeks.</p>
+          <blockquote><p>But they were building those tools as incidental work on their way somewhere else and dropping them into ephemeral scratch directories.</p></blockquote>
+          <p class="source">Agrees. <a href="https://blog.fsck.com/2026/11/17/toolsmith.md">obra</a>, November 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>A new session doesn’t know the tool exists</h3>
+          <p>The author has a set of small tools for their agents. Unless reminded, a new session writes a throwaway script for something that one of them already does. They suggest an index, and haven’t reported how well it works.</p>
+          <blockquote><p>the agent writes a throwaway Python script for something a local CLI already handles cleanly.</p></blockquote>
+          <p class="source">Agrees. <a href="https://flaviocopes.com/tooling-around-my-apps/">Flavio Copes</a>, November 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>The same script, written 394 times</h3>
+          <p>In one week, agents on one person’s machine wrote near copies of the same script 394 times, in 32 sessions. This is from the page of a tool that’s meant to fix it.</p>
+          <blockquote><p>In one week, agents on one machine wrote near-duplicates of a single script 394 times, across 32 sessions:</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/guillermoap/blocks">blocks README on GitHub</a></p>
+        </section>
+        <section class="story some">
+          <h3>A new one takes ninety seconds</h3>
+          <p>The author has 34 scripts and remembers about eight. The folders and notes to organize them went stale within a week, so now they just write another.</p>
+          <blockquote><p>The cost of a duplicate is lower than the cost of maintaining organization. So I don't maintain organization.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://dev.to/kairi_outputs/i-have-a-bin-folder-with-30-scripts-i-dont-remember-writing-4pbc">Kairi</a>, April 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The saved script was ignored five times</h3>
+          <p>There were scripts for copying files to the live server, and the memory files said to use them. The agent wrote its own command each time and left out different exceptions. It deleted files that users had uploaded.</p>
+          <blockquote><p>The model reads and acknowledges the rules, then overrides them with its own judgment every time.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/71671">rohitnanda1443 on GitHub</a>, June 2026</p>
+        </section>
+        <section class="story some">
+          <h3>36 old scripts, deleted</h3>
+          <p>Nothing used these scripts anymore, and some documents still listed them as tools to run. The owner approved deleting them, since they can be recovered from the history.</p>
+          <blockquote><p>found no importer, workflow, service-script, test, or current doc reference for any of them.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/greystone-dan/LitIntelproject/issues/558">greystone-dan on GitHub</a>, October 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#toolmaking">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

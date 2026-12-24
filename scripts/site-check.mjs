@@ -79,6 +79,7 @@ async function mouseAndKeyboard() {
   await settle(page)
   check('clicking the margin closes it', (await opened(page)) === null)
   await toggle(page, 'familiarity')
+  await page.locator('#locality').scrollIntoViewIfNeeded() // An open row can be taller than the window.
   const next = await page.locator('#locality').boundingBox()
   await page.mouse.click(next.x + 200, Math.min(next.y + 40, 880))
   await settle(page)
@@ -169,12 +170,12 @@ async function contents() {
 }
 
 async function otherPages() {
-  for (const name of ['evidence.html', 'ax.html', 'ask.html', 'collection/'])
+  for (const name of ['evidence.html', 'ax.html', 'ask.html', 'collection/', 'stories.html', 'reading.html', 'makers.html', 'stories/epistemic-independence.html'])
     for (const width of [1440, 360]) {
       const page = await open({ viewport: { width, height: 900 } }, name)
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       check(name + ' does not scroll sideways at ' + width + 'px', extra <= 0)
-      if (shots) await page.screenshot({ path: join(shots, name.replace(/\.html|\//, '-' + width + '.png')), fullPage: true })
+      if (shots) await page.screenshot({ path: join(shots, name.replace(/\.html$|\/$/, '').replace('/', '-') + '-' + width + '.png'), fullPage: true })
       await page.context().close()
     }
   const stories = await open({}, 'collection/#D1')

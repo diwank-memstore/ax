@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sense of Time, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Sense of Time, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Sense of Time</h1>
+        <p>Agents don’t notice time passing unless they check, and their estimates of how long a task will take are often far off.</p>
+        <span class="bar" role="img" aria-label="15 agree, 7 related"><i class="yes" style="flex-grow: 15"></i><i class="near" style="flex-grow: 7"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">15 agree</li><li class="near">7 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Hardly anyone disagrees. An agent says ten weeks, then finishes in minutes. One study found that estimates get close for tasks of several hours, and that agents can work out how long something took from timestamps.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>This one may be changing. Anthropic says that Opus 5.6 <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6">can estimate how long its own work will take</a>, if only <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/">roughly</a>. Telling it to <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/">aim for about 60 minutes</a> made long tasks quicker, and a few runs stopped before they were done.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Estimates ran three to seven times too long</h3>
+          <p>Researchers asked agents to predict how long a task would take. Fable 5 guessed about three times too long and GPT-5.6 Sol about seven. With a clock to look at, they could tell almost exactly how long something had taken.</p>
+          <blockquote><p>In R-oracle, where a model has access to a tool returning elapsed time, agents get the answer right almost every single time.</p></blockquote>
+          <p class="source">Agrees. <a href="https://www.lesswrong.com/posts/eAbuPXbjakop5rSJx/your-agents-are-not-time-aware">Michael Ofengenden, Maksym Andriushchenko</a>, August 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>“This is 2 months of work”</h3>
+          <p>This person canceled a subscription because the agent kept stopping, or saying that a task would take months.</p>
+          <blockquote><p>I cancelled my pro max 20x subscription, tired of Opus stopping the work from time to time, or saying &quot;this is 2 months of work&quot;</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49526823">mococa on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Waiting all night for something that couldn’t happen</h3>
+          <p>Five background jobs were waiting for conditions that would never be true. Nothing showed when they had started, so the agent told the user that the overnight work was going well.</p>
+          <blockquote><p>The agent read that as healthy and told the user the overnight work was running on its own.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/anthropics/claude-code/issues/109809">indahl-ai on GitHub</a>, November 2026</p>
+        </section>
+        <section class="story near">
+          <h3>6 to 10 weeks, done in 24 hours</h3>
+          <p>The agent estimated how long it would take a person to rewrite a graphics engine, and its owner agreed with the number. The new version was live the next day.</p>
+          <blockquote><p>It estimated a human would take 6-10 weeks, and I would agree. (Which is why I hadn't done it).</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=49801990">fidotron on Hacker News</a>, September 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#why-new-principles">Back to Why We Need New Principles</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

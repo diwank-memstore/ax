@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contextual Discovery, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Contextual Discovery, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Contextual Discovery</h1>
+        <p>A tool’s documentation belongs where the agent is already looking, and it must say when the tool does not apply.</p>
+        <span class="bar" role="img" aria-label="10 agree, 8 only sometimes, 1 disagrees, 4 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 8"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 4"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">10 agree</li><li class="some">8 only sometimes</li><li class="no">1 disagrees</li><li class="near">4 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>People agree that exact build and test commands are worth writing down. The usual complaint is that agents read them and run the familiar command anyway, so many people end up changing the tool or adding a hook. Saying when a tool doesn’t apply mostly comes up on GitHub, as rules about slow test suites.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>Agents can’t use what they never see. In <a href="https://arxiv.org/html/2608.16630">one study</a> across several models, none finished a task when key facts were left out, and nearly all did well once the facts were in the prompt. We found no test of the second half, saying when a tool doesn’t apply.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>All three say that the short description decides whether a skill or tool gets used, so it should say when to use it. OpenAI asks for descriptions that are <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">as short as possible</a> and still clear about that, Anthropic wants <a href="https://claude.com/resources/articles/subagents-in-claude-code">trigger conditions</a> as well as what a tool can do, and Google points out that the description is <a href="https://geminicli.com/docs/cli/skills-best-practices/">all the model sees</a> before it opens a skill. None of them has a general rule about saying when something doesn’t apply, though Google does it for <a href="https://aistudio.google.com/docs/coding-agents">one of its own skills</a>.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>A docs skill that was never used in 56% of runs</h3>
+          <p>Vercel gave agents a skill with the Next.js 16 documentation and tested them on features newer than their training. In more than half the runs, they never invoked it. Putting an index of the docs in <code>AGENTS.md</code> brought the pass rate to 100%. Vercel makes the tool it recommends, and it didn’t say how many cases it ran.</p>
+          <blockquote><p>In 56% of eval cases, the skill was never invoked. The agent had access to the documentation but didn't use it.</p></blockquote>
+          <p class="source">Agrees. <a href="https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals">Jude Gao</a>, January 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>The description says what data is there</h3>
+          <p>This company gives its agents read access to data from several systems through one tool. The tool’s description lists what it holds, so the agents know when to use it.</p>
+          <blockquote><p>the tool description names what data it has so the agents know to just use it</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49564473">rgbrgb on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Documented scripts, never used on the first try</h3>
+          <p>The project needs some setup before its tests can run, so there’s a script for it. Claude runs the usual command every time, it fails, and then someone has to point out the script.</p>
+          <blockquote><p>It always tries to run them using the typical command that doesn’t work with our setup, and I have to remind it the what correct thing to run is.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=46042249">jimbo808 on Hacker News</a>, November 2025</p>
+        </section>
+        <section class="story some">
+          <h3>One line in a tool description</h3>
+          <p>The Kiro team found that agents were searching for files with a pattern that couldn’t match. One more line in the tool’s description cut those mistakes from 26% to 0.3%. For another habit, changing into a folder before each command, they planned to correct it in the tool instead.</p>
+          <blockquote><p>A single line change reduced incorrect grep patterns by ~99% in production.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://kiro.dev/blog/hidden-inefficiencies-ai-coding/">Joe Hsu, Shweta Garg, Murali Krishna Ramanathan</a>, February 2026</p>
+        </section>
+        <section class="story no">
+          <h3>Agents find the build commands without help</h3>
+          <p>This person argues that most of an <code>AGENTS.md</code> is unnecessary, because Claude and Cursor found, built and tested their projects without being told how.</p>
+          <blockquote><p>easily find, build and run tests autonomously without even describing these projects.</p></blockquote>
+          <p class="source">Disagrees. <a href="https://news.ycombinator.com/item?id=44969016">throwmeaway222 on Hacker News</a>, August 2025</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#discovery-and-applicability">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

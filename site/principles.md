@@ -179,6 +179,8 @@ A good question looks like this:
 
 [The afterword](https://diwank-memstore.github.io/ax/evidence.html) has the experiments behind these principles, and says which ones we’ve tested so far.
 
+[Stories and Studies](https://diwank-memstore.github.io/ax/stories.html) has what other people have run into, and [What Model Makers Advise](https://diwank-memstore.github.io/ax/makers.html) compares the principles with recent guidance from Anthropic, OpenAI and Google.
+
 [ax](https://diwank-memstore.github.io/ax/ax.html) is a small tool that we built along the way. It compares two versions of a TypeScript project and remembers what you decided.
 
 [Ask or Proceed](https://diwank-memstore.github.io/ax/ask.html) is a short table for agents that aren’t sure whether to ask or go ahead.

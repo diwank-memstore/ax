@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people run into when they work with coding agents, set against each principle, with links." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script src="comments.js" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Stories and Studies</h1>
+        <p>
+          We went looking for what people run into when they work with coding agents, on Hacker News, GitHub and blogs, and set it against each principle. Some of it agrees with us and some of it doesn’t.
+        </p>
+        <p>
+          Each principle has a page with the clearest stories, the studies we found and what the model makers say about it. <a href="collection/">The whole collection</a> has every story, including the ones we haven’t checked.
+        </p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="principles">The Principles</h2>
+        <p>
+          The length of a color is how many stories fell that way. It doesn’t say how common something is, because we stopped looking after about twenty for each principle.
+        </p>
+        <ul class="key">
+          <li class="yes">Agree</li>
+          <li class="some">Only sometimes, or at a cost</li>
+          <li class="no">Disagree</li>
+          <li class="near">Related</li>
+        </ul>
+        <table class="bars">
+          <thead>
+            <tr>
+              <th scope="col">Principle</th>
+              <th scope="col">Stories</th>
+              <th scope="col">With newer models</th>
+            </tr>
+          </thead>
+          <tbody data-rows="principles">
+            <tr>
+              <th scope="row"><a href="stories/discovery-and-applicability.html">A1 Contextual Discovery</a></th>
+              <td><span class="bar" role="img" aria-label="10 agree, 8 only sometimes, 1 disagrees, 4 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 8"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 4"></i></span></td>
+              <td data-label="With newer models">Seems to last</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/defaults.html">A2 Sensible Defaults</a></th>
+              <td><span class="bar" role="img" aria-label="4 agree, 4 only sometimes, 8 related"><i class="yes" style="flex-grow: 4"></i><i class="some" style="flex-grow: 4"></i><i class="near" style="flex-grow: 8"></i></span></td>
+              <td data-label="With newer models">Can’t tell</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/familiarity.html">A3 Least Astonishment</a></th>
+              <td><span class="bar" role="img" aria-label="6 agree, 5 only sometimes, 7 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 7"></i></span></td>
+              <td data-label="With newer models">Seems to last</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/locality.html">B1 Locality of Rules</a></th>
+              <td><span class="bar" role="img" aria-label="4 agree, 11 only sometimes, 1 disagrees, 7 related"><i class="yes" style="flex-grow: 4"></i><i class="some" style="flex-grow: 11"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 7"></i></span></td>
+              <td data-label="With newer models">Seems to last</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/taste-by-example.html">B2 Taste by Example</a></th>
+              <td><span class="bar" role="img" aria-label="5 agree, 8 only sometimes, 1 disagrees, 5 related"><i class="yes" style="flex-grow: 5"></i><i class="some" style="flex-grow: 8"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 5"></i></span></td>
+              <td data-label="With newer models">May be fading</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/epistemic-independence.html">B3 Adversarial Review</a></th>
+              <td><span class="bar" role="img" aria-label="7 agree, 6 only sometimes, 2 disagree, 6 related"><i class="yes" style="flex-grow: 7"></i><i class="some" style="flex-grow: 6"></i><i class="no" style="flex-grow: 2"></i><i class="near" style="flex-grow: 6"></i></span></td>
+              <td data-label="With newer models">Little support as written</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/locality-of-uncertainty.html">C1 Contained Uncertainty</a></th>
+              <td><span class="bar" role="img" aria-label="10 agree, 4 only sometimes, 1 disagrees, 9 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 4"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 9"></i></span></td>
+              <td data-label="With newer models">Depends on the model</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/independent-verification.html">C2 Independent Verification</a></th>
+              <td><span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 1 disagrees, 6 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 6"></i></span></td>
+              <td data-label="With newer models">The problem lasts, the fix is weaker</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/recoverability.html">D1 Idempotent Recovery</a></th>
+              <td><span class="bar" role="img" aria-label="9 agree, 7 only sometimes, 6 related"><i class="yes" style="flex-grow: 9"></i><i class="some" style="flex-grow: 7"></i><i class="near" style="flex-grow: 6"></i></span></td>
+              <td data-label="With newer models">Seems to last</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/handoff.html">D2 Structured Handoffs</a></th>
+              <td><span class="bar" role="img" aria-label="13 agree, 5 only sometimes, 4 related"><i class="yes" style="flex-grow: 13"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 4"></i></span></td>
+              <td data-label="With newer models">Seems to last</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/persistence.html">D3 Encode Lessons as Regression Tests</a></th>
+              <td><span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 7 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 7"></i></span></td>
+              <td data-label="With newer models">Depends on the model and the project</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/toolmaking.html">D4 Reusable Diagnostics</a></th>
+              <td><span class="bar" role="img" aria-label="6 agree, 8 only sometimes, 3 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 8"></i><i class="near" style="flex-grow: 3"></i></span></td>
+              <td data-label="With newer models">Can’t tell</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The last column is our own reading of the studies. Independent Verification is the one that people bring up most when nobody asked about it. Adversarial Review has the weakest support, at least the way we’ve written it.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="others">How Agents Differ, and When They Ask</h2>
+        <table class="bars">
+          <thead>
+            <tr>
+              <th scope="col">Topic</th>
+              <th scope="col">Stories</th>
+            </tr>
+          </thead>
+          <tbody data-rows="others">
+            <tr>
+              <th scope="row"><a href="stories/implicit-context.html">Implicit Context</a></th>
+              <td><span class="bar" role="img" aria-label="12 agree, 2 only sometimes, 5 related"><i class="yes" style="flex-grow: 12"></i><i class="some" style="flex-grow: 2"></i><i class="near" style="flex-grow: 5"></i></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/pretraining-bias.html">Pretraining Bias</a></th>
+              <td><span class="bar" role="img" aria-label="13 agree, 4 only sometimes, 2 related"><i class="yes" style="flex-grow: 13"></i><i class="some" style="flex-grow: 4"></i><i class="near" style="flex-grow: 2"></i></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/harness-dependence.html">Harness Dependence</a></th>
+              <td><span class="bar" role="img" aria-label="11 agree, 6 only sometimes, 5 related"><i class="yes" style="flex-grow: 11"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 5"></i></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/sense-of-time.html">Sense of Time</a></th>
+              <td><span class="bar" role="img" aria-label="15 agree, 7 related"><i class="yes" style="flex-grow: 15"></i><i class="near" style="flex-grow: 7"></i></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/unusual-strengths.html">Unusual Strengths</a></th>
+              <td><span class="bar" role="img" aria-label="6 agree, 12 only sometimes, 1 disagrees, 3 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 12"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 3"></i></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/ask-or-proceed.html">Ask or Proceed</a></th>
+              <td><span class="bar" role="img" aria-label="16 agree, 6 only sometimes, 3 related"><i class="yes" style="flex-grow: 16"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 3"></i></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="uncovered">What We Don’t Cover</h2>
+        <p>
+          We also read 460 stories from long discussions without looking for any principle. About two thirds fit none of them, and these are the subjects that came up most.
+        </p>
+        <table>
+          <tbody>
+            <tr>
+              <th scope="row">The code gets worse with every change</th>
+              <td><a href="https://news.ycombinator.com/item?id=46768490">“My biggest LLM success resulted in something operationally correct but was something that I would never want to try to modify.”</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Not understanding your own code</th>
+              <td><a href="https://news.ycombinator.com/item?id=50125975">“I did this, but now I have a useful piece of software that I have zero clue regarding how it works.”</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Limiting the damage</th>
+              <td><a href="https://news.ycombinator.com/item?id=47916847">“I made a "Read only" mode in pi by taking away "write" and "edit" tools. Claude Code used bash to make edits anyway.”</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Small steps, with a plan</th>
+              <td><a href="https://news.ycombinator.com/item?id=44774444">“I’ll have Claude do it incrementally, and read the code after each step so I understand what’s going on.”</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Running out of attention for review</th>
+              <td><a href="https://news.ycombinator.com/item?id=47110260">“for me the self review in an actual production code context is much more draining than writing is”</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <hr />
+      <section class="comments">
+        <h2 id="comments">Comments</h2>
+        <p>
+          If you have a story of your own, please add it here, for or against. You’ll need a GitHub account.
+        </p>
+        <div class="giscus" data-term="Stories and Studies"></div>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="reading.html">How to Read the Evidence</a> is about what these stories can’t show, and how that changes our reading.</p>
+        <p><a href="makers.html">What Model Makers Advise</a> compares the principles with recent guidance from Anthropic, OpenAI and Google.</p>
+        <p><a href="./">Back to the principles</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

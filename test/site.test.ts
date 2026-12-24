@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 
 // @ts-expect-error The script is plain JavaScript.
 import { markdown } from '../scripts/site-markdown.mjs'
+// @ts-expect-error The script is plain JavaScript.
+import { files as evidenceFiles } from '../scripts/site-evidence.mjs'
 
 const root = join(import.meta.dirname, '..')
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
@@ -47,12 +49,16 @@ test('Links to principles by their old names still work', () => {
   }
 })
 
-test('Every row has a claim, one example and one paragraph', () => {
+test('Every row has a claim, one example, one paragraph and its evidence', () => {
   for (const [i, article] of articles.entries()) {
-    const [closed, opened] = article.split('<div>')
+    const [closed, rest] = article.split('<div>')
+    const [opened, stories] = rest.split('<section class="evidence">')
     assert.equal(all(closed, /(<p[ >])/g).length, 2, ids[i])
     assert.equal(all(closed, /(<p class="practice">\s*<em>In practice:<\/em>)/g).length, 1, ids[i])
     assert.equal(all(opened, /(<p[ >])/g).length, 1, ids[i])
+    assert.equal(all(closed, /(<span class="spark")/g).length, 1, ids[i])
+    assert.equal(all(stories, /(<p[ >])/g).length, 2, ids[i])
+    assert(stories.includes('href="stories/' + ids[i] + '.html"'), ids[i])
   }
 })
 
@@ -75,7 +81,7 @@ test('The afterword calls a principle untested exactly when the guide does', () 
 
 test('Every page has its own comment thread', () => {
   // Changing a term starts a new thread and leaves the old comments behind.
-  const terms = { 'index.html': 'Principles of Agent Experience', 'evidence.html': 'Afterword', 'ax.html': 'ax', 'ask.html': 'Ask or Proceed' }
+  const terms = { 'index.html': 'Principles of Agent Experience', 'evidence.html': 'Afterword', 'ax.html': 'ax', 'ask.html': 'Ask or Proceed', 'stories.html': 'Stories and Studies' }
   for (const [page, term] of Object.entries(terms)) {
     assert.deepEqual(all(read('site/' + page), /class="giscus" data-term="([^"]+)"/g), [term])
     assert(read('site/' + page).includes('<script src="comments.js" type="module">'), page)
@@ -90,6 +96,21 @@ test('The contents list every section and title in page order', () => {
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 
+test('The evidence on the site matches docs/evidence/stories.json', () => {
+  for (const [path, text] of Object.entries(evidenceFiles())) assert.equal(read(path), text, path + ' is out of date. Run node scripts/site-evidence.mjs')
+  const { topics } = JSON.parse(read('docs/evidence/stories.json')) as { topics: { id: string; counts: number[]; stories: { kind: string; title: string; quote: string; url: string }[] }[] }
+  assert.deepEqual(topics.slice(0, ids.length).map((t) => t.id), ids)
+  assert.deepEqual(readdirSync(join(root, 'site/stories')).sort(), topics.map((t) => t.id + '.html').sort())
+  // The same stories as in the collection, which has each one's address and how it was sorted.
+  const letters: Record<string, string> = { supports: 'yes', complicates: 'some', contradicts: 'no', adjacent: 'near', unprompted: 'yes' }
+  const collection: { u: string; k: string }[] = JSON.parse(read('site/collection/stories.json'))
+  for (const topic of topics)
+    for (const story of topic.stories) {
+      assert(story.title && story.quote, topic.id)
+      assert(collection.some((s) => s.u === story.url && letters[s.k] === story.kind), topic.id + ': ' + story.url)
+    }
+})
+
 test('The collection of stories has what its page counts', () => {
   const page = read('site/collection/index.html')
   const stories: { g: string; u: string; q: string; ck: boolean }[] = JSON.parse(read('site/collection/stories.json'))
@@ -101,10 +122,11 @@ test('The collection of stories has what its page counts', () => {
 
 test('Links within the site lead somewhere', () => {
   const files = all(read('site/style.css'), /url\('([^']+)'\)/g)
-  for (const page of ['index.html', 'evidence.html', 'ax.html', 'ask.html'])
+  const pages = ['index.html', 'evidence.html', 'ax.html', 'ask.html', 'stories.html', 'reading.html', 'makers.html', 'collection/index.html', ...readdirSync(join(root, 'site/stories')).map((file) => 'stories/' + file)]
+  for (const page of pages)
     for (const link of all(read('site/' + page), /(?:href|src)="(?!https?:|data:)([^"]+)"/g)) {
       const [file, id] = link.split('#')
-      const target = (file === './' ? '' : file || page).replace(/(^|\/)$/, '$1index.html')
+      const target = (file ? join(dirname(page), file) : page).replace(/^\.?\/?$|\/$/, '$&index.html').replace(/^\.\//, '')
       files.push(target)
       if (id) assert(read('site/' + target).includes('id="' + id + '"'), page + ': ' + link)
     }

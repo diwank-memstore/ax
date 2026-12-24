@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harness Dependence, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Harness Dependence, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Harness Dependence</h1>
+        <p>What an agent sees and remembers depends on the program running it. Loading everything upfront tends to hurt, so point to things that it can look up when it needs them.</p>
+        <span class="bar" role="img" aria-label="11 agree, 6 only sometimes, 5 related"><i class="yes" style="flex-grow: 11"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 5"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">11 agree</li><li class="some">6 only sometimes</li><li class="near">5 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Most people accept that the harness matters. It’s less clear that big instruction files hurt results. In two careful tests they mainly cost more. Pointers have a problem of their own, since agents often don’t follow them.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>They all say to load less. Anthropic removed <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">more than 80% of Claude Code’s system prompt</a> for its newer models, and its coding tests didn’t get measurably worse. OpenAI’s shorter prompts <a href="https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6">scored 10 to 15% higher</a> in its own tests, though it says to read that as a direction. OpenAI keeps <code>AGENTS.md</code> to about 100 lines, as <a href="https://openai.com/index/harness-engineering/">a map to other documents</a>, and Anthropic aims for <a href="https://code.claude.com/docs/en/memory">under 200</a>. Google <a href="https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window">tests each skill again</a> when the model changes, and deletes the ones that no longer help.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>A shorter set of rules cost 42% less</h3>
+          <p>The author ran Claude Code on eight bugs with three layouts of the same rules. Moving the occasional ones behind an index cut the main file from 965 lines to 156. The same bugs got fixed, for 42% less. Splitting the rules by folder barely helped.</p>
+          <blockquote><p>a median of 32 instead of 41, fewer on every one of the eight bugs, with the same bugs fixed.</p></blockquote>
+          <p class="source">Agrees. <a href="https://hackernoon.com/i-gave-my-coding-agent-fewer-rules-it-started-taking-fewer-steps">Pavel Kuzin</a>, December 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>The end of the file was never read</h3>
+          <p>Codex reads the first 32 KB of <code>AGENTS.md</code> and drops the rest without a warning. This person spent weeks repeating instructions that the agent had never seen.</p>
+          <blockquote><p>I kept noticing that it's ignoring core instructions I've appended to my document</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/openai/codex/issues/7138">guidedways on GitHub</a>, November 2025</p>
+        </section>
+        <section class="story some">
+          <h3>The tidy summary did worst</h3>
+          <p>In 18 runs on two tasks, the full documentation and a six-line file scored about the same. A short, tidy guide scored lowest. The author thinks it convinced the agent that it didn’t need to read the code.</p>
+          <blockquote><p>Even a concise, freshly written summary can hurt if it convinces an agent to skip reading the actual function.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://flaviocopes.com/prune-agents-md/">Flavio Copes</a>, December 2026</p>
+        </section>
+        <section class="story near">
+          <h3>Same model, two harnesses</h3>
+          <p>The same model scored 61.8% for $248 in one program and 66.3% for $73 in another. This comes from a graphic that a commenter quoted, and we haven’t seen the original.</p>
+          <blockquote><p>The same model, the same benchmark; only the harness is different with a ~5 point difference in accuracy</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=49820055">CharlieDigital on Hacker News</a>, September 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#why-new-principles">Back to Why We Need New Principles</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

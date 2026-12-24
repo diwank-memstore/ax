@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unusual Strengths, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Unusual Strengths, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Unusual Strengths</h1>
+        <p>Agents don’t get bored, and they can read through a lot of evidence at once or try several ideas in parallel. They do best when the requirements are complete and they can check their own work.</p>
+        <span class="bar" role="img" aria-label="6 agree, 12 only sometimes, 1 disagrees, 3 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 12"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 3"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">6 agree</li><li class="some">12 only sometimes</li><li class="no">1 disagrees</li><li class="near">3 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>People bring this up a lot, as overnight runs, flaky tests and speeding things up. The good stories nearly always have something solid to check against. Trying ideas in parallel has the weakest support, because the person’s attention runs out first.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>All three write about long runs now. OpenAI describes <a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex">one that lasted 25 hours</a>, and says to start with <a href="https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex">an outcome, a way to check it and a constraint</a>. Anthropic says to give it <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/">the full job, along with a way to check the result</a>. Google keeps loops shorter, and <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">caps the steps each agent can take</a>.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Memory use, cut overnight</h3>
+          <p>The author had an agent run the same test in a loop all night, with a profiler attached. By morning, a desktop app that had used about 150 MB of memory was down to 80 or 90.</p>
+          <blockquote><p>The software model has to however be easy for agents to debug in a loop, then it works very well.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49397690">fschuett on Hacker News</a>, August 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A good plan, and one wrong decision</h3>
+          <p>The plan and the tests looked solid, so the author let the agent work overnight. It made a wrong choice somewhere along the way, and then wrote tests that agreed with it.</p>
+          <blockquote><p>The code 'worked' but it had the wrong system design and wrote the most brittle tests around its assumption, validating its own decision.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49026977">Robdel12 on Hacker News</a>, July 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A month of work that fit the benchmark too well</h3>
+          <p>An agent spent a month making a program faster, and the gains only held on the benchmark that it could see. Telling it that there was another, hidden one helped.</p>
+          <blockquote><p>we warned our agent that we had a holdout benchmark, which caused the agent to generalize the optimizations</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://danluu.com/perf-opt/">Dan Luu</a></p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#why-new-principles">Back to Why We Need New Principles</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

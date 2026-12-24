@@ -23,6 +23,10 @@
   --tint: light-dark(#efefef, #232323);
   --accent: light-dark(#0a7ea4, #14bdf4);
   --select: light-dark(#c4ecfb, #0d4c61);
+  --yes: light-dark(#0a7ea4, #14bdf4);
+  --some: light-dark(#dc9c00, #d9a520);
+  --no: light-dark(#c8321f, #f0624d);
+  --near: light-dark(#c4c4c4, #5c5c5c);
 }
 * {
   box-sizing: border-box;
@@ -256,6 +260,103 @@ html:not(.js) .hint {
   display: none;
 }
 
+/* The evidence. Blue stories agree, yellow ones agree sometimes, red ones disagree, and gray ones are related. */
+.yes {
+  --kind: var(--yes);
+}
+.some {
+  --kind: var(--some);
+}
+.no {
+  --kind: var(--no);
+}
+.near {
+  --kind: var(--near);
+}
+/* In a closed row, each story is one small mark. */
+.spark {
+  display: inline-flex;
+  gap: 1px;
+  margin-left: 2ch;
+}
+.spark i {
+  width: calc(var(--n) * 3px - 1px);
+  height: 0.7em;
+  background: repeating-linear-gradient(90deg, var(--kind) 0 2px, transparent 2px 3px);
+}
+.js .spark {
+  flex: none;
+  align-self: flex-start;
+  margin: 0.475em 0 0 auto;
+}
+.js .open .spark {
+  visibility: hidden;
+}
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.6em;
+  margin-top: 1.65em;
+}
+.bar i {
+  flex: 1 1 0;
+  background: var(--kind);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3ch;
+  margin-top: 0.82em;
+  padding: 0;
+  color: var(--soft);
+  list-style: none;
+}
+.key li::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 1ch;
+  background: var(--kind);
+}
+.evidence {
+  margin-top: 2.2em;
+  border-top: 1px solid var(--rule);
+}
+.legend,
+.source {
+  color: var(--soft);
+}
+.bars td .bar {
+  margin-top: 0.53em;
+}
+.bars tbody th {
+  width: 24ch !important;
+}
+.bars td:last-child:not(:nth-child(2)) {
+  width: 17ch;
+}
+.makers thead th:last-child {
+  width: auto !important;
+}
+.makers tbody th {
+  width: 22ch !important;
+}
+.story h3 {
+  margin-top: 2.475em;
+}
+.story h3::before {
+  content: '###' / '';
+}
+.story h3 + p,
+.story .source {
+  margin-top: 0;
+}
+.story blockquote,
+.story .source {
+  margin-top: 0.82em;
+}
+
 /* Focus mode. The open one gets its own sheet of paper and everything else steps back. */
 html,
 article,
@@ -484,6 +585,9 @@ pre span::before {
     margin-top: 0.82em;
     padding-top: 0.82em;
     border-top: 1px solid var(--rule) !important;
+  }
+  .bars td .bar {
+    margin-block: 0.4em;
   }
   td[data-label]::before {
     content: attr(data-label) ': ';

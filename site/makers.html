@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What Model Makers Advise · Principles of Agent Experience</title>
+    <meta name="description" content="The principles of agent experience next to recent guidance from Anthropic, OpenAI and Google." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>What Model Makers Advise</h1>
+        <p>
+          In December 2026, we read the current guides from Anthropic, OpenAI and Google on prompting and on working with coding agents, and compared them with each other and with our principles.
+        </p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="compared">Next to Our Principles</h2>
+        <p>
+          “Partly” means that they give some of the same advice, or give it for one case. Each principle’s page has what they said, with links. “Nothing found” only covers the guides we read.
+        </p>
+        <table class="makers">
+          <thead>
+            <tr>
+              <th scope="col">Principle</th>
+              <th scope="col">Anthropic</th>
+              <th scope="col">OpenAI</th>
+              <th scope="col">Google</th>
+            </tr>
+          </thead>
+          <tbody data-rows="makers">
+            <tr>
+              <th scope="row"><a href="stories/discovery-and-applicability.html">A1 Contextual Discovery</a></th>
+              <td data-label="Anthropic">Partly</td>
+              <td data-label="OpenAI">Partly</td>
+              <td data-label="Google">Partly</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/defaults.html">A2 Sensible Defaults</a></th>
+              <td data-label="Anthropic">Nothing found</td>
+              <td data-label="OpenAI">Partly</td>
+              <td data-label="Google">Nothing found</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/familiarity.html">A3 Least Astonishment</a></th>
+              <td data-label="Anthropic">Nothing found</td>
+              <td data-label="OpenAI">Nothing found</td>
+              <td data-label="Google">Partly</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/locality.html">B1 Locality of Rules</a></th>
+              <td data-label="Anthropic">Agrees</td>
+              <td data-label="OpenAI">Partly</td>
+              <td data-label="Google">Agrees</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/taste-by-example.html">B2 Taste by Example</a></th>
+              <td data-label="Anthropic">Disagrees</td>
+              <td data-label="OpenAI">Partly</td>
+              <td data-label="Google">Partly</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/epistemic-independence.html">B3 Adversarial Review</a></th>
+              <td data-label="Anthropic">Partly</td>
+              <td data-label="OpenAI">Partly</td>
+              <td data-label="Google">Partly</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/locality-of-uncertainty.html">C1 Contained Uncertainty</a></th>
+              <td data-label="Anthropic">Agrees</td>
+              <td data-label="OpenAI">Agrees</td>
+              <td data-label="Google">Nothing found</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/independent-verification.html">C2 Independent Verification</a></th>
+              <td data-label="Anthropic">Agrees</td>
+              <td data-label="OpenAI">Partly</td>
+              <td data-label="Google">Agrees</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/recoverability.html">D1 Idempotent Recovery</a></th>
+              <td data-label="Anthropic">Partly</td>
+              <td data-label="OpenAI">Nothing found</td>
+              <td data-label="Google">Partly</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/handoff.html">D2 Structured Handoffs</a></th>
+              <td data-label="Anthropic">Agrees</td>
+              <td data-label="OpenAI">Agrees</td>
+              <td data-label="Google">Agrees</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/persistence.html">D3 Encode Lessons as Regression Tests</a></th>
+              <td data-label="Anthropic">Agrees</td>
+              <td data-label="OpenAI">Partly</td>
+              <td data-label="Google">Partly</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="stories/toolmaking.html">D4 Reusable Diagnostics</a></th>
+              <td data-label="Anthropic">Partly</td>
+              <td data-label="OpenAI">Partly</td>
+              <td data-label="Google">Partly</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          They agree with us most on handing work over, and least on examples. We didn’t find anyone who says, as general advice, to write down when a tool doesn’t apply, to make each step safe to repeat, or to keep the script that found a bug.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="shorter">Shorter Instructions</h2>
+        <p>
+          All three now say to write less. Anthropic took out <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">more than 80% of Claude Code’s system prompt</a> for its newer models. OpenAI found that <a href="https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6">shorter prompts</a> scored better and cost less in its own tests. Google <a href="https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window">tests its skills again</a> whenever the model changes, and deletes the ones that no longer help.
+        </p>
+        <p>
+          They also list habits from older models to drop. OpenAI and Anthropic say that a lot of what helped before now gets in the way.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Drop</th>
+              <th scope="col">Because</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">IMPORTANT and MUST</th><td>Newer models <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">apply those too widely</a>. A normal sentence is enough.</td></tr>
+            <tr><th scope="row">Step-by-step scripts</th><td>The model <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">can pick the steps</a> if it knows the goal. Detailed ones <a href="https://openai.com/index/practical-guide-building-gpt-6/">can now make results worse</a>.</td></tr>
+            <tr><th scope="row">“Think hard”</th><td>That’s <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">the effort setting</a> now.</td></tr>
+            <tr><th scope="row">“Check your work”</th><td>GPT-6 Astra <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">does it already</a>, and the reminder leads to needless testing. Anthropic says the same of <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Opus 5</a>.</td></tr>
+            <tr><th scope="row">Saying it twice</th><td>Repeating a rule about asking first <a href="https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6">leads to more asking</a>, even for safe steps.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="disagree">Where They Disagree</h2>
+        <table>
+          <tbody>
+            <tr><th scope="row">Examples</th><td>Google says to <a href="https://aistudio.google.com/docs/prompting-strategies">always include some</a>. Anthropic says that they <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">hold its newest models back</a>.</td></tr>
+            <tr><th scope="row">Self-checks</th><td>Google says to <a href="https://antigravity.google/docs/learn/prompting/">end every prompt with a check</a> that the agent can run. OpenAI and Anthropic say to remove reminders for some of their newer models.</td></tr>
+            <tr><th scope="row">Who reviews</th><td>Anthropic uses <a href="https://code.claude.com/docs/en/best-practices">a fresh session</a>, and Google uses <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">a model from another family</a>. OpenAI cares most that the reviewer <a href="https://openai.com/safety-alignment/scaling-code-verification/">is right when it speaks up</a>.</td></tr>
+            <tr><th scope="row">New tests</th><td>Google says to turn a failure into <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">a test, a rule or a note</a>. One of OpenAI’s sample prompts <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">skips new tests</a> unless there’s a reason for them.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="time">Where They May Prove Us Wrong</h2>
+        <p>
+          We say that agents have a poor sense of time. Anthropic says that its newest model <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6">can estimate how long its own work will take</a>, though roughly, and that a time limit made long tasks quicker.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="missing">What They Cover and We Don’t</h2>
+        <p>
+          They write a lot about how much effort to ask for, when to split work between agents, and what an agent should be allowed to touch. They also say to <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">go through your instructions again</a> each time you change models. That last one may be worth a principle of its own.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="caution">Before You Copy Their Advice</h2>
+        <p>
+          Each company writes about its own models and tools, and usually gives no numbers. Where they do, the tests are their own. Agents read these pages for us, and a second one checked their notes against the source. Those agents are made by Anthropic too.
+        </p>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="stories.html">Back to Stories and Studies</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

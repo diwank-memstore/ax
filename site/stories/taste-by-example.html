@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taste by Example, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Taste by Example, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Taste by Example</h1>
+        <p>Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.</p>
+        <span class="bar" role="img" aria-label="5 agree, 8 only sometimes, 1 disagrees, 5 related"><i class="yes" style="flex-grow: 5"></i><i class="some" style="flex-grow: 8"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 5"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">5 agree</li><li class="some">8 only sometimes</li><li class="no">1 disagrees</li><li class="near">5 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>There’s plenty about everything looking the same, and less about examples as the cure. Examples pull hard, sometimes the wrong way. People disagree about showing bad ones. One person got better results by deleting them, and another keeps a growing list.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>Anthropic says that examples now <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">hold its newest models back</a>, but it gives no numbers and is talking about tool use rather than taste. <a href="https://arxiv.org/html/2608.23067v1">Another study</a> saw example code hurt, on only five cases.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>This is where they disagree the most. Google says to <a href="https://aistudio.google.com/docs/prompting-strategies">always include a few examples</a>, and Anthropic says that examples narrow what its newest models will try. For design work, all of them would rather have something to look at than a description, such as <a href="https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra">a reference image</a> (OpenAI), <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">an HTML mockup</a> (Anthropic) or <a href="https://antigravity.google/docs/learn/prompting/">a layout snippet</a> (Google). None of them suggests keeping work you rejected.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>A list that grows with every disappointment</h3>
+          <p>Claude’s writing got better for this person only after they wrote a file of rules, with examples and a list of banned phrases. Each time something reads badly, they work out what was wrong and add it.</p>
+          <blockquote><p>Every time they output something you don’t like, you’ve got to spend time verbalizing what about it you don’t like and in what context and then add it to the rules file.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49121845">springtimesun on Hacker News</a>, July 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>One pasted page was enough</h3>
+          <p>A small model wrote documentation in the style of a DirectX page from the 1990s, after seeing one page of it. The author notes that their own documentation system also shaped the result.</p>
+          <blockquote><p>However FWIW LLMs are generally good at following a specific style when given examples.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=48411059">badsectoracula on Hacker News</a>, June 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Better results without the bad examples</h3>
+          <p>This person suspected that the model was paying attention to the examples of what not to do. They deleted those and the stern warnings, and a shorter prompt with only good examples worked better.</p>
+          <blockquote><p>got better results with smaller more focused positive example only prompts.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49868813">WorldMaker on Hacker News</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>References and a mood, and still cream and orange</h3>
+          <p>The author described the mood and added references, and the screens still came out in the same colors. They now think it would help to keep pairs of accepted and rejected work, but haven’t tried it.</p>
+          <blockquote><p>I assumed I needed better prompts, so I added references, described the mood and asked for something more distinctive.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://hackernoon.com/how-to-replace-your-agents-generic-taste-with-your-own">Tirtha Sarker</a>, August 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The example turned up in the answers</h3>
+          <p>A review agent complained about a function that wasn’t in the code. It had copied the complaint from an example in its own prompt. The author replaced the examples with descriptions.</p>
+          <blockquote><p>the model copies them into its answers about code they have nothing to do with</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/Vijay021212/pr-review-agent/issues/66#issue-6434586148">Vijay021212 on GitHub</a>, November 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The usual look changed with the model</h3>
+          <p>Given the same ten design briefs, Opus 5.5 used an off-white background for all 14 marketing pages. Opus 5.6 used it for none of them, and gave every one a colored background instead.</p>
+          <blockquote><p>Opus 5.5 put all 14 marketing pages on a warm off-white ground;</p></blockquote>
+          <p class="source">Related. <a href="https://github.com/funboy322/avoid-ai-design">funboy322 on GitHub</a></p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#taste-by-example">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

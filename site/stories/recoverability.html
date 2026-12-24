@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Idempotent Recovery, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Idempotent Recovery, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Idempotent Recovery</h1>
+        <p>A workflow that fails halfway should be safe to run again from the start.</p>
+        <span class="bar" role="img" aria-label="9 agree, 7 only sometimes, 6 related"><i class="yes" style="flex-grow: 9"></i><i class="some" style="flex-grow: 7"></i><i class="near" style="flex-grow: 6"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">9 agree</li><li class="some">7 only sometimes</li><li class="near">6 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>There are two kinds of story. Coding agents leave processes, worktrees and full disks behind, and agents in production send or charge twice. Several people would rather resume than start again, since starting again can waste hours.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>This is about the system around the model. When <a href="https://community.crewai.com/t/at-least-once-tool-calls-retries-can-double-fire-your-side-effecting-tools-in-a-crew/7697/7">a refund went through but the reply was lost</a>, Sonnet 5.5 sent it again in 34 of 50 trials. Opus and Haiku never did.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>Anthropic and Google write about picking the work up again. Anthropic says to save each result before the next step, and <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6">not to repeat what the notes list as done</a>. Google uses <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">commits as checkpoints</a>. Neither says to make each step safe to repeat, and we found nothing about it from OpenAI.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>A lock left behind by a run that was killed</h3>
+          <p>In a week of unattended runs, one was killed and left its lock file behind. Everything else waited about 70 minutes for a process that no longer existed. Another run stopped at 83%, with its last checkpoint hours earlier.</p>
+          <blockquote><p>One run got killed hard. The lock file stayed behind, with a dead process id inside it.</p></blockquote>
+          <p class="source">Agrees. <a href="https://dev.to/mjmirza/3-patterns-broke-when-i-ran-claude-code-unattended-for-7-days-5apl">Mirza Iqbal</a>, June 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Resuming charged the customer twice</h3>
+          <p>The payment went through, but the reply took too long and the step was marked as failed. Resuming ran it again. This was a test with a made-up payment service, and nobody was charged.</p>
+          <blockquote><p>The thread's history ends up with one tool message, for the second charge, while the provider holds two.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/langchain-ai/langgraph/issues/9185">FurkhanShaikh on GitHub</a>, October 2026</p>
+        </section>
+        <section class="story some">
+          <h3>930 refunds with the reply cut off</h3>
+          <p>After a vague error, Sonnet 5.5 sent the refund again in 34 of 50 trials. When the error plainly said that it had timed out, or there was a way to look the refund up, it never did. The author maintains the tool used for the test.</p>
+          <blockquote><p>Sonnet 5.5 re-sent the refund in 34 of 50 trials (28 of 50 on a re-run).</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://community.crewai.com/t/at-least-once-tool-calls-retries-can-double-fire-your-side-effecting-tools-in-a-crew/7697/7">munendra07-tech</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Checking first can still go wrong</h3>
+          <p>Looking for the earlier result before trying again seems safe. But if the system takes a moment to show it, the check finds nothing and the step runs twice. In this test, 200 milliseconds was enough.</p>
+          <blockquote><p>check-before-write has a catch that bit me when I measured it. A read that finds nothing can simply be behind.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://community.crewai.com/t/at-least-once-tool-calls-retries-can-double-fire-your-side-effecting-tools-in-a-crew/7697/2">salahmakboul</a>, November 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The guard against duplicates blocked a needed retry</h3>
+          <p>A rule against repeating the same call did stop a double write. Then it also refused to retry a call that really had failed, and nothing was written. The author maintains the tool used for the test.</p>
+          <blockquote><p>on the completely recoverable 503, it refused to retry and finished with 0 rows written.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://community.crewai.com/t/at-least-once-tool-calls-retries-can-double-fire-your-side-effecting-tools-in-a-crew/7697/3">Evhu</a>, November 2026</p>
+        </section>
+        <section class="story near">
+          <h3>Hundreds of gigabytes in a day</h3>
+          <p>The author’s agents left behind worktrees, containers, screenshots and copies of databases until the machine crashed. Agents that did clean up sometimes wiped what another session was using.</p>
+          <blockquote><p>wiping your dev server and breaking all the other sessions</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=50154290">vikramkr on Hacker News</a>, October 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#recoverability">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Structured Handoffs, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Structured Handoffs, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Structured Handoffs</h1>
+        <p>The next reader needs the state, the constraints, the failed paths and the next step.</p>
+        <span class="bar" role="img" aria-label="13 agree, 5 only sometimes, 4 related"><i class="yes" style="flex-grow: 13"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 4"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">13 agree</li><li class="some">5 only sometimes</li><li class="near">4 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>A lot of talk, and mostly in agreement. People like a handoff the agent wrote itself better than the automatic summary. The argument is about notes going stale. Failed attempts, which we ask for, get less attention than the state and the next step.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p><a href="https://arxiv.org/html/2606.22528">When a long session was summarized</a>, agents went from never breaking a rule to breaking it 30% of the time, from 0% to 59% depending on the model. <a href="https://arxiv.org/html/2606.02875">Notes also cut the cost of taking over</a>. They helped less with whether the task got solved, and that was only tested on smaller open models.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>They all agree with this one. Anthropic tested a summary prompt that <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6">keeps every file path</a> and records what was tried, including what came to nothing. It kept nearly all the paths, against just under 80% with the default prompt. OpenAI kept <a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex">a spec, a plan and a status file</a> through a run of 25 hours, and Google suggests <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">progress notes in Markdown</a>.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>A handoff with a section for failed attempts</h3>
+          <p>The author turned off automatic summaries, because there was no way to tell which failed attempt a summary had left out. Now the agent writes a file with what failed and the next step, and the new session sees how old it is.</p>
+          <blockquote><p>That is how fresh sessions waste time retrying commands, approaches, or assumptions that already failed</p></blockquote>
+          <p class="source">Agrees. <a href="https://dev.to/semiherdogan/context-rollovers-without-compact-338l">Semih Erdogan</a>, July 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>The summary forgot that the plan was finished</h3>
+          <p>Codex checked an app for problems, and then its session was summarized. It announced the same plan and went over the same parts again. The author thinks the summary kept the plan but not that it was done.</p>
+          <blockquote><p>without clearly marking whether it was completed, in progress, or still pending</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/openai/codex/issues/38931">GeYugong on GitHub</a>, August 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>An old handoff that read as current</h3>
+          <p>Every handoff had a date, but nothing told the agents to look at it. They added one line to <code>AGENTS.md</code> that asks for a warning when it’s more than two days old.</p>
+          <blockquote><p>Nothing told the tools to look at it, so an old handoff read as current.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/mjrouser/obsidian-agents/pull/90">mjrouser on GitHub</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>What helps when an agent takes over</h3>
+          <p>Researchers interrupted agents on 75 tasks and handed the work to new ones. With notes or the full log, the new agent took 20 to 59% fewer steps. It didn’t solve many more tasks, and in one case it trusted a wrong conclusion in the notes.</p>
+          <blockquote><p>a successor over-trusts a predecessor interpretation and continues along an unproductive path</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/html/2606.02875">Dipesh KC, Anjila Budathoki</a>, August 2026</p>
+        </section>
+        <section class="story some">
+          <h3>64 handoff notes, deleted</h3>
+          <p>Each session had left a note in the documentation folder. The owner removed all of them, because they were full of shorthand that nobody else could read.</p>
+          <blockquote><p>record internal process, retired environment names and shorthand that an outside reader can't decode</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/dmfdeploy/dmfdeploy/issues/713">znerol2 on GitHub</a>, October 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#handoff">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>
