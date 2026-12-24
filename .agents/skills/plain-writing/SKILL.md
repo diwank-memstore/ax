@@ -41,6 +41,7 @@ This is the one to aim for. It's close to how the owner wrote it, off the cuff.
 - **Stop at the useful detail.** The paragraph is done once the reader knows what to do and why.
 - **Trust the reader.** Give the constraints and let them decide. This goes for agents too.
 - **Think about who else is there.** Other agents may be working on the same thing now or later.
+- **Keep a list’s descriptions to two or three sentences.** The owner sent back a list whose entries ran to five, because the old habits came back with the length. One entry ended, “Its writing and design can look fine once and repetitive by the tenth time, since it can’t tell what people are already tired of.” It became, “It’s also why their writing and design start to look the same after a while.”
 - **Subtract at the end.** Write it, then cut words and details until only the meaning is left.
 
 “Often” and “usually” are fine when they say how common something is. Hedging is sounding unsure of your own advice.
@@ -104,7 +105,7 @@ For install steps, warnings and tables, put one action in each sentence and star
 
 ## If you're editing the website
 
-Leave each `id` alone so that old links keep working. Titles appear in the page, in the contents and in the afterword's table, so change all three. If you add a principle, add it to the [full guide](../../../docs/agent-experience.md) and update the counts. Run `node scripts/site-markdown.mjs` after any change to `site/index.html`, so that the version for agents matches. Then run `node --test test/site.test.ts`.
+Leave each `id` alone so that old links keep working. Titles appear in the page, in the contents and in the afterword's table, so change all three. If you add a principle, add it to the [full guide](../../../docs/agent-experience.md) and update the counts. The labels, like B3, follow the order of the page, so adding a principle in the middle changes the ones after it. Run `node scripts/site-markdown.mjs` after any change to `site/index.html`, so that the version for agents matches. Then run `node --test test/site.test.ts`.
 
 Run `node scripts/site-check.mjs /tmp/shots` as well. It opens the pages in a browser and tries the clicks and keys. It needs Playwright. Look at the screenshots, because it can't tell you whether a page looks right.
 

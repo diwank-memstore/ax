@@ -126,8 +126,22 @@ h1::before {
 h2::before {
   content: '##' / '';
 }
+/* The labels follow the order of the page. The introduction to the principles has none. */
+main {
+  counter-reset: part;
+}
+h2:has(~ article):not(#why-new-principles) {
+  counter-increment: part;
+  counter-reset: principle;
+}
+h2:has(~ article):not(#why-new-principles)::before {
+  content: counter(part, upper-alpha);
+}
+article {
+  counter-increment: principle;
+}
 h3::before {
-  content: '-' / '';
+  content: counter(part, upper-alpha) counter(principle);
 }
 blockquote::before {
   content: '>' / '';
@@ -139,9 +153,25 @@ td code::after {
   content: '`' / '';
   color: var(--mark);
 }
+.under {
+  display: flex;
+  justify-content: space-between;
+  gap: 0 4ch;
+}
+.under p {
+  margin-top: 0;
+}
+.subtitle,
 .send,
 .send button {
   color: var(--soft);
+}
+.send {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  align-self: flex-start;
+  gap: 2ch;
 }
 .send button {
   padding: 0;
@@ -321,6 +351,24 @@ td {
   color: var(--soft);
 }
 
+/* The contents carry the same labels. */
+.outline > details > ul {
+  counter-reset: part;
+}
+.outline li:has(ul) {
+  counter-increment: part;
+  counter-reset: principle;
+}
+.outline li:has(ul) > a::before {
+  content: counter(part, upper-alpha) ' ';
+}
+.outline ul ul li {
+  counter-increment: principle;
+}
+.outline ul ul a::before {
+  content: counter(part, upper-alpha) counter(principle) ' ';
+}
+
 /* The contents fold away anywhere. On wide screens they are a side pane. */
 .outline ul {
   padding: 0;
@@ -379,13 +427,28 @@ pre span::before {
   main {
     --gutter: 1.5rem;
   }
+  .under {
+    flex-direction: column;
+    gap: 0.82em;
+  }
+  .send {
+    align-self: flex-end;
+  }
   h1::before,
   h2::before {
     position: static;
     margin-right: 1ch;
   }
+  h3 {
+    display: flex;
+    gap: 1ch;
+  }
   h3::before {
-    content: none;
+    position: static;
+    translate: none;
+  }
+  h3 a {
+    flex: 1;
   }
   .js article {
     margin-inline: -0.75rem;
