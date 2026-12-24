@@ -4,11 +4,13 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { snapshot, type Files } from './git.ts'
+import { graph } from './index.ts'
 import { replay } from './replay.ts'
-import type { Report } from './model.ts'
+import type { Report, Sample } from './model.ts'
 import { testPath } from './paths.ts'
 
-type Call = { id: string; args: unknown[]; want: string | null; reject?: string }
+// A null want accepts any result. Only older records use it. An either records both answers.
+type Call = { id: string; args: unknown[]; want: string | null; or?: string; reject?: string }
 export type Answer = {
   rule: string
   by: string
@@ -20,7 +22,18 @@ export type Answer = {
   property?: 'proposed' | 'approved'
   checkSha256?: string
   witness?: Call
+  // An export whose return value may change, and how far. The extent is 'any' or
+  // an exported check that receives (before, after, args) and returns true.
+  free?: string
+  within?: string
   cases: Call[]
+}
+export type Free = {
+  answer: Answer
+  id: string
+  added: boolean // absent from the base, so this change grants its own freedom
+  differ?: number // differences covered, once the calls have been compared
+  example?: Question['example']
 }
 export type Checked = { answer: Answer; id: string; args: unknown[]; got: string; count?: number }
 export type Settled = {
@@ -30,6 +43,7 @@ export type Settled = {
   edited: Answer[]
   proposed: Checked[]
   stale: Checked[]
+  free: Free[]
   questions: Question[]
   blind: number
   gaps: string[]
@@ -56,6 +70,9 @@ type Options = {
   source?: string
   why?: string
   'witness-want'?: string
+  free?: string
+  within?: string
+  keep?: string
 }
 const present = (s: unknown): s is string => typeof s === 'string' && !!s.trim()
 const target = /^(?:(?!\.{1,2}\/)[^/#\\\r\n]+\/)*[^/#\\\r\n]+\.[cm]?[jt]sx?#[a-zA-Z_$][\w$]*$/
@@ -65,8 +82,14 @@ function valid(c: Call) {
     typeof c.id === 'string' &&
     target.test(c.id) &&
     Array.isArray(c.args) &&
-    (c.want === null || present(c.want))
+    (c.want === null || present(c.want)) &&
+    (c.or === undefined || (c.want !== null && present(c.or)))
   )
+}
+function extent(a: Answer) {
+  if (a.free === undefined) return a.within === undefined
+  if (!target.test(a.free) || a.cases.length || a.witness || a.property) return false
+  return a.within === 'any' ? !a.checkSha256 : target.test(a.within ?? '')
 }
 const parse = (text: string): Answer[] =>
   text
@@ -78,12 +101,14 @@ const parse = (text: string): Answer[] =>
         !a ||
         ![a.rule, a.by, a.source, a.on].every(present) ||
         !Array.isArray(a.cases) ||
-        (!a.cases.length && !a.witness) ||
+        (!a.cases.length && !a.witness && !a.free) ||
+        !extent(a) ||
         !a.cases.every(valid) ||
         (a.why !== undefined && !present(a.why)) ||
         (a.scope !== undefined && !present(a.scope)) ||
         (a.witness !== undefined && !valid(a.witness)) ||
-        (a.checkSha256 !== undefined && (!a.property || !/^[0-9a-f]{64}$/.test(a.checkSha256))) ||
+        (a.checkSha256 !== undefined &&
+          (!(a.property || a.free) || !/^[0-9a-f]{64}$/.test(a.checkSha256))) ||
         (a.property !== undefined &&
           (!['approved', 'proposed'].includes(a.property) ||
             a.cases.length !== 1 ||
@@ -130,6 +155,7 @@ function expected(raw: string) {
     throw Error('Expected a JSON value, e.g. true, 3 or "X"')
   }
 }
+const accepts = (c: Call, got: string) => matches(c.want, got) || (c.or !== undefined && matches(c.or, got))
 // Keep observation text intact for diffs. A JSON decision compares values.
 function matches(want: string | null, got: string) {
   if (want === null || want === got) return true
@@ -160,13 +186,22 @@ export function explicit(rule: string, o: Options): Answer {
     throw Error('--expr needs --want JSON or --throws NAME')
   if (!o.property && !o.expr && (o.want !== undefined || o.reject !== undefined))
     throw Error('Use --witness-want with a standalone witness.')
+  if (o.free !== undefined) {
+    const others = [o.expr, o.property, o.witness, o.want, o.throws, o.reject, o.status, o['witness-want']]
+    if (!target.test(o.free) || [...others, o.keep].some((x) => x !== undefined))
+      throw Error('Use --free with one exported function, such as cart.ts#tags, and no calls or outcomes.')
+    if (o.within !== 'any' && !target.test(o.within ?? ''))
+      throw Error(
+        "Say how far it may change. Use --within 'test/check.ts#sameTags', an export that takes the old and new results and returns true if the change is fine, or --within any if nobody minds.",
+      )
+  } else if (o.within !== undefined) throw Error('--within needs --free.')
   const cases: Call[] = []
   if (o.property || o.expr) {
     const want = o.throws ? 'throws ' + o.throws : expected(o.want ?? 'true')
     if (o.property && want !== 'true') throw Error('A property should return true or {holds, cases}.')
     cases.push(call((o.property ?? o.expr)!, want, o.reject === undefined ? undefined : expected(o.reject)))
   }
-  if (!cases.length && !o.witness) throw Error('Supply --expr, --property or --witness')
+  if (!cases.length && !o.witness && !o.free) throw Error('Supply --expr, --property, --witness or --free')
   return {
     rule,
     by: o.by!,
@@ -176,6 +211,8 @@ export function explicit(rule: string, o: Options): Answer {
     on: new Date().toISOString().slice(0, 10),
     property: o.property ? (o.status === 'approved' ? 'approved' : 'proposed') : undefined,
     witness: o.witness ? call(o.witness, expected(o['witness-want'] ?? 'true')) : undefined,
+    free: o.free,
+    within: o.within,
     cases,
   }
 }
@@ -234,7 +271,20 @@ function observe(files: Files, c: Call, property = false) {
   }
 }
 
+// Use the index behind ax diff. A record can then only name a function that ax
+// would otherwise ask about, and loses its effect when that function goes.
+function exported(id: string, source?: string) {
+  const entry = source === undefined ? undefined : graph({ [id.split('#')[0]]: source }).entries.get(id)
+  return !!entry?.visible && entry.callable
+}
+// Freedom covers a returned value. Throwing and changing an argument are
+// different effects, which a rule about the result does not settle.
+const returned = (text: string) => !text.startsWith('throws ') && !text.includes(' · args → ')
+
 export function checkRecords(cwd: string, base: string): Settled {
+  return replayRecords(cwd, base).out
+}
+function replayRecords(cwd: string, base: string) {
   const { root, now, edited, old } = load(cwd, base)
   const out: Settled = {
     kept: [],
@@ -243,46 +293,66 @@ export function checkRecords(cwd: string, base: string): Settled {
     edited,
     proposed: [],
     stale: [],
+    free: [],
     questions: [],
     blind: 0,
     gaps: [],
   }
-  if (!now.length) return out
+  const checks = new Map<Answer, Files>()
+  if (!now.length) return { out, checks }
   const { before, after } = snapshot(cwd, base)
   // A changed test module must not rewrite both the question and the answer.
   // Preserve the old test helpers for an already committed decision.
   const pinned = { ...after }
   for (const f of Object.keys(before)) if (testPath(f)) pinned[f] = before[f]
   const recorded = new Map(old.map((a) => [decisionKey(a), a]))
+  // Find the version of a check that someone approved. Never use an edited one.
+  function approved(answer: Answer, module: string, prior: Answer | undefined) {
+    const files = prior ? pinned : after
+    const hash = answer.checkSha256 ?? (prior && legacyDigest(root, base, prior, module))
+    const same = (source?: string) => source !== undefined && digest(source) === hash
+    if (same(after[module])) return { files: { ...files, [module]: after[module] } }
+    if (same(before[module])) {
+      // Also protect checkers outside a conventional test directory.
+      out.gaps.push(
+        module + '  Decision check edited or removed. Replayed the original against checkout source.',
+      )
+      return { files: { ...files, [module]: before[module] } }
+    }
+    return { issue: hash ? 'Checker changed or missing.' : 'No recorded checker version.' }
+  }
   for (const answer of now) {
     const prior = recorded.get(decisionKey(answer))
+    if (answer.free) {
+      const id = answer.free
+      if (!exported(id, after[id.split('#')[0]])) {
+        out.gaps.push(id + '  No such exported function. Review the record: ' + answer.rule)
+        continue
+      }
+      out.free.push({ answer, id, added: !prior })
+      if (answer.within === 'any') continue
+      const module = answer.within!.split('#')[0]
+      const { files, issue } = approved(answer, module, prior)
+      if (files) checks.set(answer, files)
+      else out.gaps.push(module + '  ' + issue + ' It covers no difference. Review the record: ' + answer.rule)
+      continue
+    }
     let files = prior ? pinned : after
     let holds = true
     if (answer.property) {
       const c = answer.cases[0]
       const module = c.id.split('#')[0]
-      const hash = answer.checkSha256 ?? (prior && legacyDigest(root, base, prior, module))
-      const same = (source?: string) => source !== undefined && digest(source) === hash
-      const current = same(after[module])
-      if (!current && !same(before[module])) {
-        const issue = hash ? 'Checker changed or missing.' : 'No recorded checker version.'
+      const check = approved(answer, module, prior)
+      if (!check.files) {
         out.unchecked.push({
           answer,
           id: c.id,
           args: c.args,
-          got: module + '  ' + issue + ' Review the property and its source.',
+          got: module + '  ' + check.issue + ' Review the property and its source.',
         })
         continue
       }
-      if (!current) {
-        // Also protect checkers outside a conventional test directory.
-        files = { ...files, [module]: before[module] }
-        out.gaps.push(
-          module + '  Decision check edited or removed. Replayed the original against checkout source.',
-        )
-      } else if (files[module] !== after[module]) {
-        files = { ...files, [module]: after[module] }
-      }
+      files = check.files
     } else if (prior) {
       for (const c of answer.cases) {
         const module = c.id.split('#')[0]
@@ -295,7 +365,7 @@ export function checkRecords(cwd: string, base: string): Settled {
     for (const c of answer.cases) {
       const seen = observe(files, c, !!answer.property)
       const row = { answer, id: c.id, args: c.args, got: seen.text, count: seen.count }
-      const ok = seen.ok && matches(c.want, seen.text)
+      const ok = seen.ok && accepts(c, seen.text)
       holds &&= ok
       if (!seen.ok) out.unchecked.push(row)
       else if (answer.property === 'proposed') out.proposed.push(row)
@@ -311,7 +381,29 @@ export function checkRecords(cwd: string, base: string): Settled {
     }
   }
   out.gaps = [...new Set(out.gaps)]
-  return out
+  return { out, checks }
+}
+// Which returned differences does this freedom allow? A check that cannot
+// decide allows none, so the question stays open.
+function allowed(f: Free, files: Files | undefined, samples: Sample[], gaps: string[]) {
+  const { within, rule } = f.answer
+  if (within === 'any') return samples
+  if (!files) return []
+  const json = samples.flatMap((s) => {
+    try {
+      return [{ s, args: [JSON.parse(s.before), JSON.parse(s.after), s.args] }]
+    } catch {
+      return [] // For example undefined or NaN, which a JSON check cannot receive.
+    }
+  })
+  const [module, name] = within!.split('#')
+  const rows = replay(files, module, name, json.map((j) => j.args), true)
+  const bad = rows.find((r) => !r.ok || !['true', 'false'].includes(r.text))
+  if (bad)
+    gaps.push(
+      within + '  ' + (bad.ok ? 'Expected true or false, got ' : '') + bad.text + ' Review the record: ' + rule,
+    )
+  return json.filter((_, i) => rows[i].ok && rows[i].text === 'true').map((j) => j.s)
 }
 export function decisionExit(s: Settled) {
   if (s.broken.length || s.edited.length) return 1
@@ -325,7 +417,9 @@ export function decisionExit(s: Settled) {
     return 3
   return 0
 }
-export function settle(cwd: string, d: Report, out = checkRecords(cwd, d.base)): Settled {
+export function settle(cwd: string, d: Report): Settled {
+  const { out, checks } = replayRecords(cwd, d.base)
+  for (const f of out.free) f.differ = 0
   const decided = new Set<string>()
   const now = new Set<Answer>()
   for (const c of [...out.kept, ...out.broken, ...out.unchecked, ...out.proposed, ...out.stale]) {
@@ -352,11 +446,33 @@ export function settle(cwd: string, d: Report, out = checkRecords(cwd, d.base)):
   // Exports reached from the same changed declaration share one question.
   const groups = new Map<string, Question>()
   for (const t of d.targets) {
-    const hit = t.samples.find((s) => s.result === 'different' && !decided.has(key(t.id, s.args)))
+    const open = t.samples.filter((s) => s.result === 'different' && !decided.has(key(t.id, s.args)))
+    const free = out.free.filter((f) => f.id === t.id)
+    const plain = open.filter((s) => returned(s.before) && returned(s.after))
+    const covered = new Set<Sample>()
+    const show = (s: Sample) => ({
+      call: t.name + '(' + s.args.map((a) => JSON.stringify(a)).join(', ') + ')',
+      before: s.before,
+      after: s.after,
+      origin: s.origin,
+    })
+    for (const f of free) {
+      const fits = allowed(f, checks.get(f.answer), plain, out.gaps)
+      for (const s of fits) covered.add(s)
+      f.differ = fits.length
+      if (fits.length) f.example = show(fits[0])
+    }
+    const hit = open.find((s) => !covered.has(s))
     if (!hit) continue
     const changed = t.path[t.path.length - 1]
-    const call = t.name + '(' + hit.args.map((a) => JSON.stringify(a)).join(', ') + ')'
-    const related = [...now].filter((a) => a.cases.some((c) => c.id === t.id)).map((a) => a.rule)
+    const example = show(hit)
+    const { call } = example
+    const related = [
+      ...[...now].filter((a) => a.cases.some((c) => c.id === t.id)).map((a) => a.rule),
+      ...free.map(
+        (f) => f.answer.rule + (plain.includes(hit) ? ' (this goes further)' : ' (return values only)'),
+      ),
+    ]
     const q = groups.get(changed)
     if (q) {
       q.exports.push(t.id)
@@ -366,7 +482,7 @@ export function settle(cwd: string, d: Report, out = checkRecords(cwd, d.base)):
     groups.set(changed, {
       changed,
       exports: [t.id],
-      example: { call, before: hit.before, after: hit.after, origin: hit.origin },
+      example,
       related,
       recall: {
         query: `Has anyone decided what ${call} should do in ${d.repo}, or the rule behind it?`,
@@ -391,23 +507,30 @@ export function decide(
     .map(({ t, s }) => ({
       id: t.id,
       args: s.args,
-      want: o.keep === 'either' ? null : o.keep === 'after' ? s.after : s.before,
+      want: o.keep === 'after' ? s.after : s.before,
+      or: o.keep === 'either' ? s.after : undefined,
     }))
   if (!cases.length) throw Error('That report has no differing call to decide.')
   if (cases.length > 1 && !o.all)
     throw Error(
       'This would approve ' +
         cases.length +
-        ' calls. Select one with --expr and --want, or record an approved property.',
+        ' calls. Select one with --expr and --want, or record an approved property.' +
+        (o.keep === 'either' ? ' To free the whole function, use --free ' + cases[0].id + ' --within CHECK.' : ''),
     )
   return { rule: o.rule, by: o.by!, source: o.source!, on: new Date().toISOString().slice(0, 10), cases }
 }
 export function save(cwd: string, a: Answer) {
   const root = git(cwd, 'rev-parse', '--show-toplevel').trimEnd()
   const path = join(root, file)
-  if (a.property) {
-    const module = a.cases[0].id.split('#')[0]
+  if (a.property || (a.free && a.within !== 'any')) {
+    const module = (a.within ?? a.cases[0].id).split('#')[0]
     a = { ...a, checkSha256: digest(readFileSync(join(root, module), 'utf8')) }
+  }
+  if (a.free) {
+    const module = join(root, a.free.split('#')[0])
+    if (!exported(a.free, existsSync(module) ? readFileSync(module, 'utf8') : undefined))
+      throw Error('Cannot find an exported function ' + a.free + '. Use the name that ax diff shows.')
   }
   const prior = existsSync(path) ? readFileSync(path, 'utf8') : ''
   const line = JSON.stringify(a)
@@ -422,7 +545,7 @@ export function describe(s: Settled) {
   const lines: string[] = []
   for (const c of s.broken) {
     const a = c.answer
-    const want = a.cases.find((x) => key(x.id, x.args) === key(c.id, c.args))!.want
+    const { want, or } = a.cases.find((x) => key(x.id, x.args) === key(c.id, c.args))!
     lines.push(
       'BREAKS A DECISION  ' + a.rule,
       '  ' + a.by + ', ' + a.on + ', ' + a.source + ' · ' + (a.scope ?? 'exact call'),
@@ -430,6 +553,7 @@ export function describe(s: Settled) {
         expression(c) +
         ' wanted ' +
         want +
+        (or === undefined ? '' : ' or ' + or) +
         ', got ' +
         c.got +
         (c.count ? ' · ' + c.count + ' cases' : ''),
@@ -487,6 +611,28 @@ export function describe(s: Settled) {
         ' · ' +
         summary,
     )
+  }
+  for (const f of s.free) {
+    const a = f.answer
+    lines.push(
+      'FREE TO CHANGE  ' +
+        [a.rule, a.scope, a.by, a.source, f.id].filter(Boolean).join(' · ') +
+        (a.within === 'any' ? ' · any return value' : ' · within ' + a.within) +
+        (f.added ? ' · recorded in this change' : '') +
+        (f.differ === undefined ? ' · run ax ask to see if this change fits' : ''),
+    )
+    if (f.example)
+      lines.push(
+        '  ' +
+          f.differ +
+          (f.differ === 1 ? ' call differs' : ' calls differ') +
+          ', for example ' +
+          f.example.call +
+          '  ' +
+          f.example.before +
+          ' → ' +
+          f.example.after,
+      )
   }
   for (const q of s.questions) {
     lines.push(

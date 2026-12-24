@@ -72,9 +72,10 @@ export function status(cwd: string, ref: string, run: boolean) {
     lines.push(
       ...limited(
         now.map((a) => {
-          const c = a.cases[0] ?? a.witness!
+          const c = a.cases[0] ?? a.witness
           return (
-            (a.property?.toUpperCase() ?? (a.cases.length ? 'EXACT' : 'EXAMPLE ONLY')) +
+            (a.property?.toUpperCase() ??
+              (a.cases.length ? 'EXACT' : a.free ? 'FREE TO CHANGE' : 'EXAMPLE ONLY')) +
             '  ' +
             a.rule +
             ' · ' +
@@ -84,9 +85,9 @@ export function status(cwd: string, ref: string, run: boolean) {
             ' · ' +
             a.source +
             ' · ' +
-            expression(c) +
-            ' → ' +
-            (c.want ?? 'either') +
+            (c
+              ? expression(c) + ' → ' + (c.want ?? 'either') + (c.or === undefined ? '' : ' or ' + c.or)
+              : a.free + ' within ' + a.within) +
             (a.cases.length > 1 ? ' + ' + (a.cases.length - 1) + ' more' : '')
           )
         }),

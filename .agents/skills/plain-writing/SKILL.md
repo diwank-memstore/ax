@@ -81,7 +81,9 @@ Friendly text can still be wrong. Our rewrite said an agent used an old rule “
 
 Each suggestion has a title, one or two sentences of advice, an example, and a paragraph that starts “To check this,”. It ends with a note that says whether we've tested it and what the guide calls it. Leave the `id` alone so old links keep working.
 
-Titles appear on the page and in the contents. Change both, then run `node --test test/site.test.ts`. The page also has to make sense with JavaScript turned off.
+Titles appear on the page and in the contents. Change both, then run `node --test test/site.test.ts`. If you add a suggestion, add an entry for it to the full guide too, and update the places that say how many there are.
+
+Then run `node scripts/site-check.mjs /tmp/shots`. It opens the page in a browser, tries the clicks and keys, and checks that it still works with JavaScript turned off. It needs Playwright. Look at the screenshots it leaves in `/tmp/shots`, because it can't tell you whether the page looks right.
 
 The owner has already decided some things about how it looks. Ask before you change these:
 

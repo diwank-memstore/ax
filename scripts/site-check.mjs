@@ -1,0 +1,188 @@
+// Open site/ in a browser, use it the way a reader would and report what broke.
+//   node scripts/site-check.mjs [folder for screenshots]
+// Needs Playwright with Chromium, which is not a dependency of ax.
+import { createReadStream, existsSync, mkdirSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { extname, join } from 'node:path'
+
+let chromium
+try {
+  ;({ chromium } = createRequire(import.meta.url)('playwright'))
+} catch {
+  console.error('Install Playwright first: npm install --no-save playwright && npx playwright install chromium')
+  process.exit(2)
+}
+const site = join(import.meta.dirname, '../site')
+const shots = process.argv[2]
+if (shots) mkdirSync(shots, { recursive: true })
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }
+const server = createServer((request, response) => {
+  const path = new URL(request.url, 'http://local').pathname.replace(/^\/ax\/?/, '') || 'index.html'
+  const file = join(site, path)
+  if (!existsSync(file)) return response.writeHead(404).end()
+  response.writeHead(200, { 'content-type': types[extname(file)] ?? 'text/plain' })
+  createReadStream(file).pipe(response)
+})
+await new Promise((done) => server.listen(0, '127.0.0.1', done))
+const browser = await chromium.launch()
+
+const results = []
+const check = (name, ok) => results.push({ name, ok: !!ok })
+async function open(options = {}, hash = '') {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options })
+  const page = await context.newPage()
+  page.setDefaultTimeout(4000)
+  page.on('pageerror', (e) => check('page error: ' + e, false))
+  page.on('console', (m) => m.type() === 'error' && check('console error: ' + m.text(), false))
+  await page.goto('http://127.0.0.1:' + server.address().port + '/ax/' + hash)
+  await page.evaluate(() => document.fonts.ready)
+  return page
+}
+// Wait until nothing moves. A fixed delay is too short on a busy machine.
+async function settle(page) {
+  const look = () =>
+    page.evaluate(() => {
+      const still = document.getAnimations().every((a) => a.playState !== 'running')
+      const { top, height } = (document.querySelector('.open') ?? document.body).getBoundingClientRect()
+      return JSON.stringify([still, location.hash, scrollY, top, height])
+    })
+  let last
+  for (let same = 0, tries = 0; same < 3 && tries < 60; tries++) {
+    await page.waitForTimeout(80)
+    const now = await look()
+    same = now === last && now.startsWith('[true') ? same + 1 : 0
+    last = now
+  }
+}
+const opened = (page) => page.evaluate(() => document.querySelector('.open')?.id ?? null)
+const shot = (page, name) => shots && page.screenshot({ path: join(shots, name + '.png') })
+const top = (page, id) => page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top, id + ' h3')
+async function toggle(page, id) {
+  await page.click('#' + id + ' h3 a')
+  await settle(page)
+}
+
+async function mouseAndKeyboard() {
+  const page = await open()
+  await shot(page, 'home')
+  await page.click('#familiarity', { position: { x: 200, y: 60 } })
+  await settle(page)
+  check('clicking anywhere on a row opens it', (await opened(page)) === 'familiarity')
+  const current = await page.evaluate(() => document.querySelector('[aria-current]')?.getAttribute('href'))
+  check('the contents show where you are', current === '#familiarity')
+  await shot(page, 'open')
+
+  await page.mouse.click(1420, 450)
+  await settle(page)
+  check('clicking the margin closes it', (await opened(page)) === null)
+  await toggle(page, 'familiarity')
+  const next = await page.locator('#disclosure').boundingBox()
+  await page.mouse.click(next.x + 200, Math.min(next.y + 40, 880))
+  await settle(page)
+  check('clicking faded text closes it', (await opened(page)) === null)
+  await toggle(page, 'familiarity')
+  const text = await page.locator('#familiarity > div > p').first().boundingBox()
+  await page.mouse.move(text.x + 10, text.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(1420, text.y + 60, { steps: 5 })
+  await page.mouse.up()
+  await settle(page)
+  check('selecting text past the edge keeps it open', (await opened(page)) === 'familiarity')
+  await page.evaluate(() => getSelection().removeAllRanges())
+  await toggle(page, 'familiarity')
+  check('its own link closes it', (await opened(page)) === null)
+
+  await page.click('.outline a[href="#handoff"]')
+  await settle(page)
+  check('a contents link opens its row', (await opened(page)) === 'handoff')
+  await page.keyboard.press('ArrowRight')
+  await settle(page)
+  check('the right arrow goes to the next one', (await opened(page)) === 'persistence')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await settle(page)
+  check('two quick left arrows go back two', (await opened(page)) === 'recoverability')
+  await page.goBack()
+  await settle(page)
+  check('the back button works', (await opened(page)) === 'handoff')
+  const before = await top(page, '#handoff')
+  await page.keyboard.press('Escape')
+  await settle(page)
+  const moved = Math.abs((await top(page, '#handoff')) - before)
+  check('Escape closes it and keeps your place', (await opened(page)) === null && moved < 3)
+
+  const folded = async () => (await page.locator('.outline details').getAttribute('open')) === null
+  for (const want of [true, false]) {
+    await page.click('.outline summary')
+    await settle(page)
+    await page.reload()
+    await settle(page)
+    check('the contents stay ' + (want ? 'folded' : 'unfolded') + ' after a reload', (await folded()) === want)
+  }
+  await page.focus('#authority h3 a')
+  await page.keyboard.press('Enter')
+  await settle(page)
+  check('Enter opens a row', (await opened(page)) === 'authority')
+  check('Tab skips the faded parts', await page.evaluate(() => document.querySelector('header').inert))
+}
+
+async function widths() {
+  for (const width of [1248, 1247, 900, 641, 640, 360]) {
+    const page = await open({ viewport: { width, height: 800 } }, '#discrimination')
+    const extra = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    const whileOpen = await extra()
+    await page.keyboard.press('Escape')
+    await settle(page)
+    check('nothing scrolls sideways at ' + width + 'px', whileOpen <= 0 && (await extra()) <= 0)
+    await page.context().close()
+  }
+}
+
+async function phone() {
+  const page = await open({ viewport: { width: 375, height: 780 }, isMobile: true, hasTouch: true })
+  await shot(page, 'phone')
+  await page.locator('#disclosure').tap()
+  await settle(page)
+  check('a tap opens a row', (await opened(page)) === 'disclosure')
+  await shot(page, 'phone-open')
+  await page.touchscreen.tap(180, 12)
+  await settle(page)
+  check('a tap outside closes it', (await opened(page)) === null)
+}
+
+async function contents() {
+  // The list grows with every suggestion. It has to fit, or scroll by itself.
+  const page = await open({ viewport: { width: 1440, height: 620 } })
+  const last = page.locator('.outline a').last()
+  await last.scrollIntoViewIfNeeded()
+  const box = await last.boundingBox()
+  check('the end of the contents is reachable on a short screen', box.y >= 0 && box.y + box.height <= 620)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const spare = await page.evaluate(() => {
+    const list = document.querySelector('.outline')
+    return list.clientHeight - list.scrollHeight
+  })
+  check('the contents fit on a screen 900px high', spare >= 0)
+}
+
+async function otherSettings() {
+  const dark = await open({ colorScheme: 'dark' }, '#authority')
+  await settle(dark)
+  await shot(dark, 'dark')
+  const plain = await open({ javaScriptEnabled: false })
+  const all = await plain.locator('article').count()
+  const shown = await plain.locator('article > div >> visible=true').count()
+  check('all ' + all + ' suggestions are readable without JavaScript', all > 0 && shown === all)
+  await shot(plain, 'no-javascript')
+}
+
+try {
+  await Promise.all([mouseAndKeyboard(), widths(), phone(), contents(), otherSettings()])
+} catch (e) {
+  check(String(e).slice(0, 400), false)
+}
+await browser.close()
+server.close()
+for (const { name, ok } of results) console.log((ok ? 'ok    ' : 'FAIL  ') + name)
+process.exitCode = results.every((r) => r.ok) ? 0 : 1
