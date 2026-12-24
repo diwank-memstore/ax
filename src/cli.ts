@@ -10,6 +10,7 @@ import type { Report } from './model.ts'
 
 const help = `ax                            show changes and recorded decisions without running code
 ax --run [--base main]        trusted checkout only · compare with HEAD by default and replay decisions
+ax view [--run]              build the spec book and map. Add --include-source to embed linked code.
 ax diff main                  compare a trusted TS checkout with a Git ref
                               This is main as it is now, with any commits you don't have yet.
                               For only your own changes, ax diff "$(git merge-base main HEAD)"
@@ -56,6 +57,8 @@ Use --why for the rationale. --reject and --want take JSON. These forms run no t
 Use ax ask HEAD in a trusted checkout to replay. Review ax.answers.jsonl before committing.
 Legacy single difference runs both versions: ax answer main RULE --keep after --by NAME --source WHERE`
 const options = {
+  build: { type: 'boolean' },
+  'include-source': { type: 'boolean' },
   ai: { type: 'boolean' },
   mdx: { type: 'boolean' },
   json: { type: 'boolean' },
@@ -181,6 +184,17 @@ async function main() {
     throw Error('Choose a report path outside the decision files.')
   if (v.mdx && cmd !== 'answer') throw Error('Use --mdx with ax answer.')
   if (v.ai && cmd !== 'ask' && !v.mdx) throw Error('Use --ai with ax ask or ax answer --mdx.')
+  if (v['include-source'] && cmd !== 'view') throw Error('Use --include-source with ax view.')
+  if (v.build && cmd !== 'view') throw Error('Use --build with ax view.')
+  if (cmd === 'view') {
+    if (args.length || Object.keys(v).some((k) => !['build', 'run', 'out', 'json', 'include-source'].includes(k)))
+      throw Error('Use ax view [--build] [--run] [--include-source] [--out folder] [--json]')
+    const { buildBook } = await import('./book.ts')
+    const built = await buildBook(process.cwd(), v.out || '.ax/book', !!v.run, !!v['include-source'])
+    console.log(v.json ? JSON.stringify(built) : built.message)
+    process.exitCode = built.exit
+    return
+  }
   if (!cmd) {
     const { status } = await import('./status.ts')
     const r = status(process.cwd(), v.base ?? 'HEAD', !!v.run)

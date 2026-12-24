@@ -25,7 +25,7 @@ function section(e: Entry) {
   return [...lines, '```', ''].join('\n')
 }
 
-function parse(path: string, text: string): Entry[] {
+export function parse(path: string, text: string): Entry[] {
   const fail = (): never => {
     throw Error('Invalid decision in ' + path + '. See ax answer --help.')
   }

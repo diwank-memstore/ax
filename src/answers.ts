@@ -158,7 +158,7 @@ function expected(raw: string) {
     throw Error('Expected a JSON value, e.g. true, 3 or "X"')
   }
 }
-const accepts = (c: Call, got: string) => matches(c.want, got) || (c.or !== undefined && matches(c.or, got))
+export const accepts = (c: Call, got: string) => matches(c.want, got) || (c.or !== undefined && matches(c.or, got))
 // Keep observation text intact for diffs. A JSON decision compares values.
 function matches(want: string | null, got: string) {
   if (want === null || want === got) return true
@@ -224,7 +224,7 @@ export function expression(c: Pick<Call, 'id' | 'args'>) {
 }
 
 // Both formats feed the very same validator and replay engine.
-function fromEntry(e: Entry) {
+export function fromEntry(e: Entry) {
   return { ...explicit(e.rule, { ...e, scope: exactScope }), on: e.on }
 }
 

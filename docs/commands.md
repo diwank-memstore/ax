@@ -6,6 +6,56 @@ The [README](../README.md) has the short version. This page has the exact behavi
 
 After `ax diff main`, use `ax ask main` to see the open calls. An authorized reviewer can record one with `ax answer RULE --mdx --expr CALL --want JSON --by NAME --source WHERE`. Run `ax ask main` again to check it. Adding `--ai` to either the question or the write sends the example to OpenAI. See [what leaves the checkout and how to run offline](loop.md#optional-model-checks).
 
+## Read a specification
+
+Run `ax view` in a project with an `AX.mdx` file or a saved `*.ax.mdx` decision. Open `.ax/book/index.html` in a browser. The book works offline. Without `--run`, the reader builds the pages without executing project code.
+
+Try it in this repository. The book picks up [the decision about production code](../src/paths.ax.mdx) on its own. To give the decision some context, you could put this in `AX.mdx` at the root.
+
+```mdx
+# Change Detection
+
+## Production Files
+
+Changes to the code that checks the specification count as production changes.
+
+<Why>Skipping this module would hide changes to the implementation of ax verify.</Why>
+
+<Decisions src="src/paths.ax.mdx" />
+```
+
+Ordinary Markdown is enough. Start with one title and use consecutive heading levels. The **Map** follows those headings. Select a chevron to fold a branch, or a title to read it. A failed check or missing result opens the relevant branches and stays visible if you close them.
+
+A heading normally determines its link. When renaming a section, keep the old link with `## [Production Code](#production-files)`. The book can then treat the rename as a text edit.
+
+### Optional details
+
+- `<Why>` and `<How>` contain explanations. `<Question>` marks an open decision.
+- `<Decisions src="src/paths.ax.mdx" />` shows the executable examples as a table. Files you leave out appear at the end.
+- `<Code src="src/paths.ts#production" />` includes a declaration. To include a range, use `#L10-L16`.
+- `<Tests file="test/example.test.ts" name="Exact test title" />` selects one result from a Node test file. Omit `name` to show them all. The whole file runs in either case.
+- `<Trace>` shows how a sequence of inputs changes a grid. The initializer takes no arguments. The step function takes the previous state and one input. Both return JSON data. Only the named grid and the final fields in `expect` are recorded from the state.
+
+```mdx
+<Trace start="board.ts#empty" step="board.ts#play" inputs='[1,2]' grid="cells" columns="3" expect='{"turn":"X"}'>
+
+After two moves, X plays again.
+
+</Trace>
+```
+
+Use quoted attributes. The reader rejects imports, JavaScript expressions and unknown elements.
+
+### Checks and history
+
+Only use `ax view --run` in a trusted project. It replays decisions and traces and runs the named test files. A failure exits 1. Missing evidence without a failure exits 3. Use `--json` for the counts and output path. A book with no checks has nothing to verify.
+
+Add `--include-source` to include the declarations the reader can resolve from traces and decisions. Explicit `<Code />` excerpts are always included. Check the original MDX, code and recorded observations before sharing a book.
+
+Use `--out folder` to choose an output folder. Keep its `ax-book.json` to continue the build history. **Changes** distinguishes text, rules, code, references, test selections and results. It compares results only when both builds ran the checks.
+
+Open **•••** beside a heading to propose a change. The book flags dependent details for review. Editing the implementation leaves the stated rule alone. Mark a copyedit **Wording only** to leave dependent details alone too. Drafts and judgments about meaning stay in your browser. Export drafts from **Changes** to share them. Saving a draft never changes the code or approves a rule.
+
 ## Compare two versions
 
 In the project you want to inspect, run **`ax`**. It lists changes and recorded decisions against HEAD without executing the project. Try `ax --base main` for a branch. In a trusted checkout, `ax --run` compares calls and replays decisions, including those on unchanged exports. It shows gaps and suggests a next check. For tests, run `ax test HEAD`. See [how to record an exact outcome or a proposed property](answers.md).

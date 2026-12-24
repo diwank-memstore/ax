@@ -66,36 +66,45 @@ These are word for word from another model's draft of the same page. The ideas a
 | Whenever a bug, edge case, or misinterpretation is uncovered, encode the lesson directly into the test suite so the project’s floor only moves upward. | The advice is fine until the metaphor at the end. |
 | A tool that fails to execute its checks and prints "No errors found" states a literal truth that produces a false conclusion. | “Literal truth” and “false conclusion” are paired for effect. Say that the report is misleading. |
 
+## Titles and claims
+
+Give a principle or rule a short noun phrase in title case. Name the property, decision or mechanism people will refer to in a review. Then state the rule in a sentence someone could check.
+
+| Title | First sentence |
+| --- | --- |
+| Contextual Discovery | An agent should find the test command where it looks up how to run the project. |
+| Provenance of Authority | An approval applies only to the cases the reviewer considered. |
+| Invalid Moves | A rejected move costs no turn. |
+| Opening Move | By default, the loser starts the rematch. After a draw, whoever went second starts. |
+
+Read the titles together, as they appear in the map. “Trying Again” could mean a rejected move or a rematch. “Invalid Moves” and “Rematches” tell the reader where to look. Use the vocabulary of the project. “Scorekeeping” is enough.
+
+Keep instructions as instructions. “Run the tests” works as a step in a setup guide.
+
 ## The shape of a principle
 
-| Part | What it does |
-| --- | --- |
-| Title | Name the property or mechanism so someone can refer to it in a review. “Provenance of Authority” works. Prefer a direct instruction such as “Write Discriminating Tests” when it is clearer. “Pick a test a wrong answer fails” makes the reader decode ordinary words. |
-| Claim | State a general property and where it holds. For instance, “An approval applies only to the cases the decision covered.” A reader should be able to apply it outside the original project. |
-| In practice | Give one short example a reader can use. Show the actual comment, input, output or reviewer question. For example, “Approved by the payments lead for card refunds only. Ask before applying this to store credit.” |
-| Explanation | Add the circumstances that make the distinction matter. Show how two reasonable interpretations produce different outcomes, who would be affected or when to reconsider the decision. |
+Follow the title and claim with a short example. Show the comment, input, output or reviewer question someone could use. For **Provenance of Authority**, try “Approved by the payments lead for card refunds only. Ask before applying this to store credit.”
 
-The first three show while the row is closed, so they have to make sense without the paragraph.
+The title, claim and example stay visible when the explanation is closed. Use the explanation for the circumstances that matter, such as when two reasonable interpretations lead to different outcomes or when to reconsider the decision.
 
 Leave qualifier tags such as “untested” off the principle. Keep the experiment, including how to challenge the claim and what the evidence leaves open, in [the afterword](../../../site/evidence.html). The tool has [its own page](../../../site/ax.html).
 
 ## Writing a specification
 
-Depth tells you which part of the system the reader is looking at. At each depth, give each view a distinct purpose. Preserve the document's existing format.
+Start with ordinary Markdown. Each heading names a part of the system. Under it, say what happens, to whom, and under which conditions. A reader following a direct link should know when the rule applies. One sentence can be enough.
 
-| View | What the reader should learn |
-| --- | --- |
-| What | Who is involved, what they can do, the default behavior and when it changes. Explain terms and input conventions before using them. |
-| In practice | Show a case in which a plausible alternative would give a different answer. Use names when roles change. “Alice plays X and starts. Bob wins as O. Under the default rule Alice starts again.” Alternating starters would give Bob the first move. |
-| Why | Explain the choice using a documented reason or a consequence the reader can check. If a game checks for a full board before checking for a win, it can miscount a last-move win as a draw. |
-| How | Explain the implementation detail someone changing the code needs to know. For example, a drawn result alone cannot tell the rematch function who went second. That is why the function also takes the original starter. |
-| Evidence | Point to an executable case, trace, test or source. State what it establishes and which decisions it leaves open. |
+Pick an example that distinguishes two plausible rules. If Alice starts as X and Bob wins as O, the loser-starts rule gives Alice the next opening move. Alternating starters would give it to Bob. If Alice had won, both rules would give Bob the first move.
 
-When the author’s reason is missing, describe the observable consequence. The rule that the loser starts a rematch tells us who plays next. It cannot tell us whether the author meant to compensate for a first-move advantage. If that distinction affects a change, record the question for the person who can answer it.
+Add detail where it answers a further question.
 
-Check the rendered views. A paragraph under “Why” can rely on a claim that stays visible, but a link to “the test below” fails if the test only appears under “How”. Avoid repeating the rule to fill a tab. For example, if “What” says the player can try again after a typing error, explain what would happen if the game passed the turn to the other player instead.
+- Use `<Why>` for a documented reason or a consequence the reader can check. If the game checks for a full board first, it can mistake a ninth-move win for a draw. Leave the author's intent open when you don't know it.
+- Use `<How>` for an implementation detail someone changing the code might miss. A draw alone can't tell the game who went second, so the function also needs the previous starter.
+- Keep traces and decisions beside the rule they illustrate. The reader derives code references from them. Use `<Code />` for other excerpts and `<Tests />` for the checks. Both stand on their own. Avoid writing the table or test results out again.
+- Use `<Question>` for a decision that remains open. Say which case needs an answer.
 
-When editing an existing `AX.mdx`, leave component boundaries intact. In the book renderer, `<Why>` and `<How>` contain prose. A `<Code />` or `<Tests />` block already appears under How. Keep it outside the prose tags. A trace or decision table belongs beside the behavior it illustrates. Preserve anchors, approved examples and executable inputs. Build the book and compare the rendered checks with the previous build.
+When you rename a published heading, keep its old link. For instance, `### [Opening Move](#who-goes-first)` keeps earlier links and history together in the book. New headings need only a title.
+
+Read the book with the details closed, then scan the folded map. Open a section directly and check the example against its source. Keep approved cases and executable inputs intact when editing prose. In a trusted checkout, run `ax view --run` and check **Changes** for any differences in the rules, code or results.
 
 ## The introduction
 
