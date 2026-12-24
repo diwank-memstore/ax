@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Read the Evidence · Principles of Agent Experience</title>
+    <meta name="description" content="What stories about coding agents can and can’t show, and how that changes our reading of them." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>How to Read the Evidence</h1>
+        <p>
+          A story tells you what someone noticed, and what they think caused it. That’s useful, but it isn’t the same as knowing why the agent did what it did.
+        </p>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="causes">People guess at the cause</h2>
+        <p>
+          We went through 539 stories where something went wrong and looked at how the writer knew the cause. Mostly, they had worked it out from what they saw.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">How they knew</th>
+              <th scope="col">Stories</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">They inferred it</th><td>359</td></tr>
+            <tr><th scope="row">They didn’t say</th><td>106</td></tr>
+            <tr><th scope="row">They compared two versions</th><td>35</td></tr>
+            <tr><th scope="row">They read the logs</th><td>29</td></tr>
+            <tr><th scope="row">The model explained itself</th><td>10</td></tr>
+          </tbody>
+        </table>
+        <p>
+          The model gets blamed the most, in 148 stories, but only 14 of those writers had compared versions or read the logs. When people blamed a tool or the harness (the program that runs the agent), 30 out of 88 had. So when a story blames the model, a missing instruction could have caused the same failure.
+        </p>
+        <p>
+          It’s hard even with the full log. <a href="https://arxiv.org/abs/2605.29442">One study</a> of 20,574 sessions couldn’t tell the cause in about a quarter of the failures.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">Older models are mixed in</h2>
+        <p>
+          Only about a third of the stories name a model, and half of those don’t say which version. So we often can’t tell whether a problem is already gone. In the 49 that compare a newer or stronger model with an older one, 35 say that it did better.
+        </p>
+        <p>
+          So we looked for studies that tried a principle on several models, and gave those more weight than the stories. Four of the twelve seem to last with newer models, and for three we found no test of the advice itself. The advice on examples may be fading, and for lint rules it depends on the model and the project.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="size">Small and large projects are mixed too</h2>
+        <p>
+          Fewer than one in five stories give any hint of how big the project was, and most of those are small. A rule that a team needs with a million lines of code may be a waste of time in a weekend project, and we can’t tell from this which ones those are.
+        </p>
+        <p>
+          We didn’t find a study that changed only the size. <a href="https://sourcegraph.com/blog/why-coding-agents-fail-large-codebases">Sourcegraph</a>, which sells code search, found that its tools hurt a little in codebases under 400,000 lines and helped in larger ones.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="search">We went looking for it</h2>
+        <p>
+          We searched for the problem behind each principle, mostly in everyday words, and stopped after about twenty stories. That finds people who had the problem, and misses the ones who never did. It also means that having few stories isn’t a sign of a weak principle.
+        </p>
+        <p>
+          Nearly half of the stories we searched for come from Hacker News, and most of the rest from GitHub and blogs. Another 460 come from long discussions, all on Hacker News. Reddit doesn’t allow automated reading, so it’s missing. People mostly write when something surprised or annoyed them, so we hear less about the times when nothing went wrong.
+        </p>
+        <p>
+          Agents did the searching and the sorting, including the call on whether a story agrees with us. They’re made by Anthropic, whose advice is one of the three that <a href="makers.html">we compare</a>. A second agent opened 99 of the stories again, and corrected the ones that we had told too strongly.
+        </p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="changes">What this changes</h2>
+        <p>
+          We use the stories to learn what people run into and what they’ve tried. They’re good at showing a problem that we hadn’t thought of, or a fix that backfired. We don’t use them to say how common something is, or that a principle works.
+        </p>
+        <p>
+          This changed how we read two of the principles. People talk about Adversarial Review a lot, but few of them mean changing the question. In the most direct test it made almost no difference, so we trust it less than the talk suggests. For Independent Verification, we’re most sure of the problem, which is that agents say they’ve finished when they haven’t. Studies find it too, including with newer models.
+        </p>
+        <p>
+          The next step is to test the principles ourselves, on the same task and with more than one model. <a href="evidence.html">The afterword</a> has what we’ve tried so far.
+        </p>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="stories.html">Back to Stories and Studies</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

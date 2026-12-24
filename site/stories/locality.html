@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Locality of Rules, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Locality of Rules, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Locality of Rules</h1>
+        <p>A rule should live once, beside the code it governs, not in a wiki or in five copies.</p>
+        <span class="bar" role="img" aria-label="4 agree, 11 only sometimes, 1 disagrees, 7 related"><i class="yes" style="flex-grow: 4"></i><i class="some" style="flex-grow: 11"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 7"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">4 agree</li><li class="some">11 only sometimes</li><li class="no">1 disagrees</li><li class="near">7 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Stale and mismatched copies come up a lot. Keeping the rule in a comment beside the code is contested, since some people find that agents miss comments, and that comments go stale too. Others keep one central file and point to it by name.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>In <a href="https://arxiv.org/abs/2612.09551">one study</a>, a weaker model, gpt-oss-120b, broke a rule in 2% of runs when the rule came just before the task, and in 38% when it was in <code>AGENTS.md</code>. The two setups differed in other ways too, so distance may not explain all of that.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>OpenAI says to <a href="https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6">keep the policy in one place</a> and state each rule once, though it means the prompt. Anthropic suggests rules that <a href="https://code.claude.com/docs/en/best-practices">load only for the files they’re about</a>, and says not to describe the code in <code>CLAUDE.md</code>, because <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">the description gets out of date</a>. Google would like skills to be <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">bundled with the code</a>.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Documentation survives next to the code</h3>
+          <p>After running engineering teams at several companies, this person found that documentation survives next to the code, and recommends comments at the top of a file and a README in each folder. Decision records, Notion pages and wikis kept somewhere else die.</p>
+          <blockquote><p>My take after running engineering teams at multiple companies: documentation survives when it lives next to the code.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=47369466">lowenbjer on Hacker News</a>, March 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>A copy that was meant to be a link</h3>
+          <p>One instructions file was supposed to point to the other. It was really a copy, so the next edit would have reached only one of them. Another file had already drifted from the build commands. The issue asked for a check that catches this, and was closed as done the next day.</p>
+          <blockquote><p>but it is a copy — the next edit to one will silently not reach the other.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/matheuscardhosoo/ai-first-monorepo/issues/3">matheuscardhosoo on GitHub</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Agents can miss a comment</h3>
+          <p>This person thinks a comment in the code might be the ideal place for a rule like “the User class shouldn’t depend on other data classes”. But they’ve found that agents often don’t notice rules in comments.</p>
+          <blockquote><p>However, I have found LLMs to be very hit-or-miss when it comes to recognizing directives inside inline comments.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49964654">JohnBooty on Hacker News</a>, October 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A nested file that loaded only sometimes</h3>
+          <p>Claude Code loaded a folder’s own <code>CLAUDE.md</code> when it opened a file there with one of its tools. With the others it didn’t, and nothing in the output said so. A later version covers more of them.</p>
+          <blockquote><p>Every one of those 23 negative calls succeeds and returns exactly what was asked for.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/90449#issue-5281915894">gabgoss on GitHub</a>, August 2026</p>
+        </section>
+        <section class="story no">
+          <h3>One folder of docs is easier to keep up to date</h3>
+          <p>Comments that explain why also go stale, this person says. They keep the reasoning in one set of Markdown files instead, and find that agents maintain it well if everyone on the team uses them.</p>
+          <blockquote><p>markdown documentation is a lot easier to organize and review in a structured hierarchical way in one place</p></blockquote>
+          <p class="source">Disagrees. <a href="https://news.ycombinator.com/item?id=49954589">crazygringo on Hacker News</a>, October 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The agent rebuilt a helper that had been deleted</h3>
+          <p>The author moved some code and deleted a helper, but didn’t update <code>CLAUDE.md</code>. A few days later, the agent looked for the helper where the file said it was, didn’t find it, and wrote it again. The post ends by promoting the author’s own tool.</p>
+          <blockquote><p>What I did not do was open CLAUDE.md. It was three weeks old. It still said &quot;auth lives in utils.ts.&quot;</p></blockquote>
+          <p class="source">Related. <a href="https://dev.to/alfredoizjr/your-claudemd-is-lying-to-your-agent-why-a-stale-instructions-file-is-worse-than-none-34od">Alfredo Izquierdo</a>, June 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#locality">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

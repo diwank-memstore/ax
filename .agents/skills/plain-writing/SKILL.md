@@ -135,6 +135,8 @@ Leave each `id` alone so that old links keep working. Titles appear in the page,
 
 Run `node scripts/site-check.mjs /tmp/shots` as well. It opens the pages in a browser and tries the clicks and keys. It needs Playwright. Look at the screenshots, because it can't tell you whether a page looks right.
 
+The evidence comes from `docs/evidence/stories.json`. It has the counts behind the colored marks, the summary in each open row, and the stories, studies and advice on each page in `site/stories/`. Edit it there, then run `node scripts/site-evidence.mjs`. The script also fills the tables in `site/stories.html` and `site/makers.html`, and you write the rest of those pages by hand. Open a page again before you quote it, and leave the story out if you can't. When a cause is only the author's guess, say so.
+
 The owner has already decided some things about how it looks. Ask before you change these:
 
 - Horizontal rules separate the sections.

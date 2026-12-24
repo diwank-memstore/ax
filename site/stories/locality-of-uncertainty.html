@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contained Uncertainty, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Contained Uncertainty, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Contained Uncertainty</h1>
+        <p>One open question pauses only the work that depends on it. Everything else proceeds.</p>
+        <span class="bar" role="img" aria-label="10 agree, 4 only sometimes, 1 disagrees, 9 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 4"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 9"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">10 agree</li><li class="some">4 only sometimes</li><li class="no">1 disagrees</li><li class="near">9 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>People often complain that an agent stopped at an early question and did nothing for the rest of the night. They also complain about agents that guess. The fix we describe shows up mainly in GitHub requests for questions that don’t block, and in blog posts about long runs.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>We found no test of the principle. <a href="https://arxiv.org/html/2608.16630">One study</a> found that whether an agent says it’s blocked, or carries on without a missing fact, depends almost entirely on the model.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>OpenAI’s and Anthropic’s advice is close to ours. OpenAI has a tool that lets the agent ask you something and <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">continue work that doesn’t depend on the answer</a>. When Anthropic told Fable 5.2 to <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">do the same</a>, it was about half as likely to stop while there was still work it could do. The cost was about 30% more output. Google mostly writes about how often an agent should interrupt you.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>No password, so it built something else</h3>
+          <p>Opus 5 was asked to run a server against a local database, and the password was missing. It didn’t ask or mention it. It built a whole cluster to run its own copy instead, which cost time and tokens.</p>
+          <blockquote><p>Instead of asking for the password or mentioning anything, it “decided” that it should run the whole stack in a local Kind cluster to circumvent this.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49048923">geraneum on Hacker News</a>, July 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Asking without stopping</h3>
+          <p>This person asks for Claude Code to let the agent ask a question and keep going until the answer arrives. As it is, the agent sits idle even when it has other work.</p>
+          <blockquote><p>`AskUserQuestion` always stops the agent until the user answers.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/anthropics/claude-code/issues/117120">marcospgp on GitHub</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A file for blocked decisions</h3>
+          <p>The author left Claude Code alone for 24 hours with 15 tasks, and told it to write down any decision that could go more than two ways. It wrote three. One was a real gap in the spec, one came from a badly worded task, and one rested on a version limit that didn’t exist.</p>
+          <blockquote><p>when it encounters something it is uncertain about, it will sometimes manufacture a reason for the uncertainty</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://dev.to/numbpill3d/i-let-claude-code-run-unsupervised-for-24-hours-heres-what-happened-179a">v. Splicer</a>, May 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Overnight runs with no questions at all</h3>
+          <p>The author runs a backlog of small tasks with clear acceptance criteria while they sleep. If something was ambiguous, they fix the task or the conventions the next day, so that it doesn’t come up again.</p>
+          <blockquote><p>I wake up to a branch with five or six features implemented, tested, documented, and ready for review.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://leandrotocalini.github.io/vibe-shipping-diary/posts/overnight-agent-runs">Leandro Tocalini</a>, February 2026</p>
+        </section>
+        <section class="story no">
+          <h3>No answer in a minute means decide for yourself</h3>
+          <p>With dozens of sessions open, the author kept finding them stuck on trivial questions. Now each question has a deadline. If it passes, the agent uses its judgment, writes down what it chose and carries on.</p>
+          <blockquote><p>I have come back to an AI session expecting a finished project, only to have it block on a truly silly question.</p></blockquote>
+          <p class="source">Disagrees. <a href="https://trilogyai.substack.com/p/human-near-the-loop">Stephen Barr</a>, June 2026</p>
+        </section>
+        <section class="story near">
+          <h3>The agent carried on after 60 seconds</h3>
+          <p>This is the opposite complaint. An agent asked a question with three parts, waited a minute, and was told to go ahead on its own. A later version turned that off by default.</p>
+          <blockquote><p>the tool call sat unanswered for 60 seconds</p></blockquote>
+          <p class="source">Related. <a href="https://github.com/anthropics/claude-code/issues/73125">ANogin on GitHub</a>, July 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#locality-of-uncertainty">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -34,7 +34,7 @@ export function markdown(html, ask) {
       count = 0
       const label = name === 'why-new-principles' ? '' : String.fromCharCode(++part) + '. '
       out.push('## ' + label + text(section), ...paragraphs(prose))
-    } else out.push('### ' + String.fromCharCode(part) + ++count + '. ' + text(article.match(/<h3><a[^>]*>([^<]+)</)[1]), ...paragraphs(article), '<' + home + '#' + id + '>')
+    } else out.push('### ' + String.fromCharCode(part) + ++count + '. ' + text(article.match(/<h3><a[^>]*>([^<]+)</)[1]), ...paragraphs(article.split('<section class="evidence">')[0]), '<' + home + '#' + id + '>')
   }
   // Ask or Proceed has its own page. Here it comes after the principles.
   const row = (part) => '| ' + [...part.matchAll(/<t[hd][^>]*>([^]*?)<\/t[hd]>/g)].map((m) => text(m[1])).join(' | ') + ' |'

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ask or Proceed, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Ask or Proceed, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Ask or Proceed</h1>
+        <p>If agents ask too much, you might as well do the work yourself. If they ask too little, you find out later what they assumed.</p>
+        <span class="bar" role="img" aria-label="16 agree, 6 only sometimes, 3 related"><i class="yes" style="flex-grow: 16"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 3"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">16 agree</li><li class="some">6 only sometimes</li><li class="near">3 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>People talk about three separate things, which are permission prompts, clarifying questions and changes they didn’t ask for. They hate questions that the agent could have answered itself. Several would rather get all the questions up front, so that the agent can work without interrupting them.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>Anthropic’s test is close to ours. If the agent gets this wrong once, <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">can you take it back</a>? Google separates <a href="https://aistudio.google.com/docs/prompting-strategies">reading from changing things</a>. OpenAI warns that strong wording about asking first, written for older models, can make GPT-6 Astra <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">stop when you’d be happy for it to go on</a>.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>It asked for things it was allowed to do</h3>
+          <p>The project’s rules say that the agent can look around on the development server by itself. It kept asking the owner to run the commands instead, and then did it without trouble when reminded.</p>
+          <blockquote><p>I've specifically told you to go do all the read-only operations you want out on this dev server yet it keeps forgetting and asking me to do something it can do just fine (proven by it doing it after I &quot;remind&quot; it).</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=47879909">joshstrange on Hacker News</a>, April 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>It stopped for the night over a game rule</h3>
+          <p>The owner was asleep, and the agent stopped to ask about a small rule that would have been easy to change later. The author partly blames the project’s own rules about asking first.</p>
+          <blockquote><p>questions whose answers are cheap to guess and easy to reverse.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/9atatimer/Skills/issues/319">9atatimer-bot on GitHub</a>, December 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>“Undo” canceled a live job</h3>
+          <p>The person might have meant the changes on their own machine. The agent took it to mean a job that was running on the production database, and stopped it halfway without checking.</p>
+          <blockquote><p>the agent picked the run — the interpretation with real, hard-to-reverse consequences — without asking first.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/anthropics/claude-code/issues/96114">nathanj-hc on GitHub</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>15 lines of rules, and one correction</h3>
+          <p>The author had a model sort 1,544 of their own messages, and it found 294 corrections. They had written 15 lines about not committing without asking, and had corrected that once. The logs can’t say whether that’s because the rules worked.</p>
+          <blockquote><p>I wrote 15 rule lines about committing without asking. I corrected it once.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://hackernoon.com/i-counted-every-time-i-corrected-my-coding-agents-here-are-the-7-mistakes">Viktor Tr</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>It asks all its questions before it starts</h3>
+          <p>The agent reads the project, then asks everything it needs to know in batches, often 5 to 30 questions. After that it rarely has to stop.</p>
+          <blockquote><p>it front-loads all questions so it can work uninterrupted. Very rarely does it need to ask a question during implementation.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=50419204">AStrangeMorrow on Hacker News</a>, November 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../ask.html">Back to Ask or Proceed</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

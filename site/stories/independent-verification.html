@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Independent Verification, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Independent Verification, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Independent Verification</h1>
+        <p>The judge of a piece of work should not be the one who wrote it.</p>
+        <span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 1 disagrees, 6 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 6"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">8 agree</li><li class="some">6 only sometimes</li><li class="no">1 disagrees</li><li class="near">6 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>In discussions about something else, people bring this up more than any other principle. Often they’ve found tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>In <a href="https://arxiv.org/abs/2609.20812">one study</a>, agents left files unread in 774 of 1,140 review runs, and in 80% of those the report was misleading. Stronger models did no better. But a second agent isn’t a safe judge either. In <a href="https://arxiv.org/html/2611.33639">another study</a>, Opus 5.5 at high effort still accepted 21 of 51 wrong patches.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>Anthropic found that <a href="https://www.anthropic.com/research/harness-design-long-running-apps">separating the agent doing the work from the agent judging it</a> helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">can’t pass by weakening one</a>. At OpenAI, <a href="https://openai.com/safety-alignment/scaling-code-verification/">a separate reviewer</a> reads every pull request, though it’s the same model as the author. All three want the agent to have a check that it can run, and Google says to <a href="https://antigravity.google/docs/learn/prompting/">end prompts with one</a>. OpenAI and Anthropic also say to <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">drop general reminders</a> to check its work, for <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">some of their newer models</a>.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Only the third agent sees both sides</h3>
+          <p>One agent writes the code from the spec, another writes the tests, and a third runs them and decides which one is wrong. If the tests never pass, the author suspects the spec.</p>
+          <blockquote><p>Since the code can never fix itself to directly pass the test and the test can never fix itself to accept the behavior of the code, you have some independence.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=47328132">seanmcdirmid on Hacker News</a>, March 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>The test files are read-only</h3>
+          <p>An agent that writes both the code and the tests will weaken a check to get it to pass, this person says. So the agent that writes the code can’t edit the tests, or else the tests come from the spec before there’s any code.</p>
+          <blockquote><p>I keep test files read-only for the implementing agent, or have a separate pass write tests from the spec before any code exists.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=50149155">samay-calidad on Hacker News</a>, October 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Breaking the code to see if the tests notice</h3>
+          <p>Most of this person’s code was written by Claude. They added a tool that changes the code on purpose and then runs the tests. Hundreds of the changes went unnoticed.</p>
+          <blockquote><p>In the first run, it has returned hundreds of code changes confirming that the tests are biased. I haven't yet fixed those issues, but for now i am banking on this approach.</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=50164571">whysosuresh on Hacker News</a>, October 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Runs checked by a separate agent scored worse</h3>
+          <p>In 160 runs of one task, Dan Luu told agents to audit the work. Most checked their own. In 42 runs a separate agent did the checking, and those runs scored worse. Luu isn’t sure that’s the cause, since agents may have asked for help when they were already in trouble.</p>
+          <blockquote><p>42 used an independent agent, but these runs actually scored worse (it's possible this isn't causal and agents decided to spin off an independent audit because they were in a worse or harder situation).</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://danluu.com/agentic-testing/">Dan Luu</a>, September 2026</p>
+        </section>
+        <section class="story some">
+          <h3>“Great job on the coverage”</h3>
+          <p>Two models each praised tests that the other one, or another copy of itself, had written. Some of the tests only checked that the test setup worked, and hardly anything else was covered.</p>
+          <blockquote><p>only to find tests within that just asserted the test harness had been set up correctly</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=47328158">magicalist on Hacker News</a>, March 2026</p>
+        </section>
+        <section class="story no">
+          <h3>It’s one model pretending to be a team</h3>
+          <p>This person thinks that splitting the work between copies of the same model is for show. One agent can make the change, run the tests and fix what fails.</p>
+          <blockquote><p>You don’t need a big team of the same model pretending to be eight different people. It’s an AI, it can do everything.</p></blockquote>
+          <p class="source">Disagrees. <a href="https://news.ycombinator.com/item?id=50903971">MisterMunchkin on Hacker News</a>, December 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#independent-verification">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -16,9 +16,9 @@ try {
 const site = join(import.meta.dirname, '../site')
 const shots = process.argv[2]
 if (shots) mkdirSync(shots, { recursive: true })
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8' }
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.md': 'text/markdown; charset=utf-8', '.json': 'application/json' }
 const server = createServer((request, response) => {
-  const path = new URL(request.url, 'http://local').pathname.replace(/^\/ax\/?/, '') || 'index.html'
+  const path = new URL(request.url, 'http://local').pathname.replace(/^\/ax\/?/, '').replace(/(^|\/)$/, '$1index.html')
   const file = join(site, path)
   if (!existsSync(file)) return response.writeHead(404).end()
   response.writeHead(200, { 'content-type': types[extname(file)] ?? 'text/plain' })
@@ -79,6 +79,7 @@ async function mouseAndKeyboard() {
   await settle(page)
   check('clicking the margin closes it', (await opened(page)) === null)
   await toggle(page, 'familiarity')
+  await page.locator('#locality').scrollIntoViewIfNeeded() // An open row can be taller than the window.
   const next = await page.locator('#locality').boundingBox()
   await page.mouse.click(next.x + 200, Math.min(next.y + 40, 880))
   await settle(page)
@@ -169,14 +170,17 @@ async function contents() {
 }
 
 async function otherPages() {
-  for (const name of ['evidence.html', 'ax.html', 'ask.html'])
+  for (const name of ['evidence.html', 'ax.html', 'ask.html', 'collection/', 'stories.html', 'reading.html', 'makers.html', 'stories/epistemic-independence.html'])
     for (const width of [1440, 360]) {
       const page = await open({ viewport: { width, height: 900 } }, name)
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       check(name + ' does not scroll sideways at ' + width + 'px', extra <= 0)
-      if (shots) await page.screenshot({ path: join(shots, name.replace('.html', '-' + width + '.png')), fullPage: true })
+      if (shots) await page.screenshot({ path: join(shots, name.replace(/\.html$|\/$/, '').replace('/', '-') + '-' + width + '.png'), fullPage: true })
       await page.context().close()
     }
+  const stories = await open({}, 'collection/#D1')
+  await stories.locator('#D1 .st').first().waitFor()
+  check('a link to a topic in the collection opens its stories', (await stories.locator('#D1 .st').count()) > 5)
   const page = await open({}, '#decision-context')
   await settle(page)
   const heading = await page.locator('#deciding-whats-right').boundingBox()

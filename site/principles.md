@@ -12,6 +12,8 @@ While building projects as simple as tic-tac-toe and as complex as our productio
 
 What follows are twelve principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
 
+We also collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half are sorted by whether they agree with us, and the rest are what people brought up on their own. They’re the raw material, so expect some of them to be wrong.
+
 ## Why We Need New Principles
 
 An agent can spend a whole day in your project, make sound decisions and leave clean code behind. The next morning, it opens the repository as if it had never seen it.
@@ -176,6 +178,8 @@ A good question looks like this:
 ## More
 
 [The afterword](https://diwank-memstore.github.io/ax/evidence.html) has the experiments behind these principles, and says which ones we’ve tested so far.
+
+[Stories and Studies](https://diwank-memstore.github.io/ax/stories.html) has what other people have run into, and [What Model Makers Advise](https://diwank-memstore.github.io/ax/makers.html) compares the principles with recent guidance from Anthropic, OpenAI and Google.
 
 [ax](https://diwank-memstore.github.io/ax/ax.html) is a small tool that we built along the way. It compares two versions of a TypeScript project and remembers what you decided.
 

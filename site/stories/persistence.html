@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Encode Lessons as Regression Tests, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Encode Lessons as Regression Tests, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Encode Lessons as Regression Tests</h1>
+        <p>Turn every resolved bug or hard-won lesson into an executable check.</p>
+        <span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 7 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 7"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">8 agree</li><li class="some">6 only sometimes</li><li class="near">7 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>People mostly talk about lint rules, because agents ignore notes. We only suggest one for a lesson that doesn’t fit in a test. The warnings are about test suites that grow too big, and new tests that pass without the fix.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>In <a href="https://github.com/clirimajeti/agent-rules-bench">one benchmark</a>, stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs and Haiku in only 9 of 32, mostly the same rule each time. When the rules there were lint rules, neither broke any. The author makes a tool for this.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>Anthropic says that a rule which can’t be broken should be <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">a deny rule, a hook or a CI check</a>. OpenAI writes its own lint rules, with errors that <a href="https://openai.com/index/harness-engineering/">tell the agent how to fix the problem</a>. But one of its sample prompts also says to <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">skip new tests</a> unless they’re asked for or needed to catch a particular regression. Google lists a new test, a line in <code>AGENTS.md</code> and a note in a skill as <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">ways to fix a failure</a>.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>The same rule as a note and as a lint rule</h3>
+          <p>The author ran 124 sessions on one codebase. When the rule was in a linked document, agents broke it in 13 of 16 runs in one round. As a lint rule, it was never broken.</p>
+          <blockquote><p>Prose in a linked doc the agent doesn't always load was broken in most runs (13 of 16 in one round)</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=50378684">clirimajeti on Hacker News</a>, November 2026</p>
+        </section>
+        <section class="story yes">
+          <h3>Forgotten 15 to 20 times</h3>
+          <p>In four days of work with Fable 5, the model wrote a lint rule that keeps tests from using the database directly. Back on Opus, the agent kept forgetting rules that they had already agreed on. This person plans to turn more of them into lint rules and hooks.</p>
+          <blockquote><p>It forgets disciplines we discussed and codified likely 15-20 times at this point</p></blockquote>
+          <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=48696390">pdimitar on Hacker News</a>, June 2026</p>
+        </section>
+        <section class="story some">
+          <h3>19 bug-fix runs and no new tests</h3>
+          <p>The author had agents fix bugs in small test repositories, in 19 runs. No agent added a test, and the existing tests had passed before the fix too.</p>
+          <blockquote><p>The suite was green before the fix too. Across all 19 bug-fix runs, not one agent added a regression test.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://hackernoon.com/i-counted-every-time-i-corrected-my-coding-agents-here-are-the-7-mistakes">Viktor Tr</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Strange code, to get around a lint rule</h3>
+          <p>The obvious way to write something broke a lint rule, so the agent wrote it in an odd way that didn’t. This person says the rule should also say what to do instead.</p>
+          <blockquote><p>it turning out that the straightforward way triggered a lint rule that could be bypassed by writing the code differently</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=50876862">jasongi on Hacker News</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Writing down the reason helped too</h3>
+          <p>For over a year, this person turned each repeated mistake into a lint rule. Then they wrote down why they test the way they do, and the agent started breaking the code on purpose to see whether its tests would fail.</p>
+          <blockquote><p>I no longer have to remind it to run new eslint rules first to prove they're correct. Sometimes it even proposes new lint rules and checks to tighten its guardrails.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=48904240">cadamsdotcom on Hacker News</a>, July 2026</p>
+        </section>
+        <section class="story some">
+          <h3>The new test passed without the fix</h3>
+          <p>Claude Code wrote a test for the bug it had fixed. The test also passed on the old code, because it never reached the part that was broken.</p>
+          <blockquote><p>The test also passed on the unfixed code because its input never reached the failing path.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/106980">Nahuel990 on GitHub</a>, November 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#persistence">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>

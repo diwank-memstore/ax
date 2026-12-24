@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Least Astonishment, Stories and Studies · Principles of Agent Experience</title>
+    <meta name="description" content="What people say about Least Astonishment, with links to the stories and studies." />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <header>
+        <h1>Least Astonishment</h1>
+        <p>A familiar name promises familiar behavior, so any departure has to be declared at the point of use.</p>
+        <span class="bar" role="img" aria-label="6 agree, 5 only sometimes, 7 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 7"></i></span>
+        <ul class="key" aria-hidden="true"><li class="yes">6 agree</li><li class="some">5 only sometimes</li><li class="near">7 related</li></ul>
+      </header>
+
+      <hr />
+      <section>
+        <h2 id="people">What People Say</h2>
+        <p>Agents carry habits over from popular tools and often skip the help text. We say to declare the difference. Three people who logged their agents’ calls would rather accept the wrong guess, or correct it in the reply.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="models">With Newer Models</h2>
+        <p>Newer models still go by habit. In <a href="https://context7.com/guides/why-ai-coding-agents-use-outdated-apis">one test</a> by a company that sells a docs tool, Sonnet 5.5 gave only the old API in 43 of 94 answers. <a href="https://dev.to/frr149/agentic-experience-1324-calls-to-my-cli-159-error-rate-5dkm">Tool logs</a> show the same wrong guesses again and again, though they don’t say which model made them.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="makers">What Model Makers Advise</h2>
+        <p>None of them gives this as general advice, but their own docs have plenty of examples. Claude Code reads <code>AGENTS.md</code> <a href="https://code.claude.com/docs/en/memory">only when there’s no <code>CLAUDE.md</code></a>, so if you have both, it skips <code>AGENTS.md</code> by default. Google suggests a rules file that <a href="https://aistudio.google.com/docs/coding-agents">names the old packages</a> agents should never use, because agents still suggest them.</p>
+      </section>
+
+      <hr />
+      <section>
+        <h2 id="stories">Stories</h2>
+        <p>
+          We picked these from the ones we found, and opened each page again before quoting it.
+          <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
+        </p>
+        <section class="story yes">
+          <h3>Shell shortcuts that broke the agents’ commands</h3>
+          <p>The owner’s shell had a shortcut called <code>g</code>, so any helper with that name failed. A pattern that matched no files stopped the whole command. The maintainer counted these over two days and nine sessions, then turned both off for agents.</p>
+          <blockquote><p>Each case costs an agent a failed command and a retry, and one check returned nothing without saying why.</p></blockquote>
+          <p class="source">Agrees. <a href="https://github.com/JakeTRogers/dotfiles/issues/256">JakeTRogers on GitHub</a>, December 2026</p>
+        </section>
+        <section class="story some">
+          <h3>1,324 calls to one command-line tool</h3>
+          <p>The author went through the logs of 200 sessions where Claude used their tool, and 210 of the calls failed. It guessed <code>show</code> or <code>get</code> where the tool wanted <code>view</code>, and got the order of one command’s arguments wrong twelve times.</p>
+          <blockquote><p>When a developer doesn't know how a command works, they run lql view --help. When Claude doesn't know, it guesses.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://dev.to/frr149/agentic-experience-1324-calls-to-my-cli-159-error-rate-5dkm">Fernando Rodriguez</a>, April 2026</p>
+        </section>
+        <section class="story some">
+          <h3>Accept the guess and teach the right name</h3>
+          <p>When this tool is confident about what a made-up flag meant, it does that and gives the right name in its reply. Otherwise it makes a suggestion. The made-up flags never appear in the help, so nobody learns them from there.</p>
+          <blockquote><p>Agents sometimes try --k instead of --limit, and FrictionAX accepts it, corrects it, teaches the agent the right name via JSON metadata, and --k never appears in any help output.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://rsnodgrass.substack.com/p/your-cli-has-a-new-super-user">Ryan Snodgrass</a>, March 2026</p>
+        </section>
+        <section class="story some">
+          <h3>A filter that was silently ignored</h3>
+          <p>Agents sent a tool arguments that it didn’t have, and it ignored them without an error. In 14 of those calls the agent thought it had filtered the output, and most of what came back didn’t match.</p>
+          <blockquote><p>silently ignore them, so an agent believes a filter applied when it did not.</p></blockquote>
+          <p class="source">Only sometimes, or at a cost. <a href="https://github.com/romnn/micromux/issues/114">romnn on GitHub</a>, November 2026</p>
+        </section>
+        <section class="story near">
+          <h3>Don’t bend the tool to the model</h3>
+          <p>A reply to someone who said to turn an agent’s wrong guess into the right option. This person says it’s the agent’s behavior that should be fixed, and that a serious project wouldn’t add options because a model imagined them.</p>
+          <blockquote><p>No, fix the agents behavior, dont change the CLI to accommodate it.</p></blockquote>
+          <p class="source">Related. <a href="https://news.ycombinator.com/item?id=48054704">tfrancisl on Hacker News</a>, May 2026</p>
+        </section>
+      </section>
+
+      <hr />
+      <footer>
+        <p><a href="../#familiarity">Back to the principle</a></p>
+        <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
+      </footer>
+    </main>
+  </body>
+</html>
