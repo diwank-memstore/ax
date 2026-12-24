@@ -26,14 +26,14 @@ const key = (counts) => `<ul class="key" aria-hidden="true">${present(counts).ma
 const when = (date) => (date ? ', ' + (months[date.slice(5, 7) - 1] + ' ' + date.slice(0, 4)) : '')
 
 function frontPage(html, topics) {
-  for (const topic of topics.filter((t) => t.label)) {
+  // A revised principle may keep its URL. Only show counts for the wording we studied.
+  html = html.replace(/<span class="spark"[^]*?<\/span>/g, '').replace(/\n +<section class="evidence">[^]*?<\/section>/g, '')
+  for (const topic of topics) {
     const start = html.indexOf(`<article id="${topic.id}">`)
     const end = html.indexOf('</article>', start)
     if (start < 0) throw new Error('No row for ' + topic.id)
     const row = html
       .slice(start, end)
-      .replace(/<span class="spark"[^]*?<\/span>/, '')
-      .replace(/\n +<section class="evidence">[^]*?<\/section>/, '')
       .replace('</a></h3>', marks(topic.counts) + '</a></h3>')
       .replace(
         /\n +<\/div>\s*$/,
@@ -59,7 +59,7 @@ const heading = (t) => `<th scope="row"><a href="stories/${t.id}.html">${t.label
 const row = (cells) => `            <tr>\n${cells.map((c) => '              ' + c).join('\n')}\n            </tr>`
 const cell = (label, text) => `<td data-label="${label}">${text}</td>`
 
-function storyPage(topic) {
+function storyPage(topic, earlier) {
   const front = read('site/evidence.html')
   const icon = front.match(/<link\s+rel="icon"[^]*?\/>/)[0]
   const github = front.match(/<a class="github"[^]*?<\/a>/)[0]
@@ -88,7 +88,7 @@ function storyPage(topic) {
       ${github}
       <header>
         <h1>${plain(topic.name)}</h1>
-        <p>${prose(topic.claim)}</p>
+        <p>${prose(topic.claim)}</p>${earlier ? '\n        <p>We used this wording when we <a href="../stories.html#principles">collected the stories</a>. The guide has since changed.</p>' : ''}
         ${bar(topic.counts)}
         ${key(topic.counts)}
       </header>${part('people', 'What People Say', topic.people)}${part('models', 'With Newer Models', topic.models)}${part('makers', 'What Model Makers Advise', topic.makers)}
@@ -104,7 +104,7 @@ function storyPage(topic) {
 
       <hr />
       <footer>
-        <p><a href="../${topic.back.replace('./', '')}">Back to ${topic.label ? 'the principle' : topic.back === 'ask.html' ? 'Ask or Proceed' : 'Why We Need New Principles'}</a></p>
+        <p><a href="../${topic.back.replace('./', '')}">Back to ${topic.back.startsWith('ask.html') ? 'Ask or Proceed' : earlier ? 'the current guide' : topic.label ? 'the principle' : 'Why We Need New Principles'}</a></p>
         <p><a href="../stories.html">Stories and Studies</a> has the other principles.</p>
       </footer>
     </main>
@@ -117,16 +117,16 @@ function storyPage(topic) {
 export function files() {
   const front = read('site/index.html')
   const claims = Object.fromEntries([...front.matchAll(/<article id="([^"]+)">[^]*?<p>\s*([^]*?)\s*<\/p>/g)].map((m) => [m[1], m[2]]))
-  const topics = JSON.parse(read('docs/evidence/stories.json')).topics.map((t) => ({ ...t, claim: t.claim ?? claims[t.id], back: t.back ?? '#' + t.id }))
+  const topics = JSON.parse(read('docs/evidence/stories.json')).topics.map((t) => ({ ...t, back: t.back ?? '#' + t.id }))
   const principles = topics.filter((t) => t.label)
   const others = topics.filter((t) => !t.label)
   let stories = fill(read('site/stories.html'), 'principles', principles.map((t) => row([heading(t), `<td>${bar(t.counts)}</td>`, cell('With newer models', plain(t.newer))])))
   stories = fill(stories, 'others', others.map((t) => row([heading(t), `<td>${bar(t.counts)}</td>`])))
   return {
-    'site/index.html': frontPage(front, topics),
+    'site/index.html': frontPage(front, principles.filter((t) => claims[t.id] === t.claim)),
     'site/stories.html': stories,
     'site/makers.html': fill(read('site/makers.html'), 'makers', principles.map((t) => row([heading(t), ...['Anthropic', 'OpenAI', 'Google'].map((name, i) => cell(name, t.agree[i]))]))),
-    ...Object.fromEntries(topics.map((t) => ['site/stories/' + t.id + '.html', storyPage(t)])),
+    ...Object.fromEntries(topics.map((t) => ['site/stories/' + t.id + '.html', storyPage(t, t.label && claims[t.id] !== t.claim)])),
   }
 }
 

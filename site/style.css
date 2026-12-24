@@ -67,6 +67,13 @@ blockquote,
 .outline {
   margin-top: 1.65em;
 }
+header > ul {
+  margin-top: 0.82em;
+  padding-left: 2ch;
+}
+header > ul > li + li {
+  margin-top: 0.82em;
+}
 hr {
   height: 1px;
   margin-top: 3.3em;
@@ -451,6 +458,9 @@ table:has(td + td) tbody th {
 table:has(td + td) thead th:last-child {
   width: 10ch;
 }
+#contained-uncertainty ~ table thead th:last-child {
+  width: 35%;
+}
 #status ~ table thead th:last-child {
   width: 18ch;
 }
@@ -637,6 +647,12 @@ pre span::before {
   }
   .outline details > ul > li {
     margin-top: 0.8em;
+  }
+}
+
+@media (min-width: 78rem) and (max-height: 44rem) {
+  .outline {
+    padding-block: 1rem;
   }
 }
 

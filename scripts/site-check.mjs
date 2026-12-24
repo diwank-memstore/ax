@@ -161,6 +161,10 @@ async function contents() {
   await last.scrollIntoViewIfNeeded()
   const box = await last.boundingBox()
   check('the end of the contents is reachable on a short screen', box.y >= 0 && box.y + box.height <= 620)
+  await page.setViewportSize({ width: 1440, height: 480 })
+  await last.scrollIntoViewIfNeeded()
+  const scrolled = await last.boundingBox()
+  check('the contents scroll when they cannot fit', scrolled.y >= 0 && scrolled.y + scrolled.height <= 480)
   await page.setViewportSize({ width: 1440, height: 900 })
   const spare = await page.evaluate(() => {
     const list = document.querySelector('.outline')
@@ -181,6 +185,14 @@ async function otherPages() {
   const stories = await open({}, 'collection/#D1')
   await stories.locator('#D1 .st').first().waitFor()
   check('a link to a topic in the collection opens its stories', (await stories.locator('#D1 .st').count()) > 5)
+  const labels = await stories.locator('#p details').evaluateAll((rows) =>
+    rows.map((row) => [row.id, row.querySelector('summary b').textContent]),
+  )
+  check('all fourteen collection labels match the story codes', labels.length === 14 && labels.every(([id, label]) => id === label))
+  for (const [alias, id] of [['epistemic-independence', 'independent-verification'], ['toolmaking', 'persistence'], ['locality-of-uncertainty', 'locality-of-change']]) {
+    const linked = await open({}, '#' + alias)
+    check('the old link to ' + alias + ' opens ' + id, (await opened(linked)) === id)
+  }
   const page = await open({}, '#decision-context')
   await settle(page)
   const heading = await page.locator('#deciding-whats-right').boundingBox()

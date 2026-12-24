@@ -2,6 +2,7 @@
   "topics": [
     {
       "id": "discovery-and-applicability",
+      "claim": "A tool’s documentation belongs where the agent is already looking, and it must say when the tool does not apply.",
       "agree": [
         "Partly",
         "Partly",
@@ -76,6 +77,7 @@
     },
     {
       "id": "defaults",
+      "claim": "The obvious first command should run with no flags, environment variables or config files.",
       "agree": [
         "Nothing found",
         "Partly",
@@ -150,6 +152,7 @@
     },
     {
       "id": "familiarity",
+      "claim": "A familiar name promises familiar behavior, so any departure has to be declared at the point of use.",
       "agree": [
         "Nothing found",
         "Nothing found",
@@ -224,6 +227,7 @@
     },
     {
       "id": "locality",
+      "claim": "A rule should live once, beside the code it governs, not in a wiki or in five copies.",
       "agree": [
         "Agrees",
         "Partly",
@@ -308,6 +312,7 @@
     },
     {
       "id": "taste-by-example",
+      "claim": "Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.",
       "agree": [
         "Partly",
         "Partly",
@@ -392,6 +397,7 @@
     },
     {
       "id": "epistemic-independence",
+      "claim": "Two agents with the same objective share the same blind spots, so give the reviewer a different question.",
       "agree": [
         "Partly",
         "Partly",
@@ -486,6 +492,8 @@
     },
     {
       "id": "locality-of-uncertainty",
+      "back": "ask.html#contained-uncertainty",
+      "claim": "One open question pauses only the work that depends on it. Everything else proceeds.",
       "agree": [
         "Agrees",
         "Agrees",
@@ -570,6 +578,7 @@
     },
     {
       "id": "independent-verification",
+      "claim": "The judge of a piece of work should not be the one who wrote it.",
       "agree": [
         "Agrees",
         "Partly",
@@ -654,6 +663,7 @@
     },
     {
       "id": "recoverability",
+      "claim": "A workflow that fails halfway should be safe to run again from the start.",
       "agree": [
         "Partly",
         "Partly",
@@ -738,6 +748,7 @@
     },
     {
       "id": "handoff",
+      "claim": "The next reader needs the state, the constraints, the failed paths and the next step.",
       "agree": [
         "Agrees",
         "Agrees",
@@ -812,6 +823,7 @@
     },
     {
       "id": "persistence",
+      "claim": "Turn every resolved bug or hard-won lesson into an executable check.",
       "agree": [
         "Agrees",
         "Partly",
@@ -896,6 +908,7 @@
     },
     {
       "id": "toolmaking",
+      "claim": "A diagnostic script written once is worth keeping, documented, where the next agent will look.",
       "agree": [
         "Partly",
         "Partly",

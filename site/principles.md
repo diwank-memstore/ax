@@ -4,15 +4,20 @@ If someone sent you this, use the principles that fit the task you were given. T
 
 Making a codebase that agents can learn, change safely and hand on.
 
-We have long designed software for people and called the craft user experience. We have designed tools for programmers and called it developer experience. Now a third collaborator reads our repositories, runs our tests and writes our code: the coding agent.
+We have long designed software for people and called the craft user experience. We have designed tools for programmers and called it developer experience. A third collaborator, the coding agent, now reads our repositories, runs our tests and writes our code.
 
-Much of agent experience (AX) is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent arrives with no memory of yesterday, so those habits have to carry more of the load. The rest is new, because agents work differently from people.
+Much of agent experience (AX) is good engineering, held to a stricter standard. The habits that make a codebase clear to a human team serve an agent too, but an agent can arrive with no memory of yesterday’s discussion, so those habits have to carry more of the load.
 
-While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely fail because the code is too hard. More often, they’re missing something that was said in an earlier conversation and never made it into the repository. The work looks finished and the tests pass, but it isn’t what was asked for.
+While building projects as simple as tic-tac-toe and as complex as our production system, we noticed that agents rarely failed because the code was too hard. More often, they were missing something that was said in an earlier conversation and never made it into the repository. The work looked finished and the tests passed, but it wasn’t what we’d asked for.
 
-What follows are twelve principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
+Agents make mistakes, and so do we. When we set up a project, there are two costs we try to keep down.
 
-We also collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half are sorted by whether they agree with us, and the rest are what people brought up on their own. They’re the raw material, so expect some of them to be wrong.
+- **Verification.** How soon can we tell whether we got what we asked for, and how much work does it take to check? If an agent spends five minutes making a change and we spend an hour reviewing it, most of the work is still ours.
+- **Reversibility.** If we got it wrong, or simply changed our minds, what would it take to undo the change? A mistake we could fix in a minute today may take days to undo once other work depends on it.
+
+We’d like a project to get easier to work on because agents have worked on it. What follows are fifteen principles for making a codebase legible to agents, and in practice to people too.
+
+We also collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents. About half came from searches for examples of our advice working or failing. Five agents who hadn’t seen our list collected the rest.
 
 ## Why We Need New Principles
 
@@ -28,17 +33,17 @@ An agent can spend a whole day in your project, make sound decisions and leave c
 
 **Unusual Strengths.** Agents don’t get bored, and they can read through a lot of evidence at once or try several ideas in parallel. They do best when the requirements are complete and they can check their own work.
 
-Most of the principles below help with the gaps, and a few are about making good use of the strengths.
+The cost of finding a command may fall as agents get better at reading code. The cost of reviewing their work can still go up if they produce more of it.
 
-## A. Orientation
+## A. Discovery
 
 ### A1. Contextual Discovery
 
 A tool’s documentation belongs where the agent is already looking, and it must say when the tool does not apply.
 
-*In practice:* Next to the test command, add a line like “There are also browser tests. They’re slow, so only run them if you changed a page.”
+*In practice:* Next to the test command, write “Run the browser tests when you change a page. They take a few minutes, so you can skip them for other changes.”
 
-An agent can only use the commands it finds, and it often settles for the first one that looks relevant. Say what the command covers and whether it reaches an external service, so that the agent can choose before running anything. If the tool is slow or only fits some cases, say that too, since the agent would otherwise find out by trying it.
+Say what each command covers and whether it reaches an external service, so that the agent can choose before running anything. If the tool is slow or only fits some cases, say that too, since the agent would otherwise find out by trying it.
 
 <https://diwank-memstore.github.io/ax/#discovery-and-applicability>
 
@@ -46,7 +51,7 @@ An agent can only use the commands it finds, and it often settles for the first 
 
 The obvious first command should run with no flags, environment variables or config files.
 
-*In practice:* Make the usual test command run everything on a fresh copy of the project, with nothing to set up first.
+*In practice:* Have the usual test command run the local tests on a fresh checkout. List any checks that need a separate service and say how to run them.
 
 If the command that looks right needs a config file first, an agent may skip the check or write its own version of it. Pick defaults that suit most changes, and print which ones were used. The flags are still there for the cases that need something else.
 
@@ -56,19 +61,19 @@ If the command that looks right needs a config file first, an agent may skip the
 
 A familiar name promises familiar behavior, so any departure has to be declared at the point of use.
 
-*In practice:* If your delete command only archives things, say so in the first line of its help text.
+*In practice:* If a delete command archives an item, say so in the first line of its help text.
 
-Borrowing names from tools that everyone uses means that agents already know most of how yours works. They will also assume the parts that you changed, and they often won’t check the documentation first. Put the difference in the help text or the first line of the docstring, where it gets read before the call.
+An agent may know how to use a familiar command and assume it behaves like the original in every respect. Put differences in the help text or at the start of the docstring so the agent can see them before calling it.
 
 <https://diwank-memstore.github.io/ax/#familiarity>
 
-## B. Verification & Governance
+## B. Specification
 
 ### B1. Locality of Rules
 
 A rule should live once, beside the code it governs, not in a wiki or in five copies.
 
-*In practice:* Write the password rules in a comment above the code that checks them, and have the wiki link to that comment.
+*In practice:* Put the password rules in a comment above the code that checks them, and link to that comment from the wiki.
 
 When the same rule is written in five places, somebody eventually updates four of them, and an agent can’t tell which one is current. Keeping it next to the code also means that an agent with a small task only has to read a small part of the repository. Give the rule a name that can be searched for, since file paths and line numbers change.
 
@@ -78,100 +83,154 @@ When the same rule is written in five places, somebody eventually updates four o
 
 Show the agent work you like and work you don’t, since a description of good taste rarely gets it there.
 
-*In practice:* Keep a few pieces of work that you turned down, each with a line on what was wrong, and link to them from AGENTS.md.
+*In practice:* In AGENTS.md, link to a paragraph you kept and one you turned down. Explain what made you pick one over the other.
 
 “Make it clean and modern” means something different to everyone, and an agent will usually answer it with whatever was most common in its training. Two or three examples of each kind are enough to start with. Add to them when you turn something down, and replace them once everything starts to look like the examples.
 
 <https://diwank-memstore.github.io/ax/#taste-by-example>
 
-### B3. Adversarial Review
+### B3. Explicit Decision Boundaries
 
-Two agents with the same objective share the same blind spots, so give the reviewer a different question.
+Record which decisions are settled, which the agent may make and when it should ask.
 
-*In practice:* Ask the reviewer to “find a way to lose someone’s work” instead of “review this change.”
+*In practice:* In the search module, write “The owner requires offline search. You can replace the index. Ask before adding a background service.”
 
-A reviewer who is asked “does this look right?” tends to read the code the way its author did. A more specific question, like “what happens if two people save at the same time?”, sends it looking for cases that the author didn’t think of. Tell it that finding no problem is a fine answer, or it may invent one.
+An agent working on startup time needs to know that offline search is a requirement and the index can be replaced. Record who made the decision and where it applies, since an agreement for desktop search may leave mobile search undecided.
 
-<https://diwank-memstore.github.io/ax/#epistemic-independence>
+<https://diwank-memstore.github.io/ax/#authority>
 
-## C. Execution
+## C. Change
 
-### C1. Contained Uncertainty
+### C1. Locality of Change
 
-One open question pauses only the work that depends on it. Everything else proceeds.
+Keep the implementation of a shared rule in one place so you can change it without editing every caller.
 
-*In practice:* If someone is still deciding what an error message should say, build everything around it and leave a TODO with their name.
+*In practice:* Have the website and the app call the same function to work out the discount. Save the amount on the order so the receipt shows what the customer paid.
 
-When something is unclear, it’s easy for an agent to stop completely, or to guess and carry on. Ask it to separate the part that depends on the answer, finish the rest, and say what is blocked and who can unblock it. By the time the answer arrives, there should only be a small piece left to do.
+If the app has its own copy of the rule, an agent can update the website and miss the app. Even when it finds both copies, someone has to review both edits. Keeping the calculation in one place also lets other agents work on the checkout while [the terms of a discount are still open](https://diwank-memstore.github.io/ax/ask.html#contained-uncertainty).
 
-<https://diwank-memstore.github.io/ax/#locality-of-uncertainty>
+<https://diwank-memstore.github.io/ax/#locality-of-change>
 
-### C2. Independent Verification
+### C2. Isolation of Work
 
-The judge of a piece of work should not be the one who wrote it.
+Give agents a place to try changes without affecting other work or anyone using the product.
 
-*In practice:* Have one agent write the feature, and another write its tests from the agreed requirements before seeing the code.
+*In practice:* Give every test run a separate inbox. The agent can open a password reset email there and follow the link.
 
-When the same agent writes the code and the tests, a misunderstanding can end up in both, and everything passes. Agree on the rule first, so that the second agent has something to check against other than the code. It also has to be able to reject the work, rather than only comment on it.
+Two agents can run in separate copies of the code and still read each other’s mail or reset the same account. Check which services they share, including databases and queues. Once an email reaches a customer, deleting the test account won’t take it back.
+
+<https://diwank-memstore.github.io/ax/#isolation-of-work>
+
+### C3. Reversibility
+
+Undoing one change should leave unrelated work intact.
+
+*In practice:* Record the contacts added by an import. If someone asks to undo it a week later, show which of those contacts have been edited and let them keep those edits.
+
+The import may have worked exactly as requested. Restoring last week’s backup would also wipe out a week of unrelated work. Keep enough information to undo the import on its own. When a step really can’t be undone, say so before anyone takes it.
+
+<https://diwank-memstore.github.io/ax/#reversibility>
+
+## D. Verification
+
+### D1. Verifiability
+
+Make the effects of a change visible so an agent can check them against what was asked for.
+
+*In practice:* Import a file with three contacts, one of them a duplicate. Show which two were added and which one was skipped, and let the agent look up all three afterwards.
+
+An import can report the right counts and still skip the wrong person. Make it cheap to check the result while the change is small. If a check didn’t run or only covered part of the request, show that with the result so the next agent knows what’s left to check.
+
+<https://diwank-memstore.github.io/ax/#verifiability>
+
+### D2. Independent Verification
+
+The author of a change shouldn’t be able to make it pass by weakening the check.
+
+*In practice:* If a patch changes a function and its tests, run the original tests against the new function too. Show the reviewer which expectations changed.
+
+The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
 
 <https://diwank-memstore.github.io/ax/#independent-verification>
 
-## D. Continuity & Handoff
+### D3. Reviewable Changes
 
-### D1. Idempotent Recovery
+Show what changed for the user in a way that lets a reviewer judge each decision on its own.
+
+*In practice:* If a change adds a search box and also changes the default sort order, put them in separate commits, so a reviewer can accept one without the other.
+
+Even a one-line change to a shared default can be hard to review, because the diff doesn’t show who it affects. Show the same list in the old order and the new one, so the reviewer can see what moved. When you revise the change, say what’s different since they last looked.
+
+<https://diwank-memstore.github.io/ax/#reviewable-changes>
+
+## E. Continuity
+
+### E1. Idempotent Recovery
 
 A workflow that fails halfway should be safe to run again from the start.
 
-*In practice:* Have the setup script check what’s already there before it creates anything, so that running it twice does no harm.
+*In practice:* Have a setup script check what already exists before creating anything, so a second run does no harm.
 
 Agents get interrupted, and the next one often doesn’t know how far the last one got. Leftover files, half-finished updates and programs that are still running can all look like bugs in the code. Some steps can’t be repeated safely, like sending an email or charging a card, so keep a record of those as they happen.
 
 <https://diwank-memstore.github.io/ax/#recoverability>
 
-### D2. Structured Handoffs
+### E2. Structured Handoffs
 
 The next reader needs the state, the constraints, the failed paths and the next step.
 
-*In practice:* Add a line to the pull request like “Tried caching the results, but people saw old ones. Loading fewer at a time instead.”
+*In practice:* In the pull request, write “The list still takes five seconds to load. Caching showed stale results, which we can’t ship. Try loading the first page on its own.”
 
-The code only shows what you ended up with, so the next agent may well try the approach that you already ruled out. A few lines are enough, as long as they cover what is still open and what to do first. Keep them current while you work, since a session can be cut off at any point. Update or delete the note once the work lands, because agents will follow an old one too.
+A later agent can see the code but may not know why an approach was rejected. Record what remains open and what to do first, and keep the note current in case the session ends early. Once the work lands, update or delete the note so it does not mislead a later reader.
 
 <https://diwank-memstore.github.io/ax/#handoff>
 
-### D3. Encode Lessons as Regression Tests
+### E3. Encode Lessons
 
-Turn every resolved bug or hard-won lesson into an executable check.
+Turn each bug you fix into a regression test, and keep the tools you’d use again.
 
-*In practice:* After fixing a bug with names that have an apostrophe, add a test that uses one.
+*In practice:* If an import drops the last row of a large file, add a test that checks for that row. Keep the script that made the file if it will help test other imports.
 
-Notes only help if somebody reads them, while a failing test stops whoever brings the bug back. Say what went wrong in the test’s name or in a comment, so that an agent who runs into it knows why it’s there and doesn’t just delete it. If the lesson doesn’t fit in a test, try a lint rule.
+The next agent can run the [test](https://diwank-memstore.github.io/ax/stories/persistence.html) without knowing the history of the bug. It can also use the [script](https://diwank-memstore.github.io/ax/stories/toolmaking.html) to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout.
 
 <https://diwank-memstore.github.io/ax/#persistence>
 
-### D4. Reusable Diagnostics
-
-A diagnostic script written once is worth keeping, documented, where the next agent will look.
-
-*In practice:* Commit the script that you used to find duplicate records, with a line at the top about what it does.
-
-Agents write a lot of small scripts to inspect data or reproduce a bug, and most of them disappear with the session. The next agent then writes the same script again, possibly with a new mistake in it. Keep the ones that are likely to be needed again, and delete them when they stop working.
-
-<https://diwank-memstore.github.io/ax/#toolmaking>
-
 ## Ask or Proceed
 
-Agents have to decide this all the time. If they ask too much, you might as well do the work yourself. If they ask too little, you find out later what they assumed. This is how we’d like them to decide.
+Check the request and clarify the goal. Get any permission you still need before spending money, using real customer data or acting on someone’s behalf. Silence doesn’t give you permission.
 
-| If the question is… | What the agent should do |
+| If the question is… | What to do |
 | --- | --- |
-| something it can look up | Look it up, or try an example. Stop when only a preference is left. |
-| already settled, by you or by an earlier decision | Check that the reasons still apply. If they do, go ahead within the original scope. |
-| easy to change later | Pick something sensible and say what it picked. |
-| about the goal, the scope or what it’s allowed to do | Ask one question. Give a small example and a recommendation, and say what a yes would allow. Carry on with any work that doesn’t depend on the answer. |
+| something you can look up | Look it up or try an example. Stop when only a preference is left. |
+| already settled | Check who decided and what the decision covered. Go ahead if it still applies. |
+| yours to decide | Choose a sensible default. Say what you picked and how to change it. |
+| a preference that’s hard to describe | Show two rough versions that differ only in the choice at hand. Give both the same care. |
+| about the goal, the scope or what you’re allowed to do | Ask as soon as you notice the gap. Give a small example, your recommendation and what a yes would allow. |
 
-A good question looks like this:
+### Timely Decisions
+
+Ask when the person can judge the consequences and there’s still time to change course. If they want a game for beginners, it helps to know that at the start. To decide how hard the computer should be, they may need to play against two versions.
+
+Write down the question when you can show the difference. Before interrupting someone, ask yourself what you’d have to redo if they chose the other option. If several questions are ready and the answers don’t depend on each other, ask them together.
+
+Allow time for a reply. If the owner checks messages in the morning, send both versions tonight. You can keep working on the board while you wait. Wait for the answer before writing a tutorial that depends on the computer making a particular mistake.
+
+### Contained Uncertainty
+
+Pause only the work that depends on the answer. Say what you’re waiting for, who can decide and which step would commit you. While you wait, keep any experiments easy to discard.
+
+For work you’re authorized to do, consider how you’d spot a mistake and what it would take to undo it.
+
+| The result is… | Easy to undo | Hard to undo |
+| --- | --- | --- |
+| Easy to check | Go ahead and check the result. | Check a preview before committing. |
+| Hard to check | Try it in isolation and let someone judge the result. | Ask first. Look for a way to check it or undo it more easily. |
+
+### A good question
 
 > If someone cancels halfway through the month, do they keep access until the end? I’d say yes, since they’ve already paid for it. If you agree, I’ll do that for monthly plans. I’d ask again before using it for yearly ones.
+
+The owner can say yes without deciding anything about yearly plans. While you wait, you can test that cancelling stops the next charge.
 
 <https://diwank-memstore.github.io/ax/ask.html>
 
@@ -179,8 +238,8 @@ A good question looks like this:
 
 [The afterword](https://diwank-memstore.github.io/ax/evidence.html) has the experiments behind these principles, and says which ones we’ve tested so far.
 
-[Stories and Studies](https://diwank-memstore.github.io/ax/stories.html) has what other people have run into, and [What Model Makers Advise](https://diwank-memstore.github.io/ax/makers.html) compares the principles with recent guidance from Anthropic, OpenAI and Google.
+[Stories and Studies](https://diwank-memstore.github.io/ax/stories.html) has what other people have run into, and [What Model Makers Advise](https://diwank-memstore.github.io/ax/makers.html) compares the earlier list with guidance from Anthropic, OpenAI and Google.
 
 [ax](https://diwank-memstore.github.io/ax/ax.html) is a small tool that we built along the way. It compares two versions of a TypeScript project and remembers what you decided.
 
-[Ask or Proceed](https://diwank-memstore.github.io/ax/ask.html) is a short table for agents that aren’t sure whether to ask or go ahead.
+[Ask or Proceed](https://diwank-memstore.github.io/ax/ask.html) covers when to ask for a decision and what can go ahead while you wait.
