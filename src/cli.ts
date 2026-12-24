@@ -2,14 +2,21 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { analyze } from './diff.ts'
 import { render } from './render.ts'
+import { behind, describeBehind, describeNewer } from './behind.ts'
+import { nearest } from './nearest-option.ts'
+import { comparable } from './paths.ts'
+import { nothingCompared } from './rules.ts'
 import type { Report } from './model.ts'
 
 const help = `ax                            show changes and recorded decisions without running code
 ax --run [--base main]        trusted checkout only · compare with HEAD by default and replay decisions
 ax diff main                  compare a trusted TS checkout with a Git ref
+                              This is main as it is now, with any commits you don't have yet.
+                              For only your own changes, ax diff "$(git merge-base main HEAD)"
 ax diff main --blind          exclude all candidate examples
 ax diff main --literal        use only existing baseline inputs
 ax diff main --html diff.html --out evidence.json
+ax holes main                 list what ax diff left open, as JSON
 ax report A.json B.json --html review.html
 ax bootstrap                 draft Markdown from tests in this checkout
 ax bootstrap --report A.json draft questions from a measured diff
@@ -43,42 +50,60 @@ A witness defaults to true. Change it with --witness-want JSON. A witness alone 
 Use --why for the rationale. --reject and --want take JSON. These forms run no target code.
 Use ax ask HEAD in a trusted checkout to replay. Review ax.answers.jsonl before committing.
 Legacy single difference runs both versions: ax answer main RULE --keep after --by NAME --source WHERE`
+const options = {
+  json: { type: 'boolean' },
+  literal: { type: 'boolean' },
+  blind: { type: 'boolean' },
+  html: { type: 'string' },
+  out: { type: 'string' },
+  report: { type: 'string' },
+  expect: { type: 'string' },
+  'timeout-ms': { type: 'string' },
+  goal: { type: 'string' },
+  run: { type: 'boolean' },
+  agent: { type: 'boolean' },
+  base: { type: 'string' },
+  expr: { type: 'string', multiple: true },
+  want: { type: 'string', multiple: true },
+  throws: { type: 'string' },
+  reject: { type: 'string', multiple: true },
+  why: { type: 'string' },
+  scope: { type: 'string' },
+  property: { type: 'string' },
+  status: { type: 'string' },
+  witness: { type: 'string' },
+  'witness-want': { type: 'string' },
+  free: { type: 'string' },
+  within: { type: 'string' },
+  keep: { type: 'string' },
+  by: { type: 'string' },
+  source: { type: 'string' },
+  help: { type: 'boolean' },
+} as const
+// One plain line and a next step. A stack trace here hides both.
+function usage(e: unknown) {
+  const { code, message } = e as { code?: string; message: string }
+  if (!code?.startsWith('ERR_PARSE_ARGS')) throw e
+  const typed = code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION' && message.match(/'(-[^']*)'/)?.[1]
+  const close = typed && nearest(typed.replace(/^-+/, ''), Object.keys(options))
+  const said = typed
+    ? "Unknown option '" + typed + "'." + (close ? ' Did you mean --' + close + '?' : '')
+    : message
+  const command = process.argv[2] === 'answer' ? 'ax answer --help' : 'ax --help'
+  return said + '\nRun ' + command + ' to see the options.'
+}
+function parse() {
+  try {
+    return parseArgs({ allowPositionals: true, options })
+  } catch (e) {
+    console.error(usage(e))
+    process.exit(2)
+  }
+}
 const {
   values: v,
   positionals: [cmd, ...args],
-} = parseArgs({
-  allowPositionals: true,
-  options: {
-    json: { type: 'boolean' },
-    literal: { type: 'boolean' },
-    blind: { type: 'boolean' },
-    html: { type: 'string' },
-    out: { type: 'string' },
-    report: { type: 'string' },
-    expect: { type: 'string' },
-    'timeout-ms': { type: 'string' },
-    goal: { type: 'string' },
-    run: { type: 'boolean' },
-    agent: { type: 'boolean' },
-    base: { type: 'string' },
-    expr: { type: 'string', multiple: true },
-    want: { type: 'string', multiple: true },
-    throws: { type: 'string' },
-    reject: { type: 'string', multiple: true },
-    why: { type: 'string' },
-    scope: { type: 'string' },
-    property: { type: 'string' },
-    status: { type: 'string' },
-    witness: { type: 'string' },
-    'witness-want': { type: 'string' },
-    free: { type: 'string' },
-    within: { type: 'string' },
-    keep: { type: 'string' },
-    by: { type: 'string' },
-    source: { type: 'string' },
-    help: { type: 'boolean' },
-  },
-})
+} = parse()
 function read(p: string): Report {
   return JSON.parse(readFileSync(p, 'utf8'))
 }
@@ -138,6 +163,7 @@ function print(d: Report) {
           ']',
       )
     if (t.note) console.log('    ' + t.note)
+    if (t.newer) console.log('    ' + describeNewer(d.ref, t.newer))
   }
   console.log(d.holes.length + ' open items · adherence unscored')
   for (const h of d.holes) if (!d.targets.some((t) => t.id === h.id)) console.log(h.id + '  ' + h.message)
@@ -154,10 +180,18 @@ async function main() {
   }
   if (v.base) throw Error('Use --base with plain ax. Subcommands take a positional revision.')
   const { checkRecords, describe: showRecords, decisionExit } = await import('./answers.ts')
+  // Say first that some differences may be someone else's newer work. ax diff
+  // and ax ask never compare prose or show tests, so stay quiet about those.
+  function named<T extends object>(result: T, base: string) {
+    const b = behind(process.cwd(), base)
+    const files = ['diff', 'holes', 'ask'].includes(cmd) ? b?.files.filter(comparable) : b?.files
+    return { body: b ? { ...result, behind: b } : result, lines: describeBehind(args[0], b, files) }
+  }
   // Preserve machine output when no records are present. Never let an
   // unrelated passing probe override a broken or uncheckable decision.
-  function checked<T extends object>(body: T, base: string, exit: number, text: () => void) {
+  function checked<T extends object>(result: T, base: string, exit: number, text: () => void) {
     const records = checkRecords(process.cwd(), base)
+    const { body, lines } = named(result, base)
     const present =
       records.kept.length ||
       records.unchecked.length ||
@@ -169,6 +203,7 @@ async function main() {
       records.gaps.length
     if (v.json || v.out) output(present ? { ...body, decisions: records } : body)
     if (!v.json) {
+      for (const line of lines) console.log(line)
       text()
       if (present) console.log(showRecords(records))
     }
@@ -188,8 +223,9 @@ async function main() {
     const result = await review(process.cwd(), args[0], v.goal, v.run)
     if (v.run)
       return checked(result, result.base, reviewExit(result), () => console.log(describeReview(result)))
-    if (v.json || v.out) output(result)
-    if (!v.json) console.log(describeReview(result))
+    const { body, lines } = named(result, result.base)
+    if (v.json || v.out) output(body)
+    if (!v.json) console.log([...lines, describeReview(result)].join('\n'))
     process.exitCode = reviewExit(result)
     return
   }
@@ -197,8 +233,16 @@ async function main() {
     if (args.length !== 1) throw Error(help)
     const d = analyze(process.cwd(), args[0], v.literal ? 'literal' : v.blind ? 'blind' : 'full')
     if (v.html) writeFileSync(v.html, render([d]))
-    if (cmd === 'holes') return output(d.holes)
-    checked(d, d.base, 0, () => print(d))
+    if (cmd === 'holes') {
+      // The list goes to stdout as plain JSON, so a caution belongs on stderr.
+      for (const line of named(d, d.base).lines) console.error(line)
+      return output(d.holes)
+    }
+    const gap = nothingCompared(d.files, d.summary, args[0])
+    checked(d, d.base, gap ? 3 : 0, () => {
+      print(d)
+      if (gap) console.log(gap)
+    })
     return
   }
   if (cmd === 'test' || cmd === 'try') {
@@ -227,9 +271,11 @@ async function main() {
   if (cmd === 'ask') {
     if (args.length !== 1) throw Error(help)
     const { settle, describe } = await import('./answers.ts')
-    const settled = settle(process.cwd(), analyze(process.cwd(), args[0]))
-    if (v.json || v.out) output(settled)
-    if (!v.json) console.log(describe(settled))
+    const d = analyze(process.cwd(), args[0])
+    const settled = settle(process.cwd(), d)
+    const { body, lines } = named(settled, d.base)
+    if (v.json || v.out) output(body)
+    if (!v.json) console.log([...lines, describe(settled)].join('\n'))
     process.exitCode = decisionExit(settled)
     return
   }
@@ -265,6 +311,9 @@ async function main() {
       )
         throw Error(answerHelp)
       const report = v.report ? read(v.report) : analyze(process.cwd(), ref)
+      // Keeping "after" could save the value a teammate just replaced.
+      for (const line of describeBehind(ref, report.behind, report.behind?.files.filter(comparable)))
+        console.error(line)
       return {
         ...decide(report, { rule, only, keep: v.keep, by: v.by, source: v.source }),
         scope: v.scope,

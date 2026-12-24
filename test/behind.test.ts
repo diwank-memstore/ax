@@ -1,0 +1,117 @@
+import test, { type TestContext } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { label, price, repo, shop, type Result } from './repo.ts'
+
+// A teammate changes the price on main after this branch starts. The branch
+// changes only the label.
+function diverged(t: TestContext, extra: Record<string, string> = {}) {
+  const r = repo(t, { ...shop, ...extra })
+  const fork = r.git('rev-parse', 'HEAD')
+  r.git('checkout', '-qb', 'work')
+  r.commit({ 'src/label.ts': label('!') }, 'mine')
+  r.git('checkout', '-q', 'main')
+  const main = r.commit({ 'src/price.ts': price(2) }, 'theirs')
+  r.git('checkout', '-q', 'work')
+  return { ...r, fork, main }
+}
+// Findings start with two spaces. Split there so a hint can't be credited to
+// the wrong one.
+const finding = (r: Result, id: string) =>
+  r.out.split(/\n(?=  \S|\d)/).find((block) => block.startsWith('  ') && block.includes(id)) ?? ''
+const warned = /your checkout doesn't have|may not be your change/
+
+test('A newer change on the base is named as such, and the comparison stays direct', async (t) => {
+  const { ax, fork, main } = diverged(t)
+  const [direct, machine, own] = await Promise.all([
+    ax(['diff', 'main']),
+    ax(['diff', 'main', '--json']),
+    ax(['diff', fork.slice(0, 9)]),
+  ])
+  assert.match(direct.out, /^main has 1 commit your checkout doesn't have\. It changes src\/price\.ts,/)
+  assert.ok(direct.out.includes(`use ${fork.slice(0, 9)} instead of main`), 'names the merge base')
+  assert.match(finding(direct, 'src/price.ts#price'), /3 → 2[^]*may not be your change/)
+  assert.match(finding(direct, 'src/label.ts#label'), /changed/)
+  assert.doesNotMatch(finding(direct, 'src/label.ts#label'), warned)
+  // AX.md promises the supplied tree, so the base must not move to the fork.
+  const report = JSON.parse(machine.out)
+  assert.equal(report.base, main)
+  assert.deepEqual(report.behind, { commits: 1, mergeBase: fork, files: ['src/price.ts'] })
+  // The suggestion has to do what it says.
+  assert.match(own.out, /src\/label\.ts#label/)
+  assert.doesNotMatch(own.out, /src\/price\.ts/)
+  assert.doesNotMatch(own.out, warned)
+})
+
+test('A finding with two causes still says when one of them is newer work', async (t) => {
+  const total = (end: string) =>
+    `import { price } from './price.ts'\nexport const total = (n: number) => price(n) + '${end}'\n`
+  const use = { 'test/total.test.ts': "import { total } from '../src/total.ts'\ntotal(1)\n" }
+  const { ax, commit } = diverged(t, { 'src/total.ts': total(''), ...use })
+  commit({ 'src/total.ts': total('!') })
+  // The shortest path shows only the local edit to total.
+  const both = finding(await ax(['diff', 'main']), 'src/total.ts#total')
+  assert.match(both, /may not be your change\. main has a newer src\/price\.ts/)
+})
+
+test('Every command that compares with the base says when the base has newer work', async (t) => {
+  const { ax, cwd } = diverged(t)
+  const probe = "import { price } from './src/price.ts'\nconsole.log(price(1))\n"
+  const commands = [
+    ['ask', 'main'],
+    ['test', 'main'],
+    ['try', 'main'],
+    ['--base', 'main'],
+    ['--run', '--base', 'main'],
+  ]
+  const results = await Promise.all(
+    commands.map((args) => Promise.all([ax(args, probe), ax([...args, '--json'], probe)])),
+  )
+  for (const [i, [text, json]] of results.entries()) {
+    const name = commands[i].join(' ')
+    assert.match(text.out, /main has 1 commit your checkout doesn't have/, name)
+    assert.deepEqual(JSON.parse(json.out).behind?.files, ['src/price.ts'], name + ' --json')
+  }
+  // These print only JSON or a receipt, so their caution can't share stdout.
+  const holes = await ax(['holes', 'main'])
+  assert.ok(Array.isArray(JSON.parse(holes.out)))
+  assert.match(holes.err, warned)
+  const who = ['--by', 'Owner', '--source', 'PR-1']
+  const keep = await ax(['answer', 'main', 'Price', 'src/price.ts#price', '--keep', 'after', ...who])
+  assert.match(keep.err, warned)
+  await ax(['diff', 'main', '--html', 'report.html'])
+  assert.match(readFileSync(join(cwd, 'report.html'), 'utf8'), /"newer":\["src\/price\.ts"\]/)
+})
+
+test('A base with nothing that could mislead stays quiet', async (t) => {
+  const { git, commit, ax } = repo(t, shop)
+  const quiet = async (why: string) => assert.doesNotMatch((await ax(['diff', 'main'])).out, warned, why)
+  git('checkout', '-qb', 'work')
+  commit({ 'src/label.ts': label('!') })
+  await quiet('the base is an ancestor')
+  git('checkout', '-q', 'main')
+  commit({ 'README.md': 'New prices\n' })
+  git('checkout', '-q', 'work')
+  await quiet('only prose is newer')
+  git('checkout', '-q', 'main')
+  const theirs = commit({ 'src/price.ts': price(2) })
+  git('checkout', '-q', 'work')
+  git('cherry-pick', theirs)
+  await quiet('the checkout already has the same change')
+  git('merge', '-q', '--no-edit', 'main')
+  await quiet('the branch has merged the base')
+})
+
+test('A shallow clone says it cannot tell whose change it is', async (t) => {
+  const { ax, cwd } = diverged(t)
+  const parent = mkdtempSync(join(tmpdir(), 'ax-shallow-'))
+  t.after(() => rmSync(parent, { recursive: true, force: true }))
+  const clone = join(parent, 'clone')
+  execFileSync('git', ['clone', '-q', '--depth', '1', '--no-single-branch', 'file://' + cwd, clone])
+  const r = await ax(['diff', 'origin/main'], '', clone)
+  assert.match(r.out, /share no commits here, so ax can't tell[^]*git fetch --unshallow/)
+  assert.match(r.out, /src\/price\.ts#price/)
+})

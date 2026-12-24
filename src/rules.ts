@@ -1,4 +1,6 @@
 import type { Report, Sample, Target, Hole } from './model.ts'
+import { comparable } from './paths.ts'
+import { some } from './behind.ts'
 import type { mine } from './inputs.ts'
 type Seed = ReturnType<typeof mine>[string][number]
 type Attempt = Omit<Sample, 'before' | 'after' | 'result'>
@@ -116,6 +118,21 @@ export function plan(
         )
       : []
   return [...fixed, ...generated, ...added]
+}
+
+// A run that compared no call says nothing about the files that changed.
+export function nothingCompared(files: string[], s: Report['summary'], ref: string) {
+  const open = files.filter(comparable)
+  if (!open.length || s.attempts > s.inconclusive) return ''
+  return (
+    'Nothing was compared, so this is not a pass. ax diff found no call it could compare in ' +
+    some(open) +
+    '. Run your tests with ax test ' +
+    ref +
+    ', or write a probe for ax try ' +
+    ref +
+    '.'
+  )
 }
 
 export function holesFor(t: Target): Hole[] {

@@ -19,17 +19,25 @@ export type Target = {
   status: 'changed' | 'no difference found' | 'unknown' | 'added' | 'removed'
   samples: Sample[] // all attempted cases, sample size may be hundreds
   note: string // skip or limitation, empty if none
+  newer?: string[] // files behind this result that also changed in commits only the base has
 }
 export type Hole = {
   kind: 'decision' | 'knowledge' | 'verification'
   id: string // target id or file
   message: string
 }
+// Commits the base has and the checkout doesn't.
+export type Behind = {
+  commits: number
+  mergeBase: string | null // null if the two share no commit here
+  files: string[] // changed by those commits and still different in the checkout
+}
 export type Report = {
   repo: string // owner/name or directory basename
   base: string // full SHA
   head: string // SHA or SHA + ' + working tree'
   ref: string // main
+  behind?: Behind // absent if the checkout contains the base
   title: string // commit subject
   files: string[] // all changed files
   source: string[] // changed production TS files

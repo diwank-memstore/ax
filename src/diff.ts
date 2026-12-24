@@ -1,4 +1,5 @@
-import { production } from './paths.ts'
+import { comparable, production } from './paths.ts'
+import { describeBehind } from './behind.ts'
 import { posix } from 'node:path'
 import { snapshot, type Files } from './git.ts'
 import { affected } from './index.ts'
@@ -8,7 +9,15 @@ import type { Report, Sample, Target, Hole } from './model.ts'
 
 type Candidate = ReturnType<typeof affected>['targets'][number]
 type Seed = ReturnType<typeof mine>[string][number]
-import { receiverMatches, plan, classify, statusOf, holesFor, summarize } from './rules.ts'
+import {
+  receiverMatches,
+  plan,
+  classify,
+  statusOf,
+  holesFor,
+  nothingCompared,
+  summarize,
+} from './rules.ts'
 
 export function bindsTo(seed: Seed, file: string, ambiguous: boolean) {
   // An explicit namespace qualifier always identifies a particular module.
@@ -72,6 +81,8 @@ export function analyze(
   ]
   if (skip.length)
     notes.push('Skipped non-regular or large input files — ' + skip.slice(0, 6).join(', '))
+  const newer = new Set(meta.behind?.files)
+  notes.push(...describeBehind(ref, meta.behind, [...newer].filter(comparable)))
   const targets: Target[] = []
   const holes: Hole[] = changes.unresolved.map((id) => ({
     kind: 'knowledge',
@@ -140,6 +151,11 @@ export function analyze(
     } else target.note = 'Only one side exports this callable.'
     targets.push(target)
     holes.push(...holesFor(target))
+    const theirs = item.changed.filter((f) => newer.has(f))
+    if (theirs.length) target.newer = theirs
   }
-  return { ...meta, files, source, targets, holes, notes, summary: summarize(targets) }
+  const summary = summarize(targets)
+  const gap = nothingCompared(files, summary, ref)
+  if (gap) notes.push(gap)
+  return { ...meta, files, source, targets, holes, notes, summary }
 }

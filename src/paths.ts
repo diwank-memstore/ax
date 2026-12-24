@@ -4,6 +4,10 @@ export const usable = (p: string) =>
 export function testPath(p: string) {
   return /(^|\/)(?:tests?|__tests__|specs?)\/|\.(?:test|spec)\.[mc]?[jt]sx?$/i.test(p)
 }
+// Tests supply inputs and prose has no behavior, so neither needs a comparison.
+export function comparable(p: string) {
+  return !(testPath(p) || /\.(?:mdx?|txt|rst|adoc)$/i.test(p))
+}
 export function production(p: string) {
   return (
     usable(p) &&

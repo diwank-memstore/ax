@@ -201,9 +201,17 @@ export function affected(base: Files, head: Files, source: string[]) {
   }
   const covered = new Set(seeds.map((id) => (left.entries.get(id) || right.entries.get(id))!.file))
   return {
-    targets: targets.sort(
-      (a, b) => a.path.length - b.path.length || a.entry.id.localeCompare(b.entry.id),
-    ),
+    targets: targets
+      .sort((a, b) => a.path.length - b.path.length || a.entry.id.localeCompare(b.entry.id))
+      // The path shows one changed declaration. Name the file of every one that reaches this export.
+      .map((t) => ({
+        ...t,
+        changed: [
+          ...new Set(
+            [...seen.get(t.entry.id)!].map((id) => (right.entries.get(id) || left.entries.get(id))!.file),
+          ),
+        ],
+      })),
     ambiguous,
     unresolved: [
       ...source.filter((f) => !covered.has(f)),
