@@ -37,7 +37,7 @@ export PATH="$PWD/bin:$PATH"
 
 Then go to your own project and type `ax`. It lists what changed since your last commit without running any of your code, and suggests what to run next.
 
-**Only use the other commands on code you trust.** They run the code in both versions, and there's no sandbox. The code can read your files and reach real services.
+**Only run project code you trust.** Commands such as `ax diff` and `ax test` run code from both versions without a sandbox. The code can read your files and reach real services.
 
 ## Use it
 
@@ -49,6 +49,7 @@ Then go to your own project and type `ax`. It lists what changed since your last
 | `ax try main` | You have a specific input in mind. Write a snippet, and `ax` compares what it prints on both sides. |
 | `ax answer` | Someone made a decision that the next agent should know about. Use `--mdx` for [one executable example beside the code](docs/loop.md). |
 | `ax ask main` | You want to know which saved decisions a change breaks, and which questions are still open. |
+| `ax view` | You want to [read a spec and explore its map](docs/commands.md#read-a-specification). Add `--run` to check the examples. |
 | `ax review main --goal "…"` | You'd like a model to help choose what to check. This sends code to OpenAI. |
 
 `ax ask` and `ax answer --mdx` work offline. Adding `--ai` sends [the example or proposed rule](docs/loop.md#optional-model-checks) to OpenAI. A saved decision always replays locally.
