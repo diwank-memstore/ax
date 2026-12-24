@@ -173,7 +173,7 @@ td code::after {
 .under {
   display: flex;
   justify-content: space-between;
-  gap: 0 4ch;
+  gap: 0 2ch;
 }
 .under p {
   margin-top: 0;
@@ -184,16 +184,14 @@ td code::after {
   color: var(--soft);
 }
 .send {
-  display: grid;
-  grid-template-columns: auto auto;
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: baseline;
   align-self: flex-start;
-  column-gap: 2ch;
-}
-.install {
-  grid-column: 1 / -1;
-  justify-self: end;
+  justify-content: flex-end;
+  gap: 0 2ch;
+  max-width: 25ch; /* Two links on each line, so the subtitle beside them still fits on two. */
 }
 .send button,
 #install button {
@@ -603,11 +601,9 @@ pre span::before {
     gap: 0.82em;
   }
   .send {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
     column-gap: 1.35ch;
     align-self: flex-end;
+    max-width: none;
   }
   #install {
     line-height: 1.45;

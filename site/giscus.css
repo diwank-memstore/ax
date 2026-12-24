@@ -132,6 +132,11 @@ main :is(.gsc-reactions-count, .gsc-comments-count) {
   text-align: left;
 }
 
+/* giscus always disables its upvote button, because GitHub doesn't let apps upvote. The leftover count looks like a reaction, so hide it. */
+main .gsc-upvote-button {
+  display: none;
+}
+
 /* The box has one line around it, and the toolbar has none of its own. */
 main .gsc-comment-box-tabs {
   border-bottom: 1px solid var(--rule);

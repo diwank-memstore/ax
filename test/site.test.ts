@@ -138,8 +138,8 @@ test('Every page has its own comment thread', () => {
 test('The contents list every section and title in page order', () => {
   const outline = html.slice(html.indexOf('<nav class="outline"'), html.indexOf('</nav>'))
   const pairs = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => [m[1], m[2]])
-  const headings = pairs(html.slice(0, html.indexOf('<section class="comments">')), /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
-  assert.equal(headings.length, ids.length + 6)
+  const headings = pairs(html, /<h[23](?: id=|><a href=)"#?([^"]+)">([^<]+)</g)
+  assert.equal(headings.length, ids.length + 7)
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 

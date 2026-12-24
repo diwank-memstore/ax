@@ -116,6 +116,13 @@ async function mouseAndKeyboard() {
   const moved = Math.abs((await top(page, '#handoff')) - before)
   check('Escape closes it and keeps your place', (await opened(page)) === null && moved < 3)
 
+  await toggle(page, 'handoff')
+  await page.click('.outline a[href="#comments"]')
+  await settle(page)
+  const comments = await page.evaluate(() => document.querySelector('#comments').getBoundingClientRect().top)
+  const marked = await page.evaluate(() => document.querySelector('[aria-current]')?.getAttribute('href'))
+  check('the comments link closes the open row and leads there', (await opened(page)) === null && comments >= 0 && comments < 300 && marked === '#comments')
+
   const folded = async () => (await page.locator('.outline details').getAttribute('open')) === null
   for (const want of [true, false]) {
     await page.click('.outline summary')
