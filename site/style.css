@@ -111,6 +111,98 @@ button:focus-visible {
   margin-top: 1.65em;
 }
 
+/* Comments on a passage. */
+mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline dotted var(--accent);
+  text-underline-offset: 0.3em;
+}
+.remark-count {
+  position: relative;
+  z-index: 1;
+  margin-left: 0.5ch;
+  padding: 0 0.5ch;
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.75em;
+  line-height: 1.4;
+  vertical-align: 0.15em;
+  cursor: pointer;
+  user-select: none;
+}
+.remark-count[aria-expanded='true'],
+.remark-count:hover {
+  border-color: var(--accent);
+}
+.remark-add {
+  position: absolute;
+  z-index: 5;
+  padding: 0.35em 1.2ch;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.875rem;
+  translate: -50%;
+  cursor: pointer;
+}
+.remark-add[hidden] {
+  display: none;
+}
+.remarks {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.8em;
+  padding: 0.8em 2ch;
+  border-left: 2px solid var(--accent);
+  background: var(--tint);
+  font-size: 0.875em;
+}
+.remarks[hidden] {
+  display: none;
+}
+.remark {
+  margin-bottom: 1em;
+  overflow-wrap: anywhere;
+}
+.reply {
+  padding-left: 2ch;
+}
+.remarks > .source ~ .remark:not(.reply) {
+  margin-top: 1.5em;
+}
+.remarks p {
+  margin-top: 0.4em;
+}
+.remarks p:first-child {
+  margin-top: 0;
+}
+.comments textarea {
+  display: block;
+  width: 100%;
+  height: 7em;
+  margin-top: 0.8em;
+  border: 1px solid var(--rule);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.passages::after {
+  content: attr(data-n) / '';
+  margin-left: 0.4ch;
+  color: var(--accent);
+  font-size: 0.65em;
+  font-weight: 400;
+  line-height: 0;
+  vertical-align: 0.7em;
+}
+.passages {
+  white-space: nowrap;
+}
+
 .github {
   position: absolute;
   top: 1.25rem;

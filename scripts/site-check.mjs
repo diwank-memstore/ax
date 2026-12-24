@@ -258,6 +258,60 @@ async function copying() {
   check('Close dismisses the install dialog', !(await dialog.isVisible()))
 }
 
+async function commenting() {
+  const by = (login, html) => ({ by: login, url: 'https://github.com/diwank-memstore/ax/discussions/19', html })
+  const quoted = '<blockquote>\n<p dir="auto">an agreement for desktop search may leave mobile\nsearch undecided</p>\n</blockquote>\n'
+  const comments = [
+    { on: 'authority', ...by('reader-a', quoted + '<p>Would a <code>note</code> do?</p><img src="x" onerror="document.title=1"><a href="javascript:alert(1)">link</a>'), replies: [by('reader-b', '<p>Yes.</p>')] },
+    { on: 'authority', ...by('reader-c', quoted + '<p>Same question.</p>'), replies: [] },
+    { ...by('reader-d', '<blockquote><p>We have designed tools for programmers</p></blockquote><p>True.</p>'), replies: [] },
+    { on: 'authority', ...by('reader-e', '<blockquote><p>words that this page no longer has</p></blockquote><p>Old.</p>'), replies: [] },
+  ]
+  const start = async (options, list = comments) => {
+    const page = await open({ permissions: ['clipboard-read', 'clipboard-write'], ...options })
+    await page.route('**/passages.json', (route) => route.fulfill({ json: { 'Principles of Agent Experience': list } }))
+    await page.goto(page.url().replace(/#.*/, '') + '?comments#authority')
+    await settle(page)
+    return page
+  }
+  const page = await start()
+  const count = page.locator('#authority .remark-count')
+  await count.waitFor()
+  check('comments on the same passage share one number', (await page.locator('.remark-count').count()) === 2 && (await count.textContent()) === '3')
+  const numbers = await page.evaluate(() => [...document.querySelectorAll('.passages')].map((el) => (el.closest('a')?.hash ?? el.parentElement.id) + el.dataset.n).join(' '))
+  check('the title and the contents say how many passages have comments', numbers === '#authority1 #authority1')
+  check('the numbers leave the title alone', (await page.title()).startsWith('Explicit Decision Boundaries ·'))
+  await count.click()
+  const card = page.locator('#authority .remarks')
+  check('the number opens the comments and keeps the principle open', (await card.locator('.remark').count()) === 3 && (await opened(page)) === 'authority')
+  check('comments keep simple formatting and nothing that runs', (await card.locator('code').count()) === 1 && (await card.locator('img, [href^="javascript"], [onerror]').count()) === 0)
+  await shot(page, 'remarks')
+  await page.keyboard.press('Escape')
+  check('Escape closes the comments first', !(await card.isVisible()) && (await opened(page)) === 'authority')
+
+  const text = await page.locator('#authority > div > p').first().boundingBox()
+  await page.mouse.move(text.x + 40, text.y + 12)
+  await page.mouse.down()
+  await page.mouse.move(text.x + 420, text.y + 12, { steps: 5 })
+  await page.mouse.up()
+  const button = page.locator('.remark-add')
+  await button.waitFor()
+  await shot(page, 'select')
+  await button.click()
+  await settle(page)
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  check('Comment copies whole words and where they are from', /^> agent working [^\n]*\w\n\n<!-- on #authority -->\n\n$/.test(copied))
+  const place = await page.locator('#comments').boundingBox()
+  check('Comment leads to the box and says what to do', place.y >= 0 && place.y < 300 && (await page.getByText('Your selection is copied').isVisible()))
+  await shot(page, 'paste')
+
+  const phone = await start({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, colorScheme: 'dark' })
+  await phone.locator('#authority .remark-count').tap()
+  await phone.locator('#authority .remarks').waitFor()
+  await shot(phone, 'remarks-phone')
+  check('comments fit on a phone', await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+}
+
 async function otherSettings() {
   const dark = await open({ colorScheme: 'dark' }, '#taste-by-example')
   await settle(dark)
@@ -271,7 +325,7 @@ async function otherSettings() {
 }
 
 try {
-  await Promise.all([mouseAndKeyboard(), widths(), phone(), contents(), otherPages(), copying(), otherSettings()])
+  await Promise.all([mouseAndKeyboard(), widths(), phone(), contents(), otherPages(), copying(), commenting(), otherSettings()])
 } catch (e) {
   check(String(e).slice(0, 400), false)
 }
