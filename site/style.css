@@ -94,6 +94,12 @@ button:focus-visible {
   outline-offset: 0.2em;
 }
 
+/* The comments load from giscus.app, and giscus.css styles what's inside the frame. */
+.giscus {
+  min-height: 24em;
+  margin-top: 1.65em;
+}
+
 .github {
   position: absolute;
   top: 1.25rem;

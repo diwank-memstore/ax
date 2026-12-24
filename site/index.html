@@ -16,6 +16,7 @@
     <link rel="preload" href="fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="text/markdown" href="principles.md" />
     <link rel="stylesheet" href="style.css" />
+    <script src="comments.js" type="module"></script>
     <script src="app.js" type="module"></script>
   </head>
   <body>
@@ -484,6 +485,16 @@
       </article>
 
       <hr />
+      <section class="comments">
+        <h2 id="comments">Comments</h2>
+        <p>
+          You’ll need a GitHub account. Comments are kept in
+          <a href="https://github.com/diwank-memstore/ax/discussions">the project’s discussions</a>.
+        </p>
+        <div class="giscus" data-term="Principles of Agent Experience"></div>
+      </section>
+
+      <hr />
       <footer>
         <p>
           <a href="evidence.html">The afterword</a> has the experiments behind these principles, and says
@@ -494,8 +505,8 @@
           a TypeScript project and remembers what you decided.
         </p>
         <p id="ask-or-proceed">
-          The same page has <a href="ax.html#ask-or-proceed">a table for agents</a> that aren’t sure whether
-          to ask or go ahead.
+          <a href="ask.html">Ask or Proceed</a> is a short table for agents that aren’t sure whether to ask or
+          go ahead.
         </p>
       </footer>
     </main>

@@ -15,6 +15,7 @@
     />
     <link rel="preload" href="fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
+    <script src="comments.js" type="module"></script>
   </head>
   <body>
     <main>
@@ -104,43 +105,20 @@
       </p>
 
       <hr />
-      <section>
-        <h2 id="ask-or-proceed">Ask, or just do it?</h2>
+      <section class="comments">
+        <h2 id="comments">Comments</h2>
         <p>
-          Agents have to decide this all the time. If they ask too much, you might as well do the work
-          yourself. If they ask too little, you find out later what they assumed. This is how we’d like
-          them to decide.
+          You’ll need a GitHub account. Comments are kept in
+          <a href="https://github.com/diwank-memstore/ax/discussions">the project’s discussions</a>.
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">If the question is…</th>
-              <th scope="col">What the agent should do</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">something it can look up</th>
-              <td>Look it up, or try an example. Stop when only a preference is left.</td>
-            </tr>
-            <tr>
-              <th scope="row">already settled, by you or by an earlier decision</th>
-              <td>Check that the reasons still apply. If they do, go ahead within the original scope.</td>
-            </tr>
-            <tr>
-              <th scope="row">easy to change later</th>
-              <td>Pick something sensible and say what it picked.</td>
-            </tr>
-            <tr>
-              <th scope="row">about the goal, the scope or what it’s allowed to do</th>
-              <td>Ask one question. Give a small example and a recommendation, and say what a yes would allow. Carry on with any work that doesn’t depend on the answer.</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="giscus" data-term="ax"></div>
       </section>
 
       <hr />
       <footer>
+        <p id="ask-or-proceed">
+          The table for agents that aren’t sure whether to ask or go ahead has <a href="ask.html">its own page</a>.
+        </p>
         <p><a href="./">Back to the principles</a></p>
       </footer>
     </main>
