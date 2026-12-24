@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>What people say about the principles</title>
-<meta name="claude:search" content="A browsable collection of real stories about working with coding agents, from Hacker News, GitHub and blogs, sorted under principles of agent experience. Each principle says whether the evidence suggests it still matters with newer models. Open one to read quotes with links, or filter to stories where somebody checked the cause. Plain white page in a typewriter face, like a research notebook or evidence log.">
+<title>What People Say · Principles of Agent Experience</title>
+<meta name="description" content="878 stories about working with coding agents, from Hacker News, GitHub and blogs, sorted by what they say about each principle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-@font-face{font-family:Duo;src:url(../../../site/fonts/ia-writer-duo-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Duo;src:url(../../../site/fonts/ia-writer-duo-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Duo;src:url(../fonts/ia-writer-duo-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Duo;src:url(../fonts/ia-writer-duo-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f7f7f7,#1a1a1a);--sheet:light-dark(#fff,#212121);--ink:light-dark(#2b2b2b,#d0d0d0);--soft:light-dark(#646464,#9c9c9c);--rule:light-dark(#dcdcdc,#383838);--accent:light-dark(#0a7ea4,#14bdf4);--s:light-dark(#0a7ea4,#14bdf4);--c:light-dark(#e0a100,#d9a520);--x:light-dark(#c8321f,#f0624d);--a:light-dark(#c9c9c9,#565656)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -30,11 +30,12 @@ blockquote{margin:0 0 8px;padding-inline-start:16px;border-inline-start:2px soli
 .more{margin-top:12px}
 @media(max-width:640px){summary{grid-template-columns:42px minmax(0,1fr) 90px}.head{grid-template-columns:42px minmax(0,1fr) 90px}summary .bar{grid-column:2/-1;grid-row:2}.head span:nth-child(3){display:none}}
 </style></head><body><main>
+<p class="soft"><a href="../">Principles of Agent Experience</a></p>
 <h1>What people say about the principles</h1>
 <p>We looked for real stories about each principle on Hacker News, GitHub and blogs, including ones where our advice failed. 418 held up when a second agent checked them. Open a row to read them, along with a note on how much people talk about it. The length of a bar doesn’t show that, since each search stopped at around 22 stories.</p>
 <p>Separately, five readers who hadn’t seen the principles collected 460 stories from big Hacker News threads. The last column shows how many of those fit each principle. 316 didn’t fit any of them.</p>
 <p>These stories show what people noticed and what they blamed. That may not be what went wrong, and only 77 of the 878 come from someone who compared two versions or read the logs. You can filter to those. So we also read studies and benchmarks, and the line under each principle says whether it seems to last as models improve. That line is our reading of a few sources, and most of them are small.</p>
-<p class="soft">Reddit isn’t here, because it blocks us. Quotes from Hacker News were checked against the original comments. Quotes from GitHub and blogs were copied by an agent and not checked again. Whether a story agrees with us is an agent’s judgment.</p>
+<p class="soft">Reddit isn’t here, because it blocks us. Quotes from Hacker News were checked against the original comments. Quotes from GitHub and blogs were copied by an agent and haven’t all been checked again, so open the link before you repeat one. Whether a story agrees with us is an agent’s judgment. The data is in <a href="stories.json">stories.json</a>, where <code>g</code> and <code>m</code> use the labels from before we dropped two principles. B3 there is B2 now, B4 is B3 and C3 is C2.</p>
 <div class="key"><span><i style="--k:var(--s)"></i>Agrees</span><span><i style="--k:var(--c)"></i>Only sometimes, or at a cost</span><span><i style="--k:var(--x)"></i>Disagrees</span><span><i style="--k:var(--a)"></i>Related</span></div>
 <div class="tools" id="f"><button aria-pressed="true" data-k="">All</button><button aria-pressed="false" data-k="supports">Agrees</button><button aria-pressed="false" data-k="complicates">Only sometimes</button><button aria-pressed="false" data-k="contradicts">Disagrees</button><button aria-pressed="false" data-k="adjacent">Related</button><button aria-pressed="false" id="ck">Cause was checked</button><input id="q" type="search" placeholder="Search the stories" aria-label="Search the stories"></div>
 <div class="head"><span></span><span>Principle</span><span>Stories we found</span><span>Unprompted</span></div>

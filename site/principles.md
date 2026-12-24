@@ -12,6 +12,8 @@ While building projects as simple as tic-tac-toe and as complex as our productio
 
 What follows are twelve principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
 
+We also collected [878 stories](https://diwank-memstore.github.io/ax/collection/) from people who work with coding agents, sorted by whether they agree with each principle. They’re the raw material, so expect some of them to be wrong.
+
 ## Why We Need New Principles
 
 An agent can spend a whole day in your project, make sound decisions and leave clean code behind. The next morning, it opens the repository as if it had never seen it.

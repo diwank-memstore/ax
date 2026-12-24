@@ -90,12 +90,21 @@ test('The contents list every section and title in page order', () => {
   assert.deepEqual(pairs(outline, /href="#([^"]+)">([^<]+)</g), headings)
 })
 
+test('The collection of stories has what its page counts', () => {
+  const page = read('site/collection/index.html')
+  const stories: { g: string; u: string; q: string; ck: boolean }[] = JSON.parse(read('site/collection/stories.json'))
+  assert(html.includes('<a href="collection/">' + stories.length + ' stories</a>'))
+  assert(page.includes('only ' + stories.filter((s) => s.ck).length + ' of the ' + stories.length + ' come from'))
+  assert(stories.every((s) => s.u.startsWith('https://') && s.q))
+  for (const file of all(page, /url\((\.\.[^)]+)\)/g)) assert(existsSync(join(root, 'site/collection', file)), file)
+})
+
 test('Links within the site lead somewhere', () => {
   const files = all(read('site/style.css'), /url\('([^']+)'\)/g)
   for (const page of ['index.html', 'evidence.html', 'ax.html', 'ask.html'])
     for (const link of all(read('site/' + page), /(?:href|src)="(?!https?:|data:)([^"]+)"/g)) {
       const [file, id] = link.split('#')
-      const target = file === './' ? 'index.html' : file || page
+      const target = (file === './' ? '' : file || page).replace(/(^|\/)$/, '$1index.html')
       files.push(target)
       if (id) assert(read('site/' + target).includes('id="' + id + '"'), page + ': ' + link)
     }
