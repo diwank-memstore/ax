@@ -28,7 +28,7 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>Agents carry habits over from popular tools and often skip the help text. We say to declare the difference. Two people who logged their agents’ calls would rather accept the wrong guess, or correct it in the reply.</p>
+        <p>Agents carry habits over from popular tools and often skip the help text. We say to declare the difference. Three people who logged their agents’ calls would rather accept the wrong guess, or correct it in the reply.</p>
       </section>
 
       <hr />
@@ -40,7 +40,7 @@
       <hr />
       <section>
         <h2 id="makers">What Model Makers Advise</h2>
-        <p>None of them gives this as general advice, but their own docs have plenty of examples. Claude Code reads <code>AGENTS.md</code> <a href="https://code.claude.com/docs/en/memory">only when there’s no <code>CLAUDE.md</code></a>, which surprises people who have both. Google suggests a rules file that <a href="https://aistudio.google.com/docs/coding-agents">names the old packages</a> agents should never use, because the names still look current.</p>
+        <p>None of them gives this as general advice, but their own docs have plenty of examples. Claude Code reads <code>AGENTS.md</code> <a href="https://code.claude.com/docs/en/memory">only when there’s no <code>CLAUDE.md</code></a>, so if you have both, it skips <code>AGENTS.md</code>. Google suggests a rules file that <a href="https://aistudio.google.com/docs/coding-agents">names the old packages</a> agents should never use, because agents still suggest them.</p>
       </section>
 
       <hr />
@@ -58,13 +58,13 @@
         </section>
         <section class="story some">
           <h3>1,324 calls to one command-line tool</h3>
-          <p>The author logged every call that Claude made to their tool, and 210 of them failed. It guessed <code>show</code> or <code>get</code> where the tool wanted <code>view</code>, and got the order of one command’s arguments wrong twelve times.</p>
+          <p>The author went through the logs of 200 sessions where Claude used their tool, and 210 of the calls failed. It guessed <code>show</code> or <code>get</code> where the tool wanted <code>view</code>, and got the order of one command’s arguments wrong twelve times.</p>
           <blockquote><p>When a developer doesn't know how a command works, they run lql view --help. When Claude doesn't know, it guesses.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://dev.to/frr149/agentic-experience-1324-calls-to-my-cli-159-error-rate-5dkm">Fernando Rodriguez</a>, April 2026</p>
         </section>
         <section class="story some">
           <h3>Accept the guess and teach the right name</h3>
-          <p>This tool accepts the flags that agents tend to make up and does what they meant, then gives the right name in its reply. The made-up flags never appear in the help, so nobody learns them from there.</p>
+          <p>When this tool is confident about what a made-up flag meant, it does that and gives the right name in its reply. Otherwise it makes a suggestion. The made-up flags never appear in the help, so nobody learns them from there.</p>
           <blockquote><p>Agents sometimes try --k instead of --limit, and FrictionAX accepts it, corrects it, teaches the agent the right name via JSON metadata, and --k never appears in any help output.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://rsnodgrass.substack.com/p/your-cli-has-a-new-super-user">Ryan Snodgrass</a>, March 2026</p>
         </section>
@@ -76,7 +76,7 @@
         </section>
         <section class="story near">
           <h3>Don’t bend the tool to the model</h3>
-          <p>A reply to someone who makes every wrong guess the right option. This person says it’s the agent’s behavior that should be fixed, and that a serious project wouldn’t add options because a model imagined them.</p>
+          <p>A reply to someone who said to turn an agent’s wrong guess into the right option. This person says it’s the agent’s behavior that should be fixed, and that a serious project wouldn’t add options because a model imagined them.</p>
           <blockquote><p>No, fix the agents behavior, dont change the CLI to accommodate it.</p></blockquote>
           <p class="source">Related. <a href="https://news.ycombinator.com/item?id=48054704">tfrancisl on Hacker News</a>, May 2026</p>
         </section>

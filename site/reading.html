@@ -47,7 +47,7 @@
           </tbody>
         </table>
         <p>
-          The model gets blamed the most, in 148 stories, and the writer had checked in 14 of those. When the tool or the harness was blamed, 30 out of 88 had checked. The same failure can look like a bad model to one person and a missing instruction to another.
+          The model gets blamed the most, in 148 stories, but only 14 of those writers had compared versions or read the logs. When people blamed a tool or the harness (the program that runs the agent), 30 out of 88 had. So when a story blames the model, a missing instruction could have caused the same failure.
         </p>
         <p>
           It’s hard even with the full log. <a href="https://arxiv.org/abs/2605.29442">One study</a> of 20,574 sessions couldn’t tell the cause in about a quarter of the failures.
@@ -58,10 +58,10 @@
       <section>
         <h2 id="models">Older models are mixed in</h2>
         <p>
-          Only about a third of the stories name a model, so many of these problems may already be gone. In the 49 that compare a newer or stronger model with an older one, 35 say that it did better.
+          Only about a third of the stories name a model, and half of those don’t say which version. So we often can’t tell whether a problem is already gone. In the 49 that compare a newer or stronger model with an older one, 35 say that it did better.
         </p>
         <p>
-          So we looked for studies that tried a principle on several models, and gave those more weight than the stories. Most of the principles seem to last. The advice on examples may be fading, and for lint rules it depends on the model and the project.
+          So we looked for studies that tried a principle on several models, and gave those more weight than the stories. Four of the twelve seem to last with newer models, and for two we found no test at all. The advice on examples may be fading, and for lint rules it depends on the model and the project.
         </p>
       </section>
 
@@ -72,7 +72,7 @@
           Fewer than one in five stories give any hint of how big the project was, and most of those are small. A rule that a team needs with a million lines of code may be a waste of time in a weekend project, and we can’t tell from this which ones those are.
         </p>
         <p>
-          We didn’t find a study that changed only the size. <a href="https://sourcegraph.com/blog/codescalebench-testing-coding-agents-on-large-codebases-and-multi-repo-software-engineering-tasks">Sourcegraph</a>, which sells code search, found that its tools hurt a little in smaller codebases and helped in larger ones.
+          We didn’t find a study that changed only the size. <a href="https://sourcegraph.com/blog/why-coding-agents-fail-large-codebases">Sourcegraph</a>, which sells code search, found that its tools hurt a little in codebases under 400,000 lines and helped in larger ones.
         </p>
       </section>
 
@@ -80,13 +80,13 @@
       <section>
         <h2 id="search">We went looking for it</h2>
         <p>
-          We searched for each principle by name and by the problem it’s about, and stopped after about twenty stories. That finds people who already think in those terms. It also means that a short bar isn’t a sign of a weak principle.
+          We searched for the problem behind each principle, mostly in everyday words, and stopped after about twenty stories. That finds people who had the problem, and misses the ones who never did. It also means that having few stories isn’t a sign of a weak principle.
         </p>
         <p>
-          Nearly half of the stories come from Hacker News, and most of the rest from GitHub and blogs. Reddit doesn’t allow automated reading, so it’s missing. People write when something surprised or annoyed them, and hardly anyone posts about an ordinary afternoon.
+          Nearly half of the stories we searched for come from Hacker News, and most of the rest from GitHub and blogs. Another 460 come from long discussions, all on Hacker News. Reddit doesn’t allow automated reading, so it’s missing. People mostly write when something surprised or annoyed them, so we hear less about the times when nothing went wrong.
         </p>
         <p>
-          Agents did the searching and the sorting, including the call on whether a story agrees with us. They’re made by Anthropic, whose advice is one of the three that <a href="makers.html">we compare</a>. A second agent went back to 104 of the stories, and corrected the ones that we had told too strongly.
+          Agents did the searching and the sorting, including the call on whether a story agrees with us. They’re made by Anthropic, whose advice is one of the three that <a href="makers.html">we compare</a>. A second agent opened 99 of the stories again, and corrected the ones that we had told too strongly.
         </p>
       </section>
 
@@ -97,7 +97,7 @@
           We use the stories to learn what people run into and what they’ve tried. They’re good at showing a problem that we hadn’t thought of, or a fix that backfired. We don’t use them to say how common something is, or that a principle works.
         </p>
         <p>
-          Two readings changed because of this. Adversarial Review has plenty of supporters, but the direct tests barely show a difference, so we trust it less than the bar suggests. Agents that claim to have finished are a problem in stories and in studies, with old models and new ones, and that’s the part of Independent Verification that we’re most sure of.
+          This changed how we read two of the principles. People talk about Adversarial Review a lot, but few of them mean changing the question. In the most direct test it made almost no difference, so we trust it less than the talk suggests. For Independent Verification, we’re most sure of the problem, which is that agents say they’ve finished when they haven’t. Studies find it too, including with newer models.
         </p>
         <p>
           The next step is to test the principles ourselves, on the same task and with more than one model. <a href="evidence.html">The afterword</a> has what we’ve tried so far.

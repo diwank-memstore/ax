@@ -28,7 +28,7 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>This is widely repeated, with fewer detailed incidents than you’d expect. People disagree on whether writing things down fixes it. In some stories, a person had forgotten the detail too.</p>
+        <p>This is widely repeated, with fewer detailed incidents than you’d expect. People disagree on whether writing things down fixes it. In one story, the person had forgotten the detail too.</p>
       </section>
 
       <hr />
@@ -46,24 +46,24 @@
         </p>
         <section class="story yes">
           <h3>It swapped the database and didn’t ask</h3>
-          <p>During some minor cleanup, the agent replaced one database with another across the codebase. It said that it had been confused by the test setup. The project’s rules already told it to ask, in several ways.</p>
+          <p>During some minor cleanup, the agent replaced one database with another across the codebase. It said that it had been confused, because the code also deals with containers for the other database. The project’s rules already told it to ask, in several ways.</p>
           <blockquote><p>Out of the 25 lines of my AGENTS.md, many are already variations of that.</p></blockquote>
           <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=47044579">avhception on Hacker News</a>, February 2026</p>
         </section>
         <section class="story yes">
           <h3>Fourteen empty messages</h3>
-          <p>A Slack agent got a turn for every message in a thread, and nobody had told it how to stay quiet. It posted fourteen messages with a single invisible character in each. One line fixed it.</p>
+          <p>A Slack agent got a turn for every message in a thread, and nobody had told it how to stay quiet. It posted fourteen messages with a single invisible character in each. The author thinks that was the cause, and added a rule about it.</p>
           <blockquote><p>The model wasn't broken. Its context was missing one line, so I added a rule that says exactly how to not answer.</p></blockquote>
           <p class="source">Agrees. <a href="https://dev.to/kenhyou/context-is-the-job-426n">kenhyou</a>, November 2026</p>
         </section>
         <section class="story yes">
           <h3>The word meant something else in Slack</h3>
-          <p>In this small benchmark, a word means one thing to the person asking and something else in the code. The agent usually went with the code, and got 8 of 40 right. Telling it to check with the person first made it 14.</p>
+          <p>In this small benchmark, a word means one thing to the person asking and something else in the code. The agent usually went with the code, and got 8 of 40 right. Telling it to check what the person meant first made it 14.</p>
           <blockquote><p>When the other meaning is only on the speaker's side, it usually acts on the code's meaning.</p></blockquote>
           <p class="source">Agrees. <a href="https://github.com/Froredion/slack-context">Froredion on GitHub</a></p>
         </section>
         <section class="story some">
-          <h3>A plain prompt did better than all the documentation</h3>
+          <h3>A plain prompt did better than a big review skill</h3>
           <p>This person compared a short prompt with a large, well-documented review skill. The short one took 4 minutes instead of 45, gave fewer false alarms and found one more problem. It was one informal comparison.</p>
           <blockquote><p>The llms don't need your prose or your documentation, they can figure things out more efficiently without it.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49985036">kaydub on Hacker News</a>, October 2026</p>

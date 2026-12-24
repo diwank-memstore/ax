@@ -28,7 +28,7 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>There’s very little talk about this. People discuss whether the agent has a working environment at all, and hardly ever whether the plain command needs flags. In two of the GitHub stories, the default was the problem.</p>
+        <p>There’s very little talk about this. Most of it is about getting a working environment for the agent in the first place, and hardly anyone mentions what a command does when you run it without any flags. In four of the stories, the default was the problem.</p>
       </section>
 
       <hr />
@@ -52,7 +52,7 @@
         </p>
         <section class="story yes">
           <h3>Three teams’ agents couldn’t run the tests</h3>
-          <p>Three teams at one company tried background agents, and all of them got stuck at the same place. The agents wrote the code but couldn’t run the test suite, because nobody had made the environment reproducible. One team spent two weeks on that part and a day on the agent.</p>
+          <p>Three teams at one company tried background agents, and all of them got stuck at the same place. The agents wrote the code but couldn’t run the test suite. The author blames an environment that nobody had made reproducible. One team spent two weeks on that part and a day on the agent.</p>
           <blockquote><p>The agent generates code fine, but it can't run the test suite because nobody ever bothered to make the environment reproducible.</p></blockquote>
           <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=47004368">dascrazy_96 on Hacker News</a>, February 2026</p>
         </section>
@@ -70,13 +70,13 @@
         </section>
         <section class="story some">
           <h3>The default was a shared database</h3>
-          <p>An agent ran the plain test command. With no database set, the tests picked one on the same machine that other agents and the owner were using, and created and dropped databases there. The fix was to have no default.</p>
+          <p>An agent ran the plain test command. With no database set, the tests picked a server on the same machine that other agents and the owner were using, and created and dropped test databases there. The fix took the default out of the test code and put it in the Makefile, where people can see it.</p>
           <blockquote><p>On a shared dev machine that server is one other agents and the user depend on, and nobody had chosen it.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://github.com/reliant-labs/reliant/pull/606">reliant-01 on GitHub</a>, October 2026</p>
         </section>
         <section class="story some">
           <h3>A run that passed without 135 test files</h3>
-          <p>Setting one database variable but not the other meant that 135 of 498 test files never ran, and the run still passed. Three agents’ crews hit this on the same day. Now it prints a warning before and after.</p>
+          <p>Setting one database variable but not the other meant that 135 of 498 test files never ran, and the run still passed. Three separate groups ran into this on the same day. Now the test command prints a warning before and after it runs.</p>
           <blockquote><p>135 of 498 test files gate themselves off, ~2,360 assertions never execute, and the run exits 0.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://github.com/Zaida-3dO/agent-standup/pull/422">Zaida-3dO on GitHub</a>, September 2026</p>
         </section>

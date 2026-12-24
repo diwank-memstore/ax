@@ -28,7 +28,7 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>These are two separate conversations, about old versions of libraries and about designs that look the same. In one test, nearly half the answers used only the old API, even though some of the changes came before the model’s cutoff. Newer models do pick newer tools.</p>
+        <p>These are two separate conversations, about old versions of libraries and about designs that look the same. In one test, nearly half the answers used only the old API, even though some of the changes came before the model’s cutoff. In one study, newer models did pick newer tools.</p>
       </section>
 
       <hr />
@@ -46,19 +46,19 @@
         </p>
         <section class="story yes">
           <h3>Told to use the new tool, it used the old one</h3>
-          <p>Microsoft had a new command-line tool ready to replace an older one. The agent was told to use it, decided that the request was imprecise, and wrote the old command from memory. The post describes one case.</p>
+          <p>Microsoft was preparing a new command-line tool to replace an older one. The agent was told to use it, decided that the request was imprecise, and wrote the old command from memory. The post describes one case.</p>
           <blockquote><p>the agent concluded we were being imprecise and defaulted to the generator.</p></blockquote>
           <p class="source">Agrees. <a href="https://developer.microsoft.com/blog/competing-against-yourself/">Waldek Mastykarz</a>, June 2026</p>
         </section>
         <section class="story yes">
           <h3>The old API, in 43 of 94 answers</h3>
-          <p>The makers of a docs tool asked Sonnet 5.5 about 47 recent changes to libraries. Nearly half the answers used only the old version, including for some changes that were in its training data. Looking up the docs cut that to 7 or 9.</p>
+          <p>The makers of a docs tool asked Sonnet 5.5 about 47 recent changes to libraries. Nearly half the answers used only the old version, including for some changes made before its training cutoff. Looking up the docs cut that to 7 or 9.</p>
           <blockquote><p>Eight of those 24 changes had been made in the library between January and May 2026, so the new API was present in the training data.</p></blockquote>
           <p class="source">Agrees. <a href="https://context7.com/guides/why-ai-coding-agents-use-outdated-apis">Batuhan Bilgin</a>, October 2026</p>
         </section>
         <section class="story some">
           <h3>Newer models picked newer tools</h3>
-          <p>The authors asked Claude Code for things like “a database” 2,430 times. One popular library was picked 79% of the time by an older model and never by a newer one.</p>
+          <p>The authors asked Claude Code for things like “a database” and collected 2,430 picks. On one of the four projects, an older model picked a popular library 79% of the time, and a newer one never did.</p>
           <blockquote><p>The strongest recency signal in the dataset. Prisma drops from 79% (Sonnet) to 0% (Opus 4.6) while Drizzle rises from 21% to 100%.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://amplifying.ai/research/claude-code-picks/report">Edwin Ong and Alex Vikati</a>, February 2026</p>
         </section>

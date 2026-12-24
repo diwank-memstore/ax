@@ -28,13 +28,13 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>A lot of talk, but most people mean a fresh session or another company’s model. Few talk about changing the question, and the small tests of it disagree. Nearly everyone says that reviewers always find something.</p>
+        <p>Most people who talk about this mean a fresh session or another company’s model. Few talk about changing the question, and the small tests of it disagree. Several people say that reviewers always find something.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>In <a href="https://github.com/nijkampr/project-scaffold/pull/62">the most direct test</a>, adding a “break it” question found 40 defects, against 39 without it. The choice of reviewer and <a href="https://arxiv.org/html/2611.33639">how hard it works</a> seem to matter more.</p>
+        <p>In <a href="https://github.com/nijkampr/project-scaffold/pull/62">the most direct test</a>, with six planted defects and ten runs each way, reviewers who were also asked to break the code found a defect 40 times, against 39 for the others. The choice of reviewer and <a href="https://arxiv.org/html/2611.33639">how hard it works</a> seem to matter more.</p>
       </section>
 
       <hr />
@@ -58,7 +58,7 @@
         </section>
         <section class="story yes">
           <h3>Five reviewers barely beat one</h3>
-          <p>In a small trial with 8 known defects, three or five reviewers together found 6, and a single one found 5.8. Claude and Codex both missed the same two. The author’s next idea was a reviewer with a different prompt, but nobody has built it.</p>
+          <p>In a small trial with 8 known defects, three or five reviewers together found 6, and a single one found 5.8 on average. Claude and Codex both missed the same two. The author thinks a reviewer with a different prompt would be more useful, but won’t build one until something shows it’s needed.</p>
           <blockquote><p>The two defects nobody caught were missed by Claude and Codex alike.</p></blockquote>
           <p class="source">Agrees. <a href="https://github.com/voitta-ai/skillz/issues/9#issuecomment-6091093804">debedb on GitHub</a>, October 2026</p>
         </section>
@@ -69,19 +69,19 @@
           <p class="source">Only sometimes, or at a cost. <a href="https://arxiv.org/html/2604.19049">Abhinav Agarwal</a>, April 2026</p>
         </section>
         <section class="story some">
-          <h3>A fresh session, but the same blind spot</h3>
-          <p>A new agent reviewed the change knowing only the final code, and it still missed a mistake in the documentation that the first one had made. A model from another company caught it later. The comment was drafted by an agent.</p>
+          <h3>A fresh session missed the same mistake</h3>
+          <p>A new agent reviewed the change knowing only the final code, and it still missed a mistake in the documentation that the first one had made. GitHub Copilot caught it later. The comment was drafted by an agent.</p>
           <blockquote><p>The fresh reviewer had no session context — but it shares the model's priors</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/81178#issuecomment-5084724280">seanthegeek on GitHub</a>, July 2026</p>
         </section>
         <section class="story some">
           <h3>The reviewer that ran out of findings</h3>
-          <p>One reviewer was kept through five rounds on the same change. It found 6 problems, then 3, 2 and 0, and said it was ready to merge. Three new reviewers then each found real defects that it had passed over. The report was written by an agent.</p>
+          <p>One reviewer kept being brought back while a change was fixed. It found 6 problems, then 3, 2 and 0, and said it was ready to merge. Three new reviewers then each found real defects that it had passed over. The report was written by an agent.</p>
           <blockquote><p>Its findings-per-round went 6, 3, 2, 0, converging on &quot;Ready for merge&quot;.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://github.com/Morrison-Lab/ai-config/issues/3769">dem-extra1 on GitHub</a>, September 2026</p>
         </section>
         <section class="story some">
-          <h3>“Break it” found one more defect in 26 runs</h3>
+          <h3>“Break it” found one more defect in ten runs</h3>
           <p>The author planted defects and compared a plain review with one that was also asked to break the code, and with a second model. Neither found clearly more. It was one small project, with one prompt.</p>
           <blockquote><p>The fresh `reviewer` is not biased by the build session, but it can still miss what its own model tends to miss.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://github.com/nijkampr/project-scaffold/pull/62">nijkampr on GitHub</a>, December 2026</p>

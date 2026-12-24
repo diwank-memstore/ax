@@ -21,7 +21,7 @@
       <header>
         <h1>What Model Makers Advise</h1>
         <p>
-          In December 2026, we read the current guides from Anthropic, OpenAI and Google on prompting and on working with coding agents, and compared them with each other and with our principles.
+          In December 2026, we read recent guides from Anthropic, OpenAI and Google on prompting and on working with coding agents, and compared them with each other and with our principles.
         </p>
       </header>
 
@@ -67,7 +67,7 @@
             </tr>
             <tr>
               <th scope="row"><a href="stories/taste-by-example.html">B2 Taste by Example</a></th>
-              <td data-label="Anthropic">Disagrees</td>
+              <td data-label="Anthropic">Partly</td>
               <td data-label="OpenAI">Partly</td>
               <td data-label="Google">Partly</td>
             </tr>
@@ -92,7 +92,7 @@
             <tr>
               <th scope="row"><a href="stories/recoverability.html">D1 Idempotent Recovery</a></th>
               <td data-label="Anthropic">Partly</td>
-              <td data-label="OpenAI">Nothing found</td>
+              <td data-label="OpenAI">Partly</td>
               <td data-label="Google">Partly</td>
             </tr>
             <tr>
@@ -116,7 +116,7 @@
           </tbody>
         </table>
         <p>
-          They agree with us most on handing work over, and least on examples. We didn’t find anyone who says, as general advice, to write down when a tool doesn’t apply, to make each step safe to repeat, or to keep the script that found a bug.
+          They agree with us most on handing work over, and say the least about defaults and familiar names. We didn’t find anyone who says, as general advice, to write down when a tool doesn’t apply, to make each step safe to repeat, or to keep the script that found a bug.
         </p>
       </section>
 
@@ -127,7 +127,7 @@
           All three now say to write less. Anthropic took out <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">more than 80% of Claude Code’s system prompt</a> for its newer models. OpenAI found that <a href="https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6">shorter prompts</a> scored better and cost less in its own tests. Google <a href="https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window">tests its skills again</a> whenever the model changes, and deletes the ones that no longer help.
         </p>
         <p>
-          They also list habits from older models to drop. OpenAI and Anthropic say that a lot of what helped before now gets in the way.
+          OpenAI and Anthropic also say that many habits which helped older models get in the way of newer ones.
         </p>
         <table>
           <thead>
@@ -138,10 +138,10 @@
           </thead>
           <tbody>
             <tr><th scope="row">IMPORTANT and MUST</th><td>Newer models <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">apply those too widely</a>. A normal sentence is enough.</td></tr>
-            <tr><th scope="row">Step-by-step scripts</th><td>The model <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">can pick the steps</a> if it knows the goal. Detailed ones <a href="https://openai.com/index/practical-guide-building-gpt-6/">can now make results worse</a>.</td></tr>
+            <tr><th scope="row">Step-by-step scripts</th><td>The model <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">can pick the steps</a> if it knows the goal. OpenAI says that guidance which is too specific <a href="https://openai.com/index/practical-guide-building-gpt-6/">can now make results worse</a>.</td></tr>
             <tr><th scope="row">“Think hard”</th><td>That’s <a href="https://claude.dev/blog/rethinking-claude-code-best-practices/">the effort setting</a> now.</td></tr>
             <tr><th scope="row">“Check your work”</th><td>GPT-6 Astra <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">does it already</a>, and the reminder leads to needless testing. Anthropic says the same of <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Opus 5</a>.</td></tr>
-            <tr><th scope="row">Saying it twice</th><td>Repeating a rule about asking first <a href="https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6">leads to more asking</a>, even for safe steps.</td></tr>
+            <tr><th scope="row">Saying it twice</th><td>Repeating a rule about asking first <a href="https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6">can make the agent ask</a> even about safe steps.</td></tr>
           </tbody>
         </table>
       </section>
@@ -151,9 +151,9 @@
         <h2 id="disagree">Where They Disagree</h2>
         <table>
           <tbody>
-            <tr><th scope="row">Examples</th><td>Google says to <a href="https://aistudio.google.com/docs/prompting-strategies">always include some</a>. Anthropic says that they <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">hold its newest models back</a>.</td></tr>
-            <tr><th scope="row">Self-checks</th><td>Google says to <a href="https://antigravity.google/docs/learn/prompting/">end every prompt with a check</a> that the agent can run. OpenAI and Anthropic say to remove reminders for some of their newer models.</td></tr>
-            <tr><th scope="row">Who reviews</th><td>Anthropic uses <a href="https://code.claude.com/docs/en/best-practices">a fresh session</a>, and Google uses <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">a model from another family</a>. OpenAI cares most that the reviewer <a href="https://openai.com/safety-alignment/scaling-code-verification/">is right when it speaks up</a>.</td></tr>
+            <tr><th scope="row">Examples</th><td>Google says to <a href="https://aistudio.google.com/docs/prompting-strategies">always include some</a> in a prompt. Anthropic says that examples in tool descriptions <a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/">narrow what its newest models try</a>.</td></tr>
+            <tr><th scope="row">Self-checks</th><td>All three want the agent to have a check that it can run, and Google says to <a href="https://antigravity.google/docs/learn/prompting/">end every prompt with one</a>. OpenAI and Anthropic say to drop general reminders to check its work, for some of their newer models.</td></tr>
+            <tr><th scope="row">Who reviews</th><td>Anthropic uses <a href="https://code.claude.com/docs/en/best-practices">an agent that hasn’t seen the conversation</a>, and Google uses <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">a model from another family</a>. OpenAI cares most that the reviewer <a href="https://openai.com/safety-alignment/scaling-code-verification/">is right when it speaks up</a>.</td></tr>
             <tr><th scope="row">New tests</th><td>Google says to turn a failure into <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">a test, a rule or a note</a>. One of OpenAI’s sample prompts <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">skips new tests</a> unless there’s a reason for them.</td></tr>
           </tbody>
         </table>
@@ -161,9 +161,9 @@
 
       <hr />
       <section>
-        <h2 id="time">Where They May Prove Us Wrong</h2>
+        <h2 id="time">Sense of Time May Be Changing</h2>
         <p>
-          We say that agents have a poor sense of time. Anthropic says that its newest model <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6">can estimate how long its own work will take</a>, though roughly, and that a time limit made long tasks quicker.
+          We say that agents have a poor sense of time. Anthropic says that its newest model <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6">can estimate how long its own work will take</a>, though only <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/">roughly</a>. Telling it to aim for about an hour made long tasks quicker, but a few runs stopped before they were done.
         </p>
       </section>
 
@@ -179,7 +179,7 @@
       <section>
         <h2 id="caution">Before You Copy Their Advice</h2>
         <p>
-          Each company writes about its own models and tools, and usually gives no numbers. Where they do, the tests are their own. Agents read these pages for us, and a second one checked their notes against the source. Those agents are made by Anthropic too.
+          Each company writes mostly about its own models and tools, and usually gives no numbers. Where they do, the tests are their own. Agents read these pages for us, and a second one checked their notes against the source. Those agents are made by Anthropic too.
         </p>
       </section>
 

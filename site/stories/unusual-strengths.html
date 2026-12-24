@@ -28,13 +28,13 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>People bring this up a lot, as overnight runs, flaky tests and speeding things up. The good stories nearly always have something solid to check against. Trying ideas in parallel has the weakest support, because the person’s attention runs out first.</p>
+        <p>People bring this up a lot, as overnight runs, flaky tests and speeding things up. The good stories nearly always have something solid to check against. Trying ideas in parallel has the weakest support. One person ran out of attention, and in one test 63 of 64 agents ended up with the same idea.</p>
       </section>
 
       <hr />
       <section>
         <h2 id="makers">What Model Makers Advise</h2>
-        <p>All three write about long runs now. OpenAI describes <a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex">one that lasted 25 hours</a>, and says to start with <a href="https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex">an outcome, a way to check it and a constraint</a>. Anthropic says to give it <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/">the full job, along with a way to check the result</a>. Google keeps loops shorter, and <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">caps the steps each agent can take</a>.</p>
+        <p>All three write about long runs now. OpenAI describes <a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex">one that lasted 25 hours</a>, and says to start with <a href="https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex">an outcome, a way to check it and a constraint</a>. Anthropic says to give it <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/">the full job, along with a way to check the result</a>. Google describes <a href="https://codelabs.developers.google.com/harness-engineering-antigravity">a run of 11 hours overnight</a>, and suggests <a href="https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops">about 20 steps for each agent</a>.</p>
       </section>
 
       <hr />
@@ -45,7 +45,7 @@
           <a href="../reading.html">How to Read the Evidence</a> is about what they can’t show.
         </p>
         <section class="story yes">
-          <h3>Memory use, cut overnight</h3>
+          <h3>An overnight loop cut memory use</h3>
           <p>The author had an agent run the same test in a loop all night, with a profiler attached. By morning, a desktop app that had used about 150 MB of memory was down to 80 or 90.</p>
           <blockquote><p>The software model has to however be easy for agents to debug in a loop, then it works very well.</p></blockquote>
           <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=49397690">fschuett on Hacker News</a>, August 2026</p>
@@ -58,7 +58,7 @@
         </section>
         <section class="story some">
           <h3>A month of work that fit the benchmark too well</h3>
-          <p>An agent spent a month making a program faster, and the gains only held on the benchmark that it could see. Telling it that there was another, hidden one helped.</p>
+          <p>An agent spent a month making a program faster, and tuned it much too closely to the one benchmark that it could see. Telling it that there was another, hidden one helped.</p>
           <blockquote><p>we warned our agent that we had a holdout benchmark, which caused the agent to generalize the optimizations</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://danluu.com/perf-opt/">Dan Luu</a></p>
         </section>

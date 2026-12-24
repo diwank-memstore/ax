@@ -48,7 +48,7 @@
           What follows are twelve principles for making a codebase legible to agents, and in practice to people too. Together they let an agent navigate, verify and hand off work reliably.
         </p>
         <p>
-          We also collected <a href="collection/">878 stories</a> from people who work with coding agents, sorted by whether they agree with each principle. They’re the raw material, so expect some of them to be wrong.
+          We also collected <a href="collection/">878 stories</a> from people who work with coding agents. About half are sorted by whether they agree with us, and the rest are what people brought up on their own. They’re the raw material, so expect some of them to be wrong.
         </p>
       </header>
 
@@ -117,7 +117,7 @@
         Most of the principles below help with the gaps, and a few are about making good use of the strengths.
       </p>
       <p class="legend">
-        The marks beside each title are stories from people who work with agents, one mark for each. <a href="stories.html">Stories and Studies</a> has what they say, and <a href="reading.html">what they can’t show</a>.
+        Each mark beside a title is one story from someone who works with agents. You can read them in <a href="stories.html">Stories and Studies</a>. <a href="reading.html">How to Read the Evidence</a> explains why a lot of marks doesn’t prove a principle.
       </p>
       <ul class="key">
         <li class="yes">Agree</li>
@@ -147,7 +147,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="10 agree, 8 only sometimes, 1 disagrees, 4 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 8"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 4"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">10 agree</li><li class="some">8 only sometimes</li><li class="no">1 disagrees</li><li class="near">4 related</li></ul>
-            <p>People agree that the exact commands are worth writing down, but agents often read them and run the familiar one anyway. Few people talk about saying when a tool doesn’t apply.</p>
+            <p>Most people agree that the exact commands are worth writing down, but agents often read them and run the familiar one anyway. Few people talk about saying when a tool doesn’t apply.</p>
             <p><a href="stories/discovery-and-applicability.html">Stories and studies</a></p>
           </section>
         </div>
@@ -168,7 +168,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="4 agree, 4 only sometimes, 8 related"><i class="yes" style="flex-grow: 4"></i><i class="some" style="flex-grow: 4"></i><i class="near" style="flex-grow: 8"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">4 agree</li><li class="some">4 only sometimes</li><li class="near">8 related</li></ul>
-            <p>There’s very little talk about this. In two stories, the default was the problem. One pointed at a shared database, and the other skipped 135 test files and still passed.</p>
+            <p>There’s very little talk about this. In four stories, the default was the problem. One pointed at a shared database, and another skipped 135 test files and still passed.</p>
             <p><a href="stories/defaults.html">Stories and studies</a></p>
           </section>
         </div>
@@ -236,7 +236,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="5 agree, 8 only sometimes, 1 disagrees, 5 related"><i class="yes" style="flex-grow: 5"></i><i class="some" style="flex-grow: 8"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 5"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">5 agree</li><li class="some">8 only sometimes</li><li class="no">1 disagrees</li><li class="near">5 related</li></ul>
-            <p>There’s a lot about agents making everything look the same, and less about examples as the cure. Examples pull hard, sometimes the wrong way, and people disagree about showing bad ones.</p>
+            <p>There’s a lot about agents making everything look the same, and less about using examples to fix it. Agents follow examples closely, and sometimes copy parts that weren’t meant to be copied.</p>
             <p><a href="stories/taste-by-example.html">Stories and studies</a></p>
           </section>
         </div>
@@ -283,7 +283,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="10 agree, 4 only sometimes, 1 disagrees, 9 related"><i class="yes" style="flex-grow: 10"></i><i class="some" style="flex-grow: 4"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 9"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">10 agree</li><li class="some">4 only sometimes</li><li class="no">1 disagrees</li><li class="near">9 related</li></ul>
-            <p>Losing a night to one early question is a common complaint, and so are agents that guess. We found no test of whether setting the question aside works.</p>
+            <p>People often complain that an agent stopped all night over one early question, and also that agents guess. We found no test of whether setting the question aside works.</p>
             <p><a href="stories/locality-of-uncertainty.html">Stories and studies</a></p>
           </section>
         </div>
@@ -304,7 +304,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 1 disagrees, 6 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 6"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">8 agree</li><li class="some">6 only sometimes</li><li class="no">1 disagrees</li><li class="near">6 related</li></ul>
-            <p>People bring this up more than any other principle without being asked, usually because of tests that check nothing. A second agent can be fooled too, so many trust a check that the author can’t edit.</p>
+            <p>People bring this up more than any other principle, usually after finding tests that check nothing. A second agent can be fooled too, so many trust a check that the author can’t edit.</p>
             <p><a href="stories/independent-verification.html">Stories and studies</a></p>
           </section>
         </div>
@@ -351,7 +351,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="13 agree, 5 only sometimes, 4 related"><i class="yes" style="flex-grow: 13"></i><i class="some" style="flex-grow: 5"></i><i class="near" style="flex-grow: 4"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">13 agree</li><li class="some">5 only sometimes</li><li class="near">4 related</li></ul>
-            <p>There’s a lot of talk, and mostly in agreement. The argument is about notes going stale, and failed attempts get less attention than we give them.</p>
+            <p>Most people agree that an agent should leave notes for the next one. They argue about notes going stale, and failed attempts get less attention than we give them.</p>
             <p><a href="stories/handoff.html">Stories and studies</a></p>
           </section>
         </div>
@@ -372,7 +372,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 7 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="near" style="flex-grow: 7"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">8 agree</li><li class="some">6 only sometimes</li><li class="near">7 related</li></ul>
-            <p>People mostly talk about lint rules, because agents ignore notes. In one test, a rule in a linked document was broken in 13 of 16 runs, and never as a lint rule.</p>
+            <p>People mostly talk about lint rules, because agents ignore notes. In one test, a rule in a linked document was broken in 13 of 16 runs. It was never broken as a lint rule, and the agent also followed it when the text was always loaded.</p>
             <p><a href="stories/persistence.html">Stories and studies</a></p>
           </section>
         </div>
@@ -393,7 +393,7 @@
           <section class="evidence">
             <span class="bar" role="img" aria-label="6 agree, 8 only sometimes, 3 related"><i class="yes" style="flex-grow: 6"></i><i class="some" style="flex-grow: 8"></i><i class="near" style="flex-grow: 3"></i></span>
             <ul class="key" aria-hidden="true"><li class="yes">6 agree</li><li class="some">8 only sometimes</li><li class="near">3 related</li></ul>
-            <p>There’s little talk about this. Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway.</p>
+            <p>Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. Few people write about this.</p>
             <p><a href="stories/toolmaking.html">Stories and studies</a></p>
           </section>
         </div>

@@ -34,7 +34,7 @@
       <hr />
       <section>
         <h2 id="models">With Newer Models</h2>
-        <p>How close a rule sits to the work matters. In <a href="https://arxiv.org/abs/2612.09551">one study</a>, a weaker model, gpt-oss-120b, broke a rule in 2% of runs when it came just before the task, and in 38% when it was in <code>AGENTS.md</code>. Other things changed between those two as well.</p>
+        <p>In <a href="https://arxiv.org/abs/2612.09551">one study</a>, a weaker model, gpt-oss-120b, broke a rule in 2% of runs when the rule came just before the task, and in 38% when it was in <code>AGENTS.md</code>. The two setups differed in other ways too, so distance may not explain all of that.</p>
       </section>
 
       <hr />
@@ -52,25 +52,25 @@
         </p>
         <section class="story yes">
           <h3>Documentation survives next to the code</h3>
-          <p>After running engineering teams at several companies, this person found that comments at the top of a file and a README in each folder get kept up to date. Decision records, Notion pages and wikis kept somewhere else don’t.</p>
+          <p>After running engineering teams at several companies, this person found that documentation survives next to the code, and recommends comments at the top of a file and a README in each folder. Decision records, Notion pages and wikis kept somewhere else die.</p>
           <blockquote><p>My take after running engineering teams at multiple companies: documentation survives when it lives next to the code.</p></blockquote>
           <p class="source">Agrees. <a href="https://news.ycombinator.com/item?id=47369466">lowenbjer on Hacker News</a>, March 2026</p>
         </section>
         <section class="story yes">
           <h3>A copy that was meant to be a link</h3>
-          <p>One instructions file was supposed to point to the other. It was really a copy, so the next edit would have reached only one of them. Another file had already drifted from the build commands. They added a check for it.</p>
+          <p>One instructions file was supposed to point to the other. It was really a copy, so the next edit would have reached only one of them. Another file had already drifted from the build commands. The issue asked for a check that catches this, and was closed as done the next day.</p>
           <blockquote><p>but it is a copy — the next edit to one will silently not reach the other.</p></blockquote>
           <p class="source">Agrees. <a href="https://github.com/matheuscardhosoo/ai-first-monorepo/issues/3">matheuscardhosoo on GitHub</a>, December 2026</p>
         </section>
         <section class="story some">
           <h3>Agents can miss a comment</h3>
-          <p>This person thinks a comment in the model’s own file might be the ideal place for a rule like “this shouldn’t depend on other models”. But they’ve found that agents often don’t notice rules in comments.</p>
+          <p>This person thinks a comment in the code might be the ideal place for a rule like “the User class shouldn’t depend on other data classes”. But they’ve found that agents often don’t notice rules in comments.</p>
           <blockquote><p>However, I have found LLMs to be very hit-or-miss when it comes to recognizing directives inside inline comments.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://news.ycombinator.com/item?id=49964654">JohnBooty on Hacker News</a>, October 2026</p>
         </section>
         <section class="story some">
           <h3>A nested file that loaded only sometimes</h3>
-          <p>Claude Code read a folder’s own <code>CLAUDE.md</code> when it opened a file there with one tool, and skipped it without a word for the others. A later version covers more of them.</p>
+          <p>Claude Code loaded a folder’s own <code>CLAUDE.md</code> when it opened a file there with one of its tools. With the others it didn’t, and nothing in the output said so. A later version covers more of them.</p>
           <blockquote><p>Every one of those 23 negative calls succeeds and returns exactly what was asked for.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://github.com/anthropics/claude-code/issues/90449#issue-5281915894">gabgoss on GitHub</a>, August 2026</p>
         </section>
@@ -81,8 +81,8 @@
           <p class="source">Disagrees. <a href="https://news.ycombinator.com/item?id=49954589">crazygringo on Hacker News</a>, October 2026</p>
         </section>
         <section class="story near">
-          <h3>The agent rebuilt what was deleted on Friday</h3>
-          <p>The author moved some code and deleted a helper on Friday, and didn’t update <code>CLAUDE.md</code>. On Monday, the agent looked for the helper where the file said it was, didn’t find it, and wrote it again. The post ends by promoting the author’s own tool.</p>
+          <h3>The agent rebuilt a helper that had been deleted</h3>
+          <p>The author moved some code and deleted a helper, but didn’t update <code>CLAUDE.md</code>. A few days later, the agent looked for the helper where the file said it was, didn’t find it, and wrote it again. The post ends by promoting the author’s own tool.</p>
           <blockquote><p>What I did not do was open CLAUDE.md. It was three weeks old. It still said &quot;auth lives in utils.ts.&quot;</p></blockquote>
           <p class="source">Related. <a href="https://dev.to/alfredoizjr/your-claudemd-is-lying-to-your-agent-why-a-stale-instructions-file-is-worse-than-none-34od">Alfredo Izquierdo</a>, June 2026</p>
         </section>

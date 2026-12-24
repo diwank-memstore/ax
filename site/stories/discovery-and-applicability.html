@@ -28,7 +28,7 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>People agree that exact build and test commands are worth writing down. The usual complaint is that agents read them and run the familiar command anyway, so many people end up changing the tool or adding a hook. Saying when a tool doesn’t apply mostly comes up on GitHub, as rules about slow test suites.</p>
+        <p>Most people agree that exact build and test commands are worth writing down. The usual complaint is that agents read them and run the familiar command anyway, so a few people turn to changing the tool or adding a hook. Saying when a tool doesn’t apply mostly comes up on GitHub, as rules about slow test suites.</p>
       </section>
 
       <hr />
@@ -40,7 +40,7 @@
       <hr />
       <section>
         <h2 id="makers">What Model Makers Advise</h2>
-        <p>All three say that the short description decides whether a skill or tool gets used, so it should say when to use it. OpenAI asks for descriptions that are <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">as short as possible</a> and still clear about that, Anthropic wants <a href="https://claude.com/resources/articles/subagents-in-claude-code">trigger conditions</a> as well as what a tool can do, and Google points out that the description is <a href="https://geminicli.com/docs/cli/skills-best-practices/">all the model sees</a> before it opens a skill. None of them has a general rule about saying when something doesn’t apply, though Google does it for <a href="https://aistudio.google.com/docs/coding-agents">one of its own skills</a>.</p>
+        <p>All three say that the short description decides whether a skill or tool gets used, so it should say when to use it. OpenAI asks for descriptions that are <a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra">as short as possible</a> and still clear about that, Anthropic wants a subagent’s description to give <a href="https://claude.com/resources/articles/subagents-in-claude-code">trigger conditions</a> as well as what it can do, and Google points out that the description is <a href="https://geminicli.com/docs/cli/skills-best-practices/">all the model sees</a> before it opens a skill. None of them has a general rule about saying when something doesn’t apply, though Anthropic says to do it for <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">the tool that starts subagents</a>, and Google does it for <a href="https://aistudio.google.com/docs/coding-agents">one of its own skills</a>.</p>
       </section>
 
       <hr />
@@ -70,7 +70,7 @@
         </section>
         <section class="story some">
           <h3>One line in a tool description</h3>
-          <p>The Kiro team found that agents were searching for files with a pattern that couldn’t match. One more line in the tool’s description cut those mistakes from 26% to 0.3%. For another habit, changing into a folder before each command, they planned to correct it in the tool instead.</p>
+          <p>The Kiro team found that agents were searching for files with a pattern that couldn’t match. One more line in the tool’s description cut those mistakes from 26% to 0.3%. For another habit, changing into a folder before each command, they made the tool correct it instead, and hadn’t measured the result yet.</p>
           <blockquote><p>A single line change reduced incorrect grep patterns by ~99% in production.</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://kiro.dev/blog/hidden-inefficiencies-ai-coding/">Joe Hsu, Shweta Garg, Murali Krishna Ramanathan</a>, February 2026</p>
         </section>

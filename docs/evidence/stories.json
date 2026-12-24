@@ -17,10 +17,10 @@
       ],
       "unprompted": 2,
       "newer": "Seems to last",
-      "short": "People agree that the exact commands are worth writing down, but agents often read them and run the familiar one anyway. Few people talk about saying when a tool doesn’t apply.",
-      "people": "People agree that exact build and test commands are worth writing down. The usual complaint is that agents read them and run the familiar command anyway, so many people end up changing the tool or adding a hook. Saying when a tool doesn’t apply mostly comes up on GitHub, as rules about slow test suites.",
+      "short": "Most people agree that the exact commands are worth writing down, but agents often read them and run the familiar one anyway. Few people talk about saying when a tool doesn’t apply.",
+      "people": "Most people agree that exact build and test commands are worth writing down. The usual complaint is that agents read them and run the familiar command anyway, so a few people turn to changing the tool or adding a hook. Saying when a tool doesn’t apply mostly comes up on GitHub, as rules about slow test suites.",
       "models": "Agents can’t use what they never see. In [one study](https://arxiv.org/html/2608.16630) across several models, none finished a task when key facts were left out, and nearly all did well once the facts were in the prompt. We found no test of the second half, saying when a tool doesn’t apply.",
-      "makers": "All three say that the short description decides whether a skill or tool gets used, so it should say when to use it. OpenAI asks for descriptions that are [as short as possible](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) and still clear about that, Anthropic wants [trigger conditions](https://claude.com/resources/articles/subagents-in-claude-code) as well as what a tool can do, and Google points out that the description is [all the model sees](https://geminicli.com/docs/cli/skills-best-practices/) before it opens a skill. None of them has a general rule about saying when something doesn’t apply, though Google does it for [one of its own skills](https://aistudio.google.com/docs/coding-agents).",
+      "makers": "All three say that the short description decides whether a skill or tool gets used, so it should say when to use it. OpenAI asks for descriptions that are [as short as possible](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) and still clear about that, Anthropic wants a subagent’s description to give [trigger conditions](https://claude.com/resources/articles/subagents-in-claude-code) as well as what it can do, and Google points out that the description is [all the model sees](https://geminicli.com/docs/cli/skills-best-practices/) before it opens a skill. None of them has a general rule about saying when something doesn’t apply, though Anthropic says to do it for [the tool that starts subagents](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), and Google does it for [one of its own skills](https://aistudio.google.com/docs/coding-agents).",
       "stories": [
         {
           "kind": "yes",
@@ -55,7 +55,7 @@
         {
           "kind": "some",
           "title": "One line in a tool description",
-          "text": "The Kiro team found that agents were searching for files with a pattern that couldn’t match. One more line in the tool’s description cut those mistakes from 26% to 0.3%. For another habit, changing into a folder before each command, they planned to correct it in the tool instead.",
+          "text": "The Kiro team found that agents were searching for files with a pattern that couldn’t match. One more line in the tool’s description cut those mistakes from 26% to 0.3%. For another habit, changing into a folder before each command, they made the tool correct it instead, and hadn’t measured the result yet.",
           "quote": "A single line change reduced incorrect grep patterns by ~99% in production.",
           "url": "https://kiro.dev/blog/hidden-inefficiencies-ai-coding/",
           "by": "Joe Hsu, Shweta Garg, Murali Krishna Ramanathan",
@@ -91,15 +91,15 @@
       ],
       "unprompted": 0,
       "newer": "Can’t tell",
-      "short": "There’s very little talk about this. In two stories, the default was the problem. One pointed at a shared database, and the other skipped 135 test files and still passed.",
-      "people": "There’s very little talk about this. People discuss whether the agent has a working environment at all, and hardly ever whether the plain command needs flags. In two of the GitHub stories, the default was the problem.",
+      "short": "There’s very little talk about this. In four stories, the default was the problem. One pointed at a shared database, and another skipped 135 test files and still passed.",
+      "people": "There’s very little talk about this. Most of it is about getting a working environment for the agent in the first place, and hardly anyone mentions what a command does when you run it without any flags. In four of the stories, the default was the problem.",
       "models": "We found no test of it, on any model.",
       "makers": "They say little about it. The closest is OpenAI’s own team, who made their app [start separately in each copy of the repository](https://openai.com/index/harness-engineering/), so that an agent can run it for every change.",
       "stories": [
         {
           "kind": "yes",
           "title": "Three teams’ agents couldn’t run the tests",
-          "text": "Three teams at one company tried background agents, and all of them got stuck at the same place. The agents wrote the code but couldn’t run the test suite, because nobody had made the environment reproducible. One team spent two weeks on that part and a day on the agent.",
+          "text": "Three teams at one company tried background agents, and all of them got stuck at the same place. The agents wrote the code but couldn’t run the test suite. The author blames an environment that nobody had made reproducible. One team spent two weeks on that part and a day on the agent.",
           "quote": "The agent generates code fine, but it can't run the test suite because nobody ever bothered to make the environment reproducible.",
           "url": "https://news.ycombinator.com/item?id=47004368",
           "by": "dascrazy_96",
@@ -129,7 +129,7 @@
         {
           "kind": "some",
           "title": "The default was a shared database",
-          "text": "An agent ran the plain test command. With no database set, the tests picked one on the same machine that other agents and the owner were using, and created and dropped databases there. The fix was to have no default.",
+          "text": "An agent ran the plain test command. With no database set, the tests picked a server on the same machine that other agents and the owner were using, and created and dropped test databases there. The fix took the default out of the test code and put it in the Makefile, where people can see it.",
           "quote": "On a shared dev machine that server is one other agents and the user depend on, and nobody had chosen it.",
           "url": "https://github.com/reliant-labs/reliant/pull/606",
           "by": "reliant-01",
@@ -139,7 +139,7 @@
         {
           "kind": "some",
           "title": "A run that passed without 135 test files",
-          "text": "Setting one database variable but not the other meant that 135 of 498 test files never ran, and the run still passed. Three agents’ crews hit this on the same day. Now it prints a warning before and after.",
+          "text": "Setting one database variable but not the other meant that 135 of 498 test files never ran, and the run still passed. Three separate groups ran into this on the same day. Now the test command prints a warning before and after it runs.",
           "quote": "135 of 498 test files gate themselves off, ~2,360 assertions never execute, and the run exits 0.",
           "url": "https://github.com/Zaida-3dO/agent-standup/pull/422",
           "by": "Zaida-3dO",
@@ -166,9 +166,9 @@
       "unprompted": 1,
       "newer": "Seems to last",
       "short": "People who logged their agents’ mistakes found the same wrong guesses again and again. Several go further than we do, and make the tool accept the wrong guess.",
-      "people": "Agents carry habits over from popular tools and often skip the help text. We say to declare the difference. Two people who logged their agents’ calls would rather accept the wrong guess, or correct it in the reply.",
+      "people": "Agents carry habits over from popular tools and often skip the help text. We say to declare the difference. Three people who logged their agents’ calls would rather accept the wrong guess, or correct it in the reply.",
       "models": "Newer models still go by habit. In [one test](https://context7.com/guides/why-ai-coding-agents-use-outdated-apis) by a company that sells a docs tool, Sonnet 5.5 gave only the old API in 43 of 94 answers. [Tool logs](https://dev.to/frr149/agentic-experience-1324-calls-to-my-cli-159-error-rate-5dkm) show the same wrong guesses again and again, though they don’t say which model made them.",
-      "makers": "None of them gives this as general advice, but their own docs have plenty of examples. Claude Code reads `AGENTS.md` [only when there’s no `CLAUDE.md`](https://code.claude.com/docs/en/memory), which surprises people who have both. Google suggests a rules file that [names the old packages](https://aistudio.google.com/docs/coding-agents) agents should never use, because the names still look current.",
+      "makers": "None of them gives this as general advice, but their own docs have plenty of examples. Claude Code reads `AGENTS.md` [only when there’s no `CLAUDE.md`](https://code.claude.com/docs/en/memory), so if you have both, it skips `AGENTS.md`. Google suggests a rules file that [names the old packages](https://aistudio.google.com/docs/coding-agents) agents should never use, because agents still suggest them.",
       "stories": [
         {
           "kind": "yes",
@@ -183,7 +183,7 @@
         {
           "kind": "some",
           "title": "1,324 calls to one command-line tool",
-          "text": "The author logged every call that Claude made to their tool, and 210 of them failed. It guessed `show` or `get` where the tool wanted `view`, and got the order of one command’s arguments wrong twelve times.",
+          "text": "The author went through the logs of 200 sessions where Claude used their tool, and 210 of the calls failed. It guessed `show` or `get` where the tool wanted `view`, and got the order of one command’s arguments wrong twelve times.",
           "quote": "When a developer doesn't know how a command works, they run lql view --help. When Claude doesn't know, it guesses.",
           "url": "https://dev.to/frr149/agentic-experience-1324-calls-to-my-cli-159-error-rate-5dkm",
           "by": "Fernando Rodriguez",
@@ -193,7 +193,7 @@
         {
           "kind": "some",
           "title": "Accept the guess and teach the right name",
-          "text": "This tool accepts the flags that agents tend to make up and does what they meant, then gives the right name in its reply. The made-up flags never appear in the help, so nobody learns them from there.",
+          "text": "When this tool is confident about what a made-up flag meant, it does that and gives the right name in its reply. Otherwise it makes a suggestion. The made-up flags never appear in the help, so nobody learns them from there.",
           "quote": "Agents sometimes try --k instead of --limit, and FrictionAX accepts it, corrects it, teaches the agent the right name via JSON metadata, and --k never appears in any help output.",
           "url": "https://rsnodgrass.substack.com/p/your-cli-has-a-new-super-user",
           "by": "Ryan Snodgrass",
@@ -213,7 +213,7 @@
         {
           "kind": "near",
           "title": "Don’t bend the tool to the model",
-          "text": "A reply to someone who makes every wrong guess the right option. This person says it’s the agent’s behavior that should be fixed, and that a serious project wouldn’t add options because a model imagined them.",
+          "text": "A reply to someone who said to turn an agent’s wrong guess into the right option. This person says it’s the agent’s behavior that should be fixed, and that a serious project wouldn’t add options because a model imagined them.",
           "quote": "No, fix the agents behavior, dont change the CLI to accommodate it.",
           "url": "https://news.ycombinator.com/item?id=48054704",
           "by": "tfrancisl",
@@ -238,16 +238,16 @@
         7
       ],
       "unprompted": 2,
-      "newer": "Seems to last",
+      "newer": "Only tested on a weaker model",
       "short": "Out-of-date copies come up a lot. Whether the rule should be a comment beside the code is contested, since agents can miss comments, and comments go stale too.",
       "people": "Stale and mismatched copies come up a lot. Keeping the rule in a comment beside the code is contested, since some people find that agents miss comments, and that comments go stale too. Others keep one central file and point to it by name.",
-      "models": "How close a rule sits to the work matters. In [one study](https://arxiv.org/abs/2612.09551), a weaker model, gpt-oss-120b, broke a rule in 2% of runs when it came just before the task, and in 38% when it was in `AGENTS.md`. Other things changed between those two as well.",
+      "models": "In [one study](https://arxiv.org/abs/2612.09551), a weaker model, gpt-oss-120b, broke a rule in 2% of runs when the rule came just before the task, and in 38% when it was in `AGENTS.md`. The two setups differed in other ways too, so distance may not explain all of that.",
       "makers": "OpenAI says to [keep the policy in one place](https://developers.openai.com/api/docs/guides/prompt-guidance-gpt-5p6) and state each rule once, though it means the prompt. Anthropic suggests rules that [load only for the files they’re about](https://code.claude.com/docs/en/best-practices), and says not to describe the code in `CLAUDE.md`, because [the description gets out of date](https://claude.dev/blog/rethinking-claude-code-best-practices/). Google would like skills to be [bundled with the code](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
       "stories": [
         {
           "kind": "yes",
           "title": "Documentation survives next to the code",
-          "text": "After running engineering teams at several companies, this person found that comments at the top of a file and a README in each folder get kept up to date. Decision records, Notion pages and wikis kept somewhere else don’t.",
+          "text": "After running engineering teams at several companies, this person found that documentation survives next to the code, and recommends comments at the top of a file and a README in each folder. Decision records, Notion pages and wikis kept somewhere else die.",
           "quote": "My take after running engineering teams at multiple companies: documentation survives when it lives next to the code.",
           "url": "https://news.ycombinator.com/item?id=47369466",
           "by": "lowenbjer",
@@ -257,7 +257,7 @@
         {
           "kind": "yes",
           "title": "A copy that was meant to be a link",
-          "text": "One instructions file was supposed to point to the other. It was really a copy, so the next edit would have reached only one of them. Another file had already drifted from the build commands. They added a check for it.",
+          "text": "One instructions file was supposed to point to the other. It was really a copy, so the next edit would have reached only one of them. Another file had already drifted from the build commands. The issue asked for a check that catches this, and was closed as done the next day.",
           "quote": "but it is a copy — the next edit to one will silently not reach the other.",
           "url": "https://github.com/matheuscardhosoo/ai-first-monorepo/issues/3",
           "by": "matheuscardhosoo",
@@ -267,7 +267,7 @@
         {
           "kind": "some",
           "title": "Agents can miss a comment",
-          "text": "This person thinks a comment in the model’s own file might be the ideal place for a rule like “this shouldn’t depend on other models”. But they’ve found that agents often don’t notice rules in comments.",
+          "text": "This person thinks a comment in the code might be the ideal place for a rule like “the User class shouldn’t depend on other data classes”. But they’ve found that agents often don’t notice rules in comments.",
           "quote": "However, I have found LLMs to be very hit-or-miss when it comes to recognizing directives inside inline comments.",
           "url": "https://news.ycombinator.com/item?id=49964654",
           "by": "JohnBooty",
@@ -277,7 +277,7 @@
         {
           "kind": "some",
           "title": "A nested file that loaded only sometimes",
-          "text": "Claude Code read a folder’s own `CLAUDE.md` when it opened a file there with one tool, and skipped it without a word for the others. A later version covers more of them.",
+          "text": "Claude Code loaded a folder’s own `CLAUDE.md` when it opened a file there with one of its tools. With the others it didn’t, and nothing in the output said so. A later version covers more of them.",
           "quote": "Every one of those 23 negative calls succeeds and returns exactly what was asked for.",
           "url": "https://github.com/anthropics/claude-code/issues/90449#issue-5281915894",
           "by": "gabgoss",
@@ -296,8 +296,8 @@
         },
         {
           "kind": "near",
-          "title": "The agent rebuilt what was deleted on Friday",
-          "text": "The author moved some code and deleted a helper on Friday, and didn’t update `CLAUDE.md`. On Monday, the agent looked for the helper where the file said it was, didn’t find it, and wrote it again. The post ends by promoting the author’s own tool.",
+          "title": "The agent rebuilt a helper that had been deleted",
+          "text": "The author moved some code and deleted a helper, but didn’t update `CLAUDE.md`. A few days later, the agent looked for the helper where the file said it was, didn’t find it, and wrote it again. The post ends by promoting the author’s own tool.",
           "quote": "What I did not do was open CLAUDE.md. It was three weeks old. It still said \"auth lives in utils.ts.\"",
           "url": "https://dev.to/alfredoizjr/your-claudemd-is-lying-to-your-agent-why-a-stale-instructions-file-is-worse-than-none-34od",
           "by": "Alfredo Izquierdo",
@@ -309,7 +309,7 @@
     {
       "id": "taste-by-example",
       "agree": [
-        "Disagrees",
+        "Partly",
         "Partly",
         "Partly"
       ],
@@ -323,14 +323,14 @@
       ],
       "unprompted": 8,
       "newer": "May be fading",
-      "short": "There’s a lot about agents making everything look the same, and less about examples as the cure. Examples pull hard, sometimes the wrong way, and people disagree about showing bad ones.",
-      "people": "There’s plenty about everything looking the same, and less about examples as the cure. Examples pull hard, sometimes the wrong way. People disagree about showing bad ones. One person got better results by deleting them, and another keeps a growing list.",
+      "short": "There’s a lot about agents making everything look the same, and less about using examples to fix it. Agents follow examples closely, and sometimes copy parts that weren’t meant to be copied.",
+      "people": "There’s plenty about everything looking the same, and less about using examples to fix it. Agents follow examples closely, and sometimes copy parts that weren’t meant to be copied. People disagree about showing bad ones. One person got better results by deleting them, and another keeps a growing list.",
       "models": "Anthropic says that examples now [hold its newest models back](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/), but it gives no numbers and is talking about tool use rather than taste. [Another study](https://arxiv.org/html/2608.23067v1) saw example code hurt, on only five cases.",
-      "makers": "This is where they disagree the most. Google says to [always include a few examples](https://aistudio.google.com/docs/prompting-strategies), and Anthropic says that examples narrow what its newest models will try. For design work, all of them would rather have something to look at than a description, such as [a reference image](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra) (OpenAI), [an HTML mockup](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/) (Anthropic) or [a layout snippet](https://antigravity.google/docs/learn/prompting/) (Google). None of them suggests keeping work you rejected.",
+      "makers": "Google says to [always include a few examples](https://aistudio.google.com/docs/prompting-strategies) in a prompt. Anthropic says that examples in tool descriptions [narrow what its newest models will try](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/). For design work, OpenAI suggests [a reference image](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra), and Anthropic would rather have [an HTML mockup](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/) than a description. None of them suggests keeping work you rejected.",
       "stories": [
         {
           "kind": "yes",
-          "title": "A list that grows with every disappointment",
+          "title": "A list of phrases that Claude shouldn’t use",
           "text": "Claude’s writing got better for this person only after they wrote a file of rules, with examples and a list of banned phrases. Each time something reads badly, they work out what was wrong and add it.",
           "quote": "Every time they output something you don’t like, you’ve got to spend time verbalizing what about it you don’t like and in what context and then add it to the rules file.",
           "url": "https://news.ycombinator.com/item?id=49121845",
@@ -360,8 +360,8 @@
         },
         {
           "kind": "some",
-          "title": "References and a mood, and still cream and orange",
-          "text": "The author described the mood and added references, and the screens still came out in the same colors. They now think it would help to keep pairs of accepted and rejected work, but haven’t tried it.",
+          "title": "Adding references didn’t change the usual colors",
+          "text": "The author described the mood and added references, and the screens still came out in the same colors. They now think it would help to keep pairs of accepted and rejected work, but don’t report any results from it.",
           "quote": "I assumed I needed better prompts, so I added references, described the mood and asked for something more distinctive.",
           "url": "https://hackernoon.com/how-to-replace-your-agents-generic-taste-with-your-own",
           "by": "Tirtha Sarker",
@@ -381,7 +381,7 @@
         {
           "kind": "near",
           "title": "The usual look changed with the model",
-          "text": "Given the same ten design briefs, Opus 5.5 used an off-white background for all 14 marketing pages. Opus 5.6 used it for none of them, and gave every one a colored background instead.",
+          "text": "Two models got the same ten design briefs, twice each. Opus 5.5 used an off-white background for all 14 of its marketing pages. Opus 5.6 used it for none, and gave every one a colored background instead.",
           "quote": "Opus 5.5 put all 14 marketing pages on a warm off-white ground;",
           "url": "https://github.com/funboy322/avoid-ai-design",
           "by": "funboy322",
@@ -408,8 +408,8 @@
       "unprompted": 15,
       "newer": "Little support as written",
       "short": "Most people mean a fresh session or another company’s model, and few talk about changing the question. In the most direct test we found, a “break it” question made almost no difference.",
-      "people": "A lot of talk, but most people mean a fresh session or another company’s model. Few talk about changing the question, and the small tests of it disagree. Nearly everyone says that reviewers always find something.",
-      "models": "In [the most direct test](https://github.com/nijkampr/project-scaffold/pull/62), adding a “break it” question found 40 defects, against 39 without it. The choice of reviewer and [how hard it works](https://arxiv.org/html/2611.33639) seem to matter more.",
+      "people": "Most people who talk about this mean a fresh session or another company’s model. Few talk about changing the question, and the small tests of it disagree. Several people say that reviewers always find something.",
+      "models": "In [the most direct test](https://github.com/nijkampr/project-scaffold/pull/62), with six planted defects and ten runs each way, reviewers who were also asked to break the code found a defect 40 times, against 39 for the others. The choice of reviewer and [how hard it works](https://arxiv.org/html/2611.33639) seem to matter more.",
       "makers": "Anthropic warns that a reviewer asked to find problems [will always find something](https://code.claude.com/docs/en/best-practices), and says to ask only about gaps that affect whether the code is correct. OpenAI tuned its reviewer [to be right rather than to catch everything](https://openai.com/safety-alignment/scaling-code-verification/), because people start ignoring a noisy one. Google pairs [models from different families](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops), so that the reviewer doesn’t share the worker’s blind spots.",
       "stories": [
         {
@@ -425,7 +425,7 @@
         {
           "kind": "yes",
           "title": "Five reviewers barely beat one",
-          "text": "In a small trial with 8 known defects, three or five reviewers together found 6, and a single one found 5.8. Claude and Codex both missed the same two. The author’s next idea was a reviewer with a different prompt, but nobody has built it.",
+          "text": "In a small trial with 8 known defects, three or five reviewers together found 6, and a single one found 5.8 on average. Claude and Codex both missed the same two. The author thinks a reviewer with a different prompt would be more useful, but won’t build one until something shows it’s needed.",
           "quote": "The two defects nobody caught were missed by Claude and Codex alike.",
           "url": "https://github.com/voitta-ai/skillz/issues/9#issuecomment-6091093804",
           "by": "debedb",
@@ -444,8 +444,8 @@
         },
         {
           "kind": "some",
-          "title": "A fresh session, but the same blind spot",
-          "text": "A new agent reviewed the change knowing only the final code, and it still missed a mistake in the documentation that the first one had made. A model from another company caught it later. The comment was drafted by an agent.",
+          "title": "A fresh session missed the same mistake",
+          "text": "A new agent reviewed the change knowing only the final code, and it still missed a mistake in the documentation that the first one had made. GitHub Copilot caught it later. The comment was drafted by an agent.",
           "quote": "The fresh reviewer had no session context — but it shares the model's priors",
           "url": "https://github.com/anthropics/claude-code/issues/81178#issuecomment-5084724280",
           "by": "seanthegeek",
@@ -455,7 +455,7 @@
         {
           "kind": "some",
           "title": "The reviewer that ran out of findings",
-          "text": "One reviewer was kept through five rounds on the same change. It found 6 problems, then 3, 2 and 0, and said it was ready to merge. Three new reviewers then each found real defects that it had passed over. The report was written by an agent.",
+          "text": "One reviewer kept being brought back while a change was fixed. It found 6 problems, then 3, 2 and 0, and said it was ready to merge. Three new reviewers then each found real defects that it had passed over. The report was written by an agent.",
           "quote": "Its findings-per-round went 6, 3, 2, 0, converging on \"Ready for merge\".",
           "url": "https://github.com/Morrison-Lab/ai-config/issues/3769",
           "by": "dem-extra1",
@@ -464,7 +464,7 @@
         },
         {
           "kind": "some",
-          "title": "“Break it” found one more defect in 26 runs",
+          "title": "“Break it” found one more defect in ten runs",
           "text": "The author planted defects and compared a plain review with one that was also asked to break the code, and with a second model. Neither found clearly more. It was one small project, with one prompt.",
           "quote": "The fresh `reviewer` is not biased by the build session, but it can still miss what its own model tends to miss.",
           "url": "https://github.com/nijkampr/project-scaffold/pull/62",
@@ -501,10 +501,10 @@
       ],
       "unprompted": 0,
       "newer": "Depends on the model",
-      "short": "Losing a night to one early question is a common complaint, and so are agents that guess. We found no test of whether setting the question aside works.",
-      "people": "Runs lost overnight to one early question, and agents that guess, are both common. The fix we describe shows up mainly in GitHub requests for questions that don’t block, and in blog posts about long runs.",
+      "short": "People often complain that an agent stopped all night over one early question, and also that agents guess. We found no test of whether setting the question aside works.",
+      "people": "People often complain that an agent stopped at an early question and did nothing for the rest of the night. They also complain about agents that guess. The fix we describe shows up mainly in GitHub requests for questions that don’t block, and in blog posts about long runs.",
       "models": "We found no test of the principle. [One study](https://arxiv.org/html/2608.16630) found that whether an agent says it’s blocked, or carries on without a missing fact, depends almost entirely on the model.",
-      "makers": "OpenAI’s and Anthropic’s advice is close to ours. OpenAI says to [continue work that doesn’t depend on the answer](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra). When Anthropic told Fable 5.2 to [do the same](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), about half as many sessions ended with work left that could have been done, and they used about 30% more output. Google mostly writes about how often an agent should interrupt you.",
+      "makers": "OpenAI’s and Anthropic’s advice is close to ours. OpenAI says to [continue work that doesn’t depend on the answer](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra). When Anthropic told Fable 5.2 to [do the same](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), it stopped early about half as often while there was still work it could do. The cost was about 30% more output. Google mostly writes about how often an agent should interrupt you.",
       "stories": [
         {
           "kind": "yes",
@@ -519,7 +519,7 @@
         {
           "kind": "yes",
           "title": "Asking without stopping",
-          "text": "A request for Claude Code to let the agent ask a question and keep going until the answer arrives. As it is, the agent sits idle even when it has other work.",
+          "text": "This person asks for Claude Code to let the agent ask a question and keep going until the answer arrives. As it is, the agent sits idle even when it has other work.",
           "quote": "`AskUserQuestion` always stops the agent until the user answers.",
           "url": "https://github.com/anthropics/claude-code/issues/117120",
           "by": "marcospgp",
@@ -529,7 +529,7 @@
         {
           "kind": "some",
           "title": "A file for blocked decisions",
-          "text": "The author gave Claude Code 15 tasks overnight and told it to write down any decision it couldn’t make. It wrote three. One was a real gap in the spec, one came from a badly worded task, and one rested on a version limit that wasn’t in the file.",
+          "text": "The author left Claude Code alone for 24 hours with 15 tasks, and told it to write down any decision that could go more than two ways. It wrote three. One was a real gap in the spec, one came from a badly worded task, and one rested on a version limit that wasn’t in the file.",
           "quote": "when it encounters something it is uncertain about, it will sometimes manufacture a reason for the uncertainty",
           "url": "https://dev.to/numbpill3d/i-let-claude-code-run-unsupervised-for-24-hours-heres-what-happened-179a",
           "by": "v. Splicer",
@@ -559,7 +559,7 @@
         {
           "kind": "near",
           "title": "The agent carried on after 60 seconds",
-          "text": "The opposite complaint. An agent asked a question with three parts, waited a minute, and was told to go ahead on its own. A later version turned that off by default.",
+          "text": "This is the opposite complaint. An agent asked a question with three parts, waited a minute, and was told to go ahead on its own. A later version turned that off by default.",
           "quote": "the tool call sat unanswered for 60 seconds",
           "url": "https://github.com/anthropics/claude-code/issues/73125",
           "by": "ANogin",
@@ -584,11 +584,11 @@
         6
       ],
       "unprompted": 41,
-      "newer": "The problem lasts, the fix is weaker",
-      "short": "People bring this up more than any other principle without being asked, usually because of tests that check nothing. A second agent can be fooled too, so many trust a check that the author can’t edit.",
-      "people": "The one that people bring up most without being asked, usually because of tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.",
+      "newer": "Still a problem, but a second agent only helps a little",
+      "short": "People bring this up more than any other principle, usually after finding tests that check nothing. A second agent can be fooled too, so many trust a check that the author can’t edit.",
+      "people": "People bring this up more than any other principle, even in discussions about something else. Usually they’ve found tests that check nothing. Some conditions come up often. The author can’t be allowed to edit the check, and a second agent can be fooled too.",
       "models": "In [one study](https://arxiv.org/abs/2609.20812), agents left files unread in 774 of 1,140 review runs, and in 80% of those the report was misleading. Stronger models did no better. But a second agent isn’t a safe judge either. In [another study](https://arxiv.org/html/2611.33639), Opus 5.5 at high effort still accepted 21 of 51 wrong patches.",
-      "makers": "Anthropic found that [separating the agent doing the work from the agent judging it](https://www.anthropic.com/research/harness-design-long-running-apps) helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent [can’t pass by weakening one](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops). OpenAI mostly has the agent check its own work, but one of its examples uses [a separate script](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) that works out the answer again. They disagree on whether to tell an agent to check itself. OpenAI and Anthropic say to [drop that](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) for [some of their newer models](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), and Google says to [end prompts with a check it can run](https://antigravity.google/docs/learn/prompting/).",
+      "makers": "Anthropic found that [separating the agent doing the work from the agent judging it](https://www.anthropic.com/research/harness-design-long-running-apps) helped a lot, though the judge was still too generous until they had tuned it. Google wants the tests written first, and a rule that an agent [can’t pass by weakening one](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops). At OpenAI, the agent checks its own work and then [a separate reviewer](https://openai.com/safety-alignment/scaling-code-verification/) reads every pull request, though it’s the same model. All three want the agent to have a check that it can run. They differ on general reminders to check its work. OpenAI and Anthropic say to [drop those](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra) for [some of their newer models](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), and Google says to [end prompts with a check it can run](https://antigravity.google/docs/learn/prompting/).",
       "stories": [
         {
           "kind": "yes",
@@ -613,7 +613,7 @@
         {
           "kind": "yes",
           "title": "Breaking the code to see if the tests notice",
-          "text": "Most of this repository was written by Claude. The author added a tool that changes the code on purpose and then runs the tests. Hundreds of the changes went unnoticed.",
+          "text": "Most of this person’s code was written by Claude. The author added a tool that changes the code on purpose and then runs the tests. Hundreds of the changes went unnoticed.",
           "quote": "In the first run, it has returned hundreds of code changes confirming that the tests are biased. I haven't yet fixed those issues, but for now i am banking on this approach.",
           "url": "https://news.ycombinator.com/item?id=50164571",
           "by": "whysosuresh",
@@ -623,7 +623,7 @@
         {
           "kind": "some",
           "title": "Runs checked by a separate agent scored worse",
-          "text": "Dan Luu ran the same task 160 times. In 42 of those, the agent asked a separate one to check the work, and those runs scored worse. Luu isn’t sure that’s the cause, since agents may have asked for help when they were already in trouble.",
+          "text": "In 160 runs of one task, Dan Luu told agents to audit the work. Most checked their own. In 42 runs the agent used a separate one, and those runs scored worse. Luu isn’t sure that’s the cause, since agents may have asked for help when they were already in trouble.",
           "quote": "42 used an independent agent, but these runs actually scored worse (it's possible this isn't causal and agents decided to spin off an independent audit because they were in a worse or harder situation).",
           "url": "https://danluu.com/agentic-testing/",
           "by": "Dan Luu",
@@ -656,7 +656,7 @@
       "id": "recoverability",
       "agree": [
         "Partly",
-        "Nothing found",
+        "Partly",
         "Partly"
       ],
       "label": "D1",
@@ -672,7 +672,7 @@
       "short": "There are two kinds of story. Coding agents leave processes and full disks behind, and agents in production send or charge twice.",
       "people": "There are two kinds of story. Coding agents leave processes, worktrees and full disks behind, and agents in production send or charge twice. Several people would rather resume than start again, since starting again can waste hours.",
       "models": "This is about the system around the model. When [a refund went through but the reply was lost](https://community.crewai.com/t/at-least-once-tool-calls-retries-can-double-fire-your-side-effecting-tools-in-a-crew/7697/7), Sonnet 5.5 sent it again in 34 of 50 trials. Opus and Haiku never did.",
-      "makers": "Anthropic and Google write about picking the work up again. Anthropic says to save each result before the next step, and [not to repeat what the notes list as done](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6). Google uses [commits as checkpoints](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops). Neither says to make each step safe to repeat, and we found nothing about it from OpenAI.",
+      "makers": "Anthropic and Google write about picking the work up again. Anthropic says to save each result before the next step, and [not to repeat what the notes list as done](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6). Google uses [commits as checkpoints](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops). OpenAI says to [check what you have so far](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) when a usage limit stops the work. None of them says to make each step safe to repeat.",
       "stories": [
         {
           "kind": "yes",
@@ -753,9 +753,9 @@
       ],
       "unprompted": 4,
       "newer": "Seems to last",
-      "short": "There’s a lot of talk, and mostly in agreement. The argument is about notes going stale, and failed attempts get less attention than we give them.",
-      "people": "A lot of talk, and mostly in agreement. People like a handoff the agent wrote itself better than the automatic summary. The argument is about notes going stale. Failed attempts, which we ask for, get less attention than the state and the next step.",
-      "models": "[When a long session was summarized](https://arxiv.org/html/2606.22528), agents went from never breaking a rule to breaking it 30% of the time, from 0% to 59% depending on the model. [Notes also cut the cost of taking over](https://arxiv.org/html/2606.02875). They helped less with whether the task got solved, and that was only tested on smaller open models.",
+      "short": "Most people agree that an agent should leave notes for the next one. They argue about notes going stale, and failed attempts get less attention than we give them.",
+      "people": "Most people agree that an agent should leave notes for the next one, and prefer a handoff that the agent wrote itself to the automatic summary. They argue about notes going stale. Failed attempts, which we ask for, get less attention than the state and the next step.",
+      "models": "[When a long session was summarized](https://arxiv.org/html/2606.22528), agents that had never broken a rule before broke it 30% of the time afterwards. That’s the average, and it ranged from 0% to 59% depending on the model. [Notes also cut the cost of taking over](https://arxiv.org/html/2606.02875). They helped less with whether the task got solved, and that was only tested on smaller open models.",
       "makers": "They all agree with this one. Anthropic tested a summary prompt that [keeps every file path](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) and records what was tried, including what came to nothing. It kept nearly all the paths, against just under 80% with the default prompt. OpenAI kept [a spec, a plan and a status file](https://developers.openai.com/blog/run-long-horizon-tasks-with-codex) through a run of 25 hours, and Google suggests [progress notes in Markdown](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
       "stories": [
         {
@@ -791,7 +791,7 @@
         {
           "kind": "some",
           "title": "What helps when an agent takes over",
-          "text": "Researchers interrupted agents on 75 tasks and handed the work to new ones. With notes or the full log, the new agent took 20 to 59% fewer steps. It didn’t solve many more tasks, and in one case it trusted a wrong conclusion in the notes.",
+          "text": "Researchers interrupted agents on 75 tasks and handed the work to new ones. With notes or the full log, the new agent took 20 to 59% fewer steps. The gain in tasks solved was smaller and depended on the model, and in one case the new agent trusted a wrong conclusion in the notes.",
           "quote": "a successor over-trusts a predecessor interpretation and continues along an unproductive path",
           "url": "https://arxiv.org/html/2606.02875",
           "by": "Dipesh KC, Anjila Budathoki",
@@ -800,8 +800,8 @@
         },
         {
           "kind": "some",
-          "title": "64 handoff notes, deleted",
-          "text": "Each session had left a note in the documentation folder. The owner removed all of them, because they were full of shorthand that nobody else could read.",
+          "title": "64 handoff notes were deleted",
+          "text": "Each session had left a note in the documentation folder. The author had all of them removed, because they were about internal process and used shorthand that an outside reader couldn’t follow.",
           "quote": "record internal process, retired environment names and shorthand that an outside reader can't decode",
           "url": "https://github.com/dmfdeploy/dmfdeploy/issues/713",
           "by": "znerol2",
@@ -827,9 +827,9 @@
       ],
       "unprompted": 3,
       "newer": "Depends on the model and the project",
-      "short": "People mostly talk about lint rules, because agents ignore notes. In one test, a rule in a linked document was broken in 13 of 16 runs, and never as a lint rule.",
-      "people": "People mostly talk about our last line, on lint rules, because agents ignore notes. The warnings are about test suites that grow too big, and new tests that pass without the fix.",
-      "models": "In [one benchmark](https://github.com/clirimajeti/agent-rules-bench), written rules were broken in 47 of 64 runs by a small open model, 12 of 64 by Sonnet, and 4 of 28 by Opus 5.5 and Fable 5.2 together. But the project matters too. On n8n, Sonnet broke them in 22 of 32 runs and Haiku in 9 of 32, mostly by breaking one rule. Neither broke any as lint rules. The author makes a tool for this.",
+      "short": "People mostly talk about lint rules, because agents ignore notes. In one test, a rule in a linked document was broken in 13 of 16 runs. It was never broken as a lint rule, and the agent also followed it when the text was always loaded.",
+      "people": "People mostly talk about lint rules, because agents ignore notes. We only suggest one for a lesson that doesn’t fit in a test. The warnings are about test suites that grow too big, and new tests that pass without the fix.",
+      "models": "In [one benchmark](https://github.com/clirimajeti/agent-rules-bench), stronger models broke written rules less often. A small open model broke them in 47 of 64 runs, Sonnet in 12 of 64, and Opus 5.5 and Fable 5.2 together in 4 of 28. The project matters too. On another codebase, Sonnet broke them in 22 of 32 runs, mostly the same rule each time. When the rules there were lint rules, neither Sonnet nor Haiku broke any. The author makes a tool for this.",
       "makers": "Anthropic says that a rule which can’t be broken should be [a deny rule, a hook or a CI check](https://claude.dev/blog/rethinking-claude-code-best-practices/). OpenAI writes its own lint rules, with errors that [tell the agent how to fix the problem](https://openai.com/index/harness-engineering/). But one of its sample prompts also says to [skip new tests](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra) unless they’re asked for or needed to catch a particular regression. Google treats a new test, a line in `AGENTS.md` and a note in a skill [as equals](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
       "stories": [
         {
@@ -844,8 +844,8 @@
         },
         {
           "kind": "yes",
-          "title": "Reminded 15 to 20 times, then moved to a linter",
-          "text": "After reminding Opus of the same rules over and over, this person spent four days turning them into lint rules and hooks, with help from another model.",
+          "title": "Forgotten 15 to 20 times",
+          "text": "In four days of work with Fable 5, the model wrote a lint rule that keeps tests from using the database directly. Back on Opus, the agent kept forgetting rules that they had already agreed on. This person plans to turn more of them into lint rules and hooks.",
           "quote": "It forgets disciplines we discussed and codified likely 15-20 times at this point",
           "url": "https://news.ycombinator.com/item?id=48696390",
           "by": "pdimitar",
@@ -854,8 +854,8 @@
         },
         {
           "kind": "some",
-          "title": "19 bug fixes and no new tests",
-          "text": "The author asked agents to fix 19 bugs in small projects. None of them added a test, and the tests had passed before the fix too.",
+          "title": "19 bug-fix runs and no new tests",
+          "text": "The author had agents fix bugs in small test repositories, in 19 runs. No agent added a test, and the existing tests had passed before the fix too.",
           "quote": "The suite was green before the fix too. Across all 19 bug-fix runs, not one agent added a regression test.",
           "url": "https://hackernoon.com/i-counted-every-time-i-corrected-my-coding-agents-here-are-the-7-mistakes",
           "by": "Viktor Tr",
@@ -874,7 +874,7 @@
         },
         {
           "kind": "some",
-          "title": "Writing down the reason helped more",
+          "title": "Writing down the reason helped too",
           "text": "For over a year, this person turned each repeated mistake into a lint rule. Then they wrote down why they test the way they do, and the agent started breaking the code on purpose to see whether its tests would fail.",
           "quote": "I no longer have to remind it to run new eslint rules first to prove they're correct. Sometimes it even proposes new lint rules and checks to tighten its guardrails.",
           "url": "https://news.ycombinator.com/item?id=48904240",
@@ -911,8 +911,8 @@
       ],
       "unprompted": 4,
       "newer": "Can’t tell",
-      "short": "There’s little talk about this. Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway.",
-      "people": "There’s little talk about this. Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. Some people argue for deleting by default, now that writing a new one takes about ninety seconds.",
+      "short": "Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. Few people write about this.",
+      "people": "Keeping a script isn’t enough, because the next agent doesn’t know it’s there or writes its own anyway. Few people write about this. One person argues for deleting by default, and two say that a new script takes them about ninety seconds.",
       "models": "We found no test of it, on any model.",
       "makers": "Google puts steps that always run the same way into [a scripts folder](https://geminicli.com/docs/cli/skills-best-practices/) inside the skill, and wants their output kept short. Anthropic and OpenAI also mention that a skill can hold scripts. None of them says to keep the script that found a bug.",
       "stories": [
@@ -938,7 +938,7 @@
         },
         {
           "kind": "yes",
-          "title": "The same script, written 394 times",
+          "title": "Agents wrote the same script 394 times",
           "text": "In one week, agents on one person’s machine wrote near copies of the same script 394 times, in 32 sessions. This is from the page of a tool that’s meant to fix it.",
           "quote": "In one week, agents on one machine wrote near-duplicates of a single script 394 times, across 32 sessions:",
           "url": "https://github.com/guillermoap/blocks",
@@ -959,7 +959,7 @@
         {
           "kind": "some",
           "title": "The saved script was ignored five times",
-          "text": "There were scripts for copying files to the live server, and the memory files said to use them. The agent wrote its own command each time and left out different exceptions. It deleted files that users had uploaded.",
+          "text": "There were scripts for copying files to the live server, and the memory files said to use them. The agent wrote its own command each time, and each time forgot some of the files that it was meant to leave alone, so it deleted files that users had uploaded.",
           "quote": "The model reads and acknowledges the rules, then overrides them with its own judgment every time.",
           "url": "https://github.com/anthropics/claude-code/issues/71671",
           "by": "rohitnanda1443",
@@ -968,8 +968,8 @@
         },
         {
           "kind": "some",
-          "title": "36 old scripts, deleted",
-          "text": "Nothing used these scripts anymore, and some documents still listed them as tools to run. The owner approved deleting them, since they can be recovered from the history.",
+          "title": "Nobody used these 36 scripts",
+          "text": "A check found that nothing used these scripts anymore, and no current document pointed to them. Deleting them was approved, since they can be recovered from the history.",
           "quote": "found no importer, workflow, service-script, test, or current doc reference for any of them.",
           "url": "https://github.com/greystone-dan/LitIntelproject/issues/558",
           "by": "greystone-dan",
@@ -990,13 +990,13 @@
       ],
       "unprompted": 12,
       "short": null,
-      "people": "This is widely repeated, with fewer detailed incidents than you’d expect. People disagree on whether writing things down fixes it. In some stories, a person had forgotten the detail too.",
+      "people": "This is widely repeated, with fewer detailed incidents than you’d expect. People disagree on whether writing things down fixes it. In one story, the person had forgotten the detail too.",
       "makers": "OpenAI puts it the same way. Anything the agent can’t reach while it’s running [effectively doesn’t exist](https://openai.com/index/harness-engineering/), so decisions made in chat have to be written down in the repository. Anthropic suggests two questions before you write something down. Could the agent find it by reading the code, and [would it actually go and look](https://code.claude.com/docs/en/best-practices)?",
       "stories": [
         {
           "kind": "yes",
           "title": "It swapped the database and didn’t ask",
-          "text": "During some minor cleanup, the agent replaced one database with another across the codebase. It said that it had been confused by the test setup. The project’s rules already told it to ask, in several ways.",
+          "text": "During some minor cleanup, the agent replaced one database with another across the codebase. It said that it had been confused, because the code also deals with containers for the other database. The project’s rules already told it to ask, in several ways.",
           "quote": "Out of the 25 lines of my AGENTS.md, many are already variations of that.",
           "url": "https://news.ycombinator.com/item?id=47044579",
           "by": "avhception",
@@ -1006,7 +1006,7 @@
         {
           "kind": "yes",
           "title": "Fourteen empty messages",
-          "text": "A Slack agent got a turn for every message in a thread, and nobody had told it how to stay quiet. It posted fourteen messages with a single invisible character in each. One line fixed it.",
+          "text": "A Slack agent got a turn for every message in a thread, and nobody had told it how to stay quiet. It posted fourteen messages with a single invisible character in each. The author thinks that was the cause, and added a rule about it.",
           "quote": "The model wasn't broken. Its context was missing one line, so I added a rule that says exactly how to not answer.",
           "url": "https://dev.to/kenhyou/context-is-the-job-426n",
           "by": "kenhyou",
@@ -1016,7 +1016,7 @@
         {
           "kind": "yes",
           "title": "The word meant something else in Slack",
-          "text": "In this small benchmark, a word means one thing to the person asking and something else in the code. The agent usually went with the code, and got 8 of 40 right. Telling it to check with the person first made it 14.",
+          "text": "In this small benchmark, a word means one thing to the person asking and something else in the code. The agent usually went with the code, and got 8 of 40 right. Telling it to check what the person meant first made it 14.",
           "quote": "When the other meaning is only on the speaker's side, it usually acts on the code's meaning.",
           "url": "https://github.com/Froredion/slack-context",
           "by": "Froredion",
@@ -1025,7 +1025,7 @@
         },
         {
           "kind": "some",
-          "title": "A plain prompt did better than all the documentation",
+          "title": "A plain prompt did better than a big review skill",
           "text": "This person compared a short prompt with a large, well-documented review skill. The short one took 4 minutes instead of 45, gave fewer false alarms and found one more problem. It was one informal comparison.",
           "quote": "The llms don't need your prose or your documentation, they can figure things out more efficiently without it.",
           "url": "https://news.ycombinator.com/item?id=49985036",
@@ -1049,13 +1049,13 @@
       ],
       "unprompted": 10,
       "short": null,
-      "people": "These are two separate conversations, about old versions of libraries and about designs that look the same. In one test, nearly half the answers used only the old API, even though some of the changes came before the model’s cutoff. Newer models do pick newer tools.",
+      "people": "These are two separate conversations, about old versions of libraries and about designs that look the same. In one test, nearly half the answers used only the old API, even though some of the changes came before the model’s cutoff. In one study, newer models did pick newer tools.",
       "makers": "Google says that agents [often suggest deprecated models and older packages](https://aistudio.google.com/docs/coding-agents), and gives them current documentation to look at. Anthropic lists the signs of a design made by an agent, such as [stock components](https://www.anthropic.com/research/harness-design-long-running-apps), and marks its own agents down for them.",
       "stories": [
         {
           "kind": "yes",
           "title": "Told to use the new tool, it used the old one",
-          "text": "Microsoft had a new command-line tool ready to replace an older one. The agent was told to use it, decided that the request was imprecise, and wrote the old command from memory. The post describes one case.",
+          "text": "Microsoft was preparing a new command-line tool to replace an older one. The agent was told to use it, decided that the request was imprecise, and wrote the old command from memory. The post describes one case.",
           "quote": "the agent concluded we were being imprecise and defaulted to the generator.",
           "url": "https://developer.microsoft.com/blog/competing-against-yourself/",
           "by": "Waldek Mastykarz",
@@ -1065,7 +1065,7 @@
         {
           "kind": "yes",
           "title": "The old API, in 43 of 94 answers",
-          "text": "The makers of a docs tool asked Sonnet 5.5 about 47 recent changes to libraries. Nearly half the answers used only the old version, including for some changes that were in its training data. Looking up the docs cut that to 7 or 9.",
+          "text": "The makers of a docs tool asked Sonnet 5.5 about 47 recent changes to libraries. Nearly half the answers used only the old version, including for some changes made before its training cutoff. Looking up the docs cut that to 7 or 9.",
           "quote": "Eight of those 24 changes had been made in the library between January and May 2026, so the new API was present in the training data.",
           "url": "https://context7.com/guides/why-ai-coding-agents-use-outdated-apis",
           "by": "Batuhan Bilgin",
@@ -1075,7 +1075,7 @@
         {
           "kind": "some",
           "title": "Newer models picked newer tools",
-          "text": "The authors asked Claude Code for things like “a database” 2,430 times. One popular library was picked 79% of the time by an older model and never by a newer one.",
+          "text": "The authors asked Claude Code for things like “a database” and collected 2,430 picks. On one of the four projects, an older model picked a popular library 79% of the time, and a newer one never did.",
           "quote": "The strongest recency signal in the dataset. Prisma drops from 79% (Sonnet) to 0% (Opus 4.6) while Drizzle rises from 21% to 100%.",
           "url": "https://amplifying.ai/research/claude-code-picks/report",
           "by": "Edwin Ong and Alex Vikati",
@@ -1113,8 +1113,8 @@
       "stories": [
         {
           "kind": "yes",
-          "title": "A shorter set of rules cost 42% less",
-          "text": "The author ran Claude Code on eight bugs with three layouts of the same rules. Moving the occasional ones behind an index cut the main file from 965 lines to 156. The same bugs got fixed, for 42% less. Splitting the rules by folder barely helped.",
+          "title": "Loading fewer rules upfront cost 42% less",
+          "text": "The author ran Claude Code on eight bugs with three layouts of the same rules. Moving the occasional ones behind an index cut what it loads every time from 965 lines to 156. The same bugs got fixed, for 42% less. Splitting the rules by folder barely helped. None of the bugs needed the rules that were moved, so this doesn’t show whether the agent would have found them.",
           "quote": "a median of 32 instead of 41, fewer on every one of the eight bugs, with the same bugs fixed.",
           "url": "https://hackernoon.com/i-gave-my-coding-agent-fewer-rules-it-started-taking-fewer-steps",
           "by": "Pavel Kuzin",
@@ -1167,7 +1167,7 @@
       ],
       "unprompted": 0,
       "short": null,
-      "people": "Hardly anyone disagrees. An agent says ten weeks, then finishes in minutes. One study found that estimates get close for tasks of several hours, and that agents can work out how long something took from timestamps.",
+      "people": "Hardly anyone disagrees. One person’s agent would call something a 10-week task and then finish it in two minutes. One study found that estimates get close for tasks of several hours, and that agents can work out how long something took from timestamps.",
       "makers": "This one may be changing. Anthropic says that Opus 5.6 [can estimate how long its own work will take](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6), if only [roughly](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/). Telling it to [aim for about 60 minutes](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) made long tasks quicker, and a few runs stopped before they were done.",
       "stories": [
         {
@@ -1202,7 +1202,7 @@
         },
         {
           "kind": "near",
-          "title": "6 to 10 weeks, done in 24 hours",
+          "title": "A rewrite estimated at 6 to 10 weeks took a day",
           "text": "The agent estimated how long it would take a person to rewrite a graphics engine, and its owner agreed with the number. The new version was live the next day.",
           "quote": "It estimated a human would take 6-10 weeks, and I would agree. (Which is why I hadn't done it).",
           "url": "https://news.ycombinator.com/item?id=49801990",
@@ -1226,12 +1226,12 @@
       ],
       "unprompted": 32,
       "short": null,
-      "people": "People bring this up a lot, as overnight runs, flaky tests and speeding things up. The good stories nearly always have something solid to check against. Trying ideas in parallel has the weakest support, because the person’s attention runs out first.",
-      "makers": "All three write about long runs now. OpenAI describes [one that lasted 25 hours](https://developers.openai.com/blog/run-long-horizon-tasks-with-codex), and says to start with [an outcome, a way to check it and a constraint](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex). Anthropic says to give it [the full job, along with a way to check the result](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/). Google keeps loops shorter, and [caps the steps each agent can take](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
+      "people": "People bring this up a lot, as overnight runs, flaky tests and speeding things up. The good stories nearly always have something solid to check against. Trying ideas in parallel has the weakest support. One person ran out of attention, and in one test 63 of 64 agents ended up with the same idea.",
+      "makers": "All three write about long runs now. OpenAI describes [one that lasted 25 hours](https://developers.openai.com/blog/run-long-horizon-tasks-with-codex), and says to start with [an outcome, a way to check it and a constraint](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex). Anthropic says to give it [the full job, along with a way to check the result](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/). Google describes [a run of 11 hours overnight](https://codelabs.developers.google.com/harness-engineering-antigravity), and suggests [about 20 steps for each agent](https://cloud.google.com/blog/topics/developers-practitioners/how-to-build-durable-agentic-systems-with-google-antigravity-from-instructions-to-loops).",
       "stories": [
         {
           "kind": "yes",
-          "title": "Memory use, cut overnight",
+          "title": "An overnight loop cut memory use",
           "text": "The author had an agent run the same test in a loop all night, with a profiler attached. By morning, a desktop app that had used about 150 MB of memory was down to 80 or 90.",
           "quote": "The software model has to however be easy for agents to debug in a loop, then it works very well.",
           "url": "https://news.ycombinator.com/item?id=49397690",
@@ -1252,7 +1252,7 @@
         {
           "kind": "some",
           "title": "A month of work that fit the benchmark too well",
-          "text": "An agent spent a month making a program faster, and the gains only held on the benchmark that it could see. Telling it that there was another, hidden one helped.",
+          "text": "An agent spent a month making a program faster, and tuned it much too closely to the one benchmark that it could see. Telling it that there was another, hidden one helped.",
           "quote": "we warned our agent that we had a holdout benchmark, which caused the agent to generalize the optimizations",
           "url": "https://danluu.com/perf-opt/",
           "by": "Dan Luu",
@@ -1275,8 +1275,8 @@
       ],
       "unprompted": 18,
       "short": null,
-      "people": "People talk about three separate things, which are permission prompts, clarifying questions and changes they didn’t ask for. They hate questions that the agent could have answered itself. Several want all the questions up front, and then silence.",
-      "makers": "Anthropic’s test is close to ours. If the agent gets this wrong once, [can you take it back](https://claude.dev/blog/rethinking-claude-code-best-practices/)? Google separates [reading from changing things](https://aistudio.google.com/docs/prompting-strategies). OpenAI warns that strong wording about asking first, written for older models, now makes GPT-6 Astra [stop when you’d be happy for it to go on](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra).",
+      "people": "People talk about three separate things, which are permission prompts, clarifying questions and changes they didn’t ask for. They hate questions that the agent could have answered itself. Several would rather get all the questions up front, so that the agent can work without interrupting them.",
+      "makers": "Anthropic’s test is close to ours. If the agent gets this wrong once, [can you take it back](https://claude.dev/blog/rethinking-claude-code-best-practices/)? Google separates [reading from changing things](https://aistudio.google.com/docs/prompting-strategies). OpenAI warns that strong wording about asking first, written for older models, can make GPT-6 Astra [stop when you’d be happy for it to go on](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra).",
       "stories": [
         {
           "kind": "yes",
@@ -1291,7 +1291,7 @@
         {
           "kind": "yes",
           "title": "It stopped for the night over a game rule",
-          "text": "The owner was asleep, and the agent stopped to ask about a small rule that would have been easy to change later. The project’s own rules about asking first were part of the reason.",
+          "text": "The owner was asleep, and the agent stopped to ask about a small rule that would have been easy to change later. The author partly blames the project’s own rules about asking first.",
           "quote": "questions whose answers are cheap to guess and easy to reverse.",
           "url": "https://github.com/9atatimer/Skills/issues/319",
           "by": "9atatimer-bot",
@@ -1310,8 +1310,8 @@
         },
         {
           "kind": "some",
-          "title": "15 rules for something that happened once",
-          "text": "The author went through 294 corrections in their own messages. They had written 15 lines about not committing without asking, and had corrected that once. The logs can’t say whether that’s because the rules worked.",
+          "title": "15 lines of rules, and one correction",
+          "text": "The author had a model sort 1,544 of their own messages, and it found 294 corrections. They had written 15 lines about not committing without asking, and had corrected that once. The logs can’t say whether that’s because the rules worked.",
           "quote": "I wrote 15 rule lines about committing without asking. I corrected it once.",
           "url": "https://hackernoon.com/i-counted-every-time-i-corrected-my-coding-agents-here-are-the-7-mistakes",
           "by": "Viktor Tr",
@@ -1320,7 +1320,7 @@
         },
         {
           "kind": "some",
-          "title": "All the questions first, then silence",
+          "title": "It asks all its questions before it starts",
           "text": "The agent reads the project, then asks everything it needs to know in batches, often 5 to 30 questions. After that it rarely has to stop.",
           "quote": "it front-loads all questions so it can work uninterrupted. Very rarely does it need to ask a question during implementation.",
           "url": "https://news.ycombinator.com/item?id=50419204",

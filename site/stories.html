@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Stories and Studies · Principles of Agent Experience</title>
-    <meta name="description" content="What people run into when they work with coding agents, set against each principle, with links." />
+    <meta name="description" content="What people run into when they work with coding agents, sorted by principle, with links." />
     <meta name="color-scheme" content="light dark" />
     <link
       rel="icon"
@@ -22,7 +22,7 @@
       <header>
         <h1>Stories and Studies</h1>
         <p>
-          We went looking for what people run into when they work with coding agents, on Hacker News, GitHub and blogs, and set it against each principle. Some of it agrees with us and some of it doesn’t.
+          We searched Hacker News, GitHub and blogs for what people run into when they work with coding agents, and sorted the stories by principle. Many of them disagree with us, or agree only in some cases.
         </p>
         <p>
           Each principle has a page with the clearest stories, the studies we found and what the model makers say about it. <a href="collection/">The whole collection</a> has every story, including the ones we haven’t checked.
@@ -33,7 +33,7 @@
       <section>
         <h2 id="principles">The Principles</h2>
         <p>
-          The length of a color is how many stories fell that way. It doesn’t say how common something is, because we stopped looking after about twenty for each principle.
+          Each bar shows how the stories for that principle split. It doesn’t say how common something is, because we stopped looking after about twenty for each principle.
         </p>
         <ul class="key">
           <li class="yes">Agree</li>
@@ -68,7 +68,7 @@
             <tr>
               <th scope="row"><a href="stories/locality.html">B1 Locality of Rules</a></th>
               <td><span class="bar" role="img" aria-label="4 agree, 11 only sometimes, 1 disagrees, 7 related"><i class="yes" style="flex-grow: 4"></i><i class="some" style="flex-grow: 11"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 7"></i></span></td>
-              <td data-label="With newer models">Seems to last</td>
+              <td data-label="With newer models">Only tested on a weaker model</td>
             </tr>
             <tr>
               <th scope="row"><a href="stories/taste-by-example.html">B2 Taste by Example</a></th>
@@ -88,7 +88,7 @@
             <tr>
               <th scope="row"><a href="stories/independent-verification.html">C2 Independent Verification</a></th>
               <td><span class="bar" role="img" aria-label="8 agree, 6 only sometimes, 1 disagrees, 6 related"><i class="yes" style="flex-grow: 8"></i><i class="some" style="flex-grow: 6"></i><i class="no" style="flex-grow: 1"></i><i class="near" style="flex-grow: 6"></i></span></td>
-              <td data-label="With newer models">The problem lasts, the fix is weaker</td>
+              <td data-label="With newer models">Still a problem, but a second agent only helps a little</td>
             </tr>
             <tr>
               <th scope="row"><a href="stories/recoverability.html">D1 Idempotent Recovery</a></th>
@@ -160,12 +160,12 @@
       <section>
         <h2 id="uncovered">What We Don’t Cover</h2>
         <p>
-          We also read 460 stories from long discussions without looking for any principle. About two thirds fit none of them, and these are the subjects that came up most.
+          We also read 460 stories from long discussions without looking for any principle. About two thirds fit none of them, and these are the subjects that came up most. Most of the stories about damage come from one discussion of a deleted database.
         </p>
         <table>
           <tbody>
             <tr>
-              <th scope="row">The code gets worse with every change</th>
+              <th scope="row">Code piles up and gets hard to change</th>
               <td><a href="https://news.ycombinator.com/item?id=46768490">“My biggest LLM success resulted in something operationally correct but was something that I would never want to try to modify.”</a></td>
             </tr>
             <tr>

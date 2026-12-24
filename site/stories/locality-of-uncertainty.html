@@ -28,7 +28,7 @@
       <hr />
       <section>
         <h2 id="people">What People Say</h2>
-        <p>Runs lost overnight to one early question, and agents that guess, are both common. The fix we describe shows up mainly in GitHub requests for questions that don’t block, and in blog posts about long runs.</p>
+        <p>People often complain that an agent stopped at an early question and did nothing for the rest of the night. They also complain about agents that guess. The fix we describe shows up mainly in GitHub requests for questions that don’t block, and in blog posts about long runs.</p>
       </section>
 
       <hr />
@@ -40,7 +40,7 @@
       <hr />
       <section>
         <h2 id="makers">What Model Makers Advise</h2>
-        <p>OpenAI’s and Anthropic’s advice is close to ours. OpenAI says to <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">continue work that doesn’t depend on the answer</a>. When Anthropic told Fable 5.2 to <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">do the same</a>, about half as many sessions ended with work left that could have been done, and they used about 30% more output. Google mostly writes about how often an agent should interrupt you.</p>
+        <p>OpenAI’s and Anthropic’s advice is close to ours. OpenAI says to <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra">continue work that doesn’t depend on the answer</a>. When Anthropic told Fable 5.2 to <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">do the same</a>, it stopped early about half as often while there was still work it could do. The cost was about 30% more output. Google mostly writes about how often an agent should interrupt you.</p>
       </section>
 
       <hr />
@@ -58,13 +58,13 @@
         </section>
         <section class="story yes">
           <h3>Asking without stopping</h3>
-          <p>A request for Claude Code to let the agent ask a question and keep going until the answer arrives. As it is, the agent sits idle even when it has other work.</p>
+          <p>This person asks for Claude Code to let the agent ask a question and keep going until the answer arrives. As it is, the agent sits idle even when it has other work.</p>
           <blockquote><p>`AskUserQuestion` always stops the agent until the user answers.</p></blockquote>
           <p class="source">Agrees. <a href="https://github.com/anthropics/claude-code/issues/117120">marcospgp on GitHub</a>, December 2026</p>
         </section>
         <section class="story some">
           <h3>A file for blocked decisions</h3>
-          <p>The author gave Claude Code 15 tasks overnight and told it to write down any decision it couldn’t make. It wrote three. One was a real gap in the spec, one came from a badly worded task, and one rested on a version limit that wasn’t in the file.</p>
+          <p>The author left Claude Code alone for 24 hours with 15 tasks, and told it to write down any decision that could go more than two ways. It wrote three. One was a real gap in the spec, one came from a badly worded task, and one rested on a version limit that wasn’t in the file.</p>
           <blockquote><p>when it encounters something it is uncertain about, it will sometimes manufacture a reason for the uncertainty</p></blockquote>
           <p class="source">Only sometimes, or at a cost. <a href="https://dev.to/numbpill3d/i-let-claude-code-run-unsupervised-for-24-hours-heres-what-happened-179a">v. Splicer</a>, May 2026</p>
         </section>
@@ -82,7 +82,7 @@
         </section>
         <section class="story near">
           <h3>The agent carried on after 60 seconds</h3>
-          <p>The opposite complaint. An agent asked a question with three parts, waited a minute, and was told to go ahead on its own. A later version turned that off by default.</p>
+          <p>This is the opposite complaint. An agent asked a question with three parts, waited a minute, and was told to go ahead on its own. A later version turned that off by default.</p>
           <blockquote><p>the tool call sat unanswered for 60 seconds</p></blockquote>
           <p class="source">Related. <a href="https://github.com/anthropics/claude-code/issues/73125">ANogin on GitHub</a>, July 2026</p>
         </section>
