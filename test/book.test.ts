@@ -94,7 +94,7 @@ test('only changes to an authored tier or its source produce history, independen
     log[1].changes.map((c) => [c.id, c.tier, c.action, c.kinds]),
     [
       ['meter', 'how', 'updated', ['code']],
-      ['meter-jibe-mdx', 'how', 'updated', ['code']],
+      ['meter-decisions-mdx', 'how', 'updated', ['code']],
     ],
   )
   files['SPEC.mdx'] = files['SPEC.mdx'].replace('hour counts', 'hour still counts')

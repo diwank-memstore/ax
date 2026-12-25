@@ -84,7 +84,7 @@ test('Every command has its own help, and its examples would run', async (t) => 
   assert.equal(same.out, all.out)
   for (const [cmd, { examples }] of Object.entries(commands)) {
     assert.ok(help(cmd).startsWith(('jibe ' + cmd).trim()), cmd)
-    assert.ok(cmd === '' || all.out.includes('\nax ' + cmd), cmd)
+    assert.ok(cmd === '' || all.out.includes('\njibe ' + cmd), cmd)
     for (const example of examples) {
       const words = example.replace(/ < .*/, '').match(/"[^"]*"|'[^']*'|\S+/g) ?? []
       const args = words.map((w) => w.replace(/^(["'])(.*)\1$/, '$2'))
