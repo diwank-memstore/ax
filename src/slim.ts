@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { behind, describeBehind } from './behind.ts'
 import { decisionClient, type Question } from './decisions.ts'
 import { respond } from './intent.ts'
-import { sensitive } from './navigation.ts'
+import { secret, sensitive } from './navigation.ts'
 
 // Include non-TypeScript behavior like forms, styles and scripts. Unlike diff,
 // this never executes target code and never uploads an untracked file.
@@ -12,7 +12,7 @@ function collect(cwd: string, ref: string) {
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
-      maxBuffer: 16_000_000,
+      maxBuffer: 180_000_000,
     })
   cwd = git('rev-parse', '--show-toplevel').trimEnd()
   const base = git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim()
@@ -43,6 +43,11 @@ function collect(cwd: string, ref: string) {
     }
     if (bytes + Buffer.byteLength(raw) > 60_000) {
       skip('size limit')
+      continue
+    }
+    // The edited line of a key can be far from the header that identifies it.
+    if (secret(diff('--unified=1000000', base, '--', file))) {
+      skip('may contain a secret')
       continue
     }
     bytes += Buffer.byteLength(raw)
@@ -83,16 +88,12 @@ const authority = {
   requirement: 'Owner asks for this outcome, constraint or prohibition.',
   unclear: 'Ambiguous, a suggestion, or not specified by the request.',
 }
-const coverage = {
-  specified: 'The request addresses this exact choice, even if implemented differently.',
-  open: 'The request leaves this particular choice open.',
-}
 type Rule = {
   quote: string
   condition: string
   role?: string
   observation?: string
-  locations?: string[]
+  locations?: string[] // absent if no step finished checking this, empty if one found nothing
 }
 type Pick = {
   question: string
@@ -100,12 +101,11 @@ type Pick = {
   alternative: string
   where: string
   line: string
-  scope?: string
 }
 const conditions =
   'Read only the original request. Extract explicit requirements, prohibitions, reservations of approval and grants of discretion. Use one independently checkable condition per row. Separate the observable outcome, explicitly requested format, scope, and other constraints whenever one could hold and the other fail. Keep the relevant subject in each. Do not turn tentative suggestions about the means into requirements. State the behavior directly, avoiding statements about assessment. Use an exact continuous quote from the request including qualifications. Keep the actor and exceptions. Do not invent implementation details. Suggestions and silence grant no authority.'
 const examine =
-  'Find the smallest concrete example that challenges each supplied condition, using only the numbered patch as evidence. Check precise qualifiers (format, boundaries, identity, counts, exceptions), including when the ordinary case works. If no counterexample is supported, describe what the actual implementation does. Do not infer an obligation from silence or assume a test passed. Return one row per id. Use its exact id. Give one plain sentence in observation under 200 characters. In where cite up to three deciding added lines separated by commas, each as file:line using the number after +. If evidence is absent leave where empty. Never assert that missing diff context is absent from the product.'
+  'Find the smallest concrete example that challenges each supplied requirement, using only the numbered patch as evidence. Check precise qualifiers (format, boundaries, identity, counts, exceptions), including when the ordinary case works. If no counterexample is supported, describe what the actual implementation does. Do not infer an obligation from silence or assume a test passed. A reserved condition names a decision the owner kept. Find where the patch makes or changes that decision, even if the result looks reasonable, and give one input with its old and new result. If the patch leaves the decision alone, leave where empty. If only removed lines decide it, write removed in where. Return one row per id. Use its exact id. Give one plain sentence in observation under 200 characters. In where cite up to three deciding added lines separated by commas, each as file:line using the number after +. If evidence is absent leave where empty. Never assert that missing diff context is absent from the product.'
 const choices =
   'Read the numbered Git patch. Find up to twelve distinct choices a user or maintainer could reasonably want changed independently. Describe a concrete trigger and observed consequence of each in actual, plus a feasible alternative. Prefer boundaries, duplicate inputs, omissions, failure and recovery. Mention exact values. Group changes implementing the same decision. Do not rank importance, repeat a test as a separate choice or infer intent. Keep actual under 200 characters. Cite up to three deciding added lines separated by commas, each as file:line using the number immediately after +. Ask one short question per choice.'
 
@@ -225,24 +225,36 @@ export async function slim(
     gap('Could not finish extracting and classifying the request. Check the original wording.')
   }
 
-  // The patch can support an interpretation, never sign off on a choice.
-  const required = rules.filter((r) => r.role === 'requirement')
+  // The patch can support an interpretation, never sign off on a choice. A
+  // decision the owner reserved needs a look too, since the patch may make it.
+  const checks = rules.filter((r) => r.role === 'requirement' || r.role === 'approval')
   try {
-    if (required.length) {
-      const criteria = required.map((r, i) => ({ id: 'r' + i, condition: r.condition }))
+    if (checks.length) {
+      const criteria = checks.map((r, i) => ({
+        id: 'r' + i,
+        kind: r.role === 'approval' ? 'reserved' : 'requirement',
+        condition: r.condition,
+      }))
       const rows = await extract('examples', { criteria, patch }, examine, ['id', 'observation', 'where'])
-      if (rows.length !== criteria.length || new Set(rows.map((row) => row.id)).size !== criteria.length)
-        throw Error()
-      for (const [i, rule] of required.entries()) {
-        const row = rows.find((row) => row.id === criteria[i].id)
-        if (!row) throw Error()
-        rule.locations = citations(row.where)
-        if (rule.locations.length) rule.observation = row.observation
-        else gap('No added line supports this condition. Check it outside the patch.')
+      // Match every row before keeping any, so a failed step leaves nothing behind.
+      const found = new Map(rows.map((row) => [row.id, row]))
+      if (rows.length !== criteria.length || !criteria.every((c) => found.has(c.id))) throw Error()
+      for (const [i, rule] of checks.entries()) {
+        const { observation, where } = found.get(criteria[i].id)!
+        const refs = citations(where)
+        if (refs.length) {
+          rule.locations = refs
+          rule.observation = observation
+        } else if (rule.role === 'requirement') {
+          rule.locations = []
+          gap('No added line supports this condition. Check it outside the patch.')
+        } else if (where.trim())
+          gap('The patch may make a decision the owner reserved, with no added line to show it. Read the patch.')
+        else rule.locations = []
       }
     }
   } catch {
-    gap('Could not compare requirements with the patch.')
+    gap('Could not compare the request with the patch.')
   }
   try {
     const rows = await extract('choices', { patch }, choices, ['question', 'actual', 'alternative', 'where'])
@@ -262,18 +274,6 @@ export async function slim(
     }
     if (rows.length >= 12) result.warnings.push('The list is limited to 12 choices.')
     if (!picks.length) gap('No choices with a source location. Read the patch directly.')
-    const labels = await classify(
-      { goal },
-      picks.map(
-        (p) =>
-          'Does the original request address this exact question? A general goal alone is insufficient. ' +
-          p.question,
-      ),
-      coverage,
-    )
-    picks.forEach((p, i) => {
-      p.scope = labels[i]
-    })
   } catch {
     gap('Could not finish discovering choices. Check the patch directly.')
   }
@@ -284,30 +284,39 @@ type Slim = Awaited<ReturnType<typeof slim>>
 
 // Two tests can distinguish clauses in one sentence. Keep the checks separate,
 // but show the sentence once. Never combine different kinds of authority.
+const first = ['Approval needed', 'Approval requested']
 function sections(r: Slim) {
   const sections = new Map<string, { label: string; quote: string; items: string[] }>()
   for (const rule of r.rules) {
     const label =
       rule.role === 'approval'
-        ? 'Approval requested'
+        ? first[rule.observation ? 0 : 1]
         : rule.role === 'delegated'
           ? 'Delegated'
           : rule.role === 'requirement'
             ? 'Check'
-            : 'Unclear'
+            : rule.role
+              ? 'Unclear'
+              : 'Not classified'
     const candidates = r.rules.filter((other) => other.role === rule.role && other.quote.includes(rule.quote))
     const longest = candidates.sort((a, b) => b.quote.length - a.quote.length)[0].quote
     const quote = candidates.every((c) => longest.includes(c.quote)) ? longest : rule.quote
     const key = label + '\n' + quote
     if (!sections.has(key)) sections.set(key, { label, quote, items: [] })
+    const checked = rule.role === 'requirement' || rule.role === 'approval'
     const item = rule.observation
       ? rule.observation + ' [' + rule.locations?.[0] + ']'
-      : (rule.role === 'requirement' ? 'No evidence in this patch for ' : '') + rule.condition
+      : (!checked
+          ? ''
+          : !rule.locations
+            ? 'Not checked · '
+            : rule.role === 'approval'
+              ? 'No change found · '
+              : 'No evidence in this patch for ') + rule.condition
     sections.get(key)!.items.push(item)
   }
-  return [...sections.values()].sort(
-    (a, b) => Number(b.label === 'Approval requested') - Number(a.label === 'Approval requested'),
-  )
+  const rank = ({ label }: { label: string }) => (first.includes(label) ? first.indexOf(label) : first.length)
+  return [...sections.values()].sort((a, b) => rank(a) - rank(b))
 }
 
 const scope = (r: Slim) =>
@@ -323,14 +332,17 @@ const scope = (r: Slim) =>
   r.untracked.length +
   ' untracked excluded'
 const draft = (r: Slim) =>
-  'Draft · ' + r.stats.calls + ' API calls · ' + r.stats.tokens + ' tokens · no target code executed'
+  (r.incomplete ? 'Incomplete draft · ' : 'Draft · ') +
+  r.stats.calls +
+  ' API calls · ' +
+  r.stats.tokens +
+  ' tokens · no target code executed'
 const issues = (r: Slim) => [
   ...r.skipped.map((s) => 'Skipped ' + JSON.stringify(s.file) + ' (' + s.reason + ')'),
   ...r.warnings,
 ]
 const preview = 'No semantic review ran. Use --ai to send the goal and eligible changes to OpenAI.'
-const count = (r: Slim) =>
-  r.picks.filter((p) => p.scope === 'open').length + ' of ' + r.picks.length + ' choices appear unstated'
+const count = (r: Slim) => r.picks.length + (r.picks.length === 1 ? ' choice' : ' choices') + ' made in the patch'
 const clean = (s: string) => s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ')
 
 export function describeSlim(r: Slim) {
@@ -362,7 +374,7 @@ b,summary:hover,summary:focus,details[open]>summary{color:var(--accent)}
 small{font-size:.86em}ul{padding-left:1.2em}li{margin:.5em 0}
 details{border-block-start:1px solid var(--line);padding:.7em 0}summary{font-weight:bold;cursor:pointer}
 pre{white-space:pre-wrap;font-size:.88em;padding:.7em;border-left:2px solid var(--accent)}
-</style><main><b>ax / slim</b><h1>Review draft</h1>` +
+</style><main><b>ax / slim</b><h1>${r.incomplete ? 'Incomplete review draft' : 'Review draft'}</h1>` +
     p(scope(r)) +
     p(r.stats.calls ? draft(r) : preview) +
     list(issues(r)) +
@@ -374,7 +386,9 @@ pre{white-space:pre-wrap;font-size:.88em;padding:.7em;border-left:2px solid var(
       ? '<h2>' +
         h(count(r)) +
         '</h2>' +
-        p('These are examples to check. A choice the request leaves open does not by itself need approval.')
+        p(
+          'These come from the patch alone, so the request may already settle some of them. A choice it leaves open does not by itself need approval.',
+        )
       : '') +
     r.picks
       .map((c) =>
@@ -383,8 +397,6 @@ pre{white-space:pre-wrap;font-size:.88em;padding:.7em;border-left:2px solid var(
           p(c.actual) +
             p('Alternative · ' + c.alternative) +
             '<small>' +
-            h(c.scope ?? 'unclear') +
-            ' · ' +
             h(c.where) +
             '</small><pre>' +
             h(c.line) +

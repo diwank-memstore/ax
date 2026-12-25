@@ -52,13 +52,15 @@ test('Authority sees only the request. The patch can contradict one requirement 
   const { request, seen } = stub([
     rules,
     ['requirement', 'approval', 'delegated'],
-    [{ id: 'r0', observation: 'The icon is SVG.', where: 'page.html:2' }],
+    [
+      { id: 'r0', observation: 'The icon is SVG.', where: 'page.html:2' },
+      { id: 'r1', observation: 'The label is still there.', where: '' },
+    ],
     [pick],
-    ['open'],
   ])
   const draft = await slim(cwd, 'HEAD', goal, true, 'test', request)
   assert.equal(draft.incomplete, false)
-  assert.equal(seen.length, 5)
+  assert.equal(seen.length, 4)
   assert.ok(seen.slice(0, 2).every((s) => !s.includes('<svg')))
   assert.ok(seen[2].includes('<svg'))
   assert.ok(!seen[2].includes('You decide the size.'))
@@ -116,13 +118,20 @@ test('Hidden files, large patches and untracked files stay local and visible in 
   put('untracked.md', 'never upload this')
   put('huge', 'never upload this'.repeat(5000))
   put('page.html', patch)
-  const { request, seen } = stub([[rules[1]], ['approval'], [pick], ['open']])
+  const { request, seen } = stub([
+    [rules[1]],
+    ['approval'],
+    [{ id: 'r0', observation: 'Unchanged.', where: '' }],
+    [pick],
+  ])
   const draft = await slim(cwd, 'HEAD', goal, true, 'test', request)
   assert.equal(draft.incomplete, true)
   assert.deepEqual(
     draft.skipped.map((s) => s.file),
     ['.private', 'huge'],
   )
+  assert.match(describeSlim(draft), /^Incomplete draft/m)
+  assert.match(renderSlim(draft), /<h1>Incomplete review draft/)
   assert.deepEqual(draft.untracked, ['untracked.md'])
   assert.ok(seen.some((s) => s.includes('<svg')))
   assert.ok(seen.every((s) => !s.includes('never upload') && !s.includes('.private')))
@@ -139,7 +148,7 @@ test('The CLI previews a tracked change without sending code or running it', asy
   assert.equal((await ax(['slim', 'HEAD', '--run', '--goal', goal])).code, 2)
 })
 
-test('A question stays visible if a second model would accept the change. Source and request text stay inert.', async (t) => {
+test('Clauses of one sentence share a heading. Source and request text stay inert.', async (t) => {
   const { cwd, put } = repo(t, initial)
   put('page.html', 'Header\n</pre><script>oops()</script>\nCopy\n')
   const words = 'Allow <menu> and keep the old behavior.'
@@ -154,7 +163,6 @@ test('A question stays visible if a second model would accept the change. Source
       { id: 'r0', observation: 'Check the menu.', where: 'page.html:2' },
     ],
     [pick],
-    ['specified'],
   ])
   const draft = await slim(cwd, 'HEAD', words, true, 'test', request)
   const html = renderSlim(draft)
@@ -174,4 +182,86 @@ test('A request from stdin is preserved and incompatible commands are rejected',
   assert.equal(r.code, 0)
   assert.equal(JSON.parse(r.out).goal, goal + '\nLater, change the size.')
   assert.equal((await ax(['slim', 'HEAD', '--goal', '-'], '  ')).code, 2)
+})
+
+test('A patch that makes a reserved decision asks for approval, and one that leaves it alone does not', async (t) => {
+  const { cwd, put } = repo(t, initial)
+  put('page.html', patch)
+  const words = 'Ask me about the label. Ask me about the header. Ask me about the size.'
+  const reserved = ['label', 'header', 'size'].map((s) => ({
+    quote: 'Ask me about the ' + s + '.',
+    condition: 'Ask before changing the ' + s + '.',
+  }))
+  const { request, seen } = stub([
+    reserved,
+    ['approval', 'approval', 'approval'],
+    [
+      { id: 'r0', observation: 'The label changed from Old to Copy.', where: 'page.html:3' },
+      { id: 'r1', observation: 'The header is the same.', where: '' },
+      { id: 'r2', observation: 'The size was removed.', where: 'removed' },
+    ],
+    [],
+  ])
+  const draft = await slim(cwd, 'HEAD', words, true, 'test', request)
+  assert.ok(seen[2].includes('Ask before changing the label.') && seen[2].includes('+3 Copy'))
+  const text = describeSlim(draft)
+  assert.match(text, /^Approval needed · “Ask me about the label\.”\n  The label changed from Old to Copy\. \[page\.html:3\]/m)
+  assert.match(text, /^Approval requested · “Ask me about the header\.”\n  No change found · /m)
+  // Nothing in the added lines can show a removal, so say that nobody checked it.
+  assert.match(text, /^Approval requested · “Ask me about the size\.”\n  Not checked · /m)
+  assert.doesNotMatch(text, /The size was removed/)
+  assert.equal(draft.incomplete, true)
+  assert.ok(text.indexOf('Approval needed') < text.indexOf('Approval requested'))
+  assert.match(renderSlim(draft), /<b>Approval needed<\/b>/)
+})
+
+test('A step that fails partway leaves none of its results in the draft', async (t) => {
+  const { cwd, put } = repo(t, initial)
+  put('page.html', patch)
+  const two = [rules[0], { quote: 'Ask me about the label.', condition: 'Keep the label.' }]
+  const answers = [
+    { id: 'r0', observation: 'Half a result.', where: 'page.html:2' },
+    { id: 'r9', observation: 'Unknown row.', where: 'page.html:2' },
+  ]
+  const halfway = stub([two, ['requirement', 'requirement'], answers, [pick]])
+  const draft = await slim(cwd, 'HEAD', goal, true, 'test', halfway.request)
+  assert.equal(draft.incomplete, true)
+  for (const text of [describeSlim(draft), renderSlim(draft)]) {
+    assert.doesNotMatch(text, /Half a result|No evidence in this patch/)
+    assert.match(text, /Not checked · Use a PNG icon/)
+    assert.match(text, /Incomplete/)
+  }
+  // Without a role, nobody knows whether the owner was unclear.
+  const unclassified = await slim(cwd, 'HEAD', goal, true, 'test', stub([two]).request)
+  assert.match(describeSlim(unclassified), /^Not classified · /m)
+  assert.doesNotMatch(describeSlim(unclassified), /^Unclear/m)
+})
+
+test('Keys and tokens stay local, whatever the file is called', async (t) => {
+  // Joined here so that this file can still be reviewed.
+  const key = (body: string) =>
+    ['-----BEGIN OPENSSH PRIVATE', ' KEY-----\n', 'a\n'.repeat(9), body, '\n', 'b\n'.repeat(9)].join('')
+  const names = ['id_rsa', 'deploy/id_ed25519', 'service-account.json', 'prod-service-account-2.json', 'tokens.json', 'cert.pfx']
+  const texts: Record<string, (s: string) => string> = {
+    'notes.txt': key, // the changed line is far from the header
+    'config.ts': (s) => 'export const id = "' + 'AKIA' + 'ABCDEFGHIJKLMNOP"\n// ' + s + '\n',
+    'deploy.sh': (s) => 'TOKEN=' + 'ghp_' + 'a1'.repeat(18) + '\n# ' + s + '\n',
+  }
+  const plain = ['src/token.ts', 'src/tokenizer.ts', 'src/service-account.ts', 'keyboard.json']
+  const all = (s: string): Record<string, string> =>
+    Object.fromEntries([
+      ...[...names, ...plain].map((n) => [n, s + ' ' + n + '\n']),
+      ...Object.entries(texts).map(([n, f]) => [n, f(s + ' ' + n)]),
+    ])
+  const { cwd, put } = repo(t, all('old'))
+  for (const [name, text] of Object.entries(all('changed'))) put(name, text)
+  const { request, seen } = stub([[], []])
+  const draft = await slim(cwd, 'HEAD', goal, true, 'test', request)
+  assert.ok(seen.length)
+  for (const name of [...names, ...Object.keys(texts)]) {
+    assert.ok(seen.every((s) => !s.includes('changed ' + name)), name + ' was sent')
+    assert.ok(draft.skipped.some((s) => s.file === name), name + ' is missing from the report')
+  }
+  // Ordinary source with a similar name still gets a review.
+  for (const name of plain) assert.ok(seen.some((s) => s.includes('changed ' + name)), name + ' was withheld')
 })
