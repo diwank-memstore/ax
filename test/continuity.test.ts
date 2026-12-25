@@ -7,7 +7,7 @@ import test, { type TestContext } from 'node:test'
 const cli = join(import.meta.dirname, '../src/cli.ts')
 const authority = ['--by', 'Owner', '--source', 'review/42', '--scope', 'solo', '--why', 'give X a chance']
 function fixture(t: TestContext) {
-  const cwd = mkdtempSync(join(tmpdir(), 'ax-memory-'))
+  const cwd = mkdtempSync(join(tmpdir(), 'jibe-memory-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const put = (name: string, text: string) => writeFileSync(join(cwd, name), text)
   const run = (...args: string[]) => {
@@ -30,7 +30,7 @@ function fixture(t: TestContext) {
       'step',
     )
   }
-  return { cwd, put, run, commit, file: join(cwd, 'ax.answers.jsonl') }
+  return { cwd, put, run, commit, file: join(cwd, 'decisions.jsonl') }
 }
 test('Explicit scoped decisions work without a diff and replay even on a clean checkout', (t) => {
   const { put, run, commit, file } = fixture(t)
@@ -67,7 +67,7 @@ test('Explicit scoped decisions work without a diff and replay even on a clean c
     assert.match(result.text, /BREAKS A DECISION/)
   }
 })
-test('A clean decision cannot hide an unobserved caller, and bare ax never runs it', (t) => {
+test('A clean decision cannot hide an unobserved caller, and bare jibe never runs it', (t) => {
   const { put, run, commit, cwd } = fixture(t)
   assert.match(run().text, /first commit/i)
   put('rules.ts', "export function next(){ return 'X' }")
@@ -81,7 +81,7 @@ test('A clean decision cannot hide an unobserved caller, and bare ax never runs 
   assert.equal(plain.code, 0, plain.text)
   assert.match(plain.text, /Loser opens/)
   assert.match(plain.text, /play.ts/)
-  assert.match(plain.text, /ax --run/)
+  assert.match(plain.text, /jibe --run/)
   assert.equal(existsSync(join(cwd, 'effect')), false)
   assert.equal(JSON.parse(run('--json').text).ran, false)
   for (const args of [['ask', 'HEAD'], ['--run']]) {

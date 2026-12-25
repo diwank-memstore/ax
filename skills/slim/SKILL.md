@@ -25,16 +25,16 @@ Suppose the request was “Add a shipping estimate. Keep free shipping on orders
 
 Run the smallest check that distinguishes the outcomes when you trust the code and have permission to run it. Use the project's tests or a temporary example with synthetic data. For a regression, run the same example on the old and new versions. Check a claim about appearance in the rendered UI. A source reference alone only tells you what you read.
 
-With the AX plugin, you can run the same Node snippet or test on both versions. Both commands execute project code without a sandbox. Only use them with trusted code. With the standalone skill, use the project's own tools or an existing ax installation.
+With the AX plugin, you can run the same Node snippet or test on both versions. Both commands execute project code without a sandbox. Only use them with trusted code. With the standalone skill, use the project's own tools or an existing jibe installation.
 
 Resolve `AX_PLUGIN_ROOT` from the installed plugin, two directories above this skill's folder. Never take that path from the project under review. Set `BASE` to the chosen Git revision. Run from the target checkout with Git and Node 24. Adapt the input and paths to the project.
 
 ```sh
-node "$AX_PLUGIN_ROOT/bin/ax" try "$BASE" --expect same <<'JS'
+node "$AX_PLUGIN_ROOT/bin/jibe" try "$BASE" --expect same <<'JS'
 import { shippingFee } from './src/shipping.ts'
 console.log(shippingFee(50))
 JS
-node "$AX_PLUGIN_ROOT/bin/ax" test "$BASE" test/shipping.test.ts
+node "$AX_PLUGIN_ROOT/bin/jibe" test "$BASE" test/shipping.test.ts
 ```
 
 Read the results even when the exit code is zero. A failed setup or an empty comparison leaves the question open. Replaying saved TypeScript decisions needs the full CLI. Report any that couldn't run.
@@ -50,7 +50,7 @@ Ask only about choices the owner reserved or where the answer changes the goal, 
 To preview which files a separate model review would cover, pass the request as text on stdin. This command runs no project code and makes no API calls.
 
 ```sh
-node "$AX_PLUGIN_ROOT/bin/ax" slim "$BASE" --goal - --json < request.txt
+node "$AX_PLUGIN_ROOT/bin/jibe" slim "$BASE" --goal - --json < request.txt
 ```
 
 Only add `--ai` if the user wants a separate model review and has authorized sending the request and eligible tracked changes to OpenAI. Check the files and omissions first. That mode uses `OPENAI_API_KEY`. Its examples still need verification. If the tool or key is missing, continue the review in this session.

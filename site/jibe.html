@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>jibe · Principles of Agent Experience</title>
+    <meta
+      name="description"
+      content="A small tool that compares two versions of a TypeScript project and remembers what you decided."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2 5 14M11 2l-1 12M2 6h12M2 10h12' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="fonts/ia-writer-duo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script src="comments.js" type="module"></script>
+    <script src="passages.js" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <a class="github" href="https://github.com/diwank-memstore/ax" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+      </a>
+      <h1>jibe</h1>
+      <p>
+        <code>jibe</code> is a small command-line tool for TypeScript projects. It runs the same calls and
+        the same tests on two versions of your code and shows you where they disagree. It can also save a
+        decision that someone has made, along with an example, and tell the next agent if a change breaks
+        it. To jibe with something is to agree with it. It’s still a prototype, and it used to be called
+        <code>ax</code>.
+      </p>
+      <p>
+        In <a href="evidence.html">one of our experiments</a>, we broke a tic-tac-toe game on purpose and
+        changed two of its tests to hide it, so all twelve still passed. Then we asked a new agent whether
+        to ship it. It used <code>jibe</code> to run the original tests on the new code, and told us not to.
+      </p>
+      <p>
+        This is how <code>jibe test main</code> reports one of those tests. O is the computer, and
+        “opens” means it goes first.
+      </p>
+      <blockquote>
+        <p>CHANGED EXPECTATION  test/computer.test.ts:29  A human can beat the computer with either opener  No human win when O opens</p>
+      </blockquote>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Command</th>
+            <th scope="col">What it does</th>
+            <th scope="col">Runs your code</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>jibe</code></th>
+            <td>Lists what changed and which decisions are saved.</td>
+            <td data-label="Runs your code">No</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>jibe diff main</code></th>
+            <td>Looks for calls that give a different answer than they do on <code>main</code>.</td>
+            <td data-label="Runs your code">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>jibe test main</code></th>
+            <td>Runs your tests on both versions. If you changed the tests, it runs the old ones too.</td>
+            <td data-label="Runs your code">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>jibe try main</code></th>
+            <td>Runs a snippet you write on both versions and compares what it prints.</td>
+            <td data-label="Runs your code">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>jibe answer</code></th>
+            <td>Saves a decision, with who made it and where. Add <code>--mdx</code> for one case beside the code.</td>
+            <td data-label="Runs your code">No</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>jibe ask main</code></th>
+            <td>Shows which saved decisions your change breaks, and which questions are still open.</td>
+            <td data-label="Runs your code">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>jibe review main --goal "…"</code></th>
+            <td>Sends code to OpenAI to get help choosing what to check.</td>
+            <td data-label="Runs your code">If you add <code>--run</code> or <code>--agent</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Adding <code>--ai</code> to <code>jibe ask</code> or <code>jibe answer --mdx</code>
+        sends one example to OpenAI. Both commands work offline without this option.
+      </p>
+      <p>
+        <code>jibe</code> runs the code in both versions, and there’s no sandbox. Only use it on code
+        you trust. If it finds no difference, that only covers the calls and tests it ran.
+      </p>
+      <p>
+        You’ll need Node 24. Run these commands to install <code>jibe</code>. Then go to your own
+        project and type <code>jibe</code>.
+      </p>
+      <pre tabindex="0"><code><span>git clone https://github.com/diwank-memstore/ax</span>
+<span>cd ax</span>
+<span>npm ci --ignore-scripts</span>
+<span>export PATH="$PWD/bin:$PATH"</span></code></pre>
+      <p>
+        <a href="https://diwank-memstore.github.io/ax/tic-tac-toe/">Read a sample specification</a> for a
+        two-player tic-tac-toe game. You can replay a round and see which player gets the first move
+        in a rematch. To build the same book with <code>jibe view</code>, follow the
+        <a href="https://github.com/diwank-memstore/ax/tree/main/examples/tic-tac-toe">example in the repository</a>.
+      </p>
+      <p>
+        There’s more in <a href="https://github.com/diwank-memstore/ax/blob/main/docs/answers.md">the page about saving decisions</a> and
+        <a href="https://github.com/diwank-memstore/ax/blob/main/docs/agent-experience.md">the full guide</a>.
+      </p>
+
+      <hr />
+      <section class="comments">
+        <h2 id="comments">Comments</h2>
+        <p>
+          To comment on a passage, select it and press Comment. You’ll need a GitHub account. Comments are kept in
+          <a href="https://github.com/diwank-memstore/ax/discussions">the project’s discussions</a>.
+        </p>
+        <div class="giscus" data-term="ax"></div>
+      </section>
+
+      <hr />
+      <footer>
+        <p id="ask-or-proceed">
+          The table for agents that aren’t sure whether to ask or go ahead has <a href="ask.html">its own page</a>.
+        </p>
+        <p><a href="./">Back to the principles</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

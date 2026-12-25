@@ -12,13 +12,13 @@ Under the default rule, the loser starts, so X goes first again. If you alternat
 
 ## Build the book
 
-Install the dependencies once with `npm ci --ignore-scripts` in the root of the ax checkout. From this directory, run
+Install the dependencies once with `npm ci --ignore-scripts` in the root of the jibe checkout. From this directory, run
 
 ```sh
-../../bin/ax view --run --include-source
+../../bin/jibe view --run --include-source
 ```
 
-Open `.ax/book/index.html`. The headings in [AX.mdx](AX.mdx) give the book its outline. The two boards replay calls to [game.ts](game.ts). The six rematch decisions in [rules.ax.mdx](rules.ax.mdx) check [rules.ts](rules.ts). The original [house rules](test/RULES.md) are an independent fixture for the game’s own tests.
+Open `.jibe/book/index.html`. The headings in [SPEC.mdx](SPEC.mdx) give the book its outline. The two boards replay calls to [game.ts](game.ts). The six rematch decisions in [rules.decisions.mdx](rules.decisions.mdx) check [rules.ts](rules.ts). The original [house rules](test/RULES.md) are an independent fixture for the game’s own tests.
 
 ## Try a change
 

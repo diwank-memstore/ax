@@ -1,5 +1,5 @@
 {
-  "name": "ax-zero-local",
+  "name": "jibe-cli",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "bin": {
-    "ax": "./bin/ax"
+    "jibe": "./bin/jibe"
   },
   "scripts": {
     "test": "node --test test/*.test.ts",

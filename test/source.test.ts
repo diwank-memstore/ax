@@ -19,7 +19,7 @@ test('Local edits and untracked files appear without checkout changes', () => {
       '-c',
       'user.name=AX test',
       '-c',
-      'user.email=ax@example.invalid',
+      'user.email=jibe@example.invalid',
       '-c',
       'commit.gpgSign=false',
       'commit',

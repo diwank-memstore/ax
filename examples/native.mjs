@@ -19,7 +19,7 @@ function fmt(v) {
     )
   return typeof v === 'string' ? JSON.stringify(v) : Object.is(v, -0) ? '-0' : String(v)
 }
-mkdirSync('.ax', { recursive: true })
+mkdirSync('.jibe', { recursive: true })
 let total = 0
 for (const { name, base, head } of pairs) {
   const report = JSON.parse(readFileSync('examples/results/' + name + '.json', 'utf8'))
@@ -29,7 +29,7 @@ for (const { name, base, head } of pairs) {
     ['before', base],
     ['after', head],
   ]) {
-    const dir = mkdtempSync(resolve('.ax/native-'))
+    const dir = mkdtempSync(resolve('.jibe/native-'))
     try {
       const archive = execFileSync(
         'git',

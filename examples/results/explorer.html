@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AX · Behavior diff</title><style>
+<title>jibe · Behavior diff</title><style>
 :root{--ink:#1e2830;--mut:#5a6871;--sub:#40525d;--line:#dce2e5;--purple:#5943b8;--lilac:#f0edff;--grey:#eef2f4;--amber:#8a5411;--peach:#fff0d7;--green:#11655b;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7f8;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere}
@@ -107,14 +107,14 @@ dialog h3{margin:14px 0 4px}
 @media(max-width:620px){.wrap{padding:0 12px}header .line{height:56px;gap:7px}header svg{width:25px}h1{font-size:17px}.action{font-size:12px;padding:6px 8px}.hide{display:none}.compare{display:flex;overflow:auto;margin:15px 0;gap:7px;scroll-snap-type:x mandatory}.project{flex:0 0 76%;scroll-snap-align:start;padding:12px}.commit{margin:16px 0}.stat{padding:12px}.stat .eyebrow{font-size:10px}.stat small,.legend{font-size:11px}.stat strong{font-size:21px}.target .line{display:block}.target .tag{margin-top:4px}.tabs{gap:16px;padding:0 13px}.tabs button{font-size:12px}.content{padding:14px}.stat .rail{height:7px}.filters{gap:7px}table,tbody,tr,td{display:block;width:100%}thead{display:none}td{padding:3px 2px;border:none}td::before{content:attr(data-label);display:block;text-transform:uppercase;letter-spacing:.8px;font-size:10px;font-weight:660;color:var(--mut)}tr{padding:10px 0;border-top:1px solid var(--line)}.name{font-size:18px}}
 </style></head>
 <body>
-<header><div class="wrap line"><svg width="32" height="32" viewBox="0 0 32 32" aria-label="AX"><rect width="32" height="32" rx="8" fill="#5943b8"/><path fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M5 21l5-11 5 11M7 17h6M18 10l9 11M27 10l-9 11"/></svg><h1>Behavior diff</h1><code id="cmd" class="cmd"></code><span class="grow"></span><button class="action" id="guide"><span class="hide">Reading </span>Guide</button><button class="action main" id="download">JSON ↓</button></div></header>
+<header><div class="wrap line"><svg width="32" height="32" viewBox="0 0 32 32" aria-label="jibe"><rect width="32" height="32" rx="8" fill="#5943b8"/><path fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M18 12v9a4 4 0 0 1-8 1M18 7v.01"/></svg><h1>Behavior diff</h1><code id="cmd" class="cmd"></code><span class="grow"></span><button class="action" id="guide"><span class="hide">Reading </span>Guide</button><button class="action main" id="download">JSON ↓</button></div></header>
 <main class="wrap"><nav id="projects" class="compare" aria-label="Comparisons"></nav>
 <div id="commit" class="commit"></div><section class="statgrid" id="stats"></section>
 <div class="grid"><aside><div class="panel"><div class="split"><h3>Candidate exports</h3></div><div class="targets" id="targets"></div></div><div id="notes" class="notes subtext"></div></aside><section class="panel"><div class="tabs" id="tabs"></div><div class="content" id="body"></div></section></div>
 <footer>Sampled observations only. A difference can be intentional. No adherence score is inferred without reviewed requirements.</footer>
 <dialog id="help"><div class="line"><h2 class="grow">Reading this review</h2><form method="dialog"><button class="action">Close ×</button></form></div>
 <h3>What changed?</h3><p>Compare the observed outcomes of calls on two revisions. An export appears as changed when at least one sampled call differs. Several exports may share an underlying change. Repeated examples are not independent requirements.</p>
-<h3>Where do the inputs come from?</h3><p>Baseline and candidate examples are mined from repository files. Generated cases vary baseline inputs and point to their seed locations. Arguments appear as JSON arrays. Generated inputs can fall outside the supported domain.</p>
+<h3>Where do the inputs come from?</h3><p>Baseline and candidate examples are mined from repository files. Generated cases vary baseline inputs and point to their seed locations. An input marked number puts a number from the changed code into one of these calls, and points to the line where that number is written. Arguments appear as JSON arrays. Generated inputs can fall outside the supported domain.</p>
 <h3>What remains open?</h3><p>A match only covers the calls tried. Unavailable and inconclusive observations leave work for investigation. Confirm the intended output before turning an example into a requirement.</p>
 <h3>Further analysis</h3><p>Export JSON to save every sampled call and the open work for the selected comparison.</p></dialog>
 </main>
@@ -173,7 +173,7 @@ dialog h3{margin:14px 0 4px}
             .join('')
     const r = reports[ix],
       s = r.summary
-    $('cmd').textContent = 'ax diff ' + r.ref
+    $('cmd').textContent = 'jibe diff ' + r.ref
     $('commit').innerHTML =
       `<div class="eyebrow">${esc(r.repo)} &nbsp; / &nbsp; Zero annotations</div><h2>${esc(r.title || r.repo)}</h2>
      <div class="row mono"><span title="${esc(r.base)}">${esc(r.ref)} · ${short(r.base)}</span> → <span title="${esc(r.head)}">${short(r.head)}</span><span>·</span><button class="link" data-tab="paths">${plural(r.files.length, 'file')} changed</button></div>`
@@ -193,7 +193,8 @@ dialog h3{margin:14px 0 4px}
         .join('') || '<p class="notes subtext">No candidate exports found.</p>'
   }
   function label(t        ) {
-    return `<div class="row"><h3 class="name">${esc(t.name)}</h3>${mark(t)}</div><div class="where">${esc(t.file)}${t.line ? ' · L' + t.line : ''}</div>${t.note ? `<div class="alert">${esc(t.note)}</div>` : ''}`
+    const ref = reports[ix].ref
+    return `<div class="row"><h3 class="name">${esc(t.name)}</h3>${mark(t)}</div><div class="where">${esc(t.file)}${t.line ? ' · L' + t.line : ''}</div>${t.note ? `<div class="alert">${esc(t.note)}</div>` : ''}${t.newer ? `<div class="alert">This may not be your change. ${esc(ref)} has a newer ${esc(t.newer.join(', '))}.</div>` : ''}`
   }
   function trimLong(str        , s        ) {
     return str.length > 290
@@ -247,7 +248,7 @@ dialog h3{margin:14px 0 4px}
         .slice(start, start + size)
         .map((p) => {
           const args = JSON.stringify(p.args)
-          return `<tr><td data-label="Input arguments">${trimLong(args, esc(args))}<div class="crumb"><i class="dot ${esc(p.origin)}"></i>${esc(p.origin)} · ${esc(p.kind)}${p.result === 'inconclusive' ? ' · inconclusive' : ''}</div><span class="file">${p.origin === 'generated' ? 'Seed · ' : ''}${esc(p.file)}${p.line ? ' · L' + p.line : ''}</span></td>
+          return `<tr><td data-label="Input arguments">${trimLong(args, esc(args))}<div class="crumb"><i class="dot ${esc(p.origin)}"></i>${esc(p.origin)} · ${esc(p.kind)}${p.result === 'inconclusive' ? ' · inconclusive' : ''}</div><span class="file">${p.kind === 'variation' ? 'Seed · ' : ''}${esc(p.file)}${p.line ? ' · L' + p.line : ''}</span></td>
       <td data-label="Before">${output(p, true)}</td><td data-label="After">${output(p, false)}</td></tr>`
         })
         .join('')}</tbody></table>
@@ -334,7 +335,7 @@ dialog h3{margin:14px 0 4px}
       )
       const link = document.createElement('a')
       link.href = url
-      link.download = 'ax-diff-' + (ix + 1) + '.json'
+      link.download = 'jibe-diff-' + (ix + 1) + '.json'
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     }

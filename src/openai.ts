@@ -61,6 +61,6 @@ export async function post(
 }
 
 // Local results outlive a failed model call, so say what stopped it. A bug in
-// ax keeps its type here too.
+// jibe keeps its type here too.
 export const cause = (e: unknown) =>
   e instanceof KnownError ? e.message : program + ' failed unexpectedly. ' + String(e)

@@ -66,7 +66,7 @@ const has = (s, t) =>
   t === 'what' || s.blocks.some((b) => b.tier === t) || Boolean(t === 'how' && s.bindings?.length)
 const isProblem = (c) => ['fail', 'unknown'].includes(c.status)
 const docPath = location.pathname + '.' + root.id
-const optionsKey = 'ax.reading.' + docPath
+const optionsKey = 'jibe.reading.' + docPath
 let settings = {}
 try {
   settings = JSON.parse(localStorage.getItem(optionsKey)) || {}
@@ -254,7 +254,7 @@ const tabs = ['Book', 'Map', 'Changes']
   .map((title) => '<a href="#' + title.toLowerCase() + '">' + icon(title.toLowerCase()) + title + '</a>')
   .join('')
 document.getElementById('reader').innerHTML =
-  '<header><div class="bar"><a class="brand" href="#book" aria-label="Book home"><b>ax</b> <span>/</span> Spec</a><button class="mobile" aria-label="Contents" aria-expanded="false">' +
+  '<header><div class="bar"><a class="brand" href="#book" aria-label="Book home"><b>jibe</b> <span>/</span> Spec</a><button class="mobile" aria-label="Contents" aria-expanded="false">' +
   icon('menu') +
   '</button>' +
   '<nav aria-label="Views">' +
@@ -382,7 +382,7 @@ const humanDate = (at) =>
     minute: '2-digit',
   })
 const changes = $('#changes')
-const key = 'ax.drafts.' + location.pathname + '.' + root.id
+const key = 'jibe.drafts.' + location.pathname + '.' + root.id
 const find = (id) => nodes.find((n) => n.id === id)
 const tierLink = (id, t) => '#' + encodeURIComponent(id) + '/' + t
 const cell = (id, t) => id + '/' + t
@@ -627,7 +627,7 @@ const types = {
   result: 'Result',
   links: 'Reference',
 }
-const meaningKey = 'ax.meaning.' + docPath
+const meaningKey = 'jibe.meaning.' + docPath
 let meaning = {}
 try {
   meaning = JSON.parse(localStorage.getItem(meaningKey)) || {}
@@ -856,7 +856,7 @@ function route() {
     const file = sources[Number(path.split('/')[1])] || sources[0]
     $$('.files a').forEach((a, i) => a.setAttribute('aria-current', file === sources[i] ? 'page' : 'false'))
     $('#source code').innerHTML = esc(file.text).replace(
-      /^(```(?:ax|ts|js|bash|sh)\n)([\s\S]*?)(^```)/gm,
+      /^(```(?:jibe|ts|js|bash|sh)\n)([\s\S]*?)(^```)/gm,
       (_, a, body, b) =>
         a + '<span class="' + (/^```(?:sh|bash)/.test(a) ? 'sh' : 'ts') + '">' + body + '</span>' + b,
     )

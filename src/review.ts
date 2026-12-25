@@ -122,7 +122,7 @@ export async function review(cwd: string, ref: string, goal: string, run = false
       different: 'Change behavior',
       uncertain: 'The goal is ambiguous',
     }),
-    choice('inputs', 'Which input sources best check this goal with ax diff?', {
+    choice('inputs', 'Which input sources best check this goal with jibe diff?', {
       full: 'Include existing calls, variations and new examples',
       blind: 'Exclude new examples',
       literal: 'Replay only existing literal calls',
@@ -156,7 +156,7 @@ export async function review(cwd: string, ref: string, goal: string, run = false
   const selected = [...reasons.keys()].slice(0, testCap)
   const unrun = [...required.keys()].filter((f) => !selected.includes(f))
   if (unrun.length)
-    warnings.push(unrun.length + ' required test files exceed the limit of ' + testCap + '. Run ax test.')
+    warnings.push(unrun.length + ' required test files exceed the limit of ' + testCap + '. Run jibe test.')
   if (deleted.length) warnings.push(deletedNote(deleted))
   if (unreached.length) warnings.push('No test imports ' + unreached.slice(0, 8).join(', ') + '.')
   if (counts.tests > selected.length)
@@ -280,10 +280,10 @@ export function describeReview(r: Review) {
     lines.push('  ' + loc.file + ':' + loc.line + '  relevance ' + loc.relevance.toFixed(2))
   for (const f of p.tests) lines.push('  ' + f + '  ' + p.reasons[f])
   if (p.tool !== 'test')
-    lines.push('ax diff ' + r.base.slice(0, 9) + (p.mode === 'full' ? '' : ' --' + p.mode))
+    lines.push('jibe diff ' + r.base.slice(0, 9) + (p.mode === 'full' ? '' : ' --' + p.mode))
   if (p.tests.length)
     lines.push(
-      'ax test ' +
+      'jibe test ' +
         r.base.slice(0, 9) +
         '  ' +
         p.tests.map((f) => "'" + f.replaceAll("'", "'\\''") + "'").join(' '),

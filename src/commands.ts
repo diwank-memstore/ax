@@ -43,13 +43,13 @@ export const commands: Record<string, Command> = {
   },
   view: {
     args: '',
-    about: 'build the spec book and map from AX.mdx and saved decisions',
+    about: 'build the spec book and map from SPEC.mdx and saved decisions',
     options: [
       ['--build', 'only build the pages, which is the default'],
       ['--run', 'also replay decisions and run linked tests on trusted code'],
       ['--include-source', 'embed the linked code'],
       ['--json', 'print the counts and the path as JSON'],
-      ['--out FOLDER', 'use FOLDER instead of .ax/book'],
+      ['--out FOLDER', 'use FOLDER instead of .jibe/book'],
     ],
     examples: ['', '--run --include-source', '--out ../book'],
   },
@@ -172,26 +172,26 @@ export const commands: Record<string, Command> = {
     ],
     examples: ["'Four items ship free' --mdx --expr 'cart.ts#fee(4)' --want 0 --by Owner --source PR-42"],
     more: `Record a repo-relative exported function call with JSON arguments. No diff needed.
---mdx writes one exact JSON return beside the source in *.ax.mdx. Only that call is covered.
+--mdx writes one exact JSON return beside the source in *.decisions.mdx. Only that call is covered.
 Add --ai to send the title, call and expected return to OpenAI for a scope and wording check.
-  ax answer 'Four items ship free' --expr 'cart.ts#fee(4)' --want 0 --reject 5 --scope standard --by Owner --source PR-42 --why 'Include the threshold'
-  ax answer 'Keep a free route' --property 'test/check.ts#hasFreeRoute()' --witness 'test/check.ts#isFree("ground")' --scope standard --by Owner --source PR-42
+  jibe answer 'Four items ship free' --expr 'cart.ts#fee(4)' --want 0 --reject 5 --scope standard --by Owner --source PR-42 --why 'Include the threshold'
+  jibe answer 'Keep a free route' --property 'test/check.ts#hasFreeRoute()' --witness 'test/check.ts#isFree("ground")' --scope standard --by Owner --source PR-42
 For one exceptional outcome use --expr 'cart.ts#fee(-1)' --throws RangeError or --throws any.
 Repeat --expr and --want in matching order to group explicitly approved cases.
 A property is proposed unless --status approved explicitly cites approval of that check.
 Use a pure synchronous export returning true or {holds:boolean,cases:positiveInteger}.
 If part of a result is free to change, name the function and say how far it may go:
-  ax answer 'Order of tags is arbitrary' --free 'cart.ts#tags' --within 'test/check.ts#sameTags' --scope standard --by Owner --source PR-42
+  jibe answer 'Order of tags is arbitrary' --free 'cart.ts#tags' --within 'test/check.ts#sameTags' --scope standard --by Owner --source PR-42
 --within names a pure export that takes (before, after, args) and returns true if that change is fine. Use --within any if nobody minds at all.
-ax stops asking about the changes it covers and still shows them. It asks if a call goes further, throws or changes its arguments.
+jibe stops asking about the changes it covers and still shows them. It asks if a call goes further, throws or changes its arguments.
 A witness defaults to true. Change it with --witness-want JSON. A witness alone records an example only.
 Use --why for the rationale. --reject and --want take JSON. These forms run no target code.
-Use ax ask HEAD in a trusted checkout to replay. Review ax.answers.jsonl before committing.
-Legacy single difference runs both versions: ax answer main RULE --keep after --by NAME --source WHERE`,
+Use jibe ask HEAD in a trusted checkout to replay. Review decisions.jsonl before committing.
+Legacy single difference runs both versions: jibe answer main RULE --keep after --by NAME --source WHERE`,
   },
   verify: {
     args: '',
-    about: 'verify reviewed behaviors in AX.md against node:test',
+    about: 'verify reviewed behaviors in SPEC.md against node:test',
     options: [json, out],
     examples: ['', '--json'],
   },

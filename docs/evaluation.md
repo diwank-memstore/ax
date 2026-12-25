@@ -10,7 +10,7 @@
 | Where did we see a difference? | Sampled exports with at least one comparable difference | All three had a differing pair. They may share one caller rule. |
 | How many pairs differed? | Export and argument tuple on the chosen plan | 20 of 250 comparable calls differed across those three exports. |
 | What could we not judge? | Unknown exports and inconclusive attempts, counted separately | The [optimization report](../examples/results/control.json) has 9 unknown exports, 13 sampled exports and 11 inconclusive attempts. All 610 comparable pairs agreed. It measures no performance timings. |
-| What evidence backs an accepted promise? | Named guarantee with a resolvable anchor and passing linked test | [The saved verification](../examples/results/verified.json) covers 15 of 15 for `ax` itself. [The fault run](../examples/results/challenges.json) separately caught 15 of 15 assigned faults. |
+| What evidence backs an accepted promise? | Named guarantee with a resolvable anchor and passing linked test | [The saved verification](../examples/results/verified.json) covers 15 of 15 for `jibe` itself. [The fault run](../examples/results/challenges.json) separately caught 15 of 15 assigned faults. |
 
 An export observed on both sides can have some inconclusive attempts even if other pairs are comparable. Added or removed declarations are one-sided. An unknown, an inconclusive pair and a removed declaration are different things.
 
@@ -18,11 +18,11 @@ For an agreed set of behaviors, define **observed semantic size** as the number 
 
 ## Running the new tests against the old code
 
-We checked out [the earlier runner and discovery fixes](https://github.com/diwank-memstore/ax/commit/4a7b523ff120b2b20aa59445b89fddab45a7e8892216cf876cddf5fd336971e5) and ran a current `ax` binary from outside that checkout on Node 24. Both sides used the dependencies installed at the fix.
+We checked out [the earlier runner and discovery fixes](https://github.com/diwank-memstore/ax/commit/4a7b523ff120b2b20aa59445b89fddab45a7e8892216cf876cddf5fd336971e5) and ran a current `jibe` binary from outside that checkout on Node 24. Both sides used the dependencies installed at the fix.
 
 ```sh
-ax diff HEAD^
-ax test HEAD^ --expect different
+jibe diff HEAD^
+jibe test HEAD^ --expect different
 ```
 
 The diff left six exports unknown and found no differing calls. The new tests constructed fixtures and invoked helpers that literal extraction could not reproduce. Running the checkout's tests directly gave 13 assertion failures on the parent that passed on the fix. The other 15 passed on both sides. All outcomes repeated. None were missing imports or other setup failures.
@@ -69,11 +69,11 @@ Two conclusions follow. A stronger check can add support with no product change.
 4. Classify the gain. Did caller outcomes change, did evidence improve or did the measurement change?
 5. Try independent examples or faults withheld from development. Add accepted discoveries to a new comparison set and measure both revisions again.
 
-**What is pinned today?** [`ax.lock`](../ax.lock) contains IDs only. [`verify`](../src/spec.ts) checks the reviewed marker, membership, anchors, test links and test results. A marker cannot authenticate a review. Changing normative text or weakening an assertion can leave the IDs unchanged. The [challenge runner](../scripts/challenge.mjs) tests a specific set of [faults](../scripts/faults.mjs). Its sensitivity depends on those choices. The eight-point lab score is not a feature of `ax diff`.
+**What is pinned today?** [`spec.lock`](../spec.lock) contains IDs only. [`verify`](../src/spec.ts) checks the reviewed marker, membership, anchors, test links and test results. A marker cannot authenticate a review. Changing normative text or weakening an assertion can leave the IDs unchanged. The [challenge runner](../scripts/challenge.mjs) tests a specific set of [faults](../scripts/faults.mjs). Its sensitivity depends on those choices. The eight-point lab score is not a feature of `jibe diff`.
 
 ## Did agents catch more regressions?
 
-In a [paired review pilot](review-pilot.md), all four reviewers found the same historical bug. The automatic diff missed it. A reviewer used `ax try` to reproduce it after identifying a plausible input. Count discovery and reproduction separately. One chosen change cannot establish a detection advantage.
+In a [paired review pilot](review-pilot.md), all four reviewers found the same historical bug. The automatic diff missed it. A reviewer used `jibe try` to reproduce it after identifying a plausible input. Count discovery and reproduction separately. One chosen change cannot establish a detection advantage.
 
 ## What would change our minds?
 

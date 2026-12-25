@@ -13,21 +13,21 @@ export type Entry = {
   want: string
   reject?: string
 }
-const suffix = '.ax.mdx'
+const suffix = '.decisions.mdx'
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 16_000_000 })
 
 function section(e: Entry) {
   const lines = ['## ' + e.rule, '']
   if (e.why) lines.push(e.why, '')
-  lines.push('- By ' + e.by, '- Source ' + e.source, '- On ' + e.on, '', '```ax', e.expr, 'returns ' + e.want)
+  lines.push('- By ' + e.by, '- Source ' + e.source, '- On ' + e.on, '', '```decision', e.expr, 'returns ' + e.want)
   if (e.reject !== undefined) lines.push('rejects ' + e.reject)
   return [...lines, '```', ''].join('\n')
 }
 
 export function parse(path: string, text: string): Entry[] {
   const fail = (): never => {
-    throw Error('Invalid decision in ' + path + '. See ax answer --help.')
+    throw Error('Invalid decision in ' + path + '. See jibe answer --help.')
   }
   const blocks = text
     .replace(/\r\n/g, '\n')
@@ -45,7 +45,7 @@ export function parse(path: string, text: string): Entry[] {
     const by = field('- By '),
       source = field('- Source '),
       on = field('- On ')
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || lines.shift() !== '```ax') return fail()
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || lines.shift() !== '```decision') return fail()
     const expr = field(''),
       want = field('returns ')
     const reject = lines[0]?.startsWith('rejects ') ? field('rejects ') : undefined
@@ -66,12 +66,12 @@ function local(root: string, path: string) {
   return readFileSync(full, 'utf8')
 }
 
-// Inside a book, calls use paths relative to its AX.mdx. Compare both Git
+// Inside a book, calls use paths relative to its SPEC.mdx. Compare both Git
 // snapshots in repository coordinates, even if a book moved or was deleted.
 function bookPrefix(path: string, has: (file: string) => boolean) {
   for (let i = path.lastIndexOf('/'); i > 0; i = path.lastIndexOf('/', i - 1)) {
     const prefix = path.slice(0, i + 1)
-    if (has(prefix + 'AX.mdx')) return prefix
+    if (has(prefix + 'SPEC.mdx')) return prefix
   }
   return ''
 }

@@ -162,7 +162,7 @@ export function describeAgentReview(r: AgentReview) {
   }
   lines.push(...r.warnings.map((w) => plain(w, 600)))
   if (agentExit(r) === 3) lines.push('Inconclusive. This is not a pass.')
-  if (r.agent?.findings.length) lines.push('Use --json for each probe. Rerun one with ax try ' + r.ref + '.')
+  if (r.agent?.findings.length) lines.push('Use --json for each probe. Rerun one with jibe try ' + r.ref + '.')
   return lines.join('\n')
 }
 

@@ -2,13 +2,13 @@
 
 **What would a competent caller conclude, and what would make that conclusion wrong?** Ask this of a requirement, a function signature, a passing test and the green dot on a diagram.
 
-A **principle** guides a choice. A **law** states a property under named assumptions, so a counterexample can refute it. A **maxim** helps us notice what our words and interfaces imply. The [agent experience principles](agent-experience.md) are hypotheses about how people and agents work. [AX.md](../AX.md) is the actual contract of this tool.
+A **principle** guides a choice. A **law** states a property under named assumptions, so a counterexample can refute it. A **maxim** helps us notice what our words and interfaces imply. The [agent experience principles](agent-experience.md) are hypotheses about how people and agents work. [SPEC.md](../SPEC.md) is the actual contract of this tool.
 
 | During review, ask… | Where to look |
 | --- | --- |
 | Can a wrong solution satisfy the words? | [Specification principles](#principles-for-writing-a-specification) |
 | Does a decomposition or replacement preserve the promise? | [Design laws](#laws-for-reviewing-a-design) |
-| What does this result actually establish? | [Evidence laws](#laws-for-interpreting-ax-evidence) |
+| What does this result actually establish? | [Evidence laws](#laws-for-interpreting-jibe-evidence) |
 | What will a reader infer without being told? | [Grice's maxims](#grices-four-maxims) |
 
 ## A running example
@@ -89,7 +89,7 @@ Use these as review criteria under the conditions stated. They extend the [AX pr
 
 A decision can outlive one of its reasons. When a proposal comes up again, recover the tradeoff from the original work. Check which reason still applies. A cheaper implementation can remove an objection about cost while leaving the caller’s requirement intact. A summary of the discussion carries no new authority.
 
-## Laws for interpreting `ax` evidence
+## Laws for interpreting `jibe` evidence
 
 These are narrower. They apply to a fixed export, revision pair, observer and input plan. The linked checks are executable examples of each rule.
 

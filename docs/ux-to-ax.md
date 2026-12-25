@@ -2,7 +2,7 @@
 
 **An experienced programmer can be a first-time visitor to a codebase. A coding agent can be that visitor on its hundredth visit.**
 
-This guide compares people using software with tool-using language models that usually start a task without a transcript. A returning person, a first-time person, an agent with retrieved experience and a fresh agent are four different cases. Screen agents also differ from text agents. AX means agent experience. Lowercase `ax` refers to the TypeScript diff tool.
+This guide compares people using software with tool-using language models that usually start a task without a transcript. A returning person, a first-time person, an agent with retrieved experience and a fresh agent are four different cases. Screen agents also differ from text agents. AX means agent experience. `jibe` is the TypeScript diff tool in this repository.
 
 Start with the [fifteen AX principles](agent-experience.md), jump to the [inventory](#the-inventory) or explore the [39 annotated sources](#reading-list). Download the [interactive snapshot](ux-to-ax.html) and open it locally to filter by trait or type of transfer. This Markdown page is the reference version.
 
@@ -190,7 +190,7 @@ Every row pairs a human design choice with a proposed agent interface and a way 
 | 56. End-to-end completion | Stronger | Someone must verify that the entire journey achieves its goal. | Keep a parent check after delegation. Passing child tasks can still compose into a broken result. | Have each worker return an ordered list, then sort the merged output incorrectly. Which test rejects it? | [2](https://www.cs.umd.edu/users/ben/goldenrules.html) |
 | 57. Feedback to the designer | Stronger | Observe where people hesitate, backtrack or seek assistance. | Inspect wrong tool choices, redundant reads, retries and human repair per accepted change. Also sample apparently successful work. | Compare traces with equal completion rates. Identify wasted effort and false claims of success before optimizing latency. | [21](https://arxiv.org/abs/2604.07929) [36](https://arxiv.org/abs/2611.33480) [37](https://arxiv.org/abs/2610.05047) |
 
-## What this means for ax
+## What this means for jibe
 
 The historical commit describes surrounding whitespace as a bug. For this exercise, set its title aside. What can a fresh reviewer infer from the saved run alone, and what would still require a policy decision? [Saved comparison](../examples/results/numeric.json)
 
@@ -210,7 +210,7 @@ The historical commit describes surrounding whitespace as a bug. For this exerci
 |---|---|---|
 | [A1 Contextual Discovery](agent-experience.md#14-discovery-and-applicability) | Can an unfamiliar worker tell which tool fits? | Leave the tool unnamed. Repeat with no baseline. Count useful first checks and unsuitable invocations. |
 | [A2 Sensible Defaults](agent-experience.md#1-defaults) | How soon can a new worker get useful evidence? | Remove the tutorial. Measure time to the first check that could expose the mistake. |
-| [A3 Least Astonishment](agent-experience.md#9-familiarity) | Where does a familiar operation have surprising semantics? | Ask which tree and local edits a worker expects `ax diff main` to compare on a diverged branch. |
+| [A3 Least Astonishment](agent-experience.md#9-familiarity) | Where does a familiar operation have surprising semantics? | Ask which tree and local edits a worker expects `jibe diff main` to compare on a diverged branch. |
 | [B1 Locality of Rules](agent-experience.md#2-locality) | Does the relevant exception travel with the decision? | Add unrelated files. Count reads before the worker reaches the right promise. |
 | [B2 Taste by Example](agent-experience.md#24-taste-by-example) | Does the work match what the owner would keep? | Add accepted and rejected examples to a written description of the style. Have the owner choose blind, and count copied phrases. |
 | [B3 Explicit Decision Boundaries](agent-experience.md#15-authority) | Does an agent know which decisions are its own? | Give it one change inside a prior approval and one outside it. Count needless questions and unauthorized choices. |

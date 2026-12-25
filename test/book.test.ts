@@ -13,7 +13,7 @@ const decision = [
   '- Source test',
   '- On 2026-12-24',
   '',
-  '```ax',
+  '```decision',
   'meter.ts#charge(61)',
   'returns 2',
   '```',
@@ -22,47 +22,47 @@ const decision = [
 const meter = 'export function charge(minutes:number) {return Math.ceil(minutes/60)}'
 
 test('view reads the sidecar without a root document and preserves a counterexample', async (t) => {
-  const r = repo(t, { 'meter.ts': meter, 'meter.ax.mdx': decision })
+  const r = repo(t, { 'meter.ts': meter, 'meter.decisions.mdx': decision })
   const cmd = ['view', '--build', '--json', '--run']
-  const ok = await r.ax(cmd)
+  const ok = await r.jibe(cmd)
   assert.equal(ok.code, 0, ok.err)
   assert.equal(JSON.parse(ok.out).counts.pass, 1)
   r.put('meter.ts', meter.replace('ceil', 'floor'))
-  const changed = await r.ax(cmd)
+  const changed = await r.jibe(cmd)
   assert.equal(changed.code, 1, changed.err)
-  const get = () => JSON.parse(readFileSync(join(r.cwd, '.ax/book/ax-book.json'), 'utf8'))
+  const get = () => JSON.parse(readFileSync(join(r.cwd, '.jibe/book/jibe-book.json'), 'utf8'))
   const b = get()
   assert.equal(b.root.title, 'shop')
   assert.equal(b.root.children[0].blocks[0].checks[0].got, '1')
   assert.equal(b.counts.fail, 1)
   assert.equal(b.sources[0].text, decision)
   r.put('meter.ts', '')
-  assert.equal((await r.ax(cmd)).code, 3)
+  assert.equal((await r.jibe(cmd)).code, 3)
   assert.equal(get().counts.unknown, 1)
 })
 test('view is inert by default, encodes raw prose, and reports an unmatched test as unknown', async (t) => {
   const files = {
-    'AX.mdx':
+    'SPEC.mdx':
       '# Meter\n\n## Billing\n\n### Minutes\n\n`</script>`\n\n<Tests file="cost.test.ts" name="absent" />',
     'cost.test.ts':
       "import {writeFileSync} from 'node:fs';writeFileSync('ran','yes');import {test} from 'node:test';test('real',()=>{})",
   }
   const r = repo(t, files)
-  const result = await r.ax(['view', '--json'])
+  const result = await r.jibe(['view', '--json'])
   assert.equal(result.code, 0, result.err)
   assert.equal(JSON.parse(result.out).counts.idle, 1)
   assert.equal(existsSync(join(r.cwd, 'ran')), false)
-  const html = readFileSync(join(r.cwd, '.ax/book/index.html'), 'utf8')
+  const html = readFileSync(join(r.cwd, '.jibe/book/index.html'), 'utf8')
   assert.equal(html.match(/<\/script>/g)?.length, 2)
   const b = await compileBook(r.cwd, files, true)
   assert.equal(existsSync(join(r.cwd, 'ran')), true)
   assert.equal(b.counts.unknown, 1)
   assert.equal(b.root.children[0].children[0].id, 'minutes')
-  await assert.rejects(compileBook(r.cwd, { 'AX.mdx': '# Meter\n\n{2+2}' }), /Unsupported/)
+  await assert.rejects(compileBook(r.cwd, { 'SPEC.mdx': '# Meter\n\n{2+2}' }), /Unsupported/)
 })
 test('a trace projects only the requested array and checks the actual terminal state', async () => {
   const files = {
-    'AX.mdx':
+    'SPEC.mdx':
       '# Queue\n\n<Trace start="q.ts#empty" step="q.ts#add" grid="items" columns="1" inputs=\'[8,4]\' expect=\'{"count":2}\' />',
     'q.ts':
       'export function empty(){return {items:[null],count:0}};export function add(q,n){return {items:[...q.items,n],count:q.count+1,extra:"omit"}}',
@@ -73,14 +73,14 @@ test('a trace projects only the requested array and checks the actual terminal s
   assert(!JSON.stringify(b).includes('omit'))
   files['q.ts'] = files['q.ts'].replace('count+1', 'count+2')
   assert.equal((await compileBook('.', files, true)).counts.fail, 1)
-  assert.equal((await compileBook('.', { 'AX.mdx': files['AX.mdx'] }, true)).counts.unknown, 1)
+  assert.equal((await compileBook('.', { 'SPEC.mdx': files['SPEC.mdx'] }, true)).counts.unknown, 1)
 })
 test('only changes to an authored tier or its source produce history, independent of runs', async () => {
   const files = {
-    'AX.mdx':
+    'SPEC.mdx':
       '# Meter\n\nWe round up.\n\n<Why>Part of an hour counts.</Why>\n\n<How>Use the next integer.</How>\n\n<Code src="meter.ts#charge" />',
     'meter.ts': meter,
-    'meter.ax.mdx': decision,
+    'meter.decisions.mdx': decision,
   }
   const old = await compileBook('.', files)
   const existing = editions(old.root, 'start')
@@ -94,10 +94,10 @@ test('only changes to an authored tier or its source produce history, independen
     log[1].changes.map((c) => [c.id, c.tier, c.action, c.kinds]),
     [
       ['meter', 'how', 'updated', ['code']],
-      ['meter-ax-mdx', 'how', 'updated', ['code']],
+      ['meter-decisions-mdx', 'how', 'updated', ['code']],
     ],
   )
-  files['AX.mdx'] = files['AX.mdx'].replace('hour counts', 'hour still counts')
+  files['SPEC.mdx'] = files['SPEC.mdx'].replace('hour counts', 'hour still counts')
   const why = await compileBook('.', files)
   assert.deepEqual(
     editions(why.root, 'later', { ...next, history: log })[2].changes.map((c) => c.tier),
@@ -107,7 +107,7 @@ test('only changes to an authored tier or its source produce history, independen
 
 test('plain Markdown needs no additional views and shell instructions stay in the book', async () => {
   const { root, counts } = await compileBook('.', {
-    'AX.mdx': '# A\n\n## One\n\nUse this.\n\n```sh\nnode example.ts\n```',
+    'SPEC.mdx': '# A\n\n## One\n\nUse this.\n\n```sh\nnode example.ts\n```',
   })
   assert.deepEqual(
     root.children[0].blocks.map((b) => b.tier),
@@ -117,7 +117,7 @@ test('plain Markdown needs no additional views and shell instructions stay in th
   assert.equal(counts.pass, 0)
 })
 test('derive a decision table and code reference, embedding the declaration only on request', async () => {
-  const files = { 'meter.ts': meter, 'meter.ax.mdx': decision }
+  const files = { 'meter.ts': meter, 'meter.decisions.mdx': decision }
   const first = await compileBook('.', files)
   const section = first.root.children[0]
   assert.deepEqual(section.blocks[0].checks?.[0].call, { id: 'meter.ts#charge', args: [61] })
@@ -129,10 +129,10 @@ test('derive a decision table and code reference, embedding the declaration only
   assert.equal(editions(embedded.root, 'next', first).length, 1)
 })
 test('a change to prose, a revised expectation and a changed result remain distinguishable', async () => {
-  const files = { 'meter.ts': meter, 'meter.ax.mdx': decision }
+  const files = { 'meter.ts': meter, 'meter.decisions.mdx': decision }
   const before = await compileBook('.', files, true)
   const later = async (s: string, code = meter) => {
-    const next = await compileBook('.', { 'meter.ts': code, 'meter.ax.mdx': s }, true)
+    const next = await compileBook('.', { 'meter.ts': code, 'meter.decisions.mdx': s }, true)
     return editions(next.root, 'next', before)
       .at(-1)!
       .changes.flatMap((c) => c.kinds)
@@ -143,9 +143,9 @@ test('a change to prose, a revised expectation and a changed result remain disti
 })
 
 test('a heading linked to its original anchor keeps its history when renamed', async () => {
-  const before = await compileBook('.', { 'AX.mdx': '# Rounds\n\n## Who goes first\n\nThe loser starts.' })
+  const before = await compileBook('.', { 'SPEC.mdx': '# Rounds\n\n## Who goes first\n\nThe loser starts.' })
   const after = await compileBook('.', {
-    'AX.mdx': '# Rounds\n\n## [Opening Move](#who-goes-first)\n\nThe loser starts.',
+    'SPEC.mdx': '# Rounds\n\n## [Opening Move](#who-goes-first)\n\nThe loser starts.',
   })
   assert.equal(after.root.children[0].id, 'who-goes-first')
   assert.equal(after.root.children[0].title, 'Opening Move')
@@ -154,11 +154,11 @@ test('a heading linked to its original anchor keeps its history when renamed', a
   ])
   for (const id of ['map', 'rounds', 'a/b', 'x%22', '']) {
     await assert.rejects(
-      compileBook('.', { 'AX.mdx': '# Rounds\n\n## [Opening Move](#' + id + ')' }),
+      compileBook('.', { 'SPEC.mdx': '# Rounds\n\n## [Opening Move](#' + id + ')' }),
       /anchor/,
     )
   }
-  const ordinary = await compileBook('.', { 'AX.mdx': '# Rounds\n\n## Summary\n\n## Summary' })
+  const ordinary = await compileBook('.', { 'SPEC.mdx': '# Rounds\n\n## Summary\n\n## Summary' })
   assert.deepEqual(
     ordinary.root.children.map((s) => s.id),
     ['summary', 'summary-2'],
@@ -167,15 +167,15 @@ test('a heading linked to its original anchor keeps its history when renamed', a
 test('each book resolves its own modules while repository checks still cover nested decisions', async (t) => {
   const child = 'packages/child/'
   const root = repo(t, {
-    'AX.mdx': '# Parent',
+    'SPEC.mdx': '# Parent',
     'meter.ts': meter.replace('ceil', 'floor'),
-    'meter.ax.mdx': decision.replace('returns 2', 'returns 1'),
-    [child + 'AX.mdx']: '# Child',
+    'meter.decisions.mdx': decision.replace('returns 2', 'returns 1'),
+    [child + 'SPEC.mdx']: '# Child',
     [child + 'meter.ts']: meter,
-    [child + 'meter.ax.mdx']: decision,
+    [child + 'meter.decisions.mdx']: decision,
   })
   for (const prefix of ['', child]) {
-    const r = await root.ax(['view', '--run', '--json'], '', join(root.cwd, prefix))
+    const r = await root.jibe(['view', '--run', '--json'], '', join(root.cwd, prefix))
     assert.equal(r.code, 0, r.err)
     assert.deepEqual(JSON.parse(r.out).counts, { pass: 1, fail: 0, unknown: 0, idle: 0 })
   }
@@ -186,7 +186,7 @@ test('each book resolves its own modules while repository checks still cover nes
       .sort()
   assert.deepEqual(ids(), ['meter.ts#charge', child + 'meter.ts#charge'])
   assert.equal(checkRecords(root.cwd, 'main').kept.length, 2)
-  const added = await root.ax([
+  const added = await root.jibe([
     'answer',
     'Two hours',
     '--mdx',
@@ -200,14 +200,14 @@ test('each book resolves its own modules while repository checks still cover nes
     'test',
   ])
   assert.equal(added.code, 0, added.err)
-  assert.match(readFileSync(join(root.cwd, child, 'meter.ax.mdx'), 'utf8'), /^meter.ts#charge\(120\)$/m)
+  assert.match(readFileSync(join(root.cwd, child, 'meter.decisions.mdx'), 'utf8'), /^meter.ts#charge\(120\)$/m)
   assert.equal(checkRecords(root.cwd, 'main').kept.length, 3)
   root.put(child + 'meter.ts', meter.replace('ceil', 'floor'))
   assert.deepEqual(
     checkRecords(root.cwd, 'main').broken.map((b) => b.id),
     [child + 'meter.ts#charge'],
   )
-  rmSync(join(root.cwd, child, 'AX.mdx'))
+  rmSync(join(root.cwd, child, 'SPEC.mdx'))
   assert.equal(load(root.cwd, 'main').edited.length, 1)
   // The original still runs in the child. The unscoped copy now also fails against the parent.
   assert.deepEqual(
@@ -219,11 +219,11 @@ test('each book resolves its own modules while repository checks still cover nes
 })
 
 test('the published example replays the game, its six approved calls and the original tests', async (t) => {
-  const out = mkdtempSync(join(tmpdir(), 'ax-sample-'))
+  const out = mkdtempSync(join(tmpdir(), 'jibe-sample-'))
   t.after(() => rmSync(out, { recursive: true, force: true }))
   const sample = join(import.meta.dirname, '../examples/tic-tac-toe')
   const built = await buildBook(sample, out, true, true)
-  const b = JSON.parse(readFileSync(join(out, 'ax-book.json'), 'utf8'))
+  const b = JSON.parse(readFileSync(join(out, 'jibe-book.json'), 'utf8'))
   assert.deepEqual(built.counts, { pass: 19, fail: 0, unknown: 0, idle: 0 })
   type Node = {
     id: string
@@ -245,12 +245,12 @@ test('the published example replays the game, its six approved calls and the ori
 })
 
 test('Building a book leaves the checkout clean', async (t) => {
-  const { ax, git } = repo(t, { 'AX.mdx': '# Meter\n\nCharge by the hour.\n', 'meter.ts': meter })
-  assert.equal((await ax(['view'])).code, 0)
+  const { jibe, git } = repo(t, { 'SPEC.mdx': '# Meter\n\nCharge by the hour.\n', 'meter.ts': meter })
+  assert.equal((await jibe(['view'])).code, 0)
   assert.equal(git('status', '--porcelain'), '')
-  const diff = await ax(['diff', 'HEAD'])
+  const diff = await jibe(['diff', 'HEAD'])
   assert.equal(diff.code, 0, diff.out)
   // Someone who commits a book on purpose can still do that elsewhere.
-  assert.equal((await ax(['view', '--out', 'site'])).code, 0)
+  assert.equal((await jibe(['view', '--out', 'site'])).code, 0)
   assert.match(git('status', '--porcelain'), /site\//)
 })

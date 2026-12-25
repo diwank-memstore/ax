@@ -161,11 +161,11 @@ export function nothingCompared(files: string[], s: Report['summary'], ref: stri
   const open = files.filter(comparable)
   if (!open.length || s.attempts > s.inconclusive) return ''
   return (
-    'Nothing was compared, so this is not a pass. ax diff found no call it could compare in ' +
+    'Nothing was compared, so this is not a pass. jibe diff found no call it could compare in ' +
     some(open) +
-    '. Run your tests with ax test ' +
+    '. Run your tests with jibe test ' +
     ref +
-    ', or write a probe for ax try ' +
+    ', or write a probe for jibe try ' +
     ref +
     '.'
   )

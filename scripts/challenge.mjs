@@ -6,10 +6,10 @@ import { parseContracts } from '../src/spec.ts'
 import { review, reviewExit } from '../src/review.ts'
 import { faults } from './faults.mjs'
 const root = process.cwd()
-const rows = parseContracts(readFileSync(join(root, 'AX.md'), 'utf8'))
-const dir = mkdtempSync(join(tmpdir(), 'ax-challenge-'))
+const rows = parseContracts(readFileSync(join(root, 'SPEC.md'), 'utf8'))
+const dir = mkdtempSync(join(tmpdir(), 'jibe-challenge-'))
 
-// Plant each fault in its own repository and run a complete ax review with a
+// Plant each fault in its own repository and run a complete jibe review with a
 // model that is no help. The review must choose the linked test, see it pass
 // before and fail after, and exit 1.
 async function challenge({ id, file, title }) {
@@ -21,7 +21,7 @@ async function challenge({ id, file, title }) {
   const git = (...args) => execFileSync('git', args, { cwd: repo })
   git('init', '-q')
   git('add', 'src', 'test', 'package.json', '.gitignore')
-  const author = ['-c', 'user.name=ax', '-c', 'user.email=ax@example.org', '-c', 'commit.gpgsign=false']
+  const author = ['-c', 'user.name=jibe', '-c', 'user.email=jibe@example.org', '-c', 'commit.gpgsign=false']
   git(...author, 'commit', '-qm', 'base')
   const path = join(repo, 'src', relative)
   const source = readFileSync(path, 'utf8')

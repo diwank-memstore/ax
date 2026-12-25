@@ -69,7 +69,7 @@ test('CLI requires real assertions, distinguishes expectations and reports a mac
   const { dir, put } = fixture(t)
   put('test/new.test.ts', input + "test('now',()=>assert.equal(value,2))")
   put('test/bad.test.ts', "import './missing.ts'")
-  const cli = resolve(import.meta.dirname, '../bin/ax')
+  const cli = resolve(import.meta.dirname, '../bin/jibe')
   const run = (expect: string) =>
     spawnSync(process.execPath, [cli, 'test', 'main', 'test/new.test.ts', '--expect', expect, '--json'], {
       cwd: dir,

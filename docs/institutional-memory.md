@@ -6,7 +6,7 @@ That’s a useful test for a coding agent. Could it find the objection while you
 
 We checked the examples on five releases of [Prettier](https://github.com/prettier/prettier). We also [tried the search](prettier-retrieval.md). Its first three results missed the very comment that explained why the decision was worth revisiting.
 
-**The agent trial is a proposal.** Today `ax` can replay [decisions someone records](answers.md). It doesn’t build this history automatically. This trial tests whether an agent can find an old decision, tell a goal from a shortcut and notice when to reconsider.
+**The agent trial is a proposal.** Today `jibe` can replay [decisions someone records](answers.md). It doesn’t build this history automatically. This trial tests whether an agent can find an old decision, tell a goal from a shortcut and notice when to reconsider.
 
 ## Give two agents the same job in 2020 and 2022
 

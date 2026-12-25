@@ -1,7 +1,7 @@
 // Open site/ in a browser, use it the way a reader would and report what broke.
 //   git archive --output=site/ax.zip HEAD:skills ax   # include the Pages download check
 //   node scripts/site-check.mjs [folder for screenshots]
-// Needs Playwright with Chromium, which is not a dependency of ax.
+// Needs Playwright with Chromium, which is not a dependency of jibe.
 import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
@@ -183,7 +183,7 @@ async function contents() {
 }
 
 async function otherPages() {
-  for (const name of ['evidence.html', 'ax.html', 'ask.html', 'collection/', 'stories.html', 'reading.html', 'makers.html', 'stories/epistemic-independence.html', 'stories/independent-verification.html', 'stories/recoverability.html'])
+  for (const name of ['evidence.html', 'jibe.html', 'ask.html', 'collection/', 'stories.html', 'reading.html', 'makers.html', 'stories/epistemic-independence.html', 'stories/independent-verification.html', 'stories/recoverability.html'])
     for (const width of [1440, 360]) {
       const page = await open({ viewport: { width, height: 900 } }, name)
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)

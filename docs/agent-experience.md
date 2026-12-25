@@ -10,7 +10,7 @@ The aim is to reduce the total effort of getting correct, authorized work done, 
 
 A project should get easier to work on as agents work on it. A check that took an afternoon to build may take the next agent seconds to run. It can also save the owner from having to explain the same rule again.
 
-Lowercase `ax` is the tool in this repository. [Laws and maxims](principles.md) covers what you owe the people who use your code.
+`jibe` is the tool in this repository. [Laws and maxims](principles.md) covers what you owe the people who use your code.
 
 ## Working on a change
 
@@ -102,7 +102,7 @@ Not every problem is about agents. A person reading a log on its own also needs 
 
 **A tool’s documentation belongs where the agent is already looking, and it must say when the tool does not apply.**
 
-`ax test HEAD` compares tests across two versions. A new project without commits has no earlier version to compare, so run the project’s own tests instead. Put that limitation next to the test command so the agent can choose before trying it.
+`jibe test HEAD` compares tests across two versions. A new project without commits has no earlier version to compare, so run the project’s own tests instead. Put that limitation next to the test command so the agent can choose before trying it.
 
 **To test it:** Give new agents a task without naming the tool, including a project where it cannot work. Count missed and incorrect uses and the time taken to learn something useful. Treat a simpler check as a success when it is the right choice.
 
@@ -112,7 +112,7 @@ Not every problem is about agents. A person reading a log on its own also needs 
 
 **The obvious first command should run with no flags, environment variables or config files.**
 
-`ax diff main` shows the first call whose answer changed, and the project it runs on doesn't have to adopt a format first. The full record is still there for whoever needs it. Each extra step before the first useful result is a step where an agent may give up or do something else.
+`jibe diff main` shows the first call whose answer changed, and the project it runs on doesn't have to adopt a format first. The full record is still there for whoever needs it. Each extra step before the first useful result is a step where an agent may give up or do something else.
 
 **To test it:** Take away the tutorial. See whether new agents still find and run the check that matters, and how long it takes them.
 
@@ -122,7 +122,7 @@ Not every problem is about agents. A person reading a log on its own also needs 
 
 **A familiar name promises familiar behavior, so any departure has to be declared at the point of use.**
 
-`ax diff main` compares the checkout, including uncommitted changes, with `main` as it is now. Someone may expect a comparison from the branch split instead. In that case, changes a teammate added to `main` can look like removals. `ax --help` explains the comparison and shows how to compare from the split. The output also names files changed on `main` in the meantime. The rule is in [AX.md](../AX.md#scopecheckout-compare-the-requested-tree).
+`jibe diff main` compares the checkout, including uncommitted changes, with `main` as it is now. Someone may expect a comparison from the branch split instead. In that case, changes a teammate added to `main` can look like removals. `jibe --help` explains the comparison and shows how to compare from the split. The output also names files changed on `main` in the meantime. The rule is in [SPEC.md](../SPEC.md#scopecheckout-compare-the-requested-tree).
 
 **To test it:** Give a new agent a branch behind `main` and an untracked file. Ask what it expects the command to show before running it. Compare its answers when the explanation is next to the command and when it is only in a manual.
 
@@ -139,7 +139,7 @@ Not every problem is about agents. A person reading a log on its own also needs 
 
 **A rule should live once, beside the code it governs, not in a wiki or in five copies.**
 
-In `ax`, each promise about the code has an ID that the tool uses to find its current file and line. The ID can stay the same when the code moves. A root document can hold rules shared by the project and point readers to more specific ones.
+In `jibe`, each promise about the code has an ID that the tool uses to find its current file and line. The ID can stay the same when the code moves. A root document can hold rules shared by the project and point readers to more specific ones.
 
 **To test it:** Add modules unrelated to a task, then count what a new agent reads before it can explain the relevant behavior correctly. Check whether the added modules increase the reading needed.
 
@@ -209,7 +209,7 @@ A disposable checkout makes it easy to discard a failed experiment. A customer m
 
 **Make the effects of a change visible so an agent can check them against what was asked for.**
 
-An import can report two new contacts and one duplicate even when it skipped the wrong person. Let the agent look up each address and compare the saved details with the input, and report which checks ran. In `ax`, a comparison with no usable inputs has to leave the question open.
+An import can report two new contacts and one duplicate even when it skipped the wrong person. Let the agent look up each address and compare the saved details with the input, and report which checks ran. In `jibe`, a comparison with no usable inputs has to leave the question open.
 
 In [our tic-tac-toe exercise](continuity.md), we could count all the games a human could win against the computer. We still couldn’t tell whether a beginner would find any of those wins.
 
@@ -277,7 +277,7 @@ If an investigation ends with an open question, leave the possible answers and a
 
 **Turn each bug you fix into a regression test, and keep the tools you’d use again.**
 
-When one call hung, `ax` used to lose the results of every earlier call. [The test for it](../test/evidence.test.ts) runs with the usual test command, so a new agent will find out if the bug comes back.
+When one call hung, `jibe` used to lose the results of every earlier call. [The test for it](../test/evidence.test.ts) runs with the usual test command, so a new agent will find out if the bug comes back.
 
 [The script that checks our site](../scripts/site-check.mjs) began as a throwaway while we were redesigning it. It opens the pages in a browser, tries the clicks and keys, and looks for sideways scrolling. It sat in a temporary folder until we wrote this principle and noticed that we weren't following it. Now [the writing guide](../.agents/skills/plain-writing/SKILL.md#if-youre-editing-the-website) mentions it, because that's what an agent reads before editing the page.
 
@@ -292,9 +292,9 @@ This is put together from [a real report](../examples/results/numeric.json) abou
 | Field | Example |
 | --- | --- |
 | Question | Should a space at the start make a numeric string invalid, for both public functions? |
-| Evidence | With `" 1"`, which `ax` generated, `isNumericString` changes from `true` to `false`. The assertion used to return `undefined` and now throws a `TypeError`. |
+| Evidence | With `" 1"`, which `jibe` generated, `isNumericString` changes from `true` to `false`. The assertion used to return `undefined` and now throws a `TypeError`. |
 | Scope | Look at `source/index.ts` and the examples in `test/test.ts`, lines 589 and 594 in the old version. Leave the comparison code alone. |
-| Replay | [Prepare the checkouts](how-it-works.md#reproduce-the-four-historical-comparisons), then run `(cd runs/numeric && ../../bin/ax diff main --blind)` from the root of this repository. |
+| Replay | [Prepare the checkouts](how-it-works.md#reproduce-the-four-historical-comparisons), then run `(cd runs/numeric && ../../bin/jibe diff main --blind)` from the root of this repository. |
 | Closure | The API's owner decides. Then check both functions on inputs that should pass and inputs that shouldn't, including a space at the end. Other kinds of whitespace stay open unless they're agreed too. |
 
 ## When a swarm helps

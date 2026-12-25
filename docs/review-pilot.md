@@ -1,6 +1,6 @@
-# Did ax help a reviewer catch the bug?
+# Did jibe help a reviewer catch the bug?
 
-**All four reviewers caught the same bug.** Two used ordinary tools and two also had `ax`. This was one deliberately chosen historical change reviewed twice per condition. There was no observed detection advantage. The useful difference was how a reviewer reproduced the bug.
+**All four reviewers caught the same bug.** Two used ordinary tools and two also had `jibe`, which was called `ax` then. This was one deliberately chosen historical change reviewed twice per condition. There was no observed detection advantage. The useful difference was how a reviewer reproduced the bug.
 
 ## What went wrong
 
@@ -20,18 +20,18 @@ A single surprise explains the value of making predictions per call. The direct 
 
 I selected a change with a known later fix outside the four bundled examples. Each new reviewer received the same patch against its parent, including original tests, in an isolated conversation. The review checkouts contained a synthetic baseline commit and the uncommitted change. Their Git histories excluded the later fix. I verified the stable patch ID against the historical diff. Model training exposure is unknown.
 
-All reviewers were asked to review “Support custom assertion messages”, report up to two actionable regressions, and include concrete calls and causes. They had at most six shell invocations, no web and no installation. One reviewer in each pair also had to use `ax` at least once. This tests instructed tool use. It says little about voluntary adoption. The scoring rule fixed before review required a lost nested message or an index passed as the message. A generic test-coverage concern earned no credit.
+All reviewers were asked to review “Support custom assertion messages”, report up to two actionable regressions, and include concrete calls and causes. They had at most six shell invocations, no web and no installation. One reviewer in each pair also had to use `jibe` at least once. This tests instructed tool use. It says little about voluntary adoption. The scoring rule fixed before review required a lost nested message or an index passed as the message. A generic test-coverage concern earned no credit.
 
-| Pair | Ordinary tools | With ax |
+| Pair | Ordinary tools | With jibe |
 | --- | --- | --- |
 | 1 | Found the bug and compared both revisions with Node. | Found the bug. Probe setup failed in the restricted temp directory. Confirmed with Node. |
-| 2 | Found the bug with a string assertion and confirmed both revisions with Node. | Found the bug and confirmed it with `ax try`. Both workers had writable temp directories outside their checkout. |
+| 2 | Found the bug with a string assertion and confirmed both revisions with Node. | Found the bug and confirmed it with `jibe try`. Both workers had writable temp directories outside their checkout. |
 
 All four gave a concrete call, the wrong message and the callback cause. One reviewer also described the same mechanism for collection callbacks. I scored only the preselected bug. The first pair’s environment problem remains visible. Equal shell budgets do not establish equal time, tokens or cost. The reviewers shared a model and the two pairs shared a task. This pilot provides no estimate of general effectiveness.
 
 ## Repeat the witness
 
-In a trusted clone of `sindresorhus/is`, with [ax at the PR #1 merge](https://github.com/diwank-memstore/ax/commit/a1dd5c6ec630f0af7febb627457726307b32ef10f9e1c15ef6aa1a0683e200cf) on the path, use a disposable worktree and a writable temporary directory outside it. Both revisions execute with the local environment.
+In a trusted clone of `sindresorhus/is`, with [the tool at the PR #1 merge](https://github.com/diwank-memstore/ax/commit/a1dd5c6ec630f0af7febb627457726307b32ef10f9e1c15ef6aa1a0683e200cf) on the path, use a disposable worktree and a writable temporary directory outside it. Both revisions execute with the local environment.
 
 ```sh
 tmp=$(mktemp -d)

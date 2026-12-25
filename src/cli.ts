@@ -72,7 +72,7 @@ function mention(path: string) {
   const { status, stdout } = spawnSync('git', ['status', '--porcelain', '--', path], { encoding: 'utf8' })
   if (status !== 0 || !stdout || !comparable(path)) return
   console.error(
-    'ax will count ' +
+    'jibe will count ' +
       path +
       ' as a change to your project. Write it outside the checkout, such as ../' +
       basename(path) +
@@ -145,12 +145,12 @@ async function main() {
   if (wrong) throw new KnownError(wrong)
   if (cmd === 'help') return console.log(help(topic))
   if (v.version) return console.log(program + ' ' + version())
-  if (v.out?.endsWith('.ax.mdx') || v.html?.endsWith('.ax.mdx'))
+  if (v.out?.endsWith('.decisions.mdx') || v.html?.endsWith('.decisions.mdx'))
     throw new KnownError('Choose a report path outside the decision files.')
   if (v.html) checkOutput('html', v.html)
   if (v.out) checkOutput('out', v.out, cmd === 'view')
   if (v.ai && cmd === 'answer' && !v.mdx)
-    throw new KnownError('Use --ai with ax ask, ax slim or ax answer --mdx.')
+    throw new KnownError('Use --ai with jibe ask, jibe slim or jibe answer --mdx.')
   if (cmd && commands[cmd].args.startsWith('<ref>')) checkRevision(process.cwd(), args[0])
   if (cmd === 'slim') {
     const goal = v.goal === '-' ? readFileSync(0, 'utf8') : v.goal
@@ -166,7 +166,7 @@ async function main() {
   }
   if (cmd === 'view') {
     const { buildBook } = await withPackages(program + ' view', () => import('./book.ts'))
-    const built = await buildBook(process.cwd(), v.out || '.ax/book', !!v.run, !!v['include-source'])
+    const built = await buildBook(process.cwd(), v.out || '.jibe/book', !!v.run, !!v['include-source'])
     if (v.out) mention(v.out)
     console.log(v.json ? JSON.stringify(built) : built.message)
     process.exitCode = built.exit
@@ -181,8 +181,8 @@ async function main() {
     return
   }
   const { checkRecords, describe: showRecords, decisionExit } = await import('./answers.ts')
-  // Say first that some differences may be someone else's newer work. ax diff
-  // and ax ask never compare prose or show tests, so stay quiet about those.
+  // Say first that some differences may be someone else's newer work. jibe diff
+  // and jibe ask never compare prose or show tests, so stay quiet about those.
   function named<T extends object>(result: T, base: string) {
     const b = behind(process.cwd(), base)
     const files = ['diff', 'holes', 'ask'].includes(cmd) ? b?.files.filter(comparable) : b?.files
@@ -303,7 +303,7 @@ async function main() {
     const decision = () => {
       if ([v.expr, v.property, v.witness, v.free, v.within].some((x) => x !== undefined)) {
         if (args.length !== 1 || v.keep || v.report)
-          throw new KnownError('Use ax answer RULE --expr CALL ... without a Git ref. See ax answer --help.')
+          throw new KnownError('Use jibe answer RULE --expr CALL ... without a Git ref. See jibe answer --help.')
         if (!v.mdx && !v.scope)
           throw new KnownError(
             'Say where the decision applies with --scope, or use --mdx if it covers one exact call.',
@@ -363,7 +363,7 @@ async function main() {
       }
       const path = saveMdx(process.cwd(), answer)
       if (v.json || v.out) output({ answer, path, review, saved: true })
-      if (!v.json) console.log('Recorded one exact call in ' + path + '. Review it and run ax ask HEAD.')
+      if (!v.json) console.log('Recorded one exact call in ' + path + '. Review it and run jibe ask HEAD.')
       return
     }
     const answer = save(process.cwd(), decision())
@@ -381,7 +381,7 @@ async function main() {
           (answer.free
             ? answer.free + ' within ' + answer.within
             : JSON.stringify({ cases: answer.cases, witness: answer.witness })) +
-          '\nReview ax.answers.jsonl and run ax ask HEAD in a trusted checkout.',
+          '\nReview decisions.jsonl and run jibe ask HEAD in a trusted checkout.',
       )
     return
   }
@@ -393,7 +393,7 @@ async function main() {
     if (v.json || v.out) output(result)
     else {
       console.log(
-        'AX.md · ' + result.passing + ' / ' + result.total + ' guarantees have passing linked checks.',
+        'SPEC.md · ' + result.passing + ' / ' + result.total + ' guarantees have passing linked checks.',
       )
       for (const c of result.results) console.log(c.status.padEnd(13), c.id, c.issue)
     }

@@ -139,13 +139,13 @@ test('Hidden files, large patches and untracked files stay local and visible in 
 })
 
 test('The CLI previews a tracked change without sending code or running it', async (t) => {
-  const { put, ax } = repo(t, { 'page.js': 'before\n' })
+  const { put, jibe } = repo(t, { 'page.js': 'before\n' })
   put('page.js', 'throw Error("must not run")\n')
-  const result = await ax(['slim', 'HEAD', '--goal', goal, '--json'])
+  const result = await jibe(['slim', 'HEAD', '--goal', goal, '--json'])
   assert.equal(result.code, 0)
   assert.equal(JSON.parse(result.out).stats.calls, 0)
   assert.doesNotMatch(result.out, /must not run/)
-  assert.equal((await ax(['slim', 'HEAD', '--run', '--goal', goal])).code, 2)
+  assert.equal((await jibe(['slim', 'HEAD', '--run', '--goal', goal])).code, 2)
 })
 
 test('Clauses of one sentence share a heading. Source and request text stay inert.', async (t) => {
@@ -176,12 +176,12 @@ test('Clauses of one sentence share a heading. Source and request text stay iner
 })
 
 test('A request from stdin is preserved and incompatible commands are rejected', async (t) => {
-  const { ax, put } = repo(t, initial)
+  const { jibe, put } = repo(t, initial)
   put('page.html', patch)
-  const r = await ax(['slim', 'HEAD', '--goal', '-', '--json'], goal + '\nLater, change the size.')
+  const r = await jibe(['slim', 'HEAD', '--goal', '-', '--json'], goal + '\nLater, change the size.')
   assert.equal(r.code, 0)
   assert.equal(JSON.parse(r.out).goal, goal + '\nLater, change the size.')
-  assert.equal((await ax(['slim', 'HEAD', '--goal', '-'], '  ')).code, 2)
+  assert.equal((await jibe(['slim', 'HEAD', '--goal', '-'], '  ')).code, 2)
 })
 
 test('A patch that makes a reserved decision asks for approval, and one that leaves it alone does not', async (t) => {

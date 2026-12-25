@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -n \"$AX_TRY_REVIEW\" ]; then node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.mjs\"; else echo '{}'; fi",
+            "command": "if [ -n \"$JIBE_TRY_REVIEW\" ]; then node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.mjs\"; else echo '{}'; fi",
             "timeout": 40
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -n \"$AX_TRY_REVIEW\" ]; then node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.mjs\"; else echo '{}'; fi",
+            "command": "if [ -n \"$JIBE_TRY_REVIEW\" ]; then node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.mjs\"; else echo '{}'; fi",
             "timeout": 40
           }
         ]

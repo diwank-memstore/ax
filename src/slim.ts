@@ -372,7 +372,7 @@ export function renderSlim(r: Slim) {
   const list = (xs: string[]) => '<ul>' + xs.map((s) => '<li>' + h(s) + '</li>').join('') + '</ul>'
   return (
     `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>ax · Review draft</title><style>
+<title>jibe · Review draft</title><style>
 :root{color-scheme:light dark;--accent:#006985;--line:#9997}@media(prefers-color-scheme:dark){:root{--accent:#82d8fc}}
 body{max-width:78ch;margin:4vw auto;padding:0 5vw 5em;font:16px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
 h1{font-size:1.65em;letter-spacing:-.04em}h2{font-size:1.1em;line-height:1.4;margin:2em 0 .7em}
@@ -380,7 +380,7 @@ b,summary:hover,summary:focus,details[open]>summary{color:var(--accent)}
 small{font-size:.86em}ul{padding-left:1.2em}li{margin:.5em 0}
 details{border-block-start:1px solid var(--line);padding:.7em 0}summary{font-weight:bold;cursor:pointer}
 pre{white-space:pre-wrap;font-size:.88em;padding:.7em;border-left:2px solid var(--accent)}
-</style><main><b>ax / slim</b><h1>${r.incomplete ? 'Incomplete review draft' : 'Review draft'}</h1>` +
+</style><main><b>jibe / slim</b><h1>${r.incomplete ? 'Incomplete review draft' : 'Review draft'}</h1>` +
     p(scope(r)) +
     p(r.stats.calls ? draft(r) : preview) +
     list(issues(r)) +

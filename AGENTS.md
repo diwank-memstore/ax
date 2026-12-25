@@ -1,7 +1,7 @@
-# Working on `ax`
+# Working on `jibe`
 
 Use Node 24. Install with `npm ci --ignore-scripts`. Start with the relevant
-rule in [AX.md](AX.md) and run its linked check. Use [Ask or proceed?](docs/agent-experience.md#ask-or-proceed)
+rule in [SPEC.md](SPEC.md) and run its linked check. Use [Ask or proceed?](docs/agent-experience.md#ask-or-proceed)
 for a decision and [Where to start](docs/agent-experience.md#where-to-start)
 for a tool design problem.
 
@@ -43,22 +43,22 @@ Before you edit prose, such as `site/` or the README, use the
   [next session](docs/continuity.md) can find the current rule and tell
   when to reopen it. Update stale guidance. See [laws and maxims](docs/principles.md).
 
-## `ax` checks
+## `jibe` checks
 
 - Run one test file with `node --test test/inputs.test.ts` (substitute the
   relevant file). Check the project with `npm run typecheck`, `npm test`
   and `npm run verify`. Use `npm run challenge` to check fault sensitivity.
-- `bin/ax diff main` executes both revisions. Use trusted checkouts.
-  Run `bin/ax test main test/name.test.ts --expect different` to check a fix.
-  `bin/ax try main --expect same` runs a trusted stdin probe.
+- `bin/jibe diff main` executes both revisions. Use trusted checkouts.
+  Run `bin/jibe test main test/name.test.ts --expect different` to check a fix.
+  `bin/jibe try main --expect same` runs a trusted stdin probe.
   Distinguish baseline, generated and candidate-only evidence. Preserve
   unknown outcomes when replay cannot decide.
-- Use `ax review main --goal "..."` only with permission to send code to
+- Use `jibe review main --goal "..."` only with permission to send code to
   OpenAI. It plans by default. `--agent` lets a model read the whole repo and
   run its own probes in a sandbox. [Review scope and data](docs/review.md).
-- Use `ax ask main` to replay [decisions beside the code](docs/loop.md).
-  Record one authorized call with `ax answer --mdx`. Add `--ai` only with
+- Use `jibe ask main` to replay [decisions beside the code](docs/loop.md).
+  Record one authorized call with `jibe answer --mdx`. Add `--ai` only with
   permission to send the example to OpenAI. A model check grants no approval.
 - Treat generated specs as drafts. Review changes to promises and the set
-  of IDs in `ax.lock` explicitly. An observed difference is a question
+  of IDs in `spec.lock` explicitly. An observed difference is a question
   about intent until a caller requirement settles it.

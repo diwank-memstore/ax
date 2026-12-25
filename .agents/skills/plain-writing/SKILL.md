@@ -34,11 +34,11 @@ The shorter version loses the distinction between a hard requirement and a sugge
 Here is an example comment for the next person who needs to speed up the index build.
 
 ```ts
-// AX-IMPORTANT: Search must work offline. We rebuild the index at startup
+// IMPORTANT: Search must work offline. We rebuild the index at startup
 // to ship v1 on time. A saved index is fine if it still works offline.
 ```
 
-An agent working on startup time can find the constraint by searching for `AX-IMPORTANT`. It also knows which part it can replace. If the constraint changes, update the comment so someone working on the same code later sees the new decision.
+An agent working on startup time can find the constraint by searching for `IMPORTANT`. It also knows which part it can replace. If the constraint changes, update the comment so someone working on the same code later sees the new decision.
 
 - **Keep the connecting words.** “So that you can decide”, “since”, “as long as” and “keep in mind” carry the reasoning. Taking them out to sound crisp leaves a row of separate statements.
 - **Read several entries together.** Watch for strings of short sentences, repeated openings, carefully balanced opposites and a tidy moral at the end of every paragraph. Keep a turn of phrase if it helps explain the point.
@@ -87,7 +87,7 @@ Follow the title and claim with a short example. Show the comment, input, output
 
 The title, claim and example stay visible when the explanation is closed. Use the explanation for the circumstances that matter, such as when two reasonable interpretations lead to different outcomes or when to reconsider the decision.
 
-Leave qualifier tags such as “untested” off the principle. Keep the experiment, including how to challenge the claim and what the evidence leaves open, in [the afterword](../../../site/evidence.html). The tool has [its own page](../../../site/ax.html).
+Leave qualifier tags such as “untested” off the principle. Keep the experiment, including how to challenge the claim and what the evidence leaves open, in [the afterword](../../../site/evidence.html). The tool has [its own page](../../../site/jibe.html).
 
 ## Writing a specification
 
@@ -104,7 +104,7 @@ Add detail where it answers a further question.
 
 When you rename a published heading, keep its old link. For instance, `### [Opening Move](#who-goes-first)` keeps earlier links and history together in the book. New headings need only a title.
 
-Read the book with the details closed, then scan the folded map. Open a section directly and check the example against its source. Keep approved cases and executable inputs intact when editing prose. In a trusted checkout, run `ax view --run` and check **Changes** for any differences in the rules, code or results.
+Read the book with the details closed, then scan the folded map. Open a section directly and check the example against its source. Keep approved cases and executable inputs intact when editing prose. In a trusted checkout, run `jibe view --run` and check **Changes** for any differences in the rules, code or results.
 
 ## The introduction
 

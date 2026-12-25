@@ -105,7 +105,7 @@ function native(fn, realm) {
 function outside(label, parts, realm, refuse) {
   const ready = new Map()
   const whole = (part) =>
-    refuse('Uses ' + (typeof part === 'string' ? part : '') + label + ', which ax does not run')
+    refuse('Uses ' + (typeof part === 'string' ? part : '') + label + ', which jibe does not run')
   const use = (key) => {
     if (key === 'default' && parts) return module
     if (!parts || typeof key !== 'string' || !Object.hasOwn(parts, key))

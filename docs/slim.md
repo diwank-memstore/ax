@@ -3,13 +3,13 @@
 Run this from the checkout you want to review. Use the request the person gave you, including any follow-up that changes what they asked for. If the work spans two pull requests, choose a base before both changes.
 
 ```sh
-ax slim main --goal "Replace the toolbar labels with small PNG icons."
+jibe slim main --goal "Replace the toolbar labels with small PNG icons."
 ```
 
 This lists the tracked changes in scope. Check which files would leave the checkout. If you can share the request and the patch with OpenAI, set `OPENAI_API_KEY` outside the checkout and add `--ai`.
 
 ```sh
-ax slim main --goal - --ai --html ../review.html --out ../review.json < ../request.txt
+jibe slim main --goal - --ai --html ../review.html --out ../review.json < ../request.txt
 ```
 
 The draft groups examples by the words they refer to. An icon can look right and still be an SVG. Check the format in the source and the appearance in a browser. The model can miss a condition or cite a real line that fails to support its reading. The draft never approves a change or runs the target program.
@@ -30,7 +30,7 @@ Exit 0 means a preview or draft completed. Exit 3 means some files were outside 
 
 A reviewer checks whether a new comment collector exists. Even an empty file passes. The reviewer then calls the collector and prints the comments it returns. Now you can spot a missing comment, but `--expect different` still passes if the collector returns an empty list and the old version prints “unavailable”.
 
-The optional stop hook asks the reviewer to run an example with `ax try`. It asks the Decisions API three questions about that example in one call.
+The optional stop hook asks the reviewer to run an example with `jibe try`. It asks the Decisions API three questions about that example in one call.
 
 1. Does the example observe something the person asked for?
 2. Would a plausible mistake change the observation?
@@ -50,7 +50,7 @@ From the repository root, run:
 
 ```sh
 review=$(node "$AX_PLUGIN_ROOT/hooks/start.mjs" main < ../request.txt) &&
-  AX_TRY_REVIEW="$review" codex
+  JIBE_TRY_REVIEW="$review" codex
 ```
 
 For Claude Code, replace `codex` with `claude`. Ask for a slim review against the same base with the same request. Use one reviewer per session. The hook listens for both `Stop` and `SubagentStop`. It checks the directory, clean working tree, pinned head and merge base. It skips other directories. The hook reads the agent's JSON report and never executes its source.
