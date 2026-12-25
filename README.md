@@ -108,7 +108,7 @@ Then go to your own project and type `ax`. It lists what changed since your last
 
 `ax diff main` compares your files with `main` as it is now, so a teammate's new commits can show up as differences too. `ax` tells you when that happens. To see only your own changes, use `ax diff "$(git merge-base main HEAD)"`.
 
-If `ax` finds no difference, that only covers the calls and tests that it ran. The exit code alone won't tell you either. `ax diff` exits 0 even if the answers differ, and 3 means that evidence was missing or something needs a review. [What each command does](docs/commands.md) has every exit code, and `ax --help` lists the options.
+If `ax` finds no difference, that only covers the calls and tests that it ran. The exit code alone won't tell you either. `ax diff` exits 0 even if the answers differ, and 3 means that evidence was missing or something needs a review. [What each command does](docs/commands.md) has every exit code, and `ax diff --help` lists the options and examples for one command.
 
 ## Read more
 

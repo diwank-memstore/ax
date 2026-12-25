@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
+import { withPackages } from '../src/compiler.ts'
 import { price, repo, shop } from './repo.ts'
 
 const root = resolve(import.meta.dirname, '..')
@@ -40,11 +41,15 @@ test('Both marketplaces install the standalone skills and the same version of ax
   }
 })
 
-function installed(cwd: string) {
+function install(cwd: string) {
   // Keep the plugin outside the checkout and out of reach of our node_modules.
   const plugin = join(dirname(cwd), 'plugin cache')
   for (const path of ['bin', 'src', 'package.json'])
     cpSync(join(root, path), join(plugin, path), { recursive: true })
+  return plugin
+}
+function installed(cwd: string) {
+  const plugin = install(cwd)
   return (args: string[], input = '', exit = 0) => {
     const cmd = [join(plugin, 'bin/ax'), ...args, '--json']
     const r = spawnSync(process.execPath, cmd, { cwd, input, encoding: 'utf8' })
@@ -83,4 +88,22 @@ test('The plugin can compare a probe and tests, and reports any decision it cann
   const partial = run(['try', 'HEAD'], probe, 3)
   assert.equal(partial.verdict, 'different')
   assert.match(partial.decisions.unchecked[0].got, /full ax CLI/)
+})
+
+test('A command that needs the full CLI says so when the plugin runs it', async (t) => {
+  const { cwd, put } = repo(t, shop)
+  const ax = join(install(cwd), 'bin/ax')
+  put('AX.mdx', '# Prices\n\nOne costs two.\n')
+  put('AX.md', '<!-- ax:reviewed -->\n### `price`\n\nOne.\n\n- Anchor `a.ts#b`\n- Check `a.test.ts` · `b`\n')
+  put('ax.lock', 'price\n')
+  for (const cmd of ['view', 'bootstrap', 'verify']) {
+    const r = spawnSync(process.execPath, [ax, cmd], { cwd, encoding: 'utf8' })
+    assert.equal(r.status, 2, cmd)
+    assert.equal(r.stdout, '', cmd)
+    assert.match(r.stderr, /^.*needs .*\. Use the full ax CLI\. See https:.*install-the-cli\n$/, cmd)
+  }
+  // Only a missing package means that. A missing file of our own is a bug.
+  const load = (name: string) => () => import(name)
+  await assert.rejects(withPackages('ax view', load('no-such-package')), /full ax CLI/)
+  await assert.rejects(withPackages('ax view', load('./no-such-file.ts')), { code: 'ERR_MODULE_NOT_FOUND' })
 })

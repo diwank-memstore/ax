@@ -3,6 +3,7 @@ import { analyze } from './diff.ts'
 import { describe, expression, load, settle, decisionExit } from './answers.ts'
 import { testEntry } from './compare-tests.ts'
 import { behind, describeBehind } from './behind.ts'
+import { checkRevision } from './preflight.ts'
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
@@ -26,7 +27,7 @@ export function status(cwd: string, ref: string, run: boolean) {
   try {
     base = git(root, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim()
   } catch {
-    if (ref !== 'HEAD') throw Error('No such base revision: ' + ref)
+    if (ref !== 'HEAD') checkRevision(root, ref) // It knows what to suggest.
     return {
       data: { ran: false, base: null },
       text: 'No first commit yet. Run local tests, then make a first commit before comparing revisions. See ax --help.',

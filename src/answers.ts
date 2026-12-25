@@ -9,6 +9,8 @@ import { replay } from './replay.ts'
 import type { Report, Sample } from './model.ts'
 import { testPath } from './paths.ts'
 import { entries, append, type Entry } from './mdx.ts'
+import { KnownError } from './errors.ts'
+import { checkSource } from './preflight.ts'
 
 // A null want accepts any result. Only older records use it. An either records both answers.
 type Call = { id: string; args: unknown[]; want: string | null; or?: string; reject?: string }
@@ -128,7 +130,13 @@ function call(expr: string, want: string, reject?: string): Call {
   if (start < 1 || !expr.endsWith(')') || !target.test(id))
     throw Error('Expected a repo-relative call such as cart.ts#fee(4)')
   const raw = expr.slice(start + 1, -1)
-  const args = JSON.parse('[' + raw + ']', finite)
+  let args: unknown[]
+  try {
+    args = JSON.parse('[' + raw + ']', finite)
+  } catch (e) {
+    if (!(e instanceof SyntaxError)) throw e
+    throw new KnownError("Can't read the arguments in " + expr + '. Write them as JSON, such as 4 or "pen".')
+  }
   const c = { id, args, want, reject }
   if (reject !== undefined && matches(want, reject)) throw Error('Wanted and rejected outcomes must differ')
   return c
@@ -561,6 +569,7 @@ export function save(cwd: string, a: Answer) {
   const path = join(root, file)
   if (a.property || (a.free && a.within !== 'any')) {
     const module = (a.within ?? a.cases[0].id).split('#')[0]
+    checkSource(root, module)
     a = { ...a, checkSha256: digest(readFileSync(join(root, module), 'utf8')) }
   }
   if (a.free) {

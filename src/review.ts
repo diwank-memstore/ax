@@ -3,9 +3,11 @@ import { join } from 'node:path'
 import { compareTests, priorEvidence, testEntry, testExit, type TestReport } from './compare-tests.ts'
 import { decide, type Answer, type Decide, type Question } from './decisions.ts'
 import { analyze } from './diff.ts'
+import { KnownError } from './errors.ts'
 import { snapshot } from './git.ts'
 import type { Report } from './model.ts'
 import { navigation, nearestTests, excerpt, eligible, type Match } from './navigation.ts'
+import { cause } from './openai.ts'
 import { usable } from './paths.ts'
 
 const boundary =
@@ -79,10 +81,10 @@ function observations({ diff, test }: Evidence) {
 }
 
 export async function review(cwd: string, ref: string, goal: string, run = false, ask: Decide = decide) {
-  if (!goal?.trim() || goal.length > 1200) throw Error('Provide --goal with 1 to 1200 characters.')
+  if (!goal?.trim() || goal.length > 1200) throw new KnownError('Provide --goal with 1 to 1200 characters.')
   const tree = snapshot(cwd, ref)
   const { menu, trails, counts } = navigation(tree)
-  if (!menu.some((m) => m.changed)) throw Error('No eligible changed code or test files for review.')
+  if (!menu.some((m) => m.changed)) throw new KnownError('No eligible changed code or test files for review.')
   const warnings: string[] = []
   const usage = { requests: 0, tokens: 0 }
   const request: Decide = async (input, questions) => {
@@ -237,8 +239,8 @@ export async function review(cwd: string, ref: string, goal: string, run = false
         candidates[i].assessment = a.choice
         candidates[i].confidence = a.confidence
       }
-    } catch {
-      warnings.push('Decisions triage failed. Inspect the local evidence.')
+    } catch (e) {
+      warnings.push('Decisions triage failed. Inspect the local evidence. ' + cause(e))
     }
   }
   return report

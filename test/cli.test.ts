@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { commands, help } from '../src/commands.ts'
 import { misuse, options, uses } from '../src/options.ts'
 import { cli, price, repo, shop, type Result } from './repo.ts'
 
@@ -61,9 +62,9 @@ test('A mistyped option is a usage error with a way forward', async (t) => {
   const results = await Promise.all(runs.map((args) => ax(args)))
   // Check them in order, so the first failure is the same in every run.
   const [near, prefix, far, empty, negative] = results.map((r, i) => wrong(r, ...runs[i]))
-  assert.match(near, /^Unknown option '--litteral'\. Did you mean --literal\?\nRun ax --help/)
+  assert.match(near, /^Unknown option '--litteral'\. Did you mean --literal\?\nRun ax diff --help/)
   assert.match(prefix, /'--timeout'\. Did you mean --timeout-ms\?/)
-  assert.match(far, /^Unknown option '--nope'\.\nRun ax --help/)
+  assert.match(far, /^Unknown option '--nope'\.\nRun ax diff --help/)
   assert.match(empty, /--goal/)
   // A negative number looks like an option. Keep the hint that fixes it.
   assert.match(negative, /--want=[^]*ax answer --help/)
@@ -101,13 +102,11 @@ test('An option that a command would ignore is an error, and says where it belon
   }
 })
 
-test('Every command in the help and the guides uses options that the command accepts', async (t) => {
-  const { ax } = repo(t, shop)
+test('Every command in the help and the guides uses options that the command accepts', () => {
   const root = join(import.meta.dirname, '..')
   const pages = ['README.md', 'AGENTS.md', ...globSync('{docs,skills/**}/*.md', { cwd: root })]
   const texts = [
-    (await ax(['--help'])).out,
-    (await ax(['answer', '--help'])).out,
+    ...Object.keys(commands).map(help),
     ...pages.map((page) => readFileSync(join(root, page), 'utf8')),
   ]
   let seen = 0

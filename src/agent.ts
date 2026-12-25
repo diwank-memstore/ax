@@ -6,6 +6,7 @@ import { delimiter, dirname, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { withCopies } from './copies.ts'
+import { KnownError } from './errors.ts'
 import { sensitive } from './navigation.ts'
 import { observe, type Launch, type Run } from './try.ts'
 
@@ -201,7 +202,8 @@ async function checkSandbox(launch: Launch, scratch: string, secret: string) {
 export function findCodex(env = process.env) {
   const names = env.AX_CODEX ? [env.AX_CODEX] : (env.PATH ?? '').split(delimiter).map((d) => join(d, 'codex'))
   const path = names.map((p) => resolve(p)).find(existsSync)
-  if (!path) throw Error('--agent needs the Codex CLI. Install @openai/codex or set AX_CODEX to its path.')
+  if (!path)
+    throw new KnownError('--agent needs the Codex CLI. Install @openai/codex or set AX_CODEX to its path.')
   return path
 }
 
@@ -280,8 +282,11 @@ function ask(codex: string, home: string, cwd: string, prompt: string, env: Node
         if (e.type === 'turn.failed') issue = String(e.error?.message ?? '')
       }
       if (signal) return fail(Error('Codex did not finish within ' + ms / 1000 + ' seconds'))
-      if (code !== 0 || !existsSync(answer))
-        return fail(Error('Codex did not return a review. ' + issue.replaceAll(key, '<key>').slice(0, 300)))
+      if (code !== 0 || !existsSync(answer)) {
+        // OpenAI repeats part of a rejected key, so removing the exact key isn't enough.
+        const safe = issue.replaceAll(key, '<key>').replace(/\bsk-[\w*-]+|(?<=key provided: )\S+/gi, '<key>')
+        return fail(Error('Codex did not return a review. ' + safe.slice(0, 300)))
+      }
       done({ body: readFileSync(answer, 'utf8'), tokens })
     })
   })

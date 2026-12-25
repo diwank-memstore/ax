@@ -86,10 +86,14 @@ test('Decisions failures keep credentials, headers and raw response text private
     assert.rejects(decisionClient('private', request)({}, questions), { message })
   await check(async () => {
     throw Error('Bearer private')
-  }, 'Could not reach the Decisions API')
+  }, 'Could not reach OpenAI. Check your connection and try again.')
   await check(
     async () => new Response('private', { status: 429, headers: { 'x-note': 'private' } }),
-    'Decisions API returned HTTP 429',
+    'OpenAI refused the request because of a rate limit or quota (HTTP 429). ' +
+      'Wait a minute and try again. If it happens again, check your usage and billing.',
   )
-  await check(async () => new Response('private'), 'Decisions API returned invalid JSON')
+  await check(
+    async () => new Response('private'),
+    "OpenAI sent an answer that ax couldn't use. Try again.",
+  )
 })
