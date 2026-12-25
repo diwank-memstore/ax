@@ -55,6 +55,8 @@ For the principles, use `/ax:ax` or `$ax:ax` and ask what the next agent would h
 
 With Node 24 and Git, the plugin can run a snippet or a Node test against both versions. **Only run code you trust.** These checks run without a sandbox. To replay saved TypeScript decisions, [install the full CLI](#install-the-cli). If you ask for a [separate model review](docs/slim.md), `ax slim --ai` sends the request and eligible changes to OpenAI.
 
+You can also [ask the plugin to check the reviewer’s example](docs/slim.md#check-the-reviewers-example). This optional stop hook uses the OpenAI Decisions API. It stays off unless you start a review with `AX_TRY_REVIEW` set.
+
 To try a local checkout of this repository, substitute its path for `diwank-memstore/ax` in the marketplace command.
 
 ### Install the principles
