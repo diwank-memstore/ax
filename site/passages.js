@@ -93,8 +93,10 @@ function offer() {
   copied = range && main.contains(range.commonAncestorContainer) ? quote(range) : undefined
   add.hidden = !copied
   if (!copied) return
-  // Beside the selection. On a touch screen, the style sheet keeps it at the bottom instead.
-  const { bottom, left, right } = range.getBoundingClientRect()
+  // Beside the selection. On a touch screen, the style sheet keeps it at the bottom instead, or at the
+  // top if the selection is in the way, because a tap on selected text goes to the phone's own menu.
+  const { top, bottom, left, right } = range.getBoundingClientRect()
+  add.classList.toggle('above', bottom > innerHeight - 96 && top > 96)
   add.style.setProperty('--top', Math.min(bottom + 8, innerHeight - 56) + scrollY + 'px')
   add.style.setProperty('--left', Math.max(56, Math.min((left + right) / 2, document.documentElement.clientWidth - 56)) + 'px')
 }
@@ -105,6 +107,7 @@ const soon = () => {
   if (!tapping) waiting = setTimeout(offer, 250)
 }
 document.addEventListener('selectionchange', soon)
+addEventListener('scroll', () => add.hidden || soon(), { passive: true })
 // Only a mouse says reliably when it's done. An iPhone can take over a long press without a word.
 addEventListener('pointerdown', (e) => {
   dragging = e.pointerType === 'mouse' && e.target !== add
@@ -115,8 +118,8 @@ for (const end of ['pointerup', 'pointercancel'])
     dragging = false
     soon()
   })
-add.addEventListener('pointerdown', (e) => {
-  e.preventDefault() // Keep the selection where the browser lets us.
+add.addEventListener('mousedown', (e) => e.preventDefault()) // Keep the selection where the browser lets us.
+add.addEventListener('pointerdown', () => {
   tapping = true
   clearTimeout(waiting)
   setTimeout(() => {

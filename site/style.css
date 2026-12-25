@@ -163,6 +163,9 @@ mark {
     padding: 0.7em 2.4ch;
     font-size: 1rem;
   }
+  .remark-add.above {
+    inset: calc(1.5rem + env(safe-area-inset-top)) auto auto 50%;
+  }
 }
 .remark-add[hidden] {
   display: none;

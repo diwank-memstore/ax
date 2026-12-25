@@ -323,6 +323,11 @@ async function commenting() {
   const spot = await bottom.boundingBox()
   check('on a phone, Comment stays at the bottom of the screen', spot.y > 660 && spot.y + spot.height <= 780)
   await shot(phone, 'select-phone')
+  // Scroll the end of the selection behind the button.
+  await phone.evaluate(() => scrollBy(0, document.querySelector('#authority > div > p').getBoundingClientRect().bottom - innerHeight + 20))
+  await phone.waitForTimeout(600)
+  const moved = await bottom.boundingBox()
+  check('on a phone, Comment moves to the top when the selection is behind it', moved.y < 96)
   await touch('.remark-add', 'pointerdown')
   await phone.evaluate(() => getSelection().removeAllRanges())
   await phone.waitForTimeout(400)
