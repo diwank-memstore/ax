@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serialize } from 'node:v8'
-import ts from 'typescript'
+import { typescript } from './compiler.ts'
 
 type Observation = { ok: boolean; text: string }
 type Unit = { code: string; imports: Record<string, string> }
@@ -34,6 +34,7 @@ function resolve(files: Record<string, string>, file: string, request: string) {
 // Only collect relative modules reachable from emitted runtime imports.
 // The worker instantiates a module lazily when require actually runs.
 function collect(files: Record<string, string>, entry: string, includeTests: boolean) {
+  const ts = typescript()
   const units = new Map<string, Unit>()
   const queue = new Set([entry])
   if (!cache.has(files)) cache.set(files, new Map())

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ax",
+  "version": "0.2.0",
+  "license": "MIT",
+  "description": "Review a change against the original request and apply the principles of agent experience.",
+  "author": { "name": "diwank-memstore" },
+  "homepage": "https://diwank-memstore.github.io/ax/",
+  "repository": "https://github.com/diwank-memstore/ax",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AX",
+        "shortDescription": "Check a patch against what you asked for.",
+        "defaultPrompt": [
+          "Review this branch against my request. Which decisions still need my input?",
+          "What would the next agent have trouble checking or undoing here?"
+        ]
+      }
+    }
+  }
+}

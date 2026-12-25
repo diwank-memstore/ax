@@ -1,5 +1,6 @@
 import { production } from './paths.ts'
-import ts from 'typescript'
+import type ts from 'typescript'
+import { typescript } from './compiler.ts'
 import { type Files } from './git.ts'
 
 type Entry = {
@@ -21,6 +22,7 @@ type Fn = ts.FunctionDeclaration | ts.ArrowFunction | ts.FunctionExpression
 
 // Host paths are virtual. No target tsconfig, plugins or dependencies are executed.
 export function graph(files: Files) {
+  const ts = typescript()
   const units = new Map<string, ts.SourceFile>()
   for (const [p, src] of Object.entries(files))
     if (production(p)) {

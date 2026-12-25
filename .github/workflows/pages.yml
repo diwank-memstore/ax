@@ -12,6 +12,7 @@ on:
       - 'reader/**'
       - 'src/**'
       - 'package*.json'
+      - 'LICENSE'
       - '.github/workflows/pages.yml'
   # Comments on a passage are shown beside the text, so publish them too.
   discussion_comment:
@@ -42,6 +43,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - run: cp LICENSE site/LICENSE
       - name: Package just the AX skill
         run: |
           git archive --output=site/ax.zip HEAD:skills ax

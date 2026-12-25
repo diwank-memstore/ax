@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$AX_TRY_REVIEW\" ]; then node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.mjs\"; else echo '{}'; fi",
+            "timeout": 40
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -n \"$AX_TRY_REVIEW\" ]; then node \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.mjs\"; else echo '{}'; fi",
+            "timeout": 40
+          }
+        ]
+      }
+    ]
+  }
+}

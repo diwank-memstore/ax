@@ -11,8 +11,20 @@ export type Match = Location & { relevance: number }
 // Code excerpts are opt-in, including untracked files. Keep the menu separate
 // from the snippets so most candidates need only a path and a few names.
 export function sensitive(file: string) {
-  return /(^|\/)\.|(?:^|[./_-])(?:secret[s]?|credentials?|env|private[-_]?key)(?:[./_-]|$)|\.(?:pem|key|p12)$/i.test(
-    file,
+  return (
+    /(^|\/)\.|(?:^|[./_-])(?:secret[s]?|credentials?|env|private[-_]?key|id_(?:rsa|dsa|ecdsa|ed25519))(?:[./_-]|$)/i.test(
+      file,
+    ) ||
+    /\.(?:pem|key|p12|p8|pfx|ppk|jks|keystore|kdbx|tfvars|tfstate)$/i.test(file) ||
+    // Source files often have these names too, and a reviewer needs to see those.
+    /(?:^|[./_-])(?:tokens?|passwords?|service[-_]?account[^/]*)\.(?:json|ya?ml|toml|ini|txt|csv)$/i.test(file)
+  )
+}
+// A key can sit in a file with an ordinary name. Look for formats that mean
+// little else. This can't recognize a password or a private value in code.
+export function secret(text: string) {
+  return /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[opsur]_[A-Za-z0-9]{36}|\bgithub_pat_\w{20}|\bxox[abeprs]-[\w-]{10}|\bsk-(?:proj|ant|svcacct)-[\w-]{20}|\b[rs]k_live_\w{20}|\bAIza[\w-]{35}/.test(
+    text,
   )
 }
 export function eligible(file: string) {

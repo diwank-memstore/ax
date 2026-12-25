@@ -30,6 +30,35 @@ Open the [tic-tac-toe book](https://diwank-memstore.github.io/ax/tic-tac-toe/) a
 
 ## Install it
 
+### Install the plugin
+
+The plugin gives Claude Code or Codex the [AX principles](skills/ax/SKILL.md) and a [way to review a patch against your request](skills/slim/SKILL.md). Your coding agent does the review in the current session. You don't need a separate API key.
+
+**Claude Code**
+
+```sh
+claude plugin install ax --marketplace diwank-memstore/ax
+```
+
+**Codex**
+
+```sh
+codex plugin marketplace add diwank-memstore/ax
+codex plugin add ax@agent-experience
+```
+
+Start a new session in your project. Try `/ax:slim` in Claude Code or `$ax:slim` in Codex, followed by a request like this one.
+
+> Review this branch against main. I asked for a shipping estimate and free shipping on orders of $50 or more. Show me any case where checkout charges the wrong amount and tell me how you checked it.
+
+For the principles, use `/ax:ax` or `$ax:ax` and ask what the next agent would have trouble checking or undoing.
+
+With Node 24 and Git, the plugin can run a snippet or a Node test against both versions. **Only run code you trust.** These checks run without a sandbox. To replay saved TypeScript decisions, [install the full CLI](#install-the-cli). If you ask for a [separate model review](docs/slim.md), `ax slim --ai` sends the request and eligible changes to OpenAI.
+
+You can also [ask the plugin to check the reviewer’s example](docs/slim.md#check-the-reviewers-example). This optional stop hook uses the OpenAI Decisions API. It stays off unless you start a review with `AX_TRY_REVIEW` set.
+
+To try a local checkout of this repository, substitute its path for `diwank-memstore/ax` in the marketplace command.
+
 ### Install the principles
 
 The [AX skill](skills/ax/SKILL.md) includes the fifteen principles, examples and guidance on when to ask for a decision. It works offline with projects in any programming language. You can skip the CLI installation below.
@@ -43,6 +72,8 @@ npx skills add diwank-memstore/ax --skill ax
 To install by hand, copy the entire [skills/ax](skills/ax/) folder into `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Keep the `references` folder beside `SKILL.md`.
 
 Try “Use AX to review our last change. What would the next agent have trouble checking or undoing? Show me one example.” You can also [send the guide as a single Markdown file](site/principles.md).
+
+For just the review instructions, run `npx skills add diwank-memstore/ax --skill slim`. The agent can use your project's own checks without the bundled commands.
 
 ### Install the CLI
 
@@ -70,6 +101,7 @@ Then go to your own project and type `ax`. It lists what changed since your last
 | `ax answer` | Someone made a decision that the next agent should know about. Use `--mdx` for [one executable example beside the code](docs/loop.md). |
 | `ax ask main` | You want to know which saved decisions a change breaks, and which questions are still open. |
 | `ax view` | You want to [read a spec and explore its map](docs/commands.md#read-a-specification). Add `--run` to check the examples. |
+| `ax slim main --goal "…"` | Preview which changes a [draft review](docs/slim.md) would cover. Add `--ai` to send the request and eligible changes to OpenAI. |
 | `ax review main --goal "…"` | You'd like a model to help choose what to check. This sends code to OpenAI. |
 
 `ax ask` and `ax answer --mdx` work offline. Adding `--ai` sends [the example or proposed rule](docs/loop.md#optional-model-checks) to OpenAI. A saved decision always replays locally.
@@ -105,3 +137,9 @@ npm run challenge
 ```
 
 The last one breaks `ax` on purpose in fifteen ways and checks that each fault gets caught.
+
+## License
+
+The [MIT license](LICENSE) covers AX's original code, plugins, skills, examples and documentation. Each standalone skill includes a copy.
+
+The license excludes quotations from other authors. The site and reader include [Octicons](site/Octicons-LICENSE.txt), [iA Writer](site/fonts/LICENSE.md), [ChromaType](reader/fonts/ChromaType-LICENSE.txt) and [Inconsolata](reader/fonts/Inconsolata-LICENSE.txt) under their own terms.

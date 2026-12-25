@@ -1,0 +1,9 @@
+{
+  "name": "ax",
+  "version": "0.2.0",
+  "license": "MIT",
+  "description": "Review a change against the original request and apply the principles of agent experience.",
+  "author": { "name": "diwank-memstore" },
+  "homepage": "https://diwank-memstore.github.io/ax/",
+  "repository": "https://github.com/diwank-memstore/ax"
+}
