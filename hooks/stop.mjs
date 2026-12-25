@@ -14,8 +14,15 @@ const feedback = {
   incomplete: 'AX could not verify a repeatable comparison on both revisions.',
 }
 
+const ran = side => side?.code === 0 && !side.incomplete && !side.leaked && typeof side.out === 'string'
+// ax try runs each side twice, so this failure is repeatable. A null exit code
+// means that the probe was stopped, for example by a timeout.
+function caught(r, base) {
+  const { before, after } = r ?? {}
+  return r?.base === base && r.verdict === 'one side failed' && ran(before) &&
+    Number.isInteger(after?.code) && after.code !== 0 && !after.incomplete && !after.leaked
+}
 function valid(r, base) {
-  const ran = side => side?.code === 0 && !side.incomplete && !side.leaked && typeof side.out === 'string'
   return r?.base === base && [null, 'same', 'different'].includes(r.expected) && typeof r.probe === 'string' && r.probe.trim() &&
     ran(r.before) && ran(r.after) && (r.before.out.trim() || r.after.out.trim()) &&
     r.verdict === (r.before.out === r.after.out ? 'same' : 'different')
@@ -55,6 +62,11 @@ export async function stop(event, dir, classify = decide) {
       return warning('No new example to assess. The review remains incomplete.')
   }
   save('attempt-' + n + '.json', r ?? null)
+  if (caught(r, base)) {
+    // Asking for another example here could replace the one that found a bug.
+    save('done.json', { attempt: n, verdict: 'failed' })
+    return warning('The example passes on the base and fails on this patch. Check whether the request asked for that.')
+  }
   let result = { verdict: 'incomplete' }
   if (valid(r, base)) {
     if (Buffer.byteLength(r.probe) > 16_000) {

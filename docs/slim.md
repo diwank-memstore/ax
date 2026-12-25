@@ -36,13 +36,15 @@ The optional stop hook asks the reviewer to run an example with `ax try`. It ask
 2. Would a plausible mistake change the observation?
 3. Would that mistake fail the check?
 
-If the example falls short, the reviewer gets one more attempt. In the collector example, the reviewer could include one visible comment and one hidden comment and fail unless only the visible one comes back. A model assessment can be wrong. It never approves the patch.
+The third question depends on `--expect`. With `same`, the old output is the reference, so printing a value is enough if the request wants it kept. Otherwise the example needs an assertion of its own.
+
+If the example passes on the base and fails on the patch, the hook tells you and keeps it. Asking for another example could hide the failure. If the example falls short, the reviewer gets one more attempt. In the collector example, the reviewer could include one visible comment and one hidden comment and fail unless only the visible one comes back. A model assessment can be wrong. It never approves the patch.
 
 ### Run one review
 
 Use a clean, trusted checkout and a dedicated terminal session with Node 24, Git and the AX plugin. Review and trust its hooks in your client. Set `AX_PLUGIN_ROOT` to the installed AX plugin directory. Keep the original request outside the checkout. Set `OPENAI_API_KEY` in the environment that runs the hook.
 
-Only opt in if the request and any example the agent writes can go to OpenAI. The hook sends the original request, probe source and expected comparison. Each text input is limited to 16,000 bytes. The hook omits captured output, errors, saved decisions and the rest of the patch. A probe can itself contain private data. The agent runs the probe without a sandbox.
+Only opt in if the request and any example the agent writes can go to OpenAI. The hook sends the original request and the probe source, and the questions show whether you used `--expect same`. Each text input is limited to 16,000 bytes. The hook omits captured output, errors, saved decisions and the rest of the patch. A probe can itself contain private data. The agent runs the probe without a sandbox.
 
 From the repository root, run:
 
@@ -53,6 +55,6 @@ review=$(node "$AX_PLUGIN_ROOT/hooks/start.mjs" main < ../request.txt) &&
 
 For Claude Code, replace `codex` with `claude`. Ask for a slim review against the same base with the same request. Use one reviewer per session. The hook listens for both `Stop` and `SubagentStop`. It checks the directory, clean working tree, pinned head and merge base. It skips other directories. The hook reads the agent's JSON report and never executes its source.
 
-After the session, inspect `$review`. Each submitted report and assessment has an attempt number. The hook assesses at most two reports, with one call each. A missing key or API failure leaves the assessment unavailable. An incomplete run gets no model judgment. If a case works on only one revision, report what ran and which comparison is missing. A useful probe can still expose a failing change or leave other checks unresolved.
+After the session, inspect `$review`. Each submitted report and assessment has an attempt number. The hook assesses at most two reports, with one call each. A missing key or API failure leaves the assessment unavailable. An incomplete run gets no model judgment. If a case works only on the patch, report what ran and which comparison is missing. A useful probe can still leave other checks unresolved.
 
 Use a fresh directory for every review. The local report is supplied by the agent. The hook cannot authenticate it or catch an agent that overwrites an earlier result before stopping. Only the reports present at stop time are preserved. The directory contains the request, probe and local output. Remove it when you no longer need the record.

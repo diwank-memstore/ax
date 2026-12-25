@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import type { Decide } from '../src/decisions.ts'
 import { assessProbe } from '../src/probe.ts'
-import { repo, shop } from './repo.ts'
+import { price, repo, shop } from './repo.ts'
 // @ts-expect-error The hook entry point runs as plain JavaScript.
 import { stop } from '../hooks/stop.mjs'
 
@@ -47,7 +47,7 @@ test('Ask for a probe, reject a proxy and accept one revision without sending it
   let calls = 0
   const classify: Decide = async (input, qs) => {
     calls++
-    assert.deepEqual(input, { request: goal, probe: read('ax-try').probe, expected: null })
+    assert.deepEqual(input, { request: goal, probe: read('ax-try').probe })
     assert.deepEqual(qs.map(q => q.name), ['observes', 'distinguishes', 'rejects'])
     return answers(calls === 1 ? 'proxy' : 'behavior', 'yes')(input, qs)
   }
@@ -106,5 +106,46 @@ test('No retry loop or clean assessment on missing model access or repeated weak
     assert.deepEqual(await stop(event, dir, classify), {})
     assert.equal(calls, unavailable ? 1 : 2)
     assert.equal(read('done').verdict, unavailable ? 'unavailable' : 'weak')
+  }
+})
+
+test('The third question depends on what makes the comparison pass', async () => {
+  const asked = async (expected: 'same' | 'different' | null) => {
+    let text = ''
+    await assessProbe(goal, 'example', expected, async (input, qs) => {
+      text = qs.find(q => q.name === 'rejects')!.instructions
+      return answers('behavior', 'yes')(input, qs)
+    })
+    return text
+  }
+  // With same, the old output checks a printed value. Otherwise nothing does.
+  assert.match(await asked('same'), /passes only if both print the same text/)
+  assert.match(await asked('different'), /Printing a value is not a check/)
+  assert.equal(await asked(null), await asked('different'))
+})
+
+test('An example that fails only on the patch is reported and never replaced', async t => {
+  const wrong = "import {price} from './src/price.ts'; if (price(1) !== 2) throw Error('wrong price'); console.log(price(1))"
+  const never = async () => { throw Error('no model call is needed') }
+  const { cwd, put, git, ax } = repo(t, shop)
+  put('src/price.ts', price(5))
+  git('commit', '-qam', 'Break the price')
+  const start = join(import.meta.dirname, '../hooks/start.mjs')
+  const dir = execFileSync(process.execPath, [start, 'HEAD^'], { cwd, input: goal, encoding: 'utf8' }).trim()
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const event = { hook_event_name: 'Stop', cwd }
+  const out = join(dir, 'ax-try.json')
+  assert.equal((await ax(['try', 'HEAD^', '--expect', 'same', '--out', out], wrong)).code, 1)
+  const said = await stop(event, dir, never)
+  assert.equal(said.decision, undefined, 'asked for a different example')
+  assert.match(said.systemMessage, /passes on the base and fails on this patch/)
+  assert.equal(JSON.parse(readFileSync(join(dir, 'done.json'), 'utf8')).verdict, 'failed')
+  assert.equal(JSON.parse(readFileSync(join(dir, 'attempt-1.json'), 'utf8')).probe, wrong)
+
+  // A probe that never finished, or that fails on the base, shows no such thing.
+  for (const change of [{ after: { code: null, out: '' } }, { before: { code: 1, out: '' }, after: { code: 0, out: 'b' } }]) {
+    const { dir, event, sample, report } = fixture(t)
+    report({ ...sample, verdict: 'one side failed', ...change })
+    assert.match((await stop(event, dir, never)).reason, /repeatable/)
   }
 })
