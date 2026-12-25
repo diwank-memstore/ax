@@ -11,7 +11,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import { isDeepStrictEqual } from 'node:util'
 import { unified } from 'unified'
@@ -535,6 +535,11 @@ export async function buildBook(root: string, output: string, run = false, inclu
     serialized +
     '</script><script defer src="./book.js"></script></body></html>'
   mkdirSync(join(dir, 'fonts'), { recursive: true })
+  // Keep the default output out of Git, or the next comparison would read the
+  // book as a change to the project.
+  const own = join(root, '.ax')
+  if (dir.startsWith(own + sep) && !existsSync(join(own, '.gitignore')))
+    writeFileSync(join(own, '.gitignore'), '*\n')
   for (const asset of ['book.js', 'book.css'])
     writeFileSync(join(dir, asset), readFileSync(new URL('../reader/' + asset, import.meta.url)))
   for (const src of ['site', 'reader']) {

@@ -58,7 +58,7 @@ Only use `ax view --run` in a trusted project. It replays decisions and traces a
 
 Add `--include-source` to include the declarations the reader can resolve from traces and decisions. Explicit `<Code />` excerpts are always included. Check the original MDX, code and recorded observations before sharing a book.
 
-Use `--out folder` to choose an output folder. Keep its `ax-book.json` to continue the build history. **Changes** distinguishes text, rules, code, references, test selections and results. It compares results only when both builds ran the checks.
+The book goes to `.ax/book`, which Git ignores. Use `--out folder` to choose another folder. Keep its `ax-book.json` to continue the build history. **Changes** distinguishes text, rules, code, references, test selections and results. It compares results only when both builds ran the checks.
 
 Open **•••** beside a heading to propose a change. The book flags dependent details for review. Editing the implementation leaves the stated rule alone. Mark a copyedit **Wording only** to leave dependent details alone too. Drafts and judgments about meaning stay in your browser. Export drafts from **Changes** to share them. Saving a draft never changes the code or approves a rule.
 
@@ -83,6 +83,8 @@ ax bootstrap --report ../evidence.json --out ../questions.md
 
 `ax diff` exits 0 if it compared at least one call, even if the answers differ. It exits 3 if something changed and it couldn't compare any call, because that isn't a pass. Changes to tests, Markdown and plain text don't count. It also exits 3 if it couldn't check a saved decision. A decision that no longer holds still exits 1, and a mistyped command exits 2.
 
+Write reports outside the checkout, as in these examples. A new file inside it counts as part of your change the next time you compare, and `ax` says so when it writes one there. An option that a command doesn't use is a usage error.
+
 Add `--json` for machine output. `ax holes` returns a JSON list of open items. Use `ax report A.json B.json --html review.html` to combine saved reports without replay.
 
 ## Ask your own question
@@ -96,7 +98,7 @@ console.log(parse(' 1'), parse('1 '))
 EOF
 ```
 
-The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
+The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. `--expect different` also exits 3 if `main` has code that your checkout lacks, since a teammate's change could explain the difference. Use the commit that `ax` suggests to compare only your own changes. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
 
 The comparison covers complete UTF-8 stdout up to 8 MiB per run, with temporary checkout paths normalized. A longer stream or invalid UTF-8 means no evidence. The terminal shows a short diff, with an excerpt if the first change would be hidden. Use `--json` for captured output. Stderr is diagnostic only.
 
@@ -115,7 +117,7 @@ With no paths, it discovers `*.test.ts`, `*.spec.ts`, `test.ts` (root or test di
 
 An old assertion that previously passed and now fails is a **changed expectation**. Check the behavior before updating its example. A stronger opponent may defeat yesterday’s winning sequence while a different sequence still wins. A missing test name may also signal a rename. The report matches counts by file and suite-qualified name for that hint. It pairs repeat executions within a suite by location and name. Keep helpers under `test/`, `tests/`, `__tests__/`, `spec/` or `specs/`. Files under `fixtures/` and `__fixtures__/` also follow the test suite. Store production data outside those directories. Other files come from each respective revision. No package test script runs.
 
-An assertion failing on both sides or a regression exits 1. A changed expectation, a missing or renamed case, an old assertion failing on both trees or missing evidence exits 3. Gaps include import errors, skipped cases, timeouts, unstable results and empty suites. Usage errors exit 2. Otherwise the exit code is 0 unless `--expect different` lacks a witness or `--expect same` finds one, which exit 1. Use `--timeout-ms` to change the 60 second budget per suite run. A pass on both sides only says the test passed twice on each.
+An assertion failing on both sides or a regression exits 1. A changed expectation, a missing or renamed case, an old assertion failing on both trees or missing evidence exits 3. Gaps include import errors, skipped cases, timeouts, unstable results and empty suites. Usage errors exit 2. Otherwise the exit code is 0 unless `--expect different` lacks a witness or `--expect same` finds one, which exit 1. As with `ax try`, `--expect different` exits 3 if `main` has code that your checkout lacks. Use `--timeout-ms` to change the 60 second budget per suite run. A pass on both sides only says the test passed twice on each.
 
 In CI, treat exit 3 as a request for review. A recorded decision about a call cannot explain every changed assertion. Check each changed expectation before accepting a new example. A missing comparison can produce the same exit code, so inspect the report.
 

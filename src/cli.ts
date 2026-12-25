@@ -1,9 +1,12 @@
+import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { basename } from 'node:path'
 import { parseArgs } from 'node:util'
 import { analyze } from './diff.ts'
 import { render } from './render.ts'
-import { behind, describeBehind, describeNewer } from './behind.ts'
+import { behind, describeBehind, describeNewer, newerCode } from './behind.ts'
 import { nearest } from './nearest-option.ts'
+import { misuse, options } from './options.ts'
 import { comparable } from './paths.ts'
 import { nothingCompared } from './rules.ts'
 import type { Report } from './model.ts'
@@ -59,40 +62,6 @@ A witness defaults to true. Change it with --witness-want JSON. A witness alone 
 Use --why for the rationale. --reject and --want take JSON. These forms run no target code.
 Use ax ask HEAD in a trusted checkout to replay. Review ax.answers.jsonl before committing.
 Legacy single difference runs both versions: ax answer main RULE --keep after --by NAME --source WHERE`
-const options = {
-  build: { type: 'boolean' },
-  'include-source': { type: 'boolean' },
-  ai: { type: 'boolean' },
-  mdx: { type: 'boolean' },
-  json: { type: 'boolean' },
-  literal: { type: 'boolean' },
-  blind: { type: 'boolean' },
-  html: { type: 'string' },
-  out: { type: 'string' },
-  report: { type: 'string' },
-  expect: { type: 'string' },
-  'timeout-ms': { type: 'string' },
-  goal: { type: 'string' },
-  run: { type: 'boolean' },
-  agent: { type: 'boolean' },
-  base: { type: 'string' },
-  expr: { type: 'string', multiple: true },
-  want: { type: 'string', multiple: true },
-  throws: { type: 'string' },
-  reject: { type: 'string', multiple: true },
-  why: { type: 'string' },
-  scope: { type: 'string' },
-  property: { type: 'string' },
-  status: { type: 'string' },
-  witness: { type: 'string' },
-  'witness-want': { type: 'string' },
-  free: { type: 'string' },
-  within: { type: 'string' },
-  keep: { type: 'string' },
-  by: { type: 'string' },
-  source: { type: 'string' },
-  help: { type: 'boolean' },
-} as const
 // One plain line and a next step. A stack trace here hides both.
 function usage(e: unknown) {
   const { code, message } = e as { code?: string; message: string }
@@ -122,8 +91,25 @@ function read(p: string): Report {
 }
 function output(o: unknown) {
   const body = typeof o === 'string' ? o : JSON.stringify(o, null, 2)
-  if (v.out) writeFileSync(v.out, body + '\n')
+  if (v.out) write(v.out, body + '\n')
   else console.log(body)
+}
+function write(path: string, body: string) {
+  writeFileSync(path, body)
+  mention(path)
+}
+// The next comparison reads a new file in the checkout as part of the change
+// under review. Git reports nothing for a path that is ignored or outside.
+function mention(path: string) {
+  const { status, stdout } = spawnSync('git', ['status', '--porcelain', '--', path], { encoding: 'utf8' })
+  if (status !== 0 || !stdout || !comparable(path)) return
+  console.error(
+    'ax will count ' +
+      path +
+      ' as a change to your project. Write it outside the checkout, such as ../' +
+      basename(path) +
+      ', or add it to .gitignore.',
+  )
 }
 function print(d: Report) {
   const s = d.summary
@@ -185,28 +171,27 @@ async function main() {
   if (v.help) return console.log(cmd === 'answer' ? answerHelp : help)
   if (v.out?.endsWith('.ax.mdx') || v.html?.endsWith('.ax.mdx'))
     throw Error('Choose a report path outside the decision files.')
-  if (v.mdx && cmd !== 'answer') throw Error('Use --mdx with ax answer.')
+  const wrong = misuse(cmd ?? '', Object.keys(v))
+  if (wrong) throw Error(wrong)
+  if (v.ai && cmd === 'answer' && !v.mdx) throw Error('Use --ai with ax ask, ax slim or ax answer --mdx.')
   if (cmd === 'slim') {
     const goal = v.goal === '-' ? readFileSync(0, 'utf8') : v.goal
-    const allowed = ['goal', 'ai', 'json', 'out', 'html']
-    if (args.length !== 1 || !goal?.trim() || Object.keys(v).some((k) => !allowed.includes(k)))
+    if (args.length !== 1 || !goal?.trim())
       throw Error('Use ax slim <ref> --goal "original request" [--ai] [--json] [--out FILE] [--html FILE]')
     const { slim, describeSlim, renderSlim } = await import('./slim.ts')
     const result = await slim(process.cwd(), args[0], goal, !!v.ai)
-    if (v.html) writeFileSync(v.html, renderSlim(result))
+    if (v.html) write(v.html, renderSlim(result))
     if (v.json || v.out) output(result)
     if (!v.json) console.log(describeSlim(result))
     process.exitCode = result.incomplete ? 3 : 0
     return
   }
-  if (v.ai && cmd !== 'ask' && !v.mdx) throw Error('Use --ai with ax ask, ax slim or ax answer --mdx.')
-  if (v['include-source'] && cmd !== 'view') throw Error('Use --include-source with ax view.')
-  if (v.build && cmd !== 'view') throw Error('Use --build with ax view.')
   if (cmd === 'view') {
-    if (args.length || Object.keys(v).some((k) => !['build', 'run', 'out', 'json', 'include-source'].includes(k)))
+    if (args.length)
       throw Error('Use ax view [--build] [--run] [--include-source] [--out folder] [--json]')
     const { buildBook } = await import('./book.ts')
     const built = await buildBook(process.cwd(), v.out || '.ax/book', !!v.run, !!v['include-source'])
+    if (v.out) mention(v.out)
     console.log(v.json ? JSON.stringify(built) : built.message)
     process.exitCode = built.exit
     return
@@ -219,7 +204,6 @@ async function main() {
     process.exitCode = r.exit
     return
   }
-  if (v.base) throw Error('Use --base with plain ax. Subcommands take a positional revision.')
   const { checkRecords, describe: showRecords, decisionExit } = await import('./answers.ts')
   // Say first that some differences may be someone else's newer work. ax diff
   // and ax ask never compare prose or show tests, so stay quiet about those.
@@ -256,6 +240,7 @@ async function main() {
   if (v.blind && v.literal) throw Error('Choose one input mode.')
   if (cmd === 'review') {
     if (args.length !== 1 || !v.goal) throw Error('Use ax review <ref> --goal "..." [--run | --agent]')
+    if (v.run && v.agent) throw Error('Choose --run or --agent. --agent runs the closest tests as well.')
     if (v.agent) {
       const { agentReview, agentExit, describeAgentReview } = await import('./agent-review.ts')
       const result = await agentReview(process.cwd(), args[0], v.goal)
@@ -276,7 +261,7 @@ async function main() {
     if (args.length !== 1) throw Error(help)
     const d = analyze(process.cwd(), args[0], v.literal ? 'literal' : v.blind ? 'blind' : 'full')
     if (cmd === 'holes') {
-      if (v.html) writeFileSync(v.html, render([d]))
+      if (v.html) write(v.html, render([d]))
       // The list goes to stdout as plain JSON, so a caution belongs on stderr.
       for (const line of named(d, d.base).lines) console.error(line)
       return output(d.holes)
@@ -288,7 +273,7 @@ async function main() {
       d.notes = d.notes.map((note) => note === gap ? message : note)
       gap = message
     }
-    if (v.html) writeFileSync(v.html, render([d]))
+    if (v.html) write(v.html, render([d]))
     checked(d, d.base, gap ? 3 : 0, () => {
       print(d)
       if (gap) console.log(gap)
@@ -304,17 +289,18 @@ async function main() {
       if (!Number.isSafeInteger(ms) || ms < 1 || ms > 2147483647) throw Error('Invalid --timeout-ms')
       const { compareTests, describeTests, testExit } = await import('./compare-tests.ts')
       const result = await compareTests(process.cwd(), args[0], args.slice(1), ms)
-      checked({ ...result, expected: v.expect ?? null }, result.base, testExit(result, v.expect), () =>
-        console.log(describeTests(result, v.expect)),
+      const newer = newerCode(behind(process.cwd(), result.base))
+      checked({ ...result, expected: v.expect ?? null }, result.base, testExit(result, v.expect, newer), () =>
+        console.log(describeTests(result, v.expect, newer)),
       )
       return
     }
     if (args.length !== 1) throw Error(help)
-    const { tryBoth, describe } = await import('./try.ts')
+    const { tryBoth, trialExit, describe } = await import('./try.ts')
     const trial = await tryBoth(process.cwd(), args[0], readFileSync(0, 'utf8'))
-    const exit = trial.verdict === 'no evidence' ? 3 : v.expect && v.expect !== trial.verdict ? 1 : 0
-    checked({ ...trial, expected: v.expect ?? null }, trial.base, exit, () =>
-      console.log(describe(trial, v.expect)),
+    const newer = newerCode(behind(process.cwd(), trial.base))
+    checked({ ...trial, expected: v.expect ?? null }, trial.base, trialExit(trial, v.expect, newer), () =>
+      console.log(describe(trial, v.expect, newer)),
     )
     return
   }
@@ -417,10 +403,11 @@ async function main() {
     return
   }
   if (cmd === 'report' && v.html && args.length) {
-    writeFileSync(v.html, render(args.map(read)))
+    write(v.html, render(args.map(read)))
     return
   }
   if (cmd === 'bootstrap' || cmd === 'verify') {
+    if (args.length) throw Error('ax ' + cmd + ' takes no arguments. See ax --help.')
     const { bootstrap, fromReport, verify } = await import('./spec.ts')
     if (cmd === 'bootstrap') return output(v.report ? fromReport(read(v.report)) : bootstrap(process.cwd()))
     const result = await verify(process.cwd())
