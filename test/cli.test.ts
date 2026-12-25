@@ -76,7 +76,7 @@ test('The help lists every command and says what the ref means', async (t) => {
   const commands = new Set([...readFileSync(cli, 'utf8').matchAll(/cmd === '(\w+)'/g)].map((m) => m[1]))
   assert.ok(commands.size > 8, 'found the commands')
   for (const cmd of commands) assert.match(out, new RegExp(`^jibe ${cmd}\\b`, 'm'), cmd)
-  assert.match(out, /^jibe diff main .*\n +.*as it is now.*\n +.*git merge-base main HEAD/m)
+  assert.match(out, /^jibe diff main .*\n +.*as it is now.*\n +.*only your own changes, use jibe diff main\.\.\. /m)
 })
 
 test('An option that a command would ignore is an error, and says where it belongs', async (t) => {

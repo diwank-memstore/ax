@@ -1,5 +1,6 @@
 import { usable } from './paths.ts'
 import { behind } from './behind.ts'
+import { baseCommit } from './revision.ts'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, lstatSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -10,7 +11,7 @@ export function snapshot(cwd: string, ref: string) {
   const run = (args: string[], input?: string) =>
     execFileSync('git', args, { cwd, input, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 180_000_000 })
   const read = (...args: string[]) => run(args).toString().trimEnd()
-  const base = read('rev-parse', '--verify', '--end-of-options', ref + '^{commit}')
+  const base = baseCommit(cwd, ref)
   const head = read('rev-parse', 'HEAD')
   const root = read('rev-parse', '--show-toplevel')
   const git = (...args: string[]) => run(['-C', root, ...args]).toString()

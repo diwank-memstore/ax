@@ -106,7 +106,7 @@ Then go to your own project and type `jibe`. It lists what changed since your la
 
 `jibe ask` and `jibe answer --mdx` work offline. Adding `--ai` sends [the example or proposed rule](docs/loop.md#optional-model-checks) to OpenAI. A saved decision always replays locally.
 
-`jibe diff main` compares your files with `main` as it is now, so a teammate's new commits can show up as differences too. `jibe` tells you when that happens. To see only your own changes, use `jibe diff "$(git merge-base main HEAD)"`.
+`jibe diff main` compares your files with `main` as it is now, so a teammate's new commits can show up as differences too. `jibe` tells you when that happens. To see only your own changes, use `jibe diff main...`, with the three dots.
 
 If `jibe` finds no difference, that only covers the calls and tests that it ran. The exit code alone won't tell you either. `jibe diff` exits 0 even if the answers differ, and 3 means that evidence was missing or something needs a review. [What each command does](docs/commands.md) has every exit code, and `jibe diff --help` lists the options and examples for one command.
 

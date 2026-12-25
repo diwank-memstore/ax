@@ -3,6 +3,7 @@ import { accessSync, constants, existsSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { KnownError, program } from './errors.ts'
 import { nearest } from './nearest-option.ts'
+import { refName } from './revision.ts'
 
 // Check what we can before running code or paying for a model call.
 // Git's messages are matched below, so ask for them in English.
@@ -29,18 +30,39 @@ export function checkRevision(cwd: string, ref: string) {
   checkRepository(cwd)
   if (!commit(cwd, 'HEAD'))
     throw new KnownError('This branch has no commits yet. Make a first commit and try again.')
-  if (commit(cwd, ref)) return
+  const name = refName(ref)
+  if (commit(cwd, name)) {
+    if (name === ref || git(cwd, 'merge-base', name, 'HEAD').status !== 1) return
+    throw new KnownError(
+      name +
+        " and your checkout share no commits here, so jibe can't tell where your own changes start.\n" +
+        'If this is a shallow clone, run git fetch --unshallow and try again.',
+    )
+  }
+  const range = name.match(/^(.*?)\.\.+(.*)$/)
+  const one = range && (range[1] || range[2])
+  if (one)
+    throw new KnownError(
+      program +
+        " always compares with your checkout, so it takes one revision and not '" +
+        ref +
+        "'.\nUse " +
+        one +
+        '... for only your own changes, or ' +
+        one +
+        ' to compare with it as it is now.',
+    )
   const refs = ['refs/heads', 'refs/remotes', 'refs/tags']
   const names = git(cwd, 'for-each-ref', '--format=%(refname:short)', ...refs)
     .stdout.split('\n')
     .filter(Boolean)
   // A fresh clone often has origin/main and no main of its own.
-  const close = names.find((name) => name.endsWith('/' + ref)) ?? nearest(ref, names)
+  const close = names.find((n) => n.endsWith('/' + name)) ?? nearest(name, names)
   throw new KnownError(
     "Git can't find a branch, tag or commit called '" +
-      ref +
+      (name || ref) +
       "' here." +
-      (close ? ' Did you mean ' + close + '?' : '') +
+      (close ? ' Did you mean ' + close + ref.slice(name.length) + '?' : '') +
       '\nRun git branch --all to list the branches, or git fetch to get new ones.',
   )
 }

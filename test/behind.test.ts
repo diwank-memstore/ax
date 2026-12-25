@@ -29,10 +29,10 @@ test('A newer change on the base is named as such, and the comparison stays dire
   const [direct, machine, own] = await Promise.all([
     jibe(['diff', 'main']),
     jibe(['diff', 'main', '--json']),
-    jibe(['diff', fork.slice(0, 9)]),
+    jibe(['diff', 'main...']),
   ])
   assert.match(direct.out, /^main has 1 commit your checkout doesn't have\. It changes src\/price\.ts,/)
-  assert.ok(direct.out.includes(`use ${fork.slice(0, 9)} instead of main`), 'names the merge base')
+  assert.match(direct.out, /^To compare only your own changes, use main\.\.\. instead of main\.$/m)
   assert.match(finding(direct, 'src/price.ts#price'), /3 → 2[^]*may not be your change/)
   assert.match(finding(direct, 'src/label.ts#label'), /changed/)
   assert.doesNotMatch(finding(direct, 'src/label.ts#label'), warned)
@@ -44,6 +44,44 @@ test('A newer change on the base is named as such, and the comparison stays dire
   assert.match(own.out, /src\/label\.ts#label/)
   assert.doesNotMatch(own.out, /src\/price\.ts/)
   assert.doesNotMatch(own.out, warned)
+})
+
+test('A ref with three dots leaves out newer work on it, in every command', async (t) => {
+  const { jibe, git, put, fork } = diverged(t)
+  put('src/extra.ts', price(5))
+  const probe = "import { label } from './src/label.ts'\nconsole.log(label('a'))\n"
+  const commands = [
+    ['diff', 'main...'],
+    ['diff', 'main...HEAD'],
+    ['ask', 'main...'],
+    ['test', 'main...'],
+    ['try', 'main...', '--expect', 'different'],
+    ['--base', 'main...'],
+    ['--run', '--base', 'main...'],
+    ['slim', 'main...', '--goal', 'Shout'],
+  ]
+  const results = await Promise.all(
+    commands.map((args) => Promise.all([jibe(args, probe), jibe([...args, '--json'], probe)])),
+  )
+  for (const [i, [text, json]] of results.entries()) {
+    const name = commands[i].join(' ')
+    assert.notEqual(text.code, 2, name + text.err)
+    assert.match(text.out, new RegExp(fork.slice(0, 9) + '|^ASK'), name)
+    assert.doesNotMatch(text.out, warned, name)
+    assert.doesNotMatch(json.out, /src\/price\.ts"/, name + ' --json')
+    assert.equal(JSON.parse(json.out).behind, undefined, name)
+  }
+  const local = JSON.parse(results[0][1].out)
+  assert.deepEqual(local.files, ['src/extra.ts', 'src/label.ts'], 'keeps uncommitted work')
+  const who = ['--by', 'Owner', '--source', 'PR-1']
+  const keep = await jibe(['answer', 'main...', 'Label', 'src/label.ts#label', '--keep', 'after', ...who])
+  assert.match(keep.err, /^Error: This would approve 7 calls/, 'compared, with no warning first')
+
+  // Merging main moves the split, so work already merged from it stays out too.
+  git('merge', '-q', '--no-edit', 'main')
+  const merged = JSON.parse((await jibe(['diff', 'main...', '--json'])).out)
+  assert.equal(merged.base, git('rev-parse', 'main'))
+  assert.ok(!merged.files.includes('src/price.ts'))
 })
 
 test('A finding with two causes still says when one of them is newer work', async (t) => {
@@ -114,6 +152,11 @@ test('A shallow clone says it cannot tell whose change it is', async (t) => {
   const r = await jibe(['diff', 'origin/main'], '', clone)
   assert.match(r.out, /share no commits here, so jibe can't tell[^]*git fetch --unshallow/)
   assert.match(r.out, /src\/price\.ts#price/)
+  // Falling back to a direct comparison would show the teammate's work as yours.
+  const own = await jibe(['diff', 'origin/main...'], '', clone)
+  assert.equal(own.code, 2)
+  assert.equal(own.out, '')
+  assert.match(own.err, /^origin\/main and your checkout share no commits here[^]*git fetch --unshallow/)
 })
 
 test('Newer code on the base cannot satisfy --expect different', async (t) => {

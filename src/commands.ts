@@ -59,9 +59,9 @@ export const commands: Record<string, Command> = {
     about: 'compare a trusted TypeScript checkout with a Git ref',
     note:
       "This is main as it is now, with any commits you don't have yet.\n" +
-      `For only your own changes, ${program} diff "$(git merge-base main HEAD)"`,
+      `For only your own changes, use ${program} diff main... with the three dots.`,
     options: [...inputs, page('the comparison'), json, out],
-    examples: ['main', 'main --html ../diff.html --out ../evidence.json'],
+    examples: ['main', 'main...', 'main --html ../diff.html --out ../evidence.json'],
   },
   holes: {
     args: '<ref>',

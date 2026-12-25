@@ -101,7 +101,9 @@ jibe holes main
 jibe bootstrap --report ../evidence.json --out ../questions.md
 ```
 
-`jibe diff main` compares your checkout, including local changes, with `main` as it is now. If a teammate has added commits to `main` that you don't have yet, their work shows up as a difference too. `jibe` says when that happens and names the files. To see only your own changes, use `jibe diff "$(git merge-base main HEAD)"`.
+`jibe diff main` compares your checkout, including local changes, with `main` as it is now. If a teammate has added commits to `main` that you don't have yet, their work shows up as a difference too. `jibe` says when that happens and names the files. To see only your own changes, use `jibe diff main...`, with the three dots.
+
+`main...` stands for the commit where your work last split from `main`, as it does in `git diff`. It still includes your uncommitted changes. It works in every command that takes a ref, such as `jibe test main...`, and with `jibe --base main...`. If the two share no commit, as in a shallow clone, `jibe` stops and exits 2. It doesn't take a range such as `main..work`, because it always compares with your checkout.
 
 `jibe diff` exits 0 if it compared at least one call, even if the answers differ. It exits 3 if something changed and it couldn't compare any call, because that isn't a pass. Changes to tests, Markdown and plain text don't count. It also exits 3 if it couldn't check a saved decision. A decision that no longer holds still exits 1, and a mistyped command exits 2.
 

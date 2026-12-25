@@ -4,6 +4,7 @@ import { describe, expression, load, settle, decisionExit } from './answers.ts'
 import { testEntry } from './compare-tests.ts'
 import { behind, describeBehind } from './behind.ts'
 import { checkRevision } from './preflight.ts'
+import { baseCommit } from './revision.ts'
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
@@ -25,7 +26,7 @@ export function status(cwd: string, ref: string, run: boolean) {
   }
   let base: string
   try {
-    base = git(root, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim()
+    base = baseCommit(root, ref)
   } catch {
     if (ref !== 'HEAD') checkRevision(root, ref) // It knows what to suggest.
     return {

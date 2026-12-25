@@ -66,6 +66,6 @@ export function describeBehind(ref: string, b?: Behind, files = b?.files ?? []):
       (one ? 'It changes ' : 'They change ') +
       some(files) +
       ', so a difference there may not be your change.',
-    'To compare only your own changes, use ' + b.mergeBase.slice(0, 9) + ' instead of ' + ref + '.',
+    'To compare only your own changes, use ' + ref + '... instead of ' + ref + '.',
   ]
 }

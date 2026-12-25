@@ -14,6 +14,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
+import { baseCommit } from './revision.ts'
 
 type Copies = {
   base: string
@@ -48,7 +49,7 @@ export async function withCopies<T>(
       maxBuffer: 180_000_000,
     }).toString()
   const root = realpathSync(git(['rev-parse', '--show-toplevel']).trimEnd())
-  const base = git(['rev-parse', '--verify', '--end-of-options', ref + '^{commit}']).trim()
+  const base = baseCommit(cwd, ref)
   const list = (...args: string[]) => git(['-C', root, 'ls-files', '-z', ...args]).split('\0')
   const candidates = new Set(list('-co', '--exclude-standard').filter(Boolean))
   const deps = list('-oi', '--exclude-standard', '--directory')
