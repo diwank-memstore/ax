@@ -11,6 +11,15 @@ function read(path: string) {
   return readFileSync(join(root, path), 'utf8')
 }
 
+test('Each standalone skill ships the MIT license declared by both plugins', () => {
+  const license = read('LICENSE')
+  assert.match(license, /^MIT License\n/)
+  for (const file of ['plugin.json', '.claude-plugin/plugin.json', 'package.json'])
+    assert.equal(JSON.parse(read(file)).license, 'MIT', file)
+  for (const name of ['ax', 'slim'])
+    assert.equal(read('skills/' + name + '/LICENSE'), license)
+})
+
 test('Both marketplaces install the standalone skills and the same version of ax', () => {
   const claude = JSON.parse(read('.claude-plugin/marketplace.json'))
   const codex = JSON.parse(read('.agents/plugins/marketplace.json'))

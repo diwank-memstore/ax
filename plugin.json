@@ -2,6 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ax",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Review a change against the original request and apply the principles of agent experience.",
   "author": { "name": "diwank-memstore" },
   "homepage": "https://diwank-memstore.github.io/ax/",

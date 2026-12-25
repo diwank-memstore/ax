@@ -135,3 +135,9 @@ npm run challenge
 ```
 
 The last one breaks `ax` on purpose in fifteen ways and checks that each fault gets caught.
+
+## License
+
+The [MIT license](LICENSE) covers AX's original code, plugins, skills, examples and documentation. Each standalone skill includes a copy.
+
+The license excludes quotations from other authors. The site and reader include [Octicons](site/Octicons-LICENSE.txt), [iA Writer](site/fonts/LICENSE.md), [ChromaType](reader/fonts/ChromaType-LICENSE.txt) and [Inconsolata](reader/fonts/Inconsolata-LICENSE.txt) under their own terms.
