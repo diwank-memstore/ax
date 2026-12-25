@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { withCopies } from './copies.ts'
 import { KnownError } from './errors.ts'
+import { stopWithJibe } from './interrupt.ts'
 import { sensitive } from './navigation.ts'
 import { observe, type Launch, type Run } from './try.ts'
 
@@ -179,11 +180,13 @@ async function checkSandbox(launch: Launch, scratch: string, secret: string) {
   const { port } = server.address() as AddressInfo
   try {
     const [cmd, ...args] = [...launch.wrap, process.execPath, file, String(port), secret]
-    const { stdout } = await promisify(execFile)(cmd, args, {
+    const running = promisify(execFile)(cmd, args, {
       env: launch.env,
       cwd: scratch,
       timeout: 30_000,
     })
+    stopWithJibe(running.child)
+    const { stdout } = await running
     const r = JSON.parse(stdout)
     if (r.read !== false || r.connect !== false) throw Error('leak')
     if (r.pipes !== true) throw Error('pipes')
@@ -263,6 +266,7 @@ function ask(codex: string, home: string, cwd: string, prompt: string, env: Node
       timeout: ms,
       killSignal: 'SIGKILL',
     })
+    stopWithJibe(child)
     let log = ''
     child.stdout.setEncoding('utf8').on('data', (s) => (log += s))
     child.stdin.on('error', () => {})

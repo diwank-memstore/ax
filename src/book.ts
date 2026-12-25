@@ -4,21 +4,19 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
-import { tmpdir } from 'node:os'
 import { isDeepStrictEqual } from 'node:util'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
 import remarkMdx from 'remark-mdx'
 import { parse, type Entry } from './mdx.ts'
 import { accepts, fromEntry } from './answers.ts'
+import { inTemporaryFolder } from './interrupt.ts'
 import { replay } from './replay.ts'
 import { runTests, type Case } from './test-runner.ts'
 
@@ -208,14 +206,11 @@ async function checkTests(root: string, blocks: Block[], files: Files, run: bool
   const requested = [...new Set(blocks.map((b) => b.file!))].filter((f) => Object.hasOwn(files, f))
   let results: Case[] = []
   if (run && requested.length) {
-    const tmp = mkdtempSync(join(tmpdir(), 'jibe-view-'))
-    try {
+    results = await inTemporaryFolder('jibe-view-', async (tmp) => {
       const hook = join(tmp, 'empty.mjs')
       writeFileSync(hook, '')
-      results = await runTests(root, requested, hook, 60_000)
-    } finally {
-      rmSync(tmp, { force: true, recursive: true })
-    }
+      return runTests(root, requested, hook, 60_000)
+    })
   }
   for (const b of blocks) {
     const matches = results.filter((t) => t.file === b.file && (!b.name || t.name === b.name))

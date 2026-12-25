@@ -1,18 +1,16 @@
+import { inTemporaryFolder } from './interrupt.ts'
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readlinkSync,
   realpathSync,
-  rmSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
 
 type Copies = {
@@ -69,10 +67,9 @@ export async function withCopies<T>(
     const path = join(root, dep)
     return existsSync(path) ? realpathSync(path) : path
   }
-  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'jibe-compare-')))
-  const before = join(temp, 'before'),
-    after = join(temp, 'after')
-  try {
+  return inTemporaryFolder('jibe-compare-', async (temp) => {
+    const before = join(temp, 'before'),
+      after = join(temp, 'after')
     mkdirSync(before)
     mkdirSync(after)
     const env = { GIT_INDEX_FILE: join(temp, 'index') }
@@ -156,9 +153,7 @@ export async function withCopies<T>(
       deps: found,
       notes,
     })
-  } finally {
-    rmSync(temp, { recursive: true, force: true })
-  }
+  })
 }
 
 const guard = (root: string, temp: string) => `import { registerHooks } from 'node:module'
