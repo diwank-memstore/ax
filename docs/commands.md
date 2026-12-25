@@ -122,7 +122,7 @@ console.log(parse(' 1'), parse('1 '))
 EOF
 ```
 
-The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. `--expect different` also exits 3 if `main` has code that your checkout lacks, since a teammate's change could explain the difference. Use the commit that `jibe` suggests to compare only your own changes. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
+The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. `--expect different` also exits 3 if `main` has code that your checkout lacks, since a teammate's change could explain the difference. Use `main...` to compare only your own changes. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
 
 The comparison covers complete UTF-8 stdout up to 8 MiB per run, with temporary checkout paths normalized. A longer stream or invalid UTF-8 means no evidence. The terminal shows a short diff, with an excerpt if the first change would be hidden. Use `--json` for captured output. Stderr is diagnostic only.
 
