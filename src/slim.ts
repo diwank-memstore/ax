@@ -4,6 +4,7 @@ import { decisionClient, type Question } from './decisions.ts'
 import { parseObject, respond } from './intent.ts'
 import { secret, sensitive } from './navigation.ts'
 import { cause, unusable } from './openai.ts'
+import { baseCommit } from './revision.ts'
 
 // Include non-TypeScript behavior like forms, styles and scripts. Unlike diff,
 // this never executes target code and never uploads an untracked file.
@@ -16,7 +17,7 @@ function collect(cwd: string, ref: string) {
       maxBuffer: 180_000_000,
     })
   cwd = git('rev-parse', '--show-toplevel').trimEnd()
-  const base = git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim()
+  const base = baseCommit(cwd, ref)
   const head = git('rev-parse', 'HEAD').trim()
   const diff = (...args: string[]) =>
     git('diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--no-color', ...args)

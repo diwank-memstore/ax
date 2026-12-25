@@ -23,7 +23,7 @@ The following guarantees use stable behavior IDs. Each names one source anchor a
 
 ### `scope.checkout` Compare the requested tree
 
-Resolve the supplied ref to a commit and compare that tree directly with the current checkout. Include staged, unstaged and nonignored untracked source. Preserve the index, checkout and current branch. A caller who needs a merge-base comparison can supply the merge base explicitly.
+Resolve the supplied ref to a commit and compare that tree directly with the current checkout. Include staged, unstaged and nonignored untracked source. Preserve the index, checkout and current branch. A ref followed by three dots, such as `main...`, means the merge base of that ref and `HEAD`, as it does in `git diff`. Never move to the merge base for a ref without the dots.
 
 - Anchor `src/git.ts#snapshot`
 - Check `test/source.test.ts` · `Local edits and untracked files appear without checkout changes`

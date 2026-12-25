@@ -163,11 +163,11 @@ export function nothingCompared(files: string[], s: Report['summary'], ref: stri
   return (
     'Nothing was compared, so this is not a pass. jibe diff found no call it could compare in ' +
     some(open) +
-    '. Run your tests with jibe test ' +
+    '. Use jibe test ' +
     ref +
-    ', or write a probe for jibe try ' +
+    ' to run your tests, or jibe try ' +
     ref +
-    '.'
+    ' to run a probe.'
   )
 }
 

@@ -101,7 +101,9 @@ jibe holes main
 jibe bootstrap --report ../evidence.json --out ../questions.md
 ```
 
-`jibe diff main` compares your checkout, including local changes, with `main` as it is now. If a teammate has added commits to `main` that you don't have yet, their work shows up as a difference too. `jibe` says when that happens and names the files. To see only your own changes, use `jibe diff "$(git merge-base main HEAD)"`.
+`jibe diff main` compares your checkout, including local changes, with `main` as it is now. If a teammate has added commits to `main` that you don't have yet, their work shows up as a difference too. `jibe` says when that happens and names the files. To see only your own changes, use `jibe diff main...`, with the three dots.
+
+`main...` stands for the commit where your work last split from `main`, as it does in `git diff`. It still includes your uncommitted changes. It works in every command that takes a ref, such as `jibe test main...`, and with `jibe --base main...`. If the two share no commit, as in a shallow clone, `jibe` stops and exits 2. It doesn't take a range such as `main..work`, because it always compares with your checkout.
 
 `jibe diff` exits 0 if it compared at least one call, even if the answers differ. It exits 3 if something changed and it couldn't compare any call, because that isn't a pass. Changes to tests, Markdown and plain text don't count. It also exits 3 if it couldn't check a saved decision. A decision that no longer holds still exits 1, and a mistyped command exits 2.
 
@@ -120,7 +122,7 @@ console.log(parse(' 1'), parse('1 '))
 EOF
 ```
 
-The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. `--expect different` also exits 3 if `main` has code that your checkout lacks, since a teammate's change could explain the difference. Use the commit that `jibe` suggests to compare only your own changes. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
+The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. `--expect different` also exits 3 if `main` has code that your checkout lacks, since a teammate's change could explain the difference. Use `main...` to compare only your own changes. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
 
 The comparison covers complete UTF-8 stdout up to 8 MiB per run, with temporary checkout paths normalized. A longer stream or invalid UTF-8 means no evidence. The terminal shows a short diff, with an excerpt if the first change would be hidden. Use `--json` for captured output. Stderr is diagnostic only.
 
