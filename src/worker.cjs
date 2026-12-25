@@ -1,5 +1,6 @@
 'use strict'
 const vm = require('node:vm')
+const { isBuiltin } = require('node:module')
 const { file, name, inputs, units } = require('node:v8').deserialize(
   require('node:fs').readFileSync(0),
 )
@@ -10,12 +11,12 @@ const scripts = new Map()
 
 // A caught exception or feature check must not turn a missing capability into
 // a successful observation. Record reads even if the target handles the error.
-function installGlobals(realm, mark) {
+function installGlobals(realm, mark, refuse) {
   realm.global = realm
   realm.Buffer = Buffer
   realm.Blob = Blob
   realm.File = File
-  realm.URL = URL
+  realm.URL = native(URL, realm, refuse)
   realm.URLSearchParams = URLSearchParams
   realm.structuredClone = (...args) => {
     try {
@@ -64,6 +65,90 @@ function installGlobals(realm, mark) {
   }
 }
 
+// These parts of Node give the same answer everywhere, so they can run for real.
+// Leave out anything that reads the machine, the environment or the terminal.
+const usable = {
+  path: () => require('node:path'),
+  'path/posix': () => require('node:path/posix'),
+  'path/win32': () => require('node:path/win32'),
+  async_hooks: () => pick('node:async_hooks', ['AsyncLocalStorage']),
+  buffer: () => pick('node:buffer', ['Buffer', 'Blob', 'File']),
+  crypto: () => pick('node:crypto', ['createHash', 'createHmac']),
+  url: () => pick('node:url', ['URL', 'URLSearchParams', 'fileURLToPath', 'pathToFileURL']),
+  util: () =>
+    pick('node:util', ['format', 'inspect', 'isDeepStrictEqual', 'stripVTControlCharacters', 'types']),
+}
+function pick(name, keys) {
+  const all = require(name)
+  return Object.fromEntries(keys.map((key) => [key, all[key]]))
+}
+
+// Native code throws and returns the worker's own objects. Hand the target its
+// own kind, or instanceof and the comparison would treat them as foreign.
+function native(fn, realm, refuse) {
+  const own = (run) => {
+    let out
+    try {
+      out = run()
+    } catch (e) {
+      if (!(e instanceof Error)) throw e
+      const known = ['TypeError', 'RangeError', 'URIError', 'SyntaxError'].includes(e.name)
+      const error = new realm[known ? e.name : 'Error'](e.message)
+      if (e.code !== undefined) error.code = e.code
+      throw error
+    }
+    const proto = out && typeof out === 'object' && Object.getPrototypeOf(out)
+    if (proto !== Object.prototype && proto !== Array.prototype) return out
+    try {
+      return copy(out, realm)
+    } catch {
+      return refuse('Unsupported result from ' + fn.name)
+    }
+  }
+  return new Proxy(fn, {
+    apply: (target, receiver, args) => own(() => Reflect.apply(target, receiver, args)),
+    construct: (target, args, ctor) => own(() => Reflect.construct(target, args, ctor)),
+  })
+}
+
+// A module from outside the repository always loads. Using a part of it that
+// can't run here is what stops the call, so one function's import of node:fs
+// says nothing about its neighbors.
+function outside(label, parts, realm, refuse) {
+  const ready = new Map()
+  const whole = (part) =>
+    refuse('Uses ' + (typeof part === 'string' ? part : '') + label + ', which ax does not run')
+  const use = (key) => {
+    if (key === 'default' && parts) return module
+    if (!parts || typeof key !== 'string' || !Object.hasOwn(parts, key))
+      return whole(typeof key === 'string' && key !== 'default' ? key + ' from ' : '')
+    if (!ready.has(key)) {
+      let part = parts[key]
+      // Keep one identity for a class that is also a global.
+      if (part === globalThis[key]) part = realm[key]
+      else if (typeof part === 'function') part = native(part, realm, refuse)
+      else if (part && typeof part === 'object') part = outside(label + '.' + key, part, realm, refuse)
+      ready.set(key, part)
+    }
+    return ready.get(key)
+  }
+  // Older code calls the namespace itself, as in moment(), so make that a use too.
+  const module = new Proxy(parts ? {} : function () {}, {
+    // The compiled import checks this name before it hands over the module.
+    get: (_, key) => (key === '__esModule' ? true : use(key)),
+    apply: whole,
+    construct: whole,
+    has: whole,
+    set: whole,
+    ownKeys: whole,
+    defineProperty: whole,
+    deleteProperty: whole,
+    getPrototypeOf: whole,
+    getOwnPropertyDescriptor: whole,
+  })
+  return module
+}
+
 function start() {
   const ctx = vm.createContext(Object.create(null), {
     codeGeneration: { strings: false, wasm: false },
@@ -72,33 +157,51 @@ function start() {
   const realm = vm.runInContext('globalThis', ctx)
   const loaded = new Map()
   let blocked = ''
-  installGlobals(realm, (reason) => {
+  const mark = (reason) => {
     blocked ||= reason
-  })
+  }
+  const refuse = (reason) => {
+    mark(reason)
+    throw Error(blocked)
+  }
+  installGlobals(realm, mark, refuse)
+  const meta = outside('import.meta', {}, realm, refuse)
+  const modules = new Map()
+  // Resolving a relative path would put this machine's folder in the result.
+  process.cwd = () => refuse('Depends on the working directory')
   function load(id) {
     if (loaded.has(id)) return loaded.get(id).exports
     const unit = units.get(id)
     const mod = { exports: new realm.Object() }
     loaded.set(id, mod)
     const local = (request) => {
-      if (typeof request !== 'string' || !Object.hasOwn(unit.imports, request)) {
-        blocked = 'Unsupported or unresolved import'
-        if (typeof request === 'string') blocked += ' ' + request.slice(0, 100)
-        throw Error(blocked)
+      if (typeof request === 'string') {
+        if (Object.hasOwn(unit.imports, request)) return load(unit.imports[request])
+        if (isBuiltin(request) || unit.packages.includes(request)) {
+          const parts = isBuiltin(request) && usable[request.replace(/^node:/, '')]?.()
+          if (!modules.has(request)) modules.set(request, outside(request, parts, realm, refuse))
+          return modules.get(request)
+        }
       }
-      return load(unit.imports[request])
+      const name = typeof request === 'string' ? ' ' + request.slice(0, 100) : ''
+      return refuse('Unsupported or unresolved import' + name)
     }
     if (!scripts.has(id))
       scripts.set(
         id,
-        new vm.Script('(function(exports,require,module){\n' + unit.code + '\n})', {
+        new vm.Script('(function(exports,require,module,__import_meta){\n' + unit.code + '\n})', {
           filename: id,
         }),
       )
-    scripts.get(id).runInContext(ctx)(mod.exports, local, mod)
+    scripts.get(id).runInContext(ctx)(mod.exports, local, mod, meta)
     return mod.exports
   }
-  const exported = load(file)
+  let exported
+  try {
+    exported = load(file)
+  } catch (e) {
+    throw blocked ? Error(blocked) : e
+  }
   const fn = Object.hasOwn(exported, name) && exported[name]
   if (blocked) throw Error(blocked)
   if (typeof fn !== 'function') throw Error('Missing callable ' + name)
