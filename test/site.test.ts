@@ -7,6 +7,8 @@ import test from 'node:test'
 import { markdown, skillReferences } from '../scripts/site-markdown.mjs'
 // @ts-expect-error The script is plain JavaScript.
 import { files as evidenceFiles } from '../scripts/site-evidence.mjs'
+// @ts-expect-error The script is plain JavaScript.
+import { passages } from '../scripts/site-comments.mjs'
 
 const root = join(import.meta.dirname, '..')
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
@@ -131,7 +133,7 @@ test('Every page has its own comment thread', () => {
   const terms = { 'index.html': 'Principles of Agent Experience', 'evidence.html': 'Afterword', 'ax.html': 'ax', 'ask.html': 'Ask or Proceed', 'stories.html': 'Stories and Studies' }
   for (const [page, term] of Object.entries(terms)) {
     assert.deepEqual(all(read('site/' + page), /class="giscus" data-term="([^"]+)"/g), [term])
-    assert(read('site/' + page).includes('<script src="comments.js" type="module">'), page)
+    for (const script of ['comments.js', 'passages.js']) assert(read('site/' + page).includes(`<script src="${script}" type="module">`), page)
   }
 })
 
@@ -210,4 +212,24 @@ test('The Markdown and offline UX guides include each principle in order', () =>
   assert.deepEqual(links, guided.map((g) => [g.label + ' ' + g.title, g.anchor]))
   const offline = all(read('docs/ux-to-ax.html'), /<div class="principle"><b>([^<]+)<\/b>/g)
   assert.deepEqual(offline, guided.map((g) => g.label + ' ' + g.title))
+})
+
+test('Only visible comments that quote the page are shown beside it', () => {
+  const comment = (body: string, bodyHTML: string, more = {}) => ({ body, bodyHTML, url: 'https://example.com', isMinimized: false, author: { login: 'reader' }, replies: { nodes: [] }, ...more })
+  const quote = '<blockquote>\n<p>Some words</p>\n</blockquote>\n<p>Why?</p>'
+  const thread = (title: string, category: string, nodes: object[]) => ({ title, category: { name: category }, comments: { nodes } })
+  const reply = { bodyHTML: '<p>Because.</p>', url: 'https://example.com', isMinimized: false, author: null }
+  const discussions = [
+    thread('Page', 'Announcements', [comment('> Wrong thread', quote)]),
+    thread('Page', 'General', [
+      comment('> Some words\n\n<!-- on #defaults -->\n\nWhy?', quote, { replies: { nodes: [reply, { ...reply, isMinimized: true }] } }),
+      comment('> Some words\n\nSpam', quote, { isMinimized: true }),
+      comment('Nice page.', '<p>Nice page.</p>'),
+    ]),
+    thread('Page', 'General', [comment('> A later copy of the thread', quote)]),
+    thread('Something else', 'General', [comment('> Not ours', quote)]),
+  ]
+  assert.deepEqual(passages(discussions, ['Page', 'Quiet page']), {
+    Page: [{ on: 'defaults', by: 'reader', url: 'https://example.com', html: quote, replies: [{ by: 'ghost', url: 'https://example.com', html: '<p>Because.</p>' }] }],
+  })
 })

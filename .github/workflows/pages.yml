@@ -6,16 +6,25 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'scripts/site-comments.mjs'
       - 'skills/ax/**'
       - 'examples/tic-tac-toe/**'
       - 'reader/**'
       - 'src/**'
       - 'package*.json'
       - '.github/workflows/pages.yml'
+  # Comments on a passage are shown beside the text, so publish them too.
+  discussion_comment:
+    types: [created, edited, deleted]
+  # Try the build, without publishing it, when the way it's made changes.
+  pull_request:
+    paths:
+      - 'scripts/site-comments.mjs'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -24,6 +33,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      discussions: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -37,6 +47,10 @@ jobs:
           git archive --output=site/ax.zip HEAD:skills ax
           unzip -t site/ax.zip
       - run: node --test test/site.test.ts
+      - name: Collect the comments on passages
+        run: node scripts/site-comments.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Build the two-player example from the checked-in specification
         working-directory: examples/tic-tac-toe
         run: ../../bin/ax view --run --include-source --out ../../site/tic-tac-toe
@@ -47,6 +61,7 @@ jobs:
   # A separate job, because a deploy step straight after the upload once ran
   # before GitHub listed the files. It can also be rerun without a second upload.
   deploy:
+    if: github.event_name != 'pull_request'
     needs: upload
     runs-on: ubuntu-latest
     timeout-minutes: 10
