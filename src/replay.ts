@@ -1,4 +1,5 @@
 import { testPath } from './paths.ts'
+import type ts from 'typescript'
 import { spawnSync } from 'node:child_process'
 import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,10 +7,10 @@ import { serialize } from 'node:v8'
 import { typescript } from './compiler.ts'
 
 type Observation = { ok: boolean; text: string }
-type Unit = { code: string; imports: Record<string, string> }
+type Unit = { code: string; imports: Record<string, string>; packages: string[] }
 const worker = fileURLToPath(new URL('./worker.cjs', import.meta.url))
-type Transpiled = { source: string; code: string; refs: string[] }
-const cache = new WeakMap<Record<string, string>, Map<string, Transpiled>>()
+type Transpiled = { source: string; code: string; refs: string[]; bound: string[] }
+const cache = new WeakMap<Record<string, string>, { parsed: Map<string, Transpiled>; ours: Set<string> }>()
 
 function resolve(files: Record<string, string>, file: string, request: string) {
   if (!/^\.\.?\//.test(request)) return
@@ -31,14 +32,50 @@ function resolve(files: Record<string, string>, file: string, request: string) {
   }
 }
 
+// These modules must exist for the file to load, and the code can only see them
+// through the names it imports. A bare import runs for its side effects, and a
+// require call can be a test for whether the package is there.
+function boundImports(source: ts.SourceFile) {
+  const ts = typescript()
+  const bound = new Set(['react/jsx-runtime']) // TypeScript adds this one to a file with JSX.
+  const bare = new Set<string>()
+  for (const s of source.statements) {
+    if (!ts.isImportDeclaration(s) && !ts.isExportDeclaration(s)) continue
+    if (!s.moduleSpecifier || !ts.isStringLiteral(s.moduleSpecifier)) continue
+    const names = ts.isExportDeclaration(s) || s.importClause
+    ;(names ? bound : bare).add(s.moduleSpecifier.text)
+  }
+  return [...bound].filter((name) => !bare.has(name))
+}
+
+// A path alias such as utils/x can look like a package. The file behind it could
+// set up state for other modules, so rule out a name or scope this repository uses.
+function packageName(request: string, ours: Set<string>) {
+  const [, scope, name] = /^(?:@(\w[\w.-]*)\/\w|(\w[\w.-]*)(?:\/|$))/.exec(request) ?? []
+  return !!(scope || name) && !ours.has(scope || name)
+}
+
+// CommonJS has no import.meta. Give the worker a name it can refuse on use.
+const importMeta: ts.TransformerFactory<ts.SourceFile> = (context) => {
+  const ts = typescript()
+  const visit = (n: ts.Node): ts.Node =>
+    ts.isMetaProperty(n) && n.keywordToken === ts.SyntaxKind.ImportKeyword
+      ? context.factory.createIdentifier('__import_meta')
+      : ts.visitEachChild(n, visit, context)
+  return (source) => ts.visitEachChild(source, visit, context)
+}
+
 // Only collect relative modules reachable from emitted runtime imports.
 // The worker instantiates a module lazily when require actually runs.
 function collect(files: Record<string, string>, entry: string, includeTests: boolean) {
   const ts = typescript()
   const units = new Map<string, Unit>()
   const queue = new Set([entry])
-  if (!cache.has(files)) cache.set(files, new Map())
-  const parsed = cache.get(files)!
+  if (!cache.has(files)) {
+    const ours = new Set(Object.keys(files).flatMap((f) => f.replace(/\.\w+$/, '').split('/')))
+    cache.set(files, { parsed: new Map(), ours })
+  }
+  const { parsed, ours } = cache.get(files)!
   for (const file of queue) {
     if (units.size >= 160) throw Error('Module limit exceeded')
     if (!Object.hasOwn(files, file) || /\.d\.[cm]?ts$/i.test(file) || (!includeTests && testPath(file)))
@@ -47,6 +84,7 @@ function collect(files: Record<string, string>, entry: string, includeTests: boo
       const compiled = ts.transpileModule(files[file], {
         fileName: file,
         reportDiagnostics: true,
+        transformers: { before: [importMeta] },
         compilerOptions: {
           target: ts.ScriptTarget.ES2022,
           module: ts.ModuleKind.CommonJS,
@@ -58,9 +96,10 @@ function collect(files: Record<string, string>, entry: string, includeTests: boo
         throw Error('Unable to transpile ' + file)
       const code = compiled.outputText
       const refs = ts.preProcessFile(code, true, true).importedFiles.map((ref) => ref.fileName)
-      parsed.set(file, { source: files[file], code, refs })
+      const bound = boundImports(ts.createSourceFile(file, files[file], ts.ScriptTarget.Latest))
+      parsed.set(file, { source: files[file], code, refs, bound })
     }
-    const { code, refs } = parsed.get(file)!
+    const { code, refs, bound } = parsed.get(file)!
     const imports: Record<string, string> = Object.create(null)
     for (const ref of refs) {
       const resolved = resolve(files, file, ref)
@@ -69,7 +108,7 @@ function collect(files: Record<string, string>, entry: string, includeTests: boo
         queue.add(resolved)
       }
     }
-    units.set(file, { code, imports })
+    units.set(file, { code, imports, packages: bound.filter((name) => packageName(name, ours)) })
   }
   return units
 }

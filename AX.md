@@ -90,7 +90,7 @@ Repeat the usable inputs from each batch in a fresh context in reverse order. A 
 
 ### `observe.comparable` Require two usable outcomes
 
-Compare the rendered observations only when both executions succeeded as observations. A supported thrown error counts as an outcome. Two matching loader failures provide no evidence of agreement. Reading an [unsupported Node global](test/runtime.test.ts) invalidates the observation even if the function catches the resulting error and returns a fallback.
+Compare the rendered observations only when both executions succeeded as observations. A supported thrown error counts as an outcome. Two matching loader failures provide no evidence of agreement. Reading an [unsupported Node global](test/runtime.test.ts) invalidates the observation even if the function catches the resulting error and returns a fallback. So does using [a module that `ax` does not run](test/modules.test.ts). Importing that module without using it leaves the observation usable.
 
 - Anchor `src/rules.ts#classify`
 - Check `test/replay.test.ts` · `Both outcomes must be comparable before a change can be counted`

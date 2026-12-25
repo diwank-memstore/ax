@@ -23,6 +23,19 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 
 The worker supplies Node’s URL and binary data constructors and supports `structuredClone` for plain data. It flags reads of unsupported Node globals even when the target catches the error. It also flags detected wall-clock reads and `Math.random()`. This is a limited runtime model. Explicit dates such as `new Date(0)` remain usable.
 
+**One import doesn't rule out the whole file.** `ax` doesn't run packages or modules such as `node:fs`. A function that never uses them can still be compared, even if the file imports them for something else. A call that does use one is inconclusive, and the result says why, as in “Uses readFileSync from node:fs, which ax does not run”. You can compare that function with a probe in [`ax try`](commands.md#ask-your-own-question).
+
+The parts of Node that give the same answer everywhere run for real. They are `node:path`, `createHash` and `createHmac`, `AsyncLocalStorage`, and a few functions from `node:url` and `node:util`. A relative path passed to `path.resolve` is inconclusive, because the answer depends on the folder you run `ax` in.
+
+Some imports still rule out every function that loads the file, since skipping them could change an answer:
+
+- The file uses the module while it loads, as in `const log = createDebug('app')`.
+- The import has no names, as in `import './setup'`, so it's only there for what it does when it loads.
+- The name looks like a path alias for a file in the repository, such as `@/setup` or `utils/setup`.
+- The code calls `require` for a package, which can be a check for whether it's installed.
+
+Keep in mind that `ax` can't see anything a package changes just by loading, such as a method it adds to `Array`.
+
 Source resolution is heuristic. Same-name local export lists, direct relative namespace calls and shorthand references are supported. Changes to indexed classes and enums lead to callable consumers or open questions. Direct method replay, renamed exports, re-exports, wrappers, path mappings, dynamic dispatch and namesakes can hide or misattribute calls. The loader supports a subset of relative imports and does not reproduce an arbitrary application's build or runtime. Async flows, callbacks, external I/O and stateful sequences need more work. The control measures observable outputs only. Matching samples cannot establish equivalence or performance.
 
 ## Reproduce the four historical comparisons
