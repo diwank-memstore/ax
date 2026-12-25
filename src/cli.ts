@@ -25,6 +25,9 @@ ax try main < probe.ts       run your own probe against both trees and compare i
 ax try main --expect same    say what should happen first, then hear about surprises
 ax test main [test files]    compare Node tests on both source trees
 ax test main --expect different  require a baseline assertion that passes on the checkout
+ax slim main --goal "..."    preview the tracked patch for a draft review
+ax slim main --goal "..." --ai  send the request and eligible changes to OpenAI
+ax slim main --goal - --ai --html slim.html   read the request from stdin and save a draft
 ax review main --goal "..."   send code excerpts to OpenAI Decisions and plan a review
 ax review main --goal "..." --run  also run selected local checks on trusted code
 ax review main --goal "..." --agent  let a full model write probes, then rerun them locally
@@ -183,7 +186,20 @@ async function main() {
   if (v.out?.endsWith('.ax.mdx') || v.html?.endsWith('.ax.mdx'))
     throw Error('Choose a report path outside the decision files.')
   if (v.mdx && cmd !== 'answer') throw Error('Use --mdx with ax answer.')
-  if (v.ai && cmd !== 'ask' && !v.mdx) throw Error('Use --ai with ax ask or ax answer --mdx.')
+  if (cmd === 'slim') {
+    const goal = v.goal === '-' ? readFileSync(0, 'utf8') : v.goal
+    const allowed = ['goal', 'ai', 'json', 'out', 'html']
+    if (args.length !== 1 || !goal?.trim() || Object.keys(v).some((k) => !allowed.includes(k)))
+      throw Error('Use ax slim <ref> --goal "original request" [--ai] [--json] [--out FILE] [--html FILE]')
+    const { slim, describeSlim, renderSlim } = await import('./slim.ts')
+    const result = await slim(process.cwd(), args[0], goal, !!v.ai)
+    if (v.html) writeFileSync(v.html, renderSlim(result))
+    if (v.json || v.out) output(result)
+    if (!v.json) console.log(describeSlim(result))
+    process.exitCode = result.incomplete ? 3 : 0
+    return
+  }
+  if (v.ai && cmd !== 'ask' && !v.mdx) throw Error('Use --ai with ax ask, ax slim or ax answer --mdx.')
   if (v['include-source'] && cmd !== 'view') throw Error('Use --include-source with ax view.')
   if (v.build && cmd !== 'view') throw Error('Use --build with ax view.')
   if (cmd === 'view') {

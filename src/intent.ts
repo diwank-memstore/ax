@@ -28,7 +28,7 @@ type Verdict =
   | { state: 'held'; reason: string; tokens: number }
   | { state: 'unavailable'; reason: string }
 
-async function respond(key: string, request: typeof fetch, body: object) {
+export async function respond(key: string, request: typeof fetch, body: object) {
   const response = await request('https://api.openai.com/v1/responses', {
     method: 'POST',
     redirect: 'error',
