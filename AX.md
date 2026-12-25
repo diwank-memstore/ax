@@ -60,7 +60,7 @@ When a property belongs to a named receiver or its imported alias, require the c
 
 ### `inputs.independence` Keep baseline evidence independent
 
-Build the first two input sets from baseline calls alone. Vary one argument per probe. Add candidate-only examples last. Deduplicate argument tuples within an export and retain the earliest origin. Adding a candidate case must never evict a baseline case or seed a generated input. [Preserve earlier observations during replay](test/evidence.test.ts) by isolating module state and worker budgets by input source.
+Build the baseline and generated input sets from the baseline alone. Vary one argument per probe. After the generic variations, put the numbers in the baseline's version of the changed code, and one either side of each, where a baseline call has a number. Add candidate-only examples next. Numbers that only the candidate's version has, and numbers tried in a candidate-only call, come last. Give each set its own cap. Deduplicate argument tuples within an export and retain the earliest origin. Adding a candidate case must never evict a baseline case or seed a generated input. [Preserve earlier observations during replay](test/evidence.test.ts) by isolating module state and worker budgets by input source. Inputs from numbers in the code run apart from the others, since a large number can stop a worker.
 
 - Anchor `src/rules.ts#plan`
 - Check `test/inputs.test.ts` · `Candidate examples cannot seed generated inputs or evict baseline calls`

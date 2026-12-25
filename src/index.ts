@@ -3,6 +3,9 @@ import type ts from 'typescript'
 import { typescript } from './compiler.ts'
 import { type Files } from './git.ts'
 
+// A number written in a declaration. A likely one is compared with something or has
+// a name of its own, as in total >= 50 or const LIMIT = 50.
+export type Numeral = { value: number; file: string; line: number; likely: boolean }
 type Entry = {
   id: string
   name: string
@@ -14,11 +17,26 @@ type Entry = {
   aliases: { owner: string; property: string }[]
   callable: boolean
   min: number
+  numbers: Numeral[]
 }
 function label(file: string, name: string) {
   return file + '#' + name
 }
 type Fn = ts.FunctionDeclaration | ts.ArrowFunction | ts.FunctionExpression
+
+function numeral(n: ts.NumericLiteral, file: string): Numeral {
+  const ts = typescript()
+  const size = Number(n.text)
+  const up = n.parent
+  const minus = ts.isPrefixUnaryExpression(up) && up.operator === ts.SyntaxKind.MinusToken
+  const user = minus ? up.parent : up
+  const compared =
+    ts.isBinaryExpression(user) && /^(?:[<>]=?|[!=]==?)$/.test(user.operatorToken.getText())
+  const likely = compared || ts.isCaseClause(user) || ts.isVariableDeclaration(user)
+  const src = n.getSourceFile()
+  const line = src.getLineAndCharacterOfPosition(n.getStart(src)).line + 1
+  return { value: minus ? 0 - size : size, file, line, likely }
+}
 
 // Host paths are virtual. No target tsconfig, plugins or dependencies are executed.
 export function graph(files: Files) {
@@ -100,6 +118,7 @@ export function graph(files: Files) {
           aliases: [],
           callable: !!fn,
           min,
+          numbers: [],
         })
       }
       if (ts.isFunctionDeclaration(stmt) && stmt.body && stmt.name) add(stmt.name, stmt, stmt)
@@ -123,6 +142,8 @@ export function graph(files: Files) {
     const refs = new Set<string>()
     const visit = (n: ts.Node) => {
       if (ts.isTypeNode(n)) return
+      if (ts.isNumericLiteral(n) && Number.isFinite(Number(n.text)))
+        owner.numbers.push(numeral(n, owner.file))
       if (ts.isIdentifier(n)) {
         // In { limit } the property symbol and the value it reads are distinct.
         const shorthand = ts.isShorthandPropertyAssignment(n.parent) && n.parent.name === n
@@ -153,6 +174,22 @@ export function graph(files: Files) {
   }
   return { entries, reverse }
 }
+
+// Numbers in the changed code that an export uses, likely ones first and then the
+// nearest. Follow one revision's own references, so that a call only the candidate
+// makes can't add to the baseline's numbers or reorder them.
+function numbersBehind(g: ReturnType<typeof graph>, id: string, changed: Set<string>) {
+  const steps = new Map([[id, 0]])
+  for (const [at, n] of steps)
+    if (n < 3)
+      for (const next of g.entries.get(at)?.refs ?? []) if (!steps.has(next)) steps.set(next, n + 1)
+  const all = [...steps.keys()].flatMap((at) => (changed.has(at) && g.entries.get(at)?.numbers) || [])
+  const first = new Map<number, Numeral>()
+  for (const likely of [true, false])
+    for (const n of all) if (n.likely === likely && !first.has(n.value)) first.set(n.value, n)
+  return [...first.values()]
+}
+
 export function affected(base: Files, head: Files, source: string[]) {
   const left = graph(base),
     right = graph(head)
@@ -201,6 +238,7 @@ export function affected(base: Files, head: Files, source: string[]) {
           if (!seen.get(next)?.has(seed)) queue.push([next, ...path])
         }
   }
+  const altered = new Set(seeds)
   const covered = new Set(seeds.map((id) => (left.entries.get(id) || right.entries.get(id))!.file))
   return {
     targets: targets
@@ -208,6 +246,10 @@ export function affected(base: Files, head: Files, source: string[]) {
       // The path shows one changed declaration. Name the file of every one that reaches this export.
       .map((t) => ({
         ...t,
+        numbers: {
+          before: numbersBehind(left, t.entry.id, altered),
+          after: numbersBehind(right, t.entry.id, altered),
+        },
         changed: [
           ...new Set(
             [...seen.get(t.entry.id)!].map((id) => (right.entries.get(id) || left.entries.get(id))!.file),

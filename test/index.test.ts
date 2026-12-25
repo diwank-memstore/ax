@@ -64,3 +64,39 @@ test('Class and enum changes reach consumers even if they share the same exporte
   )
   assert.deepEqual(changes.unresolved, [])
 })
+
+test('Numbers come from the changed declarations an export uses, one revision at a time', () => {
+  const source = `const LIMIT = 50
+    const same = 900
+    export const other = () => 800
+    const extra = (n: number) => n + 33
+    const fee = (n: 7 | 8) => (n > LIMIT ? 0 : same)
+    export const total = (n: number) => fee(n)`
+  const edited = source
+    .replace('50', '70')
+    .replace('800', '801')
+    .replace('33', '34')
+    .replace('=> fee(n)', '=> fee(n) + extra(n)')
+  const total = compare(source, edited).targets.find((t) => t.entry.name === 'total')!
+  // Only the candidate calls extra, so its 33 can't join the baseline's numbers.
+  assert.deepEqual(total.numbers, {
+    before: [{ value: 50, file: 'api.ts', line: 1, likely: true }],
+    after: [
+      { value: 70, file: 'api.ts', line: 1, likely: true },
+      { value: 34, file: 'api.ts', line: 4, likely: false },
+    ],
+  })
+})
+
+test('Numbers that decide a branch come before the rest', () => {
+  const source = `export function f(n: number) {
+    const out = [3, 1_000, n * 2]
+    if (n - 4 >= -20) return out[1]
+    switch (n) { case 0x10: return 3 }
+  }`
+  const { targets } = compare(source, source.replace('out[1]', 'out[2]'))
+  assert.deepEqual(
+    targets[0].numbers.before.map((n) => [n.value, n.line]),
+    [[-20, 3], [16, 4], [3, 2], [1000, 2], [2, 2], [4, 3], [1, 3]],
+  )
+})

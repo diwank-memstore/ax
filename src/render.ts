@@ -238,7 +238,7 @@ function launch(reports: Report[]) {
         .slice(start, start + size)
         .map((p) => {
           const args = JSON.stringify(p.args)
-          return `<tr><td data-label="Input arguments">${trimLong(args, esc(args))}<div class="crumb"><i class="dot ${esc(p.origin)}"></i>${esc(p.origin)} · ${esc(p.kind)}${p.result === 'inconclusive' ? ' · inconclusive' : ''}</div><span class="file">${p.origin === 'generated' ? 'Seed · ' : ''}${esc(p.file)}${p.line ? ' · L' + p.line : ''}</span></td>
+          return `<tr><td data-label="Input arguments">${trimLong(args, esc(args))}<div class="crumb"><i class="dot ${esc(p.origin)}"></i>${esc(p.origin)} · ${esc(p.kind)}${p.result === 'inconclusive' ? ' · inconclusive' : ''}</div><span class="file">${p.kind === 'variation' ? 'Seed · ' : ''}${esc(p.file)}${p.line ? ' · L' + p.line : ''}</span></td>
       <td data-label="Before">${output(p, true)}</td><td data-label="After">${output(p, false)}</td></tr>`
         })
         .join('')}</tbody></table>
@@ -357,7 +357,7 @@ export function render(reports: Report[]): string {
 <footer>Sampled observations only. A difference can be intentional. No adherence score is inferred without reviewed requirements.</footer>
 <dialog id="help"><div class="line"><h2 class="grow">Reading this review</h2><form method="dialog"><button class="action">Close ×</button></form></div>
 <h3>What changed?</h3><p>Compare the observed outcomes of calls on two revisions. An export appears as changed when at least one sampled call differs. Several exports may share an underlying change. Repeated examples are not independent requirements.</p>
-<h3>Where do the inputs come from?</h3><p>Baseline and candidate examples are mined from repository files. Generated cases vary baseline inputs and point to their seed locations. Arguments appear as JSON arrays. Generated inputs can fall outside the supported domain.</p>
+<h3>Where do the inputs come from?</h3><p>Baseline and candidate examples are mined from repository files. Generated cases vary baseline inputs and point to their seed locations. An input marked number puts a number from the changed code into one of these calls, and points to the line where that number is written. Arguments appear as JSON arrays. Generated inputs can fall outside the supported domain.</p>
 <h3>What remains open?</h3><p>A match only covers the calls tried. Unavailable and inconclusive observations leave work for investigation. Confirm the intended output before turning an example into a requirement.</p>
 <h3>Further analysis</h3><p>Export JSON to save every sampled call and the open work for the selected comparison.</p></dialog>
 </main>
