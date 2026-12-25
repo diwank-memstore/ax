@@ -2,6 +2,7 @@ import { isUtf8 } from 'node:buffer'
 import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { unproven } from './behind.ts'
 import { withCopies } from './copies.ts'
 import { pathToFileURL } from 'node:url'
 
@@ -147,7 +148,14 @@ function firstDifference(before: string, after: string) {
   ]
 }
 
-export function describe(t: Trial, expected?: string) {
+// newer means the base has code that this checkout lacks. See newerCode.
+export function trialExit(t: Trial, expected?: string, newer = false) {
+  if (t.verdict === 'no evidence') return 3
+  if (expected && expected !== t.verdict) return 1
+  return expected === 'different' && newer ? 3 : 0
+}
+
+export function describe(t: Trial, expected?: string, newer = false) {
   const lines = [t.verdict.toUpperCase() + '  ' + t.base.slice(0, 9) + ' → checkout']
   if (t.why) lines.push(t.why)
   const failure = (r: Run) =>
@@ -175,7 +183,9 @@ export function describe(t: Trial, expected?: string) {
   if (expected && t.verdict !== 'no evidence')
     lines.push(
       t.verdict === expected
-        ? 'As you predicted.'
+        ? trialExit(t, expected, newer)
+          ? unproven(t.ref)
+          : 'As you predicted.'
         : 'SURPRISE. You predicted ' + expected + '. Explain this before calling the change done.',
     )
   return [...lines, ...t.notes].join('\n')

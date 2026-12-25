@@ -115,3 +115,38 @@ test('A shallow clone says it cannot tell whose change it is', async (t) => {
   assert.match(r.out, /share no commits here, so ax can't tell[^]*git fetch --unshallow/)
   assert.match(r.out, /src\/price\.ts#price/)
 })
+
+test('Newer code on the base cannot satisfy --expect different', async (t) => {
+  const check = (name: string, call: string, want: string) => `import test from 'node:test'
+import assert from 'node:assert/strict'
+import { ${name} } from '../src/${name}.ts'
+test('${name}', () => assert.equal(${call}, ${want}))
+`
+  // Passes here and fails on main, though nothing on this branch touched it.
+  const { ax, fork } = diverged(t, { 'test/price.test.ts': check('price', 'price(1)', '2') })
+  const probe = "import { price } from './src/price.ts'\nconsole.log(price(1))\n"
+  const [test, trial, ownTest, ownTrial] = await Promise.all([
+    ax(['test', 'main', '--expect', 'different']),
+    ax(['try', 'main', '--expect', 'different'], probe),
+    ax(['test', fork, '--expect', 'different']),
+    ax(['try', fork, '--expect', 'different'], probe),
+  ])
+  for (const r of [test, trial]) {
+    assert.equal(r.code, 3, r.out)
+    assert.match(r.out, /main has newer code that could explain the difference/)
+    assert.doesNotMatch(r.out, /· met|As you predicted/)
+  }
+  assert.equal(ownTest.code, 1, 'against the fork, this test shows nothing')
+  assert.equal(ownTrial.code, 1)
+
+  // A real witness still counts if the newer commits only touch prose.
+  const mine = repo(t, shop)
+  mine.git('checkout', '-qb', 'work')
+  mine.commit({ 'src/label.ts': label('!'), 'test/label.test.ts': check('label', "label('a')", "'a!'") })
+  mine.git('checkout', '-q', 'main')
+  mine.commit({ 'README.md': 'New prices\n' })
+  mine.git('checkout', '-q', 'work')
+  const real = await mine.ax(['test', 'main', '--expect', 'different'])
+  assert.equal(real.code, 0, real.out)
+  assert.match(real.out, /Expected different · met/)
+})

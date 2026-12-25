@@ -243,3 +243,14 @@ test('the published example replays the game, its six approved calls and the ori
   assert(nodes.some((n) => n.id === 'who-goes-first'))
   assert(nodes.some((n) => n.id === 'the-six-possible-outcomes'))
 })
+
+test('Building a book leaves the checkout clean', async (t) => {
+  const { ax, git } = repo(t, { 'AX.mdx': '# Meter\n\nCharge by the hour.\n', 'meter.ts': meter })
+  assert.equal((await ax(['view'])).code, 0)
+  assert.equal(git('status', '--porcelain'), '')
+  const diff = await ax(['diff', 'HEAD'])
+  assert.equal(diff.code, 0, diff.out)
+  // Someone who commits a book on purpose can still do that elsewhere.
+  assert.equal((await ax(['view', '--out', 'site'])).code, 0)
+  assert.match(git('status', '--porcelain'), /site\//)
+})

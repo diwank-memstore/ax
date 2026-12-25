@@ -1,5 +1,6 @@
 import { cpSync, lstatSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
+import { unproven } from './behind.ts'
 import { withCopies } from './copies.ts'
 import { testPath, usable } from './paths.ts'
 import { runTests, type Case } from './test-runner.ts'
@@ -188,7 +189,8 @@ export function priorEvidence(r: TestReport) {
   return lines
 }
 
-export function testExit(report: TestReport, expect?: string) {
+// newer means the base has code that this checkout lacks. See newerCode.
+export function testExit(report: TestReport, expect?: string, newer = false) {
   const s = report.summary
   if (s.regression || s.failing) return 1
   if (expect === 'same' && s.distinguishes) return 1
@@ -203,10 +205,10 @@ export function testExit(report: TestReport, expect?: string) {
   )
     return 3
   if (expect && (s.distinguishes ? 'different' : 'same') !== expect) return 1
-  return 0
+  return expect === 'different' && newer ? 3 : 0
 }
 
-export function describeTests(report: TestReport, expect?: string) {
+export function describeTests(report: TestReport, expect?: string, newer = false) {
   const lines = [
     'Candidate tests on ' +
       report.base.slice(0, 9) +
@@ -224,12 +226,10 @@ export function describeTests(report: TestReport, expect?: string) {
   lines.push(kinds.map((k) => report.summary[k] + ' ' + k).join(' · '), ...report.notes)
   lines.push(...priorEvidence(report))
   if (!report.tests.length) lines.push('NO EVIDENCE from checkout tests')
-  if (expect)
-    lines.push(
-      'Expected ' +
-        expect +
-        ' · ' +
-        ['met', 'contradicted', 'usage error', 'inconclusive'][testExit(report, expect)],
-    )
+  if (expect) {
+    const exit = testExit(report, expect, newer)
+    lines.push('Expected ' + expect + ' · ' + ['met', 'contradicted', 'usage error', 'inconclusive'][exit])
+    if (exit === 3 && testExit(report, expect) === 0) lines.push(unproven(report.ref))
+  }
   return lines.join('\n')
 }

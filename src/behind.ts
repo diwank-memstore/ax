@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import type { Behind } from './model.ts'
+import { comparable } from './paths.ts'
 
 // ax compares with the base exactly as it is. If the base has commits the
 // checkout never had, someone else's newer change shows up as if this checkout
@@ -31,6 +32,12 @@ export function behind(cwd: string, base: string): Behind | undefined {
   const differs = new Set(names(base))
   return { commits, mergeBase, files: names(mergeBase, base).filter((f) => differs.has(f)) }
 }
+
+// A difference can't show what this checkout changed if the base has newer code,
+// or if a shallow clone hides whether it does.
+export const newerCode = (b?: Behind) => !!b && (!b.mergeBase || b.files.some(comparable))
+export const unproven = (ref: string) =>
+  ref + " has newer code that could explain the difference, so this doesn't show that your change did."
 
 export const some = (files: string[], n = 3) =>
   files.slice(0, n).join(', ') + (files.length > n ? ' and ' + (files.length - n) + ' more' : '')
