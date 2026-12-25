@@ -59,16 +59,19 @@ test('Stopping jibe also stops the code it started and removes its copies', asyn
     const { cwd, put } = repo(t, { ...shop, 'test/shop.test.ts': stuck })
     put('src/price.ts', price(2))
     const run = start(cwd, [cmd, 'main'], stuck)
-    t.after(() => run.started().filter(running).forEach((pid) => process.kill(pid, 'SIGKILL')))
-    await until(() => run.started().length === 2, cmd + ' runs both sides')
-    assert.equal(run.folders().length, 1)
-    // Only jibe gets this one, as when a script or an agent stops a command.
-    process.kill(run.pid, 'SIGTERM')
-    const { signal, said } = await run.end()
-    assert.equal(signal, 'SIGTERM', 'it ends as interrupted, never as a result')
-    assert.equal(said, '')
-    assert.deepEqual(run.folders(), [], cmd)
-    await until(() => !run.started().some(running), cmd + ' left its code running')
+    try {
+      await until(() => run.started().length === 2, cmd + ' runs both sides')
+      assert.equal(run.folders().length, 1)
+      // Only jibe gets this one, as when a script or an agent stops a command.
+      process.kill(run.pid, 'SIGTERM')
+      const { signal, said } = await run.end()
+      assert.equal(signal, 'SIGTERM', 'it ends as interrupted, never as a result')
+      assert.equal(said, '')
+      assert.deepEqual(run.folders(), [], cmd)
+      await until(() => !run.started().some(running), cmd + ' left its code running')
+    } finally {
+      for (const pid of run.started().filter(running)) process.kill(pid, 'SIGKILL')
+    }
   }
 })
 
