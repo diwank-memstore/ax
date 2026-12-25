@@ -1,67 +1,20 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 import { analyze } from './diff.ts'
 import { render } from './render.ts'
 import { behind, describeBehind, describeNewer, newerCode } from './behind.ts'
+import { commands, help, unknownCommand, wrongArguments } from './commands.ts'
+import { withPackages } from './compiler.ts'
+import { KnownError, program } from './errors.ts'
 import { nearest } from './nearest-option.ts'
 import { misuse, options } from './options.ts'
 import { comparable } from './paths.ts'
+import { checkOutput, checkRepository, checkRevision, checkSource } from './preflight.ts'
 import { nothingCompared } from './rules.ts'
 import type { Report } from './model.ts'
 
-const help = `ax                            show changes and recorded decisions without running code
-ax --run [--base main]        trusted checkout only · compare with HEAD by default and replay decisions
-ax view [--run]              build the spec book and map. Add --include-source to embed linked code.
-ax diff main                  compare a trusted TS checkout with a Git ref
-                              This is main as it is now, with any commits you don't have yet.
-                              For only your own changes, ax diff "$(git merge-base main HEAD)"
-ax diff main --blind          exclude all candidate examples
-ax diff main --literal        use only existing baseline inputs
-ax diff main --html diff.html --out evidence.json
-ax holes main                 list what ax diff left open, as JSON
-ax report A.json B.json --html review.html
-ax bootstrap                 draft Markdown from tests in this checkout
-ax bootstrap --report A.json draft questions from a measured diff
-ax try main < probe.ts       run your own probe against both trees and compare its output
-ax try main --expect same    say what should happen first, then hear about surprises
-ax test main [test files]    compare Node tests on both source trees
-ax test main --expect different  require a baseline assertion that passes on the checkout
-ax slim main --goal "..."    preview the tracked patch for a draft review
-ax slim main --goal "..." --ai  send the request and eligible changes to OpenAI
-ax slim main --goal - --ai --html slim.html   read the request from stdin and save a draft
-ax review main --goal "..."   send code excerpts to OpenAI Decisions and plan a review
-ax review main --goal "..." --run  also run selected local checks on trusted code
-ax review main --goal "..." --agent  let a full model write probes, then rerun them locally
-ax ask main                  what still needs a decision, and which decisions this breaks
-ax ask main --ai             send the first open example to OpenAI for a neutral question
-ax answer RULE --mdx --expr 'cart.ts#fee(4)' --want 0 --by NAME --source WHERE
-ax answer RULE --expr 'cart.ts#fee(4)' --want 0 --scope standard --by NAME --source WHERE
-ax answer RULE --free 'cart.ts#tags' --within 'test/check.ts#sameTags' --scope standard --by NAME --source WHERE
-ax answer --help              exact calls, properties, witnesses, approval and what is free to change
-ax verify                    verify reviewed behaviors in AX.md against node:test
-
-Use --json for machine output or --out FILE to write JSON (Markdown for bootstrap).
-Trusted local source only. Diff executes code. No target package installation.`
-const answerHelp = `Record a repo-relative exported function call with JSON arguments. No diff needed.
-  ax answer 'Four items ship free' --mdx --expr 'cart.ts#fee(4)' --want 0 --by Owner --source PR-42
---mdx writes one exact JSON return beside the source in *.ax.mdx. Only that call is covered.
-Add --ai to send the title, call and expected return to OpenAI for a scope and wording check.
-  ax answer 'Four items ship free' --expr 'cart.ts#fee(4)' --want 0 --reject 5 --scope standard --by Owner --source PR-42 --why 'Include the threshold'
-  ax answer 'Keep a free route' --property 'test/check.ts#hasFreeRoute()' --witness 'test/check.ts#isFree("ground")' --scope standard --by Owner --source PR-42
-For one exceptional outcome use --expr 'cart.ts#fee(-1)' --throws RangeError or --throws any.
-Repeat --expr and --want in matching order to group explicitly approved cases.
-A property is proposed unless --status approved explicitly cites approval of that check.
-Use a pure synchronous export returning true or {holds:boolean,cases:positiveInteger}.
-If part of a result is free to change, name the function and say how far it may go:
-  ax answer 'Order of tags is arbitrary' --free 'cart.ts#tags' --within 'test/check.ts#sameTags' --scope standard --by Owner --source PR-42
---within names a pure export that takes (before, after, args) and returns true if that change is fine. Use --within any if nobody minds at all.
-ax stops asking about the changes it covers and still shows them. It asks if a call goes further, throws or changes its arguments.
-A witness defaults to true. Change it with --witness-want JSON. A witness alone records an example only.
-Use --why for the rationale. --reject and --want take JSON. These forms run no target code.
-Use ax ask HEAD in a trusted checkout to replay. Review ax.answers.jsonl before committing.
-Legacy single difference runs both versions: ax answer main RULE --keep after --by NAME --source WHERE`
 // One plain line and a next step. A stack trace here hides both.
 function usage(e: unknown) {
   const { code, message } = e as { code?: string; message: string }
@@ -71,8 +24,9 @@ function usage(e: unknown) {
   const said = typed
     ? "Unknown option '" + typed + "'." + (close ? ' Did you mean --' + close + '?' : '')
     : message
-  const command = process.argv[2] === 'answer' ? 'ax answer --help' : 'ax --help'
-  return said + '\nRun ' + command + ' to see the options.'
+  const given = process.argv[2]
+  const command = Object.hasOwn(commands, given) ? given + ' --help' : '--help'
+  return said + '\nRun ' + program + ' ' + command + ' to see the options.'
 }
 function parse() {
   try {
@@ -87,7 +41,17 @@ const {
   positionals: [cmd, ...args],
 } = parse()
 function read(p: string): Report {
-  return JSON.parse(readFileSync(p, 'utf8'))
+  try {
+    const report = JSON.parse(readFileSync(p, 'utf8'))
+    if (Array.isArray(report?.targets)) return report
+  } catch {}
+  throw new KnownError(
+    (existsSync(p) ? "Can't read a saved report from " : 'There is no file at ') +
+      p +
+      '.\nSave a report with ' +
+      program +
+      ' diff main --out ../evidence.json.',
+  )
 }
 function output(o: unknown) {
   const body = typeof o === 'string' ? o : JSON.stringify(o, null, 2)
@@ -97,6 +61,10 @@ function output(o: unknown) {
 function write(path: string, body: string) {
   writeFileSync(path, body)
   mention(path)
+}
+// plugin.json has the version that people install.
+function version() {
+  return JSON.parse(readFileSync(new URL('../plugin.json', import.meta.url), 'utf8')).version
 }
 // The next comparison reads a new file in the checkout as part of the change
 // under review. Git reports nothing for a path that is ignored or outside.
@@ -168,16 +136,26 @@ function print(d: Report) {
   for (const h of d.holes) if (!d.targets.some((t) => t.id === h.id)) console.log(h.id + '  ' + h.message)
 }
 async function main() {
-  if (v.help) return console.log(cmd === 'answer' ? answerHelp : help)
+  const topic = cmd === 'help' ? args[0] : cmd
+  const unknown = unknownCommand(cmd ?? '') ?? unknownCommand(topic ?? '')
+  if (unknown) throw new KnownError(unknown)
+  if (v.help) return console.log(help(topic))
+  const filled = Object.entries(v).flatMap(([name, value]) => (value === '' ? [] : name))
+  const wrong = misuse(cmd ?? '', Object.keys(v)) ?? wrongArguments(cmd ?? '', args, filled)
+  if (wrong) throw new KnownError(wrong)
+  if (cmd === 'help') return console.log(help(topic))
+  if (v.version) return console.log(program + ' ' + version())
   if (v.out?.endsWith('.ax.mdx') || v.html?.endsWith('.ax.mdx'))
-    throw Error('Choose a report path outside the decision files.')
-  const wrong = misuse(cmd ?? '', Object.keys(v))
-  if (wrong) throw Error(wrong)
-  if (v.ai && cmd === 'answer' && !v.mdx) throw Error('Use --ai with ax ask, ax slim or ax answer --mdx.')
+    throw new KnownError('Choose a report path outside the decision files.')
+  if (v.html) checkOutput('html', v.html)
+  if (v.out) checkOutput('out', v.out, cmd === 'view')
+  if (v.ai && cmd === 'answer' && !v.mdx)
+    throw new KnownError('Use --ai with ax ask, ax slim or ax answer --mdx.')
+  if (cmd && commands[cmd].args.startsWith('<ref>')) checkRevision(process.cwd(), args[0])
   if (cmd === 'slim') {
     const goal = v.goal === '-' ? readFileSync(0, 'utf8') : v.goal
-    if (args.length !== 1 || !goal?.trim())
-      throw Error('Use ax slim <ref> --goal "original request" [--ai] [--json] [--out FILE] [--html FILE]')
+    if (!goal?.trim())
+      throw new KnownError('The request is empty. Give its text with --goal, or on stdin with --goal -.')
     const { slim, describeSlim, renderSlim } = await import('./slim.ts')
     const result = await slim(process.cwd(), args[0], goal, !!v.ai)
     if (v.html) write(v.html, renderSlim(result))
@@ -187,9 +165,7 @@ async function main() {
     return
   }
   if (cmd === 'view') {
-    if (args.length)
-      throw Error('Use ax view [--build] [--run] [--include-source] [--out folder] [--json]')
-    const { buildBook } = await import('./book.ts')
+    const { buildBook } = await withPackages(program + ' view', () => import('./book.ts'))
     const built = await buildBook(process.cwd(), v.out || '.ax/book', !!v.run, !!v['include-source'])
     if (v.out) mention(v.out)
     console.log(v.json ? JSON.stringify(built) : built.message)
@@ -237,18 +213,18 @@ async function main() {
     const status = decisionExit(records)
     process.exitCode = status === 1 || exit === 1 ? 1 : status || exit
   }
-  if (v.blind && v.literal) throw Error('Choose one input mode.')
+  if (v.blind && v.literal) throw new KnownError('Choose --blind or --literal.')
   if (cmd === 'review') {
-    if (args.length !== 1 || !v.goal) throw Error('Use ax review <ref> --goal "..." [--run | --agent]')
-    if (v.run && v.agent) throw Error('Choose --run or --agent. --agent runs the closest tests as well.')
+    if (v.run && v.agent)
+      throw new KnownError('Choose --run or --agent. --agent runs the closest tests as well.')
     if (v.agent) {
       const { agentReview, agentExit, describeAgentReview } = await import('./agent-review.ts')
-      const result = await agentReview(process.cwd(), args[0], v.goal)
+      const result = await agentReview(process.cwd(), args[0], v.goal!)
       checked(result, result.base, agentExit(result), () => console.log(describeAgentReview(result)))
       return
     }
     const { review, reviewExit, describeReview } = await import('./review.ts')
-    const result = await review(process.cwd(), args[0], v.goal, v.run)
+    const result = await review(process.cwd(), args[0], v.goal!, v.run)
     if (v.run)
       return checked(result, result.base, reviewExit(result), () => console.log(describeReview(result)))
     const { body, lines } = named(result, result.base)
@@ -258,7 +234,6 @@ async function main() {
     return
   }
   if (cmd === 'diff' || cmd === 'holes') {
-    if (args.length !== 1) throw Error(help)
     const d = analyze(process.cwd(), args[0], v.literal ? 'literal' : v.blind ? 'blind' : 'full')
     if (cmd === 'holes') {
       if (v.html) write(v.html, render([d]))
@@ -281,12 +256,12 @@ async function main() {
     return
   }
   if (cmd === 'test' || cmd === 'try') {
-    if (!args.length) throw Error(help)
     if (v.expect !== undefined && !['same', 'different'].includes(v.expect))
-      throw Error('Expect same or different.')
+      throw new KnownError("--expect takes same or different, not '" + v.expect + "'.")
     if (cmd === 'test') {
       const ms = Number(v['timeout-ms'] ?? 60_000)
-      if (!Number.isSafeInteger(ms) || ms < 1 || ms > 2147483647) throw Error('Invalid --timeout-ms')
+      if (!Number.isSafeInteger(ms) || ms < 1 || ms > 2147483647)
+        throw new KnownError("--timeout-ms takes whole milliseconds, not '" + v['timeout-ms'] + "'.")
       const { compareTests, describeTests, testExit } = await import('./compare-tests.ts')
       const result = await compareTests(process.cwd(), args[0], args.slice(1), ms)
       const newer = newerCode(behind(process.cwd(), result.base))
@@ -295,7 +270,6 @@ async function main() {
       )
       return
     }
-    if (args.length !== 1) throw Error(help)
     const { tryBoth, trialExit, describe } = await import('./try.ts')
     const trial = await tryBoth(process.cwd(), args[0], readFileSync(0, 'utf8'))
     const newer = newerCode(behind(process.cwd(), trial.base))
@@ -305,7 +279,6 @@ async function main() {
     return
   }
   if (cmd === 'ask') {
-    if (args.length !== 1) throw Error(help)
     const { settle, describe } = await import('./answers.ts')
     const d = analyze(process.cwd(), args[0])
     const settled = settle(process.cwd(), d)
@@ -322,39 +295,48 @@ async function main() {
     return
   }
   if (cmd === 'answer') {
+    const root = checkRepository(process.cwd())
     const { decide, explicit, save, saveMdx, mdxEntry, exactScope } = await import('./answers.ts')
     if (v.mdx && (!v.expr || v.expr.length !== 1 || !v.want || v.scope !== undefined))
-      throw Error('Use --mdx with one --expr and --want. Scope is this call only.')
+      throw new KnownError('Use --mdx with one --expr and --want. Scope is this call only.')
     const [ref, rule, ...only] = args
     const decision = () => {
       if ([v.expr, v.property, v.witness, v.free, v.within].some((x) => x !== undefined)) {
         if (args.length !== 1 || v.keep || v.report)
-          throw Error('Use ax answer RULE --expr CALL ... without a Git ref. See ax answer --help.')
+          throw new KnownError('Use ax answer RULE --expr CALL ... without a Git ref. See ax answer --help.')
+        if (!v.mdx && !v.scope)
+          throw new KnownError(
+            'Say where the decision applies with --scope, or use --mdx if it covers one exact call.',
+          )
         const count = v.expr?.length ?? 1
-        if (v.throws !== undefined && count !== 1) throw Error('Use --throws with exactly one call.')
+        if (v.throws !== undefined && count !== 1) throw new KnownError('Use --throws with exactly one call.')
         for (const list of [v.want, v.reject])
           if (list && list.length !== count)
-            throw Error('Pair every --expr with its own --want and, if supplied, --reject.')
+            throw new KnownError('Pair every --expr with its own --want and, if supplied, --reject.')
         const make = (i: number) =>
           explicit(args[0], { ...v, scope: v.mdx ? exactScope : v.scope,
             expr: v.expr?.[i], want: v.want?.[i], reject: v.reject?.[i] })
         const a = make(0)
         for (let i = 1; i < count; i++) a.cases.push(...make(i).cases)
         if (new Set(a.cases.map((c) => JSON.stringify([c.id, c.args]))).size !== a.cases.length)
-          throw Error('Duplicate expression. Record each call once.')
+          throw new KnownError('Duplicate expression. Record each call once.')
         return a
       }
-      if (
-        !ref ||
-        !rule ||
-        !v.keep ||
-        v.status ||
-        v.throws !== undefined ||
-        v.want ||
-        v.reject ||
-        v['witness-want']
-      )
-        throw Error(answerHelp)
+      const see = '\nRun ' + program + ' answer --help to see every form.'
+      const goesWith = {
+        want: 'expr', reject: 'expr', throws: 'expr', status: 'property', 'witness-want': 'witness',
+      } as const
+      for (const [name, other] of Object.entries(goesWith))
+        if (v[name as keyof typeof goesWith] !== undefined)
+          throw new KnownError('--' + name + ' needs --' + other + ' as well.' + see)
+      if (!v.keep)
+        throw new KnownError(
+          rule
+            ? 'Say which result the rule wants with --keep before, --keep after or --keep either.' + see
+            : "Say which call the rule covers, such as --expr 'cart.ts#fee(4)' --want 0." + see,
+        )
+      if (!rule) throw new KnownError('With --keep, give a Git ref and then the rule.' + see)
+      if (!v.report) checkRevision(process.cwd(), ref)
       const report = v.report ? read(v.report) : analyze(process.cwd(), ref)
       // Keeping "after" could save the value a teammate just replaced.
       for (const line of describeBehind(ref, report.behind, report.behind?.files.filter(comparable)))
@@ -369,6 +351,7 @@ async function main() {
       const answer = decision()
       const { rule, want } = mdxEntry(answer)
       const { id, args } = answer.cases[0]
+      checkSource(root, dirname(id.split('#')[0]))
       const review = v.ai
         ? await (await import('./intent.ts')).inspect({ target: id, args, expected: JSON.parse(want), rule })
         : undefined
@@ -402,12 +385,8 @@ async function main() {
       )
     return
   }
-  if (cmd === 'report' && v.html && args.length) {
-    write(v.html, render(args.map(read)))
-    return
-  }
+  if (cmd === 'report') return write(v.html!, render(args.map(read)))
   if (cmd === 'bootstrap' || cmd === 'verify') {
-    if (args.length) throw Error('ax ' + cmd + ' takes no arguments. See ax --help.')
     const { bootstrap, fromReport, verify } = await import('./spec.ts')
     if (cmd === 'bootstrap') return output(v.report ? fromReport(read(v.report)) : bootstrap(process.cwd()))
     const result = await verify(process.cwd())
@@ -419,11 +398,10 @@ async function main() {
       for (const c of result.results) console.log(c.status.padEnd(13), c.id, c.issue)
     }
     if (!result.ok) process.exitCode = 1
-    return
   }
-  throw Error(help)
 }
 main().catch((e) => {
-  console.error(String(e).slice(0, 700))
+  // A bug keeps its type, such as TypeError, so nobody takes it for a mistake of theirs.
+  console.error(e instanceof KnownError ? e.message : String(e).slice(0, 700))
   process.exitCode = 2
 })

@@ -2,6 +2,14 @@
 
 The [README](../README.md) has the short version. This page has the exact behavior, including exit codes and what counts as evidence.
 
+## Get help
+
+Run `ax --help` to see the commands, and `ax diff --help` for the options and examples of one command. `ax help diff` does the same. `ax --version` prints the version.
+
+If `ax` can't use what you typed, it says why in a line or two, suggests what to type next and exits 2. It checks the Git ref and the `--out` and `--html` paths before it does anything else, so a wrong folder won't cost you a long run or a paid model call. Create the folder for a report first. Only `ax view` creates its own.
+
+If a request to OpenAI fails, `ax` gives the reason, such as a rejected key, a rate limit or a timeout. It leaves out OpenAI's reply, because that can contain part of your key. With `ax review --agent`, you see the error from Codex with the key removed. `ax slim` and `ax answer` exit 3 after a failed request. So does `ax ask`, unless a decision is broken and it exits 1. `ax review` exits 2 if it couldn't make a plan.
+
 ## Keep one decision beside the code
 
 After `ax diff main`, use `ax ask main` to see the open calls. An authorized reviewer can record one with `ax answer RULE --mdx --expr CALL --want JSON --by NAME --source WHERE`. Run `ax ask main` again to check it. Adding `--ai` to either the question or the write sends the example to OpenAI. See [what leaves the checkout and how to run offline](loop.md#optional-model-checks).

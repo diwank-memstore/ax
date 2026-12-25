@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { join, relative, posix } from 'node:path'
 import { run } from 'node:test'
-import ts from 'typescript'
+import type ts from 'typescript'
+import { typescript } from './compiler.ts'
+import { KnownError, program } from './errors.ts'
 import { graph } from './index.ts'
 import type { Report } from './model.ts'
 
@@ -42,6 +44,7 @@ export function fromReport(d: Report) {
 
 type Link = { file: string; title: string; anchors: string[] }
 function testLinks(root: string) {
+  const ts = typescript()
   const links: Link[] = []
   const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
     .map((p) => p.replaceAll('\\', '/'))
@@ -128,7 +131,10 @@ export function bootstrap(root: string) {
 }
 
 export function parseContracts(md: string) {
-  if (!md.includes('<!-- ax:reviewed -->')) throw Error('Draft. This spec has no reviewed marker.')
+  if (!md.includes('<!-- ax:reviewed -->'))
+    throw new KnownError(
+      'Draft. This spec has no reviewed marker.\nWhoever reviews it can add <!-- ax:reviewed --> to it.',
+    )
   const ids = new Set<string>()
   const rows = md
     .split(/^### /m)
@@ -156,7 +162,18 @@ export function parseContracts(md: string) {
 }
 
 export async function verify(root: string) {
+  if (!existsSync(join(root, 'AX.md')))
+    throw new KnownError(
+      'There is no AX.md in this folder, so there are no guarantees to verify.' +
+        '\nGo to the folder that has one, or draft one with ' +
+        program +
+        ' bootstrap --out AX.md.',
+    )
   const rows = parseContracts(readFileSync(join(root, 'AX.md'), 'utf8'))
+  if (!existsSync(join(root, 'ax.lock')))
+    throw new KnownError(
+      'There is no ax.lock beside AX.md. List the IDs of the approved guarantees in it, one on each line.',
+    )
   const approved = readFileSync(join(root, 'ax.lock'), 'utf8').trim().split(/\s+/).sort()
   if (JSON.stringify(approved) !== JSON.stringify(rows.map((r) => r.id).sort()))
     throw Error('Guarantee set differs from ax.lock. Review the denominator.')
