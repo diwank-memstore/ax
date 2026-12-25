@@ -12,8 +12,8 @@ Say your shop ships orders of $50 or more for free. An agent tidies up the code,
 
 ```console
 $ ax diff main
-Changed 1 of 1 sampled exports · 0 unknown · 4/21 comparable inputs differ · 0 inconclusive
-  changed             src/shipping.ts#shippingFee   21 attempts
+Changed 1 of 1 sampled exports · 0 unknown · 4/27 comparable inputs differ · 0 inconclusive
+  changed             src/shipping.ts#shippingFee   27 attempts
     [50]  0 → 5  [baseline]
 
 $ ax test main

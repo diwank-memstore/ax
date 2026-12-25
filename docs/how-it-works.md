@@ -15,7 +15,7 @@ Find a call that behaves differently across two revisions of a trusted TypeScrip
 ## How one change becomes work
 
 1. Index named functions and arrow functions using TypeScript syntax and a limited static dependency graph. Walk up to three edges from changed code toward callers and keep at most 24 candidates. The inferred source surface may differ from package exports.
-2. Mine up to 36 baseline calls per export from tests, examples and source (`--literal`). Generate up to 72 one-argument variations from these alone (`--blind` includes both sets). The default mode adds up to 28 new examples from the candidate. Some variations can fall outside the API's supported domain.
+2. Mine up to 36 baseline calls per export from tests, examples and source (`--literal`). Generate up to 72 one-argument variations from these alone, then up to 24 inputs from [numbers in the old version of the changed code](#numbers-in-the-changed-code). `--blind` stops there. The default mode adds up to 28 new examples from the candidate, then up to 24 inputs from numbers in the new version. Some variations can fall outside the API's supported domain.
 3. Execute synchronous calls on both sides with copied arguments. Compare plain returns, throws and visible argument mutations. Give each input source its own workers and repeat usable calls in reverse order in fresh contexts. Mark unsupported or unstable outcomes inconclusive. An empty sample leaves the export unknown.
 4. Group differing witnesses into one decision per export. Missing inputs need fixtures. Failed executions need investigation. A reviewer can merge multiple decisions into one behavior, such as whitespace handling across a predicate and its assertion.
 
@@ -38,6 +38,18 @@ Keep in mind that `ax` can't see anything a package changes just by loading, suc
 
 Source resolution is heuristic. Same-name local export lists, direct relative namespace calls and shorthand references are supported. Changes to indexed classes and enums lead to callable consumers or open questions. Direct method replay, renamed exports, re-exports, wrappers, path mappings, dynamic dispatch and namesakes can hide or misattribute calls. The loader supports a subset of relative imports and does not reproduce an arbitrary application's build or runtime. Async flows, callbacks, external I/O and stateful sequences need more work. The control measures observable outputs only. Matching samples cannot establish equivalence or performance.
 
+### Numbers in the changed code
+
+Say free shipping starts at `total >= 50`, and a change makes it `total > 50`. The tests call `shippingFee(10)` and `shippingFee(60)`, and both versions agree on those. Only 50 shows the difference. So `ax` also tries the numbers it finds in the changed code, plus one on either side. Here that includes 50, 49 and 51.
+
+- **Which numbers.** They come from the declarations that changed and that the export uses, within the same three edges. A changed constant such as `const FREE_SHIPPING = 50` counts. Other numbers in the file don't.
+- **Where they go.** Each one replaces a number in a call that `ax` already knows, one position at a time, including inside arrays and objects. `checkout([{ name: 'pen', price: 10 }])` becomes `checkout([{ name: 'pen', price: 50 }])`. A call with no number in it gets nothing.
+- **What comes first.** There's room for about eight combinations of a number and a position. Numbers that are compared with something, or that have a name of their own, go before the rest, and early calls and positions go before later ones.
+- **Where they run.** These inputs get workers of their own. A number as large as 90,000,000 can make a function run out of time or memory. That leaves inputs from numbers inconclusive, and the others keep their results.
+- **How they're labeled.** The report shows `number` with the file and line where the number is written. Numbers in the old version count as generated inputs. Numbers that only the new version has count as candidate inputs, and so does any number tried in a new call.
+
+This finds a boundary that one argument can reach. If the total adds up several prices, `ax` changes one price at a time and doesn't work out which price would bring the total to 50. A call with a single item, or a direct call to the helper, is more likely to show the difference.
+
 ## Reproduce the four historical comparisons
 
 From the tool directory, create fresh disposable checkouts under `runs/`. Each local `main` is the pinned parent of a change. The candidate is that change's commit. [The manifest](../examples/pairs.json) records both full hashes. Preparation refuses to overwrite existing destinations. The remaining commands can be rerun after preparation and regenerate the bundled results.
@@ -55,7 +67,7 @@ The preparation step fetches Git objects from GitHub. To use existing complete G
 
 ### Findings
 
-Each cell is differing inputs / comparable inputs. The three input columns are disjoint. Earlier sources take precedence over duplicates within a callable.
+Each cell is differing inputs / comparable inputs. The three input columns are disjoint. Earlier sources take precedence over duplicates within a callable. These runs were saved before `ax` tried numbers from the changed code. A new run repeats all of these inputs and adds some, so its totals are higher.
 
 | Historical change | Baseline calls | Generated variations | Candidate only | Total | Changed / sampled exports | Unknown exports |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

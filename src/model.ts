@@ -3,8 +3,8 @@ export type Origin = 'baseline' | 'candidate' | 'generated'
 export type Sample = {
   args: unknown[]
   origin: Origin
-  kind: 'test' | 'example' | 'usage' | 'variation'
-  file: string // seed call site for variations
+  kind: 'test' | 'example' | 'usage' | 'variation' | 'number'
+  file: string // seed call site for variations, the number's own line for numbers
   line: number
   before: string // formatted observation, not HTML
   after: string

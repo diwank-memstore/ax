@@ -142,7 +142,7 @@ function print(d: Report) {
       s.baseline +
       ' baseline · ' +
       s.generated +
-      ' variations · ' +
+      ' generated · ' +
       s.candidate +
       ' candidate only',
   )

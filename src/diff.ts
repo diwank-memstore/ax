@@ -76,6 +76,7 @@ export function analyze(
     'Input mode ' +
       mode +
       '. Up to 36 original calls, 72 generic variations and 28 new calls per export. Earlier sources win exact duplicates.',
+    'Also up to 24 inputs per export from numbers in the old version of the changed code, and 24 from numbers only the new version has or numbers tried in new calls.',
     'Inferred seeds are heuristic. A sampled difference needs review. Matching samples do not prove equivalence.',
     'No approved behavior panel. Adherence is unscored.',
   ]
@@ -124,12 +125,14 @@ export function analyze(
         localSeeds(item, a, before, ambiguous),
         localSeeds(item, b, after, ambiguous),
         mode,
+        item.numbers,
       )
-      // The reverse pass visits the last input first. Isolate each origin's
-      // module state and worker budget so new inputs cannot spoil earlier ones.
-      for (const origin of ['baseline', 'generated', 'candidate'] as const) {
-        const batch = inputs.filter((s) => s.origin === origin)
-        if (!batch.length) continue
+      // The reverse pass visits the last input first, and a large number can stop the
+      // worker. Isolate each source's module state and worker budget so new inputs
+      // cannot spoil earlier ones.
+      const stage = (s: (typeof inputs)[number]) => s.origin + (s.kind === 'number' ? ' number' : '')
+      for (const from of new Set(inputs.map(stage))) {
+        const batch = inputs.filter((s) => stage(s) === from)
         const args = batch.map((s) => s.args)
         const left = replay(before, file, name, args)
         const right = replay(after, file, name, args)

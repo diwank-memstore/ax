@@ -2,6 +2,7 @@ import type { Report, Sample, Target, Hole } from './model.ts'
 import { comparable } from './paths.ts'
 import { some } from './behind.ts'
 import type { mine } from './inputs.ts'
+import type { Numeral } from './index.ts'
 type Seed = ReturnType<typeof mine>[string][number]
 type Attempt = Omit<Sample, 'before' | 'after' | 'result'>
 
@@ -67,6 +68,32 @@ export function variations(args: unknown[]): unknown[][] {
   return out
 }
 
+// Every place a number sits in the arguments, at any depth. Each function returned
+// puts another number there and leaves the rest alone.
+function places(value: unknown): ((n: number) => unknown)[] {
+  if (typeof value === 'number') return [(n) => n]
+  if (!value || typeof value !== 'object') return []
+  return Object.entries(value).flatMap(([key, inner]) =>
+    places(inner).map(
+      (put) => (n: number) =>
+        Array.isArray(value) ? value.with(Number(key), put(n)) : { ...value, [key]: put(n) },
+    ),
+  )
+}
+
+// A moved boundary may only show at the number in the code or right beside it. The cap
+// is small, so widen over numbers and places together. Otherwise the first number
+// could use it all up on a long list of places.
+function* nearby(calls: Attempt[], numbers: Numeral[], origin: Attempt['origin']): Generator<Attempt> {
+  const spots = calls
+    .flatMap((call, i) => places(call.args).map((put, j) => ({ put, rank: i + j })))
+    .sort((a, b) => a.rank - b.rank)
+  for (let sum = 0; sum < numbers.length + spots.length; sum++)
+    for (const [i, { value, file, line }] of numbers.slice(0, sum + 1).entries())
+      for (const n of spots[sum - i] ? [value, value - 1, value + 1] : [])
+        yield { args: spots[sum - i].put(n) as unknown[], origin, kind: 'number', file, line }
+}
+
 export function receiverMatches(owner: string, receiver: string, header: string) {
   if (owner === receiver) return true
   const renames = header.matchAll(/([\w$]+)\s+as\s+([\w$]+)/g)
@@ -77,6 +104,7 @@ export function plan(
   old: Seed[],
   fresh: Seed[],
   mode: 'full' | 'blind' | 'literal' = 'full',
+  numbers: { before: Numeral[]; after: Numeral[] } = { before: [], after: [] },
 ): Attempt[] {
   const group = (seed: Seed, origin: Attempt['origin'], args = seed.args): Attempt => ({
     args,
@@ -86,7 +114,7 @@ export function plan(
     line: seed.line,
   })
   const tried = new Set<string>()
-  function unique(all: Attempt[], cap: number) {
+  function unique(all: Iterable<Attempt>, cap: number) {
     const keep: Attempt[] = []
     for (const row of all) {
       const key = JSON.stringify(row.args)
@@ -110,14 +138,22 @@ export function plan(
         mutations.push({ ...fixed[j], kind: 'variation', args: r[i], origin: 'generated' })
   }
   const generated = mode === 'literal' ? [] : unique(mutations, 72)
-  const added =
-    mode === 'full'
-      ? unique(
-          fresh.map((s) => group(s, 'candidate')),
-          28,
-        )
-      : []
-  return [...fixed, ...generated, ...added]
+  // These have their own cap, so they can't take a place from the inputs above.
+  const near = mode === 'literal' ? [] : unique(nearby(fixed, numbers.before, 'generated'), 24)
+  const newer = mode === 'full' ? { calls: fresh, numbers: numbers.after } : { calls: [], numbers: [] }
+  const added = unique(
+    newer.calls.map((s) => group(s, 'candidate')),
+    28,
+  )
+  // Any number may go into a new call. A baseline call only takes the new ones here,
+  // since the baseline's own numbers belong with the generated inputs.
+  const known = new Set(numbers.before.map((n) => n.value))
+  const only = newer.numbers.filter((n) => !known.has(n.value))
+  function* late() {
+    yield* nearby([...fixed, ...added], only, 'candidate')
+    yield* nearby(added, newer.numbers, 'candidate')
+  }
+  return [...fixed, ...generated, ...near, ...added, ...unique(late(), 24)]
 }
 
 // A run that compared no call says nothing about the files that changed.
