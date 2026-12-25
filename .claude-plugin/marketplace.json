@@ -1,0 +1,8 @@
+{
+  "name": "agent-experience",
+  "owner": { "name": "diwank-memstore" },
+  "description": "Principles and review tools for coding agents.",
+  "plugins": [
+    { "name": "ax", "source": "./" }
+  ]
+}

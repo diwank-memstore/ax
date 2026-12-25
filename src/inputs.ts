@@ -1,5 +1,6 @@
 import { testPath } from './paths.ts'
-import ts from 'typescript'
+import type ts from 'typescript'
+import { typescript } from './compiler.ts'
 
 type Seed = {
   args: unknown[]
@@ -16,6 +17,7 @@ type Scope = Map<string, Json | undefined>
 // undefined means "cannot represent this expression faithfully in JSON".
 // Never execute a fixture, a callback, or a documentation example.
 function literal(e: ts.Expression, env: Scope, depth = 0): Json | undefined {
+  const ts = typescript()
   if (depth > 20) return
   const child = (x: ts.Expression) => literal(x, env, depth + 1)
   if (
@@ -75,6 +77,7 @@ function literal(e: ts.Expression, env: Scope, depth = 0): Json | undefined {
 // Keep unsupported cells in a table as holes. A valid sibling row can
 // still contribute a seed, but never serialize a partial argument.
 function sequence(items: readonly ts.Expression[], env: Scope, depth = 0) {
+  const ts = typescript()
   const out: Json[] = []
   for (const x of items) {
     if (ts.isSpreadElement(x)) {
@@ -98,6 +101,7 @@ function complete(args: Json[]) {
 }
 
 function bind(name: ts.BindingName, value: Json | undefined, env: Scope) {
+  const ts = typescript()
   if (ts.isIdentifier(name)) {
     env.set(name.text, value)
     return
@@ -121,6 +125,7 @@ function bind(name: ts.BindingName, value: Json | undefined, env: Scope) {
 }
 
 export function mine(files: Record<string, string>, names: string[]): Record<string, Seed[]> {
+  const ts = typescript()
   const result = Object.fromEntries(names.map((n) => [n, [] as Seed[]]))
   const wanted = new Set(names)
   const relevant = (body: string) => names.some((n) => body.includes(n))

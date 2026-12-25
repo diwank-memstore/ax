@@ -1,0 +1,10 @@
+{
+  "name": "agent-experience",
+  "plugins": [
+    {
+      "name": "ax",
+      "source": { "source": "local", "path": "./" },
+      "category": "Developer Tools"
+    }
+  ]
+}

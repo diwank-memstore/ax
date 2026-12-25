@@ -30,6 +30,33 @@ Open the [tic-tac-toe book](https://diwank-memstore.github.io/ax/tic-tac-toe/) a
 
 ## Install it
 
+### Install the plugin
+
+The plugin gives Claude Code or Codex the [AX principles](skills/ax/SKILL.md) and a [way to review a patch against your request](skills/slim/SKILL.md). Your coding agent does the review in the current session. You don't need a separate API key.
+
+**Claude Code**
+
+```sh
+claude plugin install ax --marketplace diwank-memstore/ax
+```
+
+**Codex**
+
+```sh
+codex plugin marketplace add diwank-memstore/ax
+codex plugin add ax@agent-experience
+```
+
+Start a new session in your project. Try `/ax:slim` in Claude Code or `$ax:slim` in Codex, followed by a request like this one.
+
+> Review this branch against main. I asked for a shipping estimate and free shipping on orders of $50 or more. Show me any case where checkout charges the wrong amount and tell me how you checked it.
+
+For the principles, use `/ax:ax` or `$ax:ax` and ask what the next agent would have trouble checking or undoing.
+
+With Node 24 and Git, the plugin can run a snippet or a Node test against both versions. **Only run code you trust.** These checks run without a sandbox. To replay saved TypeScript decisions, [install the full CLI](#install-the-cli). If you ask for a [separate model review](docs/slim.md), `ax slim --ai` sends the request and eligible changes to OpenAI.
+
+To try a local checkout of this repository, substitute its path for `diwank-memstore/ax` in the marketplace command.
+
 ### Install the principles
 
 The [AX skill](skills/ax/SKILL.md) includes the fifteen principles, examples and guidance on when to ask for a decision. It works offline with projects in any programming language. You can skip the CLI installation below.
@@ -43,6 +70,8 @@ npx skills add diwank-memstore/ax --skill ax
 To install by hand, copy the entire [skills/ax](skills/ax/) folder into `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Keep the `references` folder beside `SKILL.md`.
 
 Try “Use AX to review our last change. What would the next agent have trouble checking or undoing? Show me one example.” You can also [send the guide as a single Markdown file](site/principles.md).
+
+For just the review instructions, run `npx skills add diwank-memstore/ax --skill slim`. The agent can use your project's own checks without the bundled commands.
 
 ### Install the CLI
 
