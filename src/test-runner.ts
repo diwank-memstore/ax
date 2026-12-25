@@ -85,7 +85,16 @@ function collect(file: string) {
 
 if (process.send && process.argv[1] === import.meta.filename) collect(process.argv[2])
 
-function runFile(tree: string, file: string, hook: string, worker: string, leaks: string, ms: number) {
+async function runFile(
+  tree: string,
+  file: string,
+  hook: string,
+  worker: string,
+  leaks: string,
+  ms: number,
+) {
+  // Import this here, because the copy of this file that runs the tests is alone in its folder.
+  const { stopWithJibe } = await import('./interrupt.ts')
   return new Promise<Case[]>((done) => {
     const child = fork(worker, [file], {
       cwd: tree,
@@ -101,6 +110,7 @@ function runFile(tree: string, file: string, hook: string, worker: string, leaks
       },
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     })
+    stopWithJibe(child)
     const rows: Case[] = []
     let complete = false
     let issue = ''

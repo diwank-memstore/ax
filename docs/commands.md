@@ -145,6 +145,12 @@ An assertion failing on both sides or a regression exits 1. A changed expectatio
 
 In CI, treat exit 3 as a request for review. A recorded decision about a call cannot explain every changed assertion. Check each changed expectation before accepting a new example. A missing comparison can produce the same exit code, so inspect the report.
 
+## Stop a run
+
+Press Ctrl-C to stop `jibe` at any point. It stops the tests, probes and Codex runs it started, removes its temporary copies and ends as interrupted, so a script never reads a result from it. The same happens if another program ends it with the usual `kill`.
+
+`kill -9` gives `jibe` no chance to clean up. It can leave a `jibe-compare-` folder in your temporary folder, which is safe to delete once nothing is running. If your test starts another program, `jibe` doesn't track that program.
+
 ## Let OpenAI help review the change
 
 Use `jibe review` only when you can share code with OpenAI. Set `OPENAI_API_KEY` in your environment. The first command plans a review from short excerpts. The second makes a fresh plan and runs the selected checks on trusted code. The third lets a full model read both revisions and write new probes, which `jibe` reruns itself. It needs the Codex CLI.

@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { unproven } from './behind.ts'
 import { withCopies } from './copies.ts'
+import { stopWithJibe } from './interrupt.ts'
 import { pathToFileURL } from 'node:url'
 
 export type Run = { code: number | null; out: string; err: string; leaked: string; incomplete?: string }
@@ -90,6 +91,7 @@ export function observe(
       killSignal: 'SIGKILL',
       stdio: ['ignore', 'pipe', 'pipe'],
     })
+    stopWithJibe(child)
     // A UTF-8 character or repository path can span pipe reads.
     const chunks: Buffer[] = []
     let bytes = 0
