@@ -132,6 +132,7 @@ mark {
   vertical-align: 0.15em;
   cursor: pointer;
   user-select: none;
+  -webkit-user-select: none;
 }
 .remark-count[aria-expanded='true'],
 .remark-count:hover {
@@ -139,6 +140,8 @@ mark {
 }
 .remark-add {
   position: absolute;
+  top: var(--top);
+  left: var(--left);
   z-index: 5;
   padding: 0.35em 1.2ch;
   border: 0;
@@ -148,6 +151,18 @@ mark {
   font-size: 0.875rem;
   translate: -50%;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+/* A phone shows its own menu beside the selection, so stay clear of it. */
+@media (pointer: coarse) {
+  .remark-add {
+    position: fixed;
+    inset: auto auto calc(1.5rem + env(safe-area-inset-bottom)) 50%;
+    padding: 0.7em 2.4ch;
+    font-size: 1rem;
+  }
 }
 .remark-add[hidden] {
   display: none;
@@ -404,6 +419,12 @@ article > h3 + p {
 }
 .js article:has(h3 a:focus-visible) {
   outline: 2px solid var(--accent);
+}
+/* The text sits above that link, so you can select it. app.js opens the row when you click it. */
+.js article:not(.open) > p {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
 }
 @media (hover: hover) {
   .js:not(.focus) article:hover {

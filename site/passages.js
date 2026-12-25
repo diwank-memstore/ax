@@ -62,7 +62,8 @@ const hint = make('p', { hidden: true })
 hint.setAttribute('role', 'status')
 box.before(hint)
 let copied
-let pressing = false
+let dragging = false
+let tapping = false
 let waiting
 
 // The hidden line says which part of the page the quote is from, in case the same words are there twice.
@@ -88,30 +89,41 @@ function quote(range) {
 }
 function offer() {
   const selection = getSelection()
-  const range = !pressing && selection.rangeCount && !selection.isCollapsed && selection.getRangeAt(0)
+  const range = !dragging && selection.rangeCount && !selection.isCollapsed && selection.getRangeAt(0)
   copied = range && main.contains(range.commonAncestorContainer) ? quote(range) : undefined
   add.hidden = !copied
   if (!copied) return
+  // Beside the selection. On a touch screen, the style sheet keeps it at the bottom instead.
   const { bottom, left, right } = range.getBoundingClientRect()
-  add.style.top = Math.min(bottom + 8, innerHeight - 56) + scrollY + 'px'
-  add.style.left = Math.max(56, Math.min((left + right) / 2, document.documentElement.clientWidth - 56)) + 'px'
+  add.style.setProperty('--top', Math.min(bottom + 8, innerHeight - 56) + scrollY + 'px')
+  add.style.setProperty('--left', Math.max(56, Math.min((left + right) / 2, document.documentElement.clientWidth - 56)) + 'px')
 }
-// Phones move the selection with handles, which don't send pointer events, so wait for it to settle.
+// Wait for the selection to settle, since phones move it with handles that send no pointer events.
+// Tapping the button clears the selection on an iPhone before the click arrives, so keep it until then.
 const soon = () => {
   clearTimeout(waiting)
-  waiting = setTimeout(offer, 250)
+  if (!tapping) waiting = setTimeout(offer, 250)
 }
-document.addEventListener('selectionchange', () => {
-  add.hidden = true
-  soon()
+document.addEventListener('selectionchange', soon)
+// Only a mouse says reliably when it's done. An iPhone can take over a long press without a word.
+addEventListener('pointerdown', (e) => {
+  dragging = e.pointerType === 'mouse' && e.target !== add
+  if (dragging) add.hidden = true
 })
-addEventListener('pointerdown', (e) => (pressing = e.target !== add))
 for (const end of ['pointerup', 'pointercancel'])
   addEventListener(end, () => {
-    pressing = false
+    dragging = false
     soon()
   })
-add.addEventListener('pointerdown', (e) => e.preventDefault()) // Keep the selection.
+add.addEventListener('pointerdown', (e) => {
+  e.preventDefault() // Keep the selection where the browser lets us.
+  tapping = true
+  clearTimeout(waiting)
+  setTimeout(() => {
+    tapping = false
+    soon()
+  }, 1000)
+})
 add.addEventListener('click', async (e) => {
   e.stopPropagation() // app.js would close the open principle.
   const text = copied
@@ -122,6 +134,7 @@ add.addEventListener('click', async (e) => {
     hint.replaceChildren('Copy this into the box and write your comment below it. It takes a few minutes to appear beside the text.', make('textarea', { readOnly: true, value: text }))
   }
   hint.hidden = false
+  add.hidden = true
   getSelection().removeAllRanges()
   // On the front page, app.js closes the open principle when the address changes.
   if (location.hash === '#comments') document.getElementById('comments').scrollIntoView()
