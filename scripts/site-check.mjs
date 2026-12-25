@@ -310,6 +310,47 @@ async function commenting() {
   await phone.locator('#authority .remarks').waitFor()
   await shot(phone, 'remarks-phone')
   check('comments fit on a phone', await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await phone.keyboard.press('Escape')
+
+  // An iPhone can take over a long press without a pointerup, and it clears the selection before a tap's click arrives.
+  // Chromium does neither, so send those events by hand.
+  const touch = (selector, type) => phone.dispatchEvent(selector, type, { bubbles: true, pointerType: 'touch' })
+  await touch('#authority > div > p', 'pointerdown')
+  await phone.evaluate(() => getSelection().selectAllChildren(document.querySelector('#authority > div > p')))
+  const bottom = phone.locator('.remark-add')
+  await bottom.waitFor()
+  await phone.waitForTimeout(300) // Long enough to scroll or hide, if it were going to.
+  const spot = await bottom.boundingBox()
+  check('on a phone, Comment stays at the bottom of the screen', spot.y > 660 && spot.y + spot.height <= 780)
+  await shot(phone, 'select-phone')
+  // Scroll the end of the selection behind the button.
+  await phone.evaluate(() => scrollBy(0, document.querySelector('#authority > div > p').getBoundingClientRect().bottom - innerHeight + 20))
+  await phone.waitForTimeout(600)
+  const moved = await bottom.boundingBox()
+  check('on a phone, Comment moves to the top when the selection is behind it', moved.y < 96)
+  await touch('.remark-add', 'pointerdown')
+  await phone.evaluate(() => getSelection().removeAllRanges())
+  await phone.waitForTimeout(400)
+  await touch('.remark-add', 'pointerup')
+  check('Comment is still there when the tap has cleared the selection', await bottom.isVisible())
+  await bottom.click()
+  await settle(phone)
+  check('a tap on Comment copies the passage', (await phone.evaluate(() => navigator.clipboard.readText())).startsWith('> An agent working'))
+  check('and then Comment goes away', !(await bottom.isVisible()))
+
+  const rows = await open()
+  await rows.locator('#defaults > p').first().scrollIntoViewIfNeeded()
+  const row = await rows.locator('#defaults > p').first().boundingBox()
+  await rows.mouse.move(row.x + 20, row.y + 12)
+  await rows.mouse.down()
+  await rows.mouse.move(row.x + 300, row.y + 12, { steps: 5 })
+  await rows.mouse.up()
+  await rows.locator('.remark-add').waitFor()
+  check('you can select text in a closed row', (await opened(rows)) === null)
+  await rows.evaluate(() => getSelection().removeAllRanges())
+  await rows.mouse.click(row.x + 20, row.y + 12)
+  await settle(rows)
+  check('clicking that text opens the row', (await opened(rows)) === 'defaults')
 }
 
 async function otherSettings() {

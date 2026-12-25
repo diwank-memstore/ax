@@ -139,6 +139,7 @@ addEventListener('click', (e) => {
     e.preventDefault()
     go(current && a === name(current) ? '#' : a.getAttribute('href'))
   } else if (pressed && outside(e)) go('#')
+  else if (!current && e.target.closest('article > p') && !e.target.closest('a') && getSelection().isCollapsed) go('#' + e.target.closest('article').id)
 })
 addEventListener('keydown', (e) => {
   if (!current || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
