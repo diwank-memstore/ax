@@ -94,16 +94,20 @@ test('Parts of Node that give the same answer everywhere run for real', () => {
   })
 })
 
-test('Errors from Node belong to the code that catches them', () => {
-  const [row] = run(`import { join } from 'node:path'
+test('Errors and objects from Node look the same to the code as they do in Node', () => {
+  const [row] = run(`import { createHash } from 'node:crypto'
+    import { join } from 'node:path'
     const kind = (run: () => unknown) => {
-      try { run() } catch (e) { return [e instanceof TypeError, e.code] }
+      try { run() } catch (e) {
+        return [e instanceof TypeError, e instanceof RangeError, e instanceof Error]
+      }
     }
-    export const f = () => [kind(() => join(5 as never)), kind(() => new URL('bad'))]`)
-  assert.deepEqual(row, {
-    ok: true,
-    text: '[[true, "ERR_INVALID_ARG_TYPE"], [true, "ERR_INVALID_URL"]]',
-  })
+    export const f = () => [
+      kind(() => join(5 as never)), kind(() => new URL('bad')), kind(() => Buffer.from(5 as never)),
+      kind(() => createHash('md5').update(5 as never)), new URL('http://a').constructor === URL,
+    ]`)
+  const typeError = '[true, false, true]'
+  assert.deepEqual(row, { ok: true, text: '[' + Array(4).fill(typeError).join(', ') + ', true]' })
 })
 
 test('A path that depends on the current folder is inconclusive', () => {

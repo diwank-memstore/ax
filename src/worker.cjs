@@ -11,12 +11,12 @@ const scripts = new Map()
 
 // A caught exception or feature check must not turn a missing capability into
 // a successful observation. Record reads even if the target handles the error.
-function installGlobals(realm, mark, refuse) {
+function installGlobals(realm, mark) {
   realm.global = realm
   realm.Buffer = Buffer
   realm.Blob = Blob
   realm.File = File
-  realm.URL = native(URL, realm, refuse)
+  realm.URL = URL
   realm.URLSearchParams = URLSearchParams
   realm.structuredClone = (...args) => {
     try {
@@ -27,6 +27,10 @@ function installGlobals(realm, mark, refuse) {
       throw e
     }
   }
+  // Node throws the worker's own errors, as in new URL('bad'). Put the target's
+  // error types behind them so that instanceof gives the same answer as in Node.
+  for (const kind of [Error, TypeError, RangeError, SyntaxError, URIError])
+    Object.setPrototypeOf(kind.prototype, realm[kind.name].prototype)
   for (const name of Object.getOwnPropertyNames(globalThis)) {
     if (name in realm) continue
     Object.defineProperty(realm, name, {
@@ -83,31 +87,15 @@ function pick(name, keys) {
   return Object.fromEntries(keys.map((key) => [key, all[key]]))
 }
 
-// Native code throws and returns the worker's own objects. Hand the target its
-// own kind, or instanceof and the comparison would treat them as foreign.
-function native(fn, realm, refuse) {
-  const own = (run) => {
-    let out
-    try {
-      out = run()
-    } catch (e) {
-      if (!(e instanceof Error)) throw e
-      const known = ['TypeError', 'RangeError', 'URIError', 'SyntaxError'].includes(e.name)
-      const error = new realm[known ? e.name : 'Error'](e.message)
-      if (e.code !== undefined) error.code = e.code
-      throw error
-    }
-    const proto = out && typeof out === 'object' && Object.getPrototypeOf(out)
-    if (proto !== Object.prototype && proto !== Array.prototype) return out
-    try {
-      return copy(out, realm)
-    } catch {
-      return refuse('Unsupported result from ' + fn.name)
-    }
-  }
+// A plain object from Node is the worker's own. Copy it, or the comparison would
+// refuse it and instanceof would treat it as foreign.
+function native(fn, realm) {
   return new Proxy(fn, {
-    apply: (target, receiver, args) => own(() => Reflect.apply(target, receiver, args)),
-    construct: (target, args, ctor) => own(() => Reflect.construct(target, args, ctor)),
+    apply(target, receiver, args) {
+      const out = Reflect.apply(target, receiver, args)
+      const proto = out && typeof out === 'object' && Object.getPrototypeOf(out)
+      return proto === Object.prototype || proto === Array.prototype ? copy(out, realm) : out
+    },
   })
 }
 
@@ -126,7 +114,7 @@ function outside(label, parts, realm, refuse) {
       let part = parts[key]
       // Keep one identity for a class that is also a global.
       if (part === globalThis[key]) part = realm[key]
-      else if (typeof part === 'function') part = native(part, realm, refuse)
+      else if (typeof part === 'function') part = native(part, realm)
       else if (part && typeof part === 'object') part = outside(label + '.' + key, part, realm, refuse)
       ready.set(key, part)
     }
@@ -164,7 +152,7 @@ function start() {
     mark(reason)
     throw Error(blocked)
   }
-  installGlobals(realm, mark, refuse)
+  installGlobals(realm, mark)
   const meta = outside('import.meta', {}, realm, refuse)
   const modules = new Map()
   // Resolving a relative path would put this machine's folder in the result.
