@@ -45,7 +45,7 @@ export function checkRevision(cwd: string, ref: string) {
   )
 }
 
-// A decision names its files from the top of the repository, wherever you run ax.
+// A decision names its files from the top of the repository, wherever you run jibe.
 export function checkSource(root: string, path: string) {
   if (!existsSync(join(root, path)))
     throw new KnownError('There is no ' + path + ' in this repository. Give the path from its top folder.')
@@ -62,7 +62,7 @@ export function checkOutput(option: string, path: string, folder = false) {
       given + (folder ? ' is a file. Give a folder.' : ' is a folder. Add a file name to it.'),
     )
   let at = found ? full : dirname(full)
-  // ax view creates the folders it needs. Other reports need theirs to exist.
+  // jibe view creates the folders it needs. Other reports need theirs to exist.
   while (folder && !existsSync(at)) at = dirname(at)
   if (!found && !(existsSync(at) && isFolder(at)))
     throw new KnownError(

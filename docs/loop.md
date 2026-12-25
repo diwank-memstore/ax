@@ -1,33 +1,33 @@
 # From a changed call to an executable decision
 
-A change to the path filter made `ax` skip its own spec implementation.
+A change to the path filter made `jibe` skip its own spec implementation.
 Should `production("src/spec.ts")` return `true` or `false`?
-The answer is in [scope.paths](../AX.md). The module `spec.ts` belongs to the
+The answer is in [scope.paths](../SPEC.md). The module `spec.ts` belongs to the
 application. The suffix `.spec.ts` marks a test.
 
 ## What the loop must preserve
 
 | Step | What the caller can rely on |
 | --- | --- |
-| Observe | `ax diff main` works without annotations. It distinguishes baseline, generated and candidate inputs. A changed result supplies a question. |
-| Ask | `ax ask main` shows one example per group and counts the calls still open. An unknown export stays visible even if another call has a decision. |
+| Observe | `jibe diff main` works without annotations. It distinguishes baseline, generated and candidate inputs. A changed result supplies a question. |
+| Ask | `jibe ask main` shows one example per group and counts the calls still open. An unknown export stays visible even if another call has a decision. |
 | Decide | A person or authorized delegate names the outcome, who decided and where. One call covers only those arguments. A model cannot supply the approval. |
-| Record | `ax answer --mdx` writes one readable check beside the module. There is no companion JSON record. |
-| Replay | `ax diff` and `ax ask` run saved checks locally, even on a clean tree or after the original input disappears. Editing or removing a decision relative to the base fails review. The original exact call still runs. |
+| Record | `jibe answer --mdx` writes one readable check beside the module. There is no companion JSON record. |
+| Replay | `jibe diff` and `jibe ask` run saved checks locally, even on a clean tree or after the original input disappears. Editing or removing a decision relative to the base fails review. The original exact call still runs. |
 
-[Acceptance tests](../test/loop.test.ts) cover the loop. The existing [guarantees](../AX.md)
-and `ax.lock` still govern `ax verify`. This pilot adds no points to that score.
+[Acceptance tests](../test/loop.test.ts) cover the loop. The existing [guarantees](../SPEC.md)
+and `spec.lock` still govern `jibe verify`. This pilot adds no points to that score.
 
 ## Walk through the change
 
 Use a trusted TypeScript checkout with a `main` branch. In this example the
-checkout contains the source and tests of `ax` before it had any saved decisions.
+checkout contains the source and tests of `jibe` before it had any saved decisions.
 The candidate adds `!p.endsWith('/spec.ts')` to the production filter.
 The [fault catalog](../scripts/faults.mjs) already contains that change.
 
 ```sh
-ax diff main
-ax ask main --ai
+jibe diff main
+jibe ask main --ai
 ```
 
 The first command found one changed export. Four of 28 calls differed.
@@ -41,14 +41,14 @@ Here the project owner delegated this choice and the existing rule settles it.
 The decision keeps this exact input visible.
 
 ```sh
-ax answer 'Count src/spec.ts as production code' --mdx --ai \
+jibe answer 'Count src/spec.ts as production code' --mdx --ai \
   --expr 'src/paths.ts#production("src/spec.ts")' --want true --reject false \
-  --by 'Codex (delegated)' --source 'AX.md · scope.paths' \
-  --why 'Skipping this module hides the implementation of ax verify.'
-ax ask main
+  --by 'Codex (delegated)' --source 'SPEC.md · scope.paths' \
+  --why 'Skipping this module hides the implementation of jibe verify.'
+jibe ask main
 ```
 
-Read the generated [paths.ax.mdx](../src/paths.ax.mdx) before committing it.
+Read the generated [paths.decisions.mdx](../src/paths.decisions.mdx) before committing it.
 With the fault still present, replay reports `wanted true, got false` and exits 1.
 The other three calls remain open. Fix the code and replay again.
 
@@ -66,9 +66,9 @@ An exact replay says nothing about the whole input domain.
 
 ## What runs
 
-`src/paths.ts` gets `src/paths.ax.mdx` by convention. Another call adds a
+`src/paths.ts` gets `src/paths.decisions.mdx` by convention. Another call adds a
 section. Each section has a level-two title, an optional line explaining why,
-three bullets for attribution and a fenced `ax` block with one repo-relative
+three bullets for attribution and a fenced `jibe` block with one repo-relative
 call, `returns` and an optional `rejects`. Arguments and results are JSON.
 Only the expected result passes. The rejected value illustrates a mistake.
 
@@ -76,7 +76,7 @@ This small subset of MDX renders as Markdown. The reader parses data and
 calls the existing TypeScript replay worker. It never imports MDX, evaluates
 JSX or uses the check to generate more examples. Invalid sections stop the
 run. Keep other prose, imports and components in ordinary MDX files.
-[Other decision kinds](answers.md) still use `ax.answers.jsonl`.
+[Other decision kinds](answers.md) still use `decisions.jsonl`.
 
 ## Optional model checks
 

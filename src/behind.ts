@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import type { Behind } from './model.ts'
 import { comparable } from './paths.ts'
 
-// ax compares with the base exactly as it is. If the base has commits the
+// jibe compares with the base exactly as it is. If the base has commits the
 // checkout never had, someone else's newer change shows up as if this checkout
 // had undone it. Find those files so the output can say so.
 export function behind(cwd: string, base: string): Behind | undefined {
@@ -50,7 +50,7 @@ export function describeBehind(ref: string, b?: Behind, files = b?.files ?? []):
   if (!b.mergeBase)
     return [
       ref +
-        " and your checkout share no commits here, so ax can't tell newer work on " +
+        " and your checkout share no commits here, so jibe can't tell newer work on " +
         ref +
         ' from your own changes.',
       'If this is a shallow clone, run git fetch --unshallow and try again.',

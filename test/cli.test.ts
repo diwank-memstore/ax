@@ -7,7 +7,7 @@ import { misuse, options, uses } from '../src/options.ts'
 import { cli, price, repo, shop, type Result } from './repo.ts'
 
 test('A diff that compared nothing exits 3 and says so', async (t) => {
-  const { put, commit, ax } = repo(t, {
+  const { put, commit, jibe } = repo(t, {
     ...shop,
     'src/total.ts': 'export const total = (o: { a: number }) => o.a\n',
     'src/clock.ts': 'export const clock = (n: number) => n\n',
@@ -15,7 +15,7 @@ test('A diff that compared nothing exits 3 and says so', async (t) => {
   })
   const nothing = /^Nothing was compared, so this is not a pass\..*/m
   const run = async (code: number, why: string) => {
-    const [text, json] = await Promise.all([ax(['diff', 'HEAD']), ax(['diff', 'HEAD', '--json'])])
+    const [text, json] = await Promise.all([jibe(['diff', 'HEAD']), jibe(['diff', 'HEAD', '--json'])])
     assert.equal(text.code, code, why)
     assert.equal(json.code, code, why + ', as JSON')
     const said = text.out.match(nothing)?.[0]
@@ -40,11 +40,11 @@ test('A diff that compared nothing exits 3 and says so', async (t) => {
   await run(3, 'a new export has no earlier version')
   commit({})
   put('package.json', '{"type":"module","version":"2.0.0"}\n')
-  assert.match((await run(3, 'a changed file that ax diff cannot replay'))!, /package\.json/)
+  assert.match((await run(3, 'a changed file that jibe diff cannot replay'))!, /package\.json/)
 })
 
 test('A mistyped option is a usage error with a way forward', async (t) => {
-  const { ax } = repo(t, shop)
+  const { jibe } = repo(t, shop)
   const wrong = (r: Result, ...args: string[]) => {
     // A trace holds paths that vary, so leave it out of the failure message.
     assert.ok(!/\n\s+at |node:internal|TypeError/.test(r.err), 'stack trace for ' + args.join(' '))
@@ -59,41 +59,41 @@ test('A mistyped option is a usage error with a way forward', async (t) => {
     ['review', 'main', '--goal'],
     ['answer', 'RULE', '--expr', 'src/price.ts#price(-9)', '--want', '-8'],
   ]
-  const results = await Promise.all(runs.map((args) => ax(args)))
+  const results = await Promise.all(runs.map((args) => jibe(args)))
   // Check them in order, so the first failure is the same in every run.
   const [near, prefix, far, empty, negative] = results.map((r, i) => wrong(r, ...runs[i]))
-  assert.match(near, /^Unknown option '--litteral'\. Did you mean --literal\?\nRun ax diff --help/)
+  assert.match(near, /^Unknown option '--litteral'\. Did you mean --literal\?\nRun jibe diff --help/)
   assert.match(prefix, /'--timeout'\. Did you mean --timeout-ms\?/)
-  assert.match(far, /^Unknown option '--nope'\.\nRun ax diff --help/)
+  assert.match(far, /^Unknown option '--nope'\.\nRun jibe diff --help/)
   assert.match(empty, /--goal/)
   // A negative number looks like an option. Keep the hint that fixes it.
-  assert.match(negative, /--want=[^]*ax answer --help/)
+  assert.match(negative, /--want=[^]*jibe answer --help/)
 })
 
 test('The help lists every command and says what the ref means', async (t) => {
-  const { ax } = repo(t, shop)
-  const { out } = await ax(['--help'])
+  const { jibe } = repo(t, shop)
+  const { out } = await jibe(['--help'])
   const commands = new Set([...readFileSync(cli, 'utf8').matchAll(/cmd === '(\w+)'/g)].map((m) => m[1]))
   assert.ok(commands.size > 8, 'found the commands')
-  for (const cmd of commands) assert.match(out, new RegExp(`^ax ${cmd}\\b`, 'm'), cmd)
-  assert.match(out, /^ax diff main .*\n +.*as it is now.*\n +.*git merge-base main HEAD/m)
+  for (const cmd of commands) assert.match(out, new RegExp(`^jibe ${cmd}\\b`, 'm'), cmd)
+  assert.match(out, /^jibe diff main .*\n +.*as it is now.*\n +.*git merge-base main HEAD/m)
 })
 
 test('An option that a command would ignore is an error, and says where it belongs', async (t) => {
-  const { put, ax } = repo(t, shop)
+  const { put, jibe } = repo(t, shop)
   put('src/price.ts', price(2))
   const cases: [string[], RegExp][] = [
     // Someone reading only the exit code took this for "nothing changed".
-    [['diff', 'HEAD', '--expect', 'same'], /ax diff doesn't use --expect\. .*ax try or ax test/],
-    [['ask', 'HEAD', '--blind'], /ax ask doesn't use --blind\. .*ax diff or ax holes/],
-    [['try', 'HEAD', '--timeout-ms', '5'], /ax try doesn't use --timeout-ms\. .*ax test/],
-    [['--expect', 'same'], /ax on its own doesn't use --expect/],
-    [['slim', 'HEAD', '--goal', 'Raise prices', '--run'], /ax slim doesn't use --run\. .*ax review/],
-    [['diff', '--base', 'main'], /ax diff main/],
+    [['diff', 'HEAD', '--expect', 'same'], /jibe diff doesn't use --expect\. .*jibe try or jibe test/],
+    [['ask', 'HEAD', '--blind'], /jibe ask doesn't use --blind\. .*jibe diff or jibe holes/],
+    [['try', 'HEAD', '--timeout-ms', '5'], /jibe try doesn't use --timeout-ms\. .*jibe test/],
+    [['--expect', 'same'], /jibe on its own doesn't use --expect/],
+    [['slim', 'HEAD', '--goal', 'Raise prices', '--run'], /jibe slim doesn't use --run\. .*jibe review/],
+    [['diff', '--base', 'main'], /jibe diff main/],
     [['review', 'HEAD', '--goal', 'Raise prices', '--run', '--agent'], /Choose --run or --agent/],
-    [['verify', 'main'], /ax verify takes no arguments/],
+    [['verify', 'main'], /jibe verify takes no arguments/],
   ]
-  const results = await Promise.all(cases.map(([args]) => ax(args)))
+  const results = await Promise.all(cases.map(([args]) => jibe(args)))
   for (const [i, r] of results.entries()) {
     const [args, message] = cases[i]
     assert.equal(r.code, 2, args.join(' '))
@@ -111,28 +111,28 @@ test('Every command in the help and the guides uses options that the command acc
   ]
   let seen = 0
   for (const text of texts)
-    for (const [, line] of text.replaceAll('\\\n', ' ').matchAll(/(?:^\s*|`|\$ )(?:bin\/)?ax\b([^`\n]*)/gm)) {
+    for (const [, line] of text.replaceAll('\\\n', ' ').matchAll(/(?:^\s*|`|\$ )(?:bin\/)?jibe\b([^`\n]*)/gm)) {
       const cmd = line.match(/^ ([a-z]+)\b/)?.[1] ?? ''
       const given = [...line.matchAll(/ --([a-z-]+)/g)].map((m) => m[1])
       if (!Object.hasOwn(uses, cmd) || !given.length) continue
       seen++
-      assert.equal(misuse(cmd, given), undefined, 'ax' + line)
+      assert.equal(misuse(cmd, given), undefined, 'jibe' + line)
     }
   assert.ok(seen > 40, 'found the examples')
   for (const name of Object.keys(options))
     assert.ok(name === 'help' || Object.values(uses).some((names) => names.includes(name)), name)
 })
 
-test('ax says when a report it writes will count as a change', async (t) => {
-  const { ax } = repo(t, { ...shop, '.gitignore': 'ignored.json\n' })
-  const counted = /ax will count (\S+) as a change/
+test('jibe says when a report it writes will count as a change', async (t) => {
+  const { jibe } = repo(t, { ...shop, '.gitignore': 'ignored.json\n' })
+  const counted = /jibe will count (\S+) as a change/
   const [slim, inside, page, outside, ignored, prose] = await Promise.all([
-    ax(['slim', 'HEAD', '--goal', 'Raise prices', '--json', '--html', 'slim.html']),
-    ax(['diff', 'HEAD', '--json', '--out', 'evidence.json']),
-    ax(['diff', 'HEAD', '--json', '--html', 'review.html']),
-    ax(['diff', 'HEAD', '--out', '../evidence.json']),
-    ax(['diff', 'HEAD', '--out', 'ignored.json']),
-    ax(['bootstrap', '--out', 'draft.md']),
+    jibe(['slim', 'HEAD', '--goal', 'Raise prices', '--json', '--html', 'slim.html']),
+    jibe(['diff', 'HEAD', '--json', '--out', 'evidence.json']),
+    jibe(['diff', 'HEAD', '--json', '--html', 'review.html']),
+    jibe(['diff', 'HEAD', '--out', '../evidence.json']),
+    jibe(['diff', 'HEAD', '--out', 'ignored.json']),
+    jibe(['bootstrap', '--out', 'draft.md']),
   ])
   assert.equal(slim.err.match(counted)?.[1], 'slim.html')
   assert.equal(inside.err.match(counted)?.[1], 'evidence.json')

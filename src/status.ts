@@ -19,7 +19,7 @@ export function status(cwd: string, ref: string, run: boolean) {
   } catch {
     return {
       data: { ran: false },
-      text: 'ax compares TypeScript behavior and remembers decisions. Open a Git checkout to start. See ax --help.',
+      text: 'jibe compares TypeScript behavior and remembers decisions. Open a Git checkout to start. See jibe --help.',
       exit: run ? 3 : 0,
     }
   }
@@ -30,7 +30,7 @@ export function status(cwd: string, ref: string, run: boolean) {
     if (ref !== 'HEAD') checkRevision(root, ref) // It knows what to suggest.
     return {
       data: { ran: false, base: null },
-      text: 'No first commit yet. Run local tests, then make a first commit before comparing revisions. See ax --help.',
+      text: 'No first commit yet. Run local tests, then make a first commit before comparing revisions. See jibe --help.',
       exit: run ? 3 : 0,
     }
   }
@@ -54,9 +54,9 @@ export function status(cwd: string, ref: string, run: boolean) {
     ),
   ].sort()
   const tests = git(root, 'ls-files', '-co', '--exclude-standard', '-z').split('\0').filter(testEntry)
-  const next = tests.length ? 'ax test ' + ref : 'write a probe for ax try ' + ref + ' < probe.ts'
+  const next = tests.length ? 'jibe test ' + ref : 'write a probe for jibe try ' + ref + ' < probe.ts'
   const lines = [
-    'ax · ' +
+    'jibe · ' +
       ref +
       ' ' +
       base.slice(0, 9) +
@@ -98,11 +98,11 @@ export function status(cwd: string, ref: string, run: boolean) {
       ),
     )
     lines.push(
-      'Not run. In a trusted checkout use ax --run' +
+      'Not run. In a trusted checkout use jibe --run' +
         (ref === 'HEAD' ? '' : ' --base ' + ref) +
         ' to compare calls and replay decisions.',
     )
-    lines.push('Next  ' + next + ' · ax answer --help to record an approved decision')
+    lines.push('Next  ' + next + ' · jibe answer --help to record an approved decision')
     return {
       data: { ran: false, ref, base, behind: newer, files, tests, decisions: now, edited },
       text: lines.map(clean).join('\n'),
@@ -133,8 +133,8 @@ export function status(cwd: string, ref: string, run: boolean) {
   lines.push(...limited(describe(checks).split('\n'), 12))
   if (!s.attempts && files.length) lines.push('No changed calls compared.')
   if (s.unknown || checks.gaps.length || files.length)
-    lines.push('Next  ' + next + ' · ax try ' + ref + ' < probe.ts for a caller')
-  if (checks.questions.length) lines.push('Check scope and source before recording. See ax answer --help.')
+    lines.push('Next  ' + next + ' · jibe try ' + ref + ' < probe.ts for a caller')
+  if (checks.questions.length) lines.push('Check scope and source before recording. See jibe answer --help.')
   return {
     data: { ran: true, ref, base, behind: newer, files, tests, decisions: now, checks, summary: s },
     text: lines.map(clean).join('\n'),

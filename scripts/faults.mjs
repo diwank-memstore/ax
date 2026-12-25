@@ -1,4 +1,4 @@
-// Hand-selected challenge cases for AX itself. These are never imported
+// Hand-selected challenge cases for jibe itself. These are never imported
 // by the general-purpose differ or applied to upstream source.
 export const faults = {
   'inputs.provenance': [
@@ -66,7 +66,7 @@ export const faults = {
   ],
   'review.intent': [
     'spec.ts',
-    "if (!md.includes('<!-- ax:reviewed -->'))",
+    "if (!md.includes('<!-- spec:reviewed -->'))",
     'if (false)',
     'Ignore a missing review marker',
   ],

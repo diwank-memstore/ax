@@ -1,6 +1,6 @@
 node_modules/
 runs/
-.ax/
+.jibe/
 site/ax.zip
 *.local.html
 .env

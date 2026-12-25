@@ -4,8 +4,8 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { faults } from '../scripts/faults.mjs'
-mkdirSync('.ax', { recursive: true })
-const temp = mkdtempSync(resolve('.ax/self-')),
+mkdirSync('.jibe', { recursive: true })
+const temp = mkdtempSync(resolve('.jibe/self-')),
   cwd = join(temp, 'ax-self')
 mkdirSync(cwd)
 const git = (...args) =>
@@ -47,9 +47,9 @@ try {
   git('switch', '-qc', 'candidate')
   cpSync('src', join(cwd, 'src'), { recursive: true })
   commit('Self-check · Fix receiver aliases and test file detection')
-  const ax = resolve('bin/ax')
+  const jibe = resolve('bin/jibe')
   const out = resolve('examples/results/self.json')
-  execFileSync(ax, ['diff', 'main', '--json', '--out', out], { cwd, stdio: 'inherit' })
+  execFileSync(jibe, ['diff', 'main', '--json', '--out', out], { cwd, stdio: 'inherit' })
   const result = JSON.parse(readFileSync(out, 'utf8'))
   console.log(result.summary)
   for (const name of ['production', 'receiverMatches']) {
@@ -58,7 +58,7 @@ try {
     if (!witness) throw Error('No baseline witness for ' + name)
     console.log(name, witness.args, witness.before, '→', witness.after)
   }
-  execFileSync(ax, ['bootstrap', '--report', out, '--out', 'bootstrap/self.md'])
+  execFileSync(jibe, ['bootstrap', '--report', out, '--out', 'bootstrap/self.md'])
 } finally {
   rmSync(temp, { recursive: true, force: true })
 }

@@ -28,36 +28,36 @@ test('A diagnostic printout alone cannot satisfy the review', async () => {
 })
 
 function fixture(t: TestContext) {
-  const { cwd, git, put, ax } = repo(t, shop)
+  const { cwd, git, put, jibe } = repo(t, shop)
   const start = join(import.meta.dirname, '../hooks/start.mjs')
   const dir = execFileSync(process.execPath, [start, 'main'], { cwd, input: goal, encoding: 'utf8' }).trim()
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const event = { hook_event_name: 'SubagentStop', cwd }
   const read = (name: string) => JSON.parse(readFileSync(join(dir, name + '.json'), 'utf8'))
-  const report = (data: object) => writeFileSync(join(dir, 'ax-try.json'), JSON.stringify(data))
+  const report = (data: object) => writeFileSync(join(dir, 'jibe-try.json'), JSON.stringify(data))
   const sample = {
     base: git('rev-parse', 'HEAD'), expected: null, probe: 'example', verdict: 'different',
     before: { out: 'private a', code: 0 }, after: { out: 'private b', code: 0 },
   }
-  return { cwd, put, dir, event, sample, report, read, ax }
+  return { cwd, put, dir, event, sample, report, read, jibe }
 }
 
 test('Ask for a probe, reject a proxy and accept one revision without sending its output', async t => {
-  const { dir, event, sample, read, report, ax } = fixture(t)
+  const { dir, event, sample, read, report, jibe } = fixture(t)
   let calls = 0
   const classify: Decide = async (input, qs) => {
     calls++
-    assert.deepEqual(input, { request: goal, probe: read('ax-try').probe })
+    assert.deepEqual(input, { request: goal, probe: read('jibe-try').probe })
     assert.deepEqual(qs.map(q => q.name), ['observes', 'distinguishes', 'rejects'])
     return answers(calls === 1 ? 'proxy' : 'behavior', 'yes')(input, qs)
   }
   assert.equal((await stop(event, dir, classify)).decision, 'block')
   report(sample)
   assert.match((await stop(event, dir, classify)).reason, /proxy/)
-  const result = await ax(['try', 'main', '--out', join(dir, 'ax-try.json')],
+  const result = await jibe(['try', 'main', '--out', join(dir, 'jibe-try.json')],
     "import {price} from './src/price.ts'; if (price(1) !== 2) throw Error(); console.log(price(1))")
   assert.equal(result.code, 0)
-  assert.equal(read('ax-try').verdict, 'same')
+  assert.equal(read('jibe-try').verdict, 'same')
   assert.deepEqual(await stop(event, dir, classify), {})
   assert.deepEqual(await stop(event, dir, classify), {})
   assert.equal(read('attempt-1').probe, sample.probe)
@@ -127,15 +127,15 @@ test('The third question depends on what makes the comparison pass', async () =>
 test('An example that fails only on the patch is reported and never replaced', async t => {
   const wrong = "import {price} from './src/price.ts'; if (price(1) !== 2) throw Error('wrong price'); console.log(price(1))"
   const never = async () => { throw Error('no model call is needed') }
-  const { cwd, put, git, ax } = repo(t, shop)
+  const { cwd, put, git, jibe } = repo(t, shop)
   put('src/price.ts', price(5))
   git('commit', '-qam', 'Break the price')
   const start = join(import.meta.dirname, '../hooks/start.mjs')
   const dir = execFileSync(process.execPath, [start, 'HEAD^'], { cwd, input: goal, encoding: 'utf8' }).trim()
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const event = { hook_event_name: 'Stop', cwd }
-  const out = join(dir, 'ax-try.json')
-  assert.equal((await ax(['try', 'HEAD^', '--expect', 'same', '--out', out], wrong)).code, 1)
+  const out = join(dir, 'jibe-try.json')
+  assert.equal((await jibe(['try', 'HEAD^', '--expect', 'same', '--out', out], wrong)).code, 1)
   const said = await stop(event, dir, never)
   assert.equal(said.decision, undefined, 'asked for a different example')
   assert.match(said.systemMessage, /passes on the base and fails on this patch/)

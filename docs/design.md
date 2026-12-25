@@ -1,24 +1,24 @@
-# Why `ax` took this shape
+# Why `jibe` took this shape
 
 A reviewer opens a pull request. The diff changes a helper. Who can tell, on which input, and who should decide whether the change is acceptable?
 
-Start with the [Unicode padding comparison](../bootstrap/padding.md). `ax` found a path from `pad` to `stringSize`. A new test supplied `pad("👍🏽", 3, ".")`. The two revisions returned `"👍🏽."` and `".👍🏽."`. The same change also reached `padStart` and `padEnd`. The tool can show three affected exports and twenty differing inputs. Whether they express one common rule about the width of a symbol is a decision for the library.
+Start with the [Unicode padding comparison](../bootstrap/padding.md). `jibe` found a path from `pad` to `stringSize`. A new test supplied `pad("👍🏽", 3, ".")`. The two revisions returned `"👍🏽."` and `".👍🏽."`. The same change also reached `padStart` and `padEnd`. The tool can show three affected exports and twenty differing inputs. Whether they express one common rule about the width of a symbol is a decision for the library.
 
 ## Three choices
 
 | Unit | Why use it | What exists today |
 | --- | --- | --- |
-| **A behavior is the unit of specification.** | A promise can span several operations or survive a rewrite. A function name alone cannot tell us who depends on it. | [AX.md](../AX.md) groups named guarantees. In a new repo `diff` starts with exported callables. Grouping them into behaviors requires review. |
+| **A behavior is the unit of specification.** | A promise can span several operations or survive a rewrite. A function name alone cannot tell us who depends on it. | [SPEC.md](../SPEC.md) groups named guarantees. In a new repo `diff` starts with exported callables. Grouping them into behaviors requires review. |
 | **A hole is the unit of work.** | A missing policy, a missing fixture and a failing implementation have different owners and different ways to finish. | [`holesFor`](../src/rules.ts) derives questions from results. [`analyze`](../src/diff.ts) adds discovery gaps. |
 | **The map is a derived view.** | Line numbers, references and test results move with each revision. Maintaining them by hand would add a second source of truth. | The [report types](../src/model.ts) feed the [HTML renderer](../src/render.ts) and [CLI](../src/cli.ts). A saved report describes one comparison. |
 
 ## How an observation becomes a promise
 
-1. **Discover.** Start with `ax diff main` in a trusted checkout. Keep an input that exposes a difference, its source and both outcomes.
-2. **Ask.** Use `ax bootstrap --report evidence.json` on a saved report. [The rounding draft](../bootstrap/round.md) leaves the answer open. Both revisions can be wrong.
+1. **Discover.** Start with `jibe diff main` in a trusted checkout. Keep an input that exposes a difference, its source and both outcomes.
+2. **Ask.** Use `jibe bootstrap --report evidence.json` on a saved report. [The rounding draft](../bootstrap/round.md) leaves the answer open. Both revisions can be wrong.
 3. **Decide.** A reviewer identifies the supported domain and the caller's requirement. Group related exports when the same decision governs them. Record what must be preserved.
-4. **Bind.** For a Node test project following this repository's conventions, `ax bootstrap` proposes checks and anchors. Compare the [raw test draft](../bootstrap/draft.md) with [the edited spec](../AX.md). The namesake test calls `mine` to prepare data. Its real subject is `bindsTo`. Review corrected that link.
-5. **Challenge.** Keep an example that would fail on the wrong interpretation. Here `ax verify` checks the links and test runs. `npm run challenge` separately tests selected faults. The [evaluation notes](evaluation.md) explain what remains unknown.
+4. **Bind.** For a Node test project following this repository's conventions, `jibe bootstrap` proposes checks and anchors. Compare the [raw test draft](../bootstrap/draft.md) with [the edited spec](../SPEC.md). The namesake test calls `mine` to prepare data. Its real subject is `bindsTo`. Review corrected that link.
+5. **Challenge.** Keep an example that would fail on the wrong interpretation. Here `jibe verify` checks the links and test runs. `npm run challenge` separately tests selected faults. The [evaluation notes](evaluation.md) explain what remains unknown.
 
 These are two bootstrap paths. A report generates questions. Test discovery generates candidate links. Neither command resolves product intent or automatically migrates the draft into a reviewed contract.
 
@@ -75,7 +75,7 @@ A link can answer three different questions. Use the least expensive mechanism t
 
 | Question | Useful mechanism | Failure to watch for |
 | --- | --- | --- |
-| Where is the declaration or example? | Tree-sitter captures or TypeScript syntax nodes. | Textual names collide. `ax` initially borrowed `round` examples from the wrong module. |
+| Where is the declaration or example? | Tree-sitter captures or TypeScript syntax nodes. | Textual names collide. `jibe` initially borrowed `round` examples from the wrong module. |
 | Which declaration does this expression refer to? | The TypeScript checker for references, with import and receiver checks for mined calls. | The virtual project does not load every build setting. Some input ownership still relies on heuristics. |
 | Which rule does this code serve? | A reviewed ID with an explicit anchor. | A valid link can still point to a helper used only for setup. |
 

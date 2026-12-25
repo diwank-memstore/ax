@@ -7,7 +7,7 @@ import test, { type TestContext } from 'node:test'
 import { describe, judge, lineDiff, tryBoth, type Run } from '../src/try.ts'
 
 function fixture(t: TestContext) {
-  const dir = mkdtempSync(join(tmpdir(), 'ax-try-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'jibe-try-test-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' })
   const put = (file: string, text: string) => {
@@ -127,7 +127,7 @@ test('An added line does not make its unchanged neighbours look different', () =
 
 test('Dependencies behind several links load, and a dangling link does not stop the probe', async (t) => {
   const { dir, git } = fixture(t)
-  const store = mkdtempSync(join(tmpdir(), 'ax-try-deps-'))
+  const store = mkdtempSync(join(tmpdir(), 'jibe-try-deps-'))
   t.after(() => rmSync(store, { recursive: true, force: true }))
   mkdirSync(join(store, 'real/dep'), { recursive: true })
   writeFileSync(join(store, 'real/dep/index.js'), "module.exports = 'installed'")
@@ -144,7 +144,7 @@ test('Dependencies behind several links load, and a dangling link does not stop 
 
 test('Both sides use the checkout dependencies when the base tracks a node_modules link', async (t) => {
   const { dir, git, commit } = fixture(t)
-  const store = mkdtempSync(join(tmpdir(), 'ax-try-deps-'))
+  const store = mkdtempSync(join(tmpdir(), 'jibe-try-deps-'))
   t.after(() => rmSync(store, { recursive: true, force: true }))
   for (const name of ['old', 'new']) {
     mkdirSync(join(store, name, 'dep'), { recursive: true })
@@ -172,7 +172,7 @@ test('Both sides use the checkout dependencies when the base tracks a node_modul
 
 test('A dependency link never replaces a tracked directory or anything behind a linked parent', async (t) => {
   const { dir, git, put, commit } = fixture(t)
-  const store = mkdtempSync(join(tmpdir(), 'ax-try-deps-'))
+  const store = mkdtempSync(join(tmpdir(), 'jibe-try-deps-'))
   t.after(() => rmSync(store, { recursive: true, force: true }))
   symlinkSync('outside', join(store, 'node_modules'))
   symlinkSync(store, join(dir, 'pkg'))

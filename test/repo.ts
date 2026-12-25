@@ -10,10 +10,10 @@ export const cli = join(import.meta.dirname, '../src/cli.ts')
 const env = {
   ...process.env,
   GIT_AUTHOR_NAME: 'AX test',
-  GIT_AUTHOR_EMAIL: 'ax@example.invalid',
+  GIT_AUTHOR_EMAIL: 'jibe@example.invalid',
   GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z',
   GIT_COMMITTER_NAME: 'AX test',
-  GIT_COMMITTER_EMAIL: 'ax@example.invalid',
+  GIT_COMMITTER_EMAIL: 'jibe@example.invalid',
   GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z',
 }
 export const price = (add: number) => `export const price = (n: number) => n + ${add}\n`
@@ -32,9 +32,9 @@ test('runs', () => { price(1); label('a') })
 export type Result = { code: number | null; out: string; err: string }
 
 export function repo(t: TestContext, files: Record<string, string>) {
-  const parent = mkdtempSync(join(tmpdir(), 'ax-cli-'))
+  const parent = mkdtempSync(join(tmpdir(), 'jibe-cli-'))
   t.after(() => rmSync(parent, { recursive: true, force: true }))
-  // ax prints the folder name, so keep it the same in every run.
+  // jibe prints the folder name, so keep it the same in every run.
   const cwd = join(parent, 'shop')
   mkdirSync(cwd)
   const git = (...args: string[]) => {
@@ -52,7 +52,7 @@ export function repo(t: TestContext, files: Record<string, string>) {
     git('commit', '-qm', message)
     return git('rev-parse', 'HEAD')
   }
-  const ax = (args: string[], input = '', at = cwd) =>
+  const jibe = (args: string[], input = '', at = cwd) =>
     new Promise<Result>((done) => {
       const child = execFile(process.execPath, [cli, ...args], { cwd: at, env }, (_, out, err) =>
         done({ code: child.exitCode, out, err }),
@@ -62,5 +62,5 @@ export function repo(t: TestContext, files: Record<string, string>) {
     })
   git('init', '-qb', 'main')
   commit(files)
-  return { cwd, git, put, commit, ax }
+  return { cwd, git, put, commit, jibe }
 }

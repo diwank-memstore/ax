@@ -240,6 +240,6 @@ The owner can say yes without deciding anything about yearly plans. While you wa
 
 [Stories and Studies](https://diwank-memstore.github.io/ax/stories.html) has what other people have run into, and [What Model Makers Advise](https://diwank-memstore.github.io/ax/makers.html) compares the earlier list with guidance from Anthropic, OpenAI and Google.
 
-[ax](https://diwank-memstore.github.io/ax/ax.html) is a small tool that we built along the way. It compares two versions of a TypeScript project and remembers what you decided.
+[jibe](https://diwank-memstore.github.io/ax/jibe.html) is a small tool that we built along the way. It compares two versions of a TypeScript project and remembers what you decided.
 
 [Ask or Proceed](https://diwank-memstore.github.io/ax/ask.html) covers when to ask for a decision and what can go ahead while you wait.

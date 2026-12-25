@@ -97,7 +97,7 @@ function runFile(tree: string, file: string, hook: string, worker: string, leaks
         TZ: 'UTC',
         NO_COLOR: '1',
         NODE_NO_WARNINGS: '1',
-        AX_LEAKS: leaks,
+        JIBE_LEAKS: leaks,
       },
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     })
@@ -158,7 +158,7 @@ export async function runTests(
   hook: string,
   timeoutMs: number,
 ): Promise<Case[]> {
-  const dir = mkdtempSync(join(dirname(hook), 'ax-tests-'))
+  const dir = mkdtempSync(join(dirname(hook), 'jibe-tests-'))
   const worker = join(dir, 'runner.mts')
   const leaks = join(dir, 'leaks')
   const rows: Case[] = []

@@ -1,6 +1,6 @@
 export const usable = (p: string) =>
   /\.(?:[mc]?[jt]sx?|mdx?)$/i.test(p) &&
-  !/(^|\/)(node_modules|dist|build|coverage|vendor|\.git|\.ax)\//.test(p)
+  !/(^|\/)(node_modules|dist|build|coverage|vendor|\.git|\.jibe)\//.test(p)
 export function testPath(p: string) {
   return /(^|\/)(?:tests?|__tests__|specs?)\/|\.(?:test|spec)\.[mc]?[jt]sx?$/i.test(p)
 }

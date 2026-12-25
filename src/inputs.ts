@@ -264,7 +264,7 @@ export function mine(files: Record<string, string>, names: string[]): Record<str
     }
   }
   for (const file of Object.keys(files).sort()) {
-    if (file.endsWith('.ax.mdx')) continue // replay separately, never seed variations from a decision
+    if (file.endsWith('.decisions.mdx')) continue // replay separately, never seed variations from a decision
     const body = files[file]!
     if (!relevant(body)) continue
     if (/\.mdx?$/i.test(file)) fences(file, body, 1)

@@ -4,18 +4,18 @@ import { isAbsolute, join } from 'node:path'
 import { assessProbe } from '../src/probe.ts'
 import { decide } from '../src/decisions.ts'
 
-const warning = systemMessage => ({ systemMessage: 'AX review: ' + systemMessage })
-const prompt = 'Before finishing this review, come up with and run at least one distinguishing example using `ax try`. Save the result with `--out "$AX_TRY_REVIEW/ax-try.json"`.'
+const warning = systemMessage => ({ systemMessage: 'jibe: ' + systemMessage })
+const prompt = 'Before finishing this review, come up with and run at least one distinguishing example using `jibe try`. Save the result with `--out "$JIBE_TRY_REVIEW/jibe-try.json"`.'
 const feedback = {
   proxy: 'The probe checks a proxy. The requested behavior could be missing and give the same result.',
   weak: 'This input does not distinguish a plausible wrong implementation of the same feature.',
   diagnostic: 'A wrong answer could still pass this probe. Make the check fail on a plausible wrong result for the case you chose.',
-  unclear: 'AX could not tell which requested behavior the probe distinguishes.',
-  incomplete: 'AX could not verify a repeatable comparison on both revisions.',
+  unclear: 'jibe could not tell which requested behavior the probe distinguishes.',
+  incomplete: 'jibe could not verify a repeatable comparison on both revisions.',
 }
 
 const ran = side => side?.code === 0 && !side.incomplete && !side.leaked && typeof side.out === 'string'
-// ax try runs each side twice, so this failure is repeatable. A null exit code
+// jibe try runs each side twice, so this failure is repeatable. A null exit code
 // means that the probe was stopped, for example by a timeout.
 function caught(r, base) {
   const { before, after } = r ?? {}
@@ -43,7 +43,7 @@ export async function stop(event, dir, classify = decide) {
   if (existsSync(file('done.json'))) return {}
   if (typeof goal !== 'string' || !goal.trim() || Buffer.byteLength(goal) > 16_000)
     return warning('Invalid review request. Skipped model review.')
-  const path = file('ax-try.json')
+  const path = file('jibe-try.json')
   if (!existsSync(path) && !existsSync(file('asked.json'))) {
     save('asked.json', true)
     return { decision: 'block', reason: prompt }
@@ -53,7 +53,7 @@ export async function stop(event, dir, classify = decide) {
   let r
   try {
     const stat = lstatSync(path)
-    if (stat.isFile() && stat.size < 40_000_000) r = read('ax-try.json')
+    if (stat.isFile() && stat.size < 40_000_000) r = read('jibe-try.json')
   } catch { /* A missing or invalid report is inconclusive. */ }
   if (retry) {
     const first = read('attempt-1.json')
@@ -88,13 +88,13 @@ export async function stop(event, dir, classify = decide) {
   }
   return {
     decision: 'block',
-    reason: feedback[result.verdict] + ' Try one different example with `ax try` and the same --out path. If blocked, report what you could not check.',
+    reason: feedback[result.verdict] + ' Try one different example with `jibe try` and the same --out path. If blocked, report what you could not check.',
   }
 }
 
 if (import.meta.main) {
   try {
-    console.log(JSON.stringify(await stop(JSON.parse(readFileSync(0, 'utf8')), process.env.AX_TRY_REVIEW)))
+    console.log(JSON.stringify(await stop(JSON.parse(readFileSync(0, 'utf8')), process.env.JIBE_TRY_REVIEW)))
   } catch {
     console.log(JSON.stringify(warning('Could not check the probe. Review remains incomplete.')))
   }

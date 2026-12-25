@@ -25,18 +25,18 @@ const finding = (r: Result, id: string) =>
 const warned = /your checkout doesn't have|may not be your change/
 
 test('A newer change on the base is named as such, and the comparison stays direct', async (t) => {
-  const { ax, fork, main } = diverged(t)
+  const { jibe, fork, main } = diverged(t)
   const [direct, machine, own] = await Promise.all([
-    ax(['diff', 'main']),
-    ax(['diff', 'main', '--json']),
-    ax(['diff', fork.slice(0, 9)]),
+    jibe(['diff', 'main']),
+    jibe(['diff', 'main', '--json']),
+    jibe(['diff', fork.slice(0, 9)]),
   ])
   assert.match(direct.out, /^main has 1 commit your checkout doesn't have\. It changes src\/price\.ts,/)
   assert.ok(direct.out.includes(`use ${fork.slice(0, 9)} instead of main`), 'names the merge base')
   assert.match(finding(direct, 'src/price.ts#price'), /3 → 2[^]*may not be your change/)
   assert.match(finding(direct, 'src/label.ts#label'), /changed/)
   assert.doesNotMatch(finding(direct, 'src/label.ts#label'), warned)
-  // AX.md promises the supplied tree, so the base must not move to the fork.
+  // SPEC.md promises the supplied tree, so the base must not move to the fork.
   const report = JSON.parse(machine.out)
   assert.equal(report.base, main)
   assert.deepEqual(report.behind, { commits: 1, mergeBase: fork, files: ['src/price.ts'] })
@@ -50,15 +50,15 @@ test('A finding with two causes still says when one of them is newer work', asyn
   const total = (end: string) =>
     `import { price } from './price.ts'\nexport const total = (n: number) => price(n) + '${end}'\n`
   const use = { 'test/total.test.ts': "import { total } from '../src/total.ts'\ntotal(1)\n" }
-  const { ax, commit } = diverged(t, { 'src/total.ts': total(''), ...use })
+  const { jibe, commit } = diverged(t, { 'src/total.ts': total(''), ...use })
   commit({ 'src/total.ts': total('!') })
   // The shortest path shows only the local edit to total.
-  const both = finding(await ax(['diff', 'main']), 'src/total.ts#total')
+  const both = finding(await jibe(['diff', 'main']), 'src/total.ts#total')
   assert.match(both, /may not be your change\. main has a newer src\/price\.ts/)
 })
 
 test('Every command that compares with the base says when the base has newer work', async (t) => {
-  const { ax, cwd } = diverged(t)
+  const { jibe, cwd } = diverged(t)
   const probe = "import { price } from './src/price.ts'\nconsole.log(price(1))\n"
   const commands = [
     ['ask', 'main'],
@@ -68,7 +68,7 @@ test('Every command that compares with the base says when the base has newer wor
     ['--run', '--base', 'main'],
   ]
   const results = await Promise.all(
-    commands.map((args) => Promise.all([ax(args, probe), ax([...args, '--json'], probe)])),
+    commands.map((args) => Promise.all([jibe(args, probe), jibe([...args, '--json'], probe)])),
   )
   for (const [i, [text, json]] of results.entries()) {
     const name = commands[i].join(' ')
@@ -76,19 +76,19 @@ test('Every command that compares with the base says when the base has newer wor
     assert.deepEqual(JSON.parse(json.out).behind?.files, ['src/price.ts'], name + ' --json')
   }
   // These print only JSON or a receipt, so their caution can't share stdout.
-  const holes = await ax(['holes', 'main'])
+  const holes = await jibe(['holes', 'main'])
   assert.ok(Array.isArray(JSON.parse(holes.out)))
   assert.match(holes.err, warned)
   const who = ['--by', 'Owner', '--source', 'PR-1']
-  const keep = await ax(['answer', 'main', 'Price', 'src/price.ts#price', '--keep', 'after', ...who])
+  const keep = await jibe(['answer', 'main', 'Price', 'src/price.ts#price', '--keep', 'after', ...who])
   assert.match(keep.err, warned)
-  await ax(['diff', 'main', '--html', 'report.html'])
+  await jibe(['diff', 'main', '--html', 'report.html'])
   assert.match(readFileSync(join(cwd, 'report.html'), 'utf8'), /"newer":\["src\/price\.ts"\]/)
 })
 
 test('A base with nothing that could mislead stays quiet', async (t) => {
-  const { git, commit, ax } = repo(t, shop)
-  const quiet = async (why: string) => assert.doesNotMatch((await ax(['diff', 'main'])).out, warned, why)
+  const { git, commit, jibe } = repo(t, shop)
+  const quiet = async (why: string) => assert.doesNotMatch((await jibe(['diff', 'main'])).out, warned, why)
   git('checkout', '-qb', 'work')
   commit({ 'src/label.ts': label('!') })
   await quiet('the base is an ancestor')
@@ -106,13 +106,13 @@ test('A base with nothing that could mislead stays quiet', async (t) => {
 })
 
 test('A shallow clone says it cannot tell whose change it is', async (t) => {
-  const { ax, cwd } = diverged(t)
-  const parent = mkdtempSync(join(tmpdir(), 'ax-shallow-'))
+  const { jibe, cwd } = diverged(t)
+  const parent = mkdtempSync(join(tmpdir(), 'jibe-shallow-'))
   t.after(() => rmSync(parent, { recursive: true, force: true }))
   const clone = join(parent, 'clone')
   execFileSync('git', ['clone', '-q', '--depth', '1', '--no-single-branch', 'file://' + cwd, clone])
-  const r = await ax(['diff', 'origin/main'], '', clone)
-  assert.match(r.out, /share no commits here, so ax can't tell[^]*git fetch --unshallow/)
+  const r = await jibe(['diff', 'origin/main'], '', clone)
+  assert.match(r.out, /share no commits here, so jibe can't tell[^]*git fetch --unshallow/)
   assert.match(r.out, /src\/price\.ts#price/)
 })
 
@@ -123,13 +123,13 @@ import { ${name} } from '../src/${name}.ts'
 test('${name}', () => assert.equal(${call}, ${want}))
 `
   // Passes here and fails on main, though nothing on this branch touched it.
-  const { ax, fork } = diverged(t, { 'test/price.test.ts': check('price', 'price(1)', '2') })
+  const { jibe, fork } = diverged(t, { 'test/price.test.ts': check('price', 'price(1)', '2') })
   const probe = "import { price } from './src/price.ts'\nconsole.log(price(1))\n"
   const [test, trial, ownTest, ownTrial] = await Promise.all([
-    ax(['test', 'main', '--expect', 'different']),
-    ax(['try', 'main', '--expect', 'different'], probe),
-    ax(['test', fork, '--expect', 'different']),
-    ax(['try', fork, '--expect', 'different'], probe),
+    jibe(['test', 'main', '--expect', 'different']),
+    jibe(['try', 'main', '--expect', 'different'], probe),
+    jibe(['test', fork, '--expect', 'different']),
+    jibe(['try', fork, '--expect', 'different'], probe),
   ])
   for (const r of [test, trial]) {
     assert.equal(r.code, 3, r.out)
@@ -146,7 +146,7 @@ test('${name}', () => assert.equal(${call}, ${want}))
   mine.git('checkout', '-q', 'main')
   mine.commit({ 'README.md': 'New prices\n' })
   mine.git('checkout', '-q', 'work')
-  const real = await mine.ax(['test', 'main', '--expect', 'different'])
+  const real = await mine.jibe(['test', 'main', '--expect', 'different'])
   assert.equal(real.code, 0, real.out)
   assert.match(real.out, /Expected different · met/)
 })

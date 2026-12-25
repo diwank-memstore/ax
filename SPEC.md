@@ -1,10 +1,10 @@
-# ax diff · Behavior specification
+# jibe diff · Behavior specification
 
-**Purpose.** Help a reviewer or coding agent find a concrete consequence of a TypeScript change. The first run must be useful in a trusted repository with no `ax` annotations. A reviewer decides which observations should become promises.
+**Purpose.** Help a reviewer or coding agent find a concrete consequence of a TypeScript change. The first run must be useful in a trusted repository with no `jibe` annotations. A reviewer decides which observations should become promises.
 
 **Scope.** This is the reference contract for the Node 24 research prototype. It covers named, synchronous, self-contained functions, a bounded subset of TypeScript dependencies and plain-data inputs. An exported callable is a lead. Several leads can represent one user-visible behavior.
 
-<!-- ax:reviewed -->
+<!-- spec:reviewed -->
 
 ## How to read a result
 
@@ -90,7 +90,7 @@ Repeat the usable inputs from each batch in a fresh context in reverse order. A 
 
 ### `observe.comparable` Require two usable outcomes
 
-Compare the rendered observations only when both executions succeeded as observations. A supported thrown error counts as an outcome. Two matching loader failures provide no evidence of agreement. Reading an [unsupported Node global](test/runtime.test.ts) invalidates the observation even if the function catches the resulting error and returns a fallback. So does using [a module that `ax` does not run](test/modules.test.ts). Importing that module without using it leaves the observation usable.
+Compare the rendered observations only when both executions succeeded as observations. A supported thrown error counts as an outcome. Two matching loader failures provide no evidence of agreement. Reading an [unsupported Node global](test/runtime.test.ts) invalidates the observation even if the function catches the resulting error and returns a fallback. So does using [a module that `jibe` does not run](test/modules.test.ts). Importing that module without using it leaves the observation usable.
 
 - Anchor `src/rules.ts#classify`
 - Check `test/replay.test.ts` · `Both outcomes must be comparable before a change can be counted`
@@ -143,6 +143,6 @@ The HTML report must embed the comparison data and support offline inspection of
 
 ## Acceptance policy
 
-Use `ax verify` for the reviewed checks in this project. Pin the set of guarantee IDs in `ax.lock`. A changed denominator, duplicate rule, missing anchor, ambiguous test or failed linked check must prevent a clean result. Passing checks provide bounded evidence. Assess fault sensitivity separately. Changes to normative prose or the lock still require a reviewer.
+Use `jibe verify` for the reviewed checks in this project. Pin the set of guarantee IDs in `spec.lock`. A changed denominator, duplicate rule, missing anchor, ambiguous test or failed linked check must prevent a clean result. Passing checks provide bounded evidence. Assess fault sensitivity separately. Changes to normative prose or the lock still require a reviewer.
 
 Keep the upstream examples as observations until someone responsible for their intended behavior makes a decision.

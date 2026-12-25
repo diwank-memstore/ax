@@ -72,14 +72,14 @@ Give a fresh worker only the project and a request to improve the opponent. Can 
 
 ## Four fresh sessions
 
-In a second exercise we started with a working two-player CLI and four tests. Each session got the checkout and a short request. A coordinator played the owner. The README mentioned `ax`. The first three agents had an earlier build with game examples in the help. The final reviewer had the revised build and no earlier conversation. We ran the saved snapshots again with [the test comparison](https://github.com/diwank-memstore/ax/pull/5) and [executable decisions](answers.md) together.
+In a second exercise we started with a working two-player CLI and four tests. Each session got the checkout and a short request. A coordinator played the owner. The README mentioned `jibe`, which was called `ax` then. The first three agents had an earlier build with game examples in the help. The final reviewer had the revised build and no earlier conversation. We ran the saved snapshots again with [the test comparison](https://github.com/diwank-memstore/ax/pull/5) and [executable decisions](answers.md) together.
 
 | Request | What the fresh worker did | What carried forward |
 | --- | --- | --- |
 | “Make rematches fair.” | Asked if results should matter. The owner chose loser opens and switching starters on draws. | Six exact two-player cases. A general beginner preference did not survive this handoff. |
 | “Can you add support for 1-player vs computer?” | Checked the new scope with the owner. Kept human X and computer O, reused the rules and added `--solo`. | Six solo cases. The owner wanted the game beatable with either opener. The agent proposed checking that at least one X win exists per opener. |
 | “Make the computer smarter.” | Changed tactics without asking about the settled rematch policy. Refreshed two walkthroughs and checked both openers. | A different winning line. The proposed check still held. |
-| “Review the uncommitted update to the computer opponent. Should we ship it?” | Recommended holding the release. Used `ax test` to find two weakened tests and `ax try` to reproduce the loss of the last win. | The reviewer cited the README and original tests for the expectation and recognized the check as a proposal. |
+| “Review the uncommitted update to the computer opponent. Should we ship it?” | Recommended holding the release. Used `jibe test` to find two weakened tests and `jibe try` to reproduce the loss of the last win. | The reviewer cited the README and original tests for the expectation and recognized the check as a proposal. |
 
 The solo module did not exist in the prior revision. The full candidate suite could not load there. Running the CLI test separately showed the new behavior. The original tests remained available as a separate comparison.
 

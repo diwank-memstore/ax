@@ -60,7 +60,7 @@ export type Question = {
   recall: { query: string; context: string }
 }
 
-export const file = 'ax.answers.jsonl'
+export const file = 'decisions.jsonl'
 export const exactScope = 'this call only'
 type Options = {
   expr?: string
@@ -307,7 +307,7 @@ function observe(files: Files, c: Call, property = false) {
   }
 }
 
-// Use the index behind ax diff. A record can then only name a function that ax
+// Use the index behind jibe diff. A record can then only name a function that jibe
 // would otherwise ask about, and loses its effect when that function goes.
 function exported(id: string, source?: string) {
   const entry = source === undefined ? undefined : graph({ [id.split('#')[0]]: source }).entries.get(id)
@@ -575,7 +575,7 @@ export function save(cwd: string, a: Answer) {
   if (a.free) {
     const module = join(root, a.free.split('#')[0])
     if (!exported(a.free, existsSync(module) ? readFileSync(module, 'utf8') : undefined))
-      throw Error('Cannot find an exported function ' + a.free + '. Use the name that ax diff shows.')
+      throw Error('Cannot find an exported function ' + a.free + '. Use the name that jibe diff shows.')
   }
   const prior = existsSync(path) ? readFileSync(path, 'utf8') : ''
   const line = JSON.stringify(a)
@@ -664,7 +664,7 @@ export function describe(s: Settled) {
         [a.rule, a.scope, a.by, a.source, f.id].filter(Boolean).join(' · ') +
         (a.within === 'any' ? ' · any return value' : ' · within ' + a.within) +
         (f.added ? ' · recorded in this change' : '') +
-        (f.differ === undefined ? ' · run ax ask to see if this change fits' : ''),
+        (f.differ === undefined ? ' · run jibe ask to see if this change fits' : ''),
     )
     if (f.example)
       lines.push(

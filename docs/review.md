@@ -3,10 +3,10 @@
 Start with the caller's rule. “Change shipping” leaves an important question open. “Four items ship free and three still cost five dollars” gives a reviewer both a change to look for and a promise to preserve.
 
 ```sh
-ax review main --goal "Four items ship free and three still cost five dollars"
+jibe review main --goal "Four items ship free and three still cost five dollars"
 ```
 
-This page covers two modes. The default asks OpenAI Decisions to plan from short excerpts. [`--agent`](#let-a-full-model-write-the-probes) lets a full model read the code and write new probes. In both, `ax` chooses the tests that must run and local results decide the exit code.
+This page covers two modes. The default asks OpenAI Decisions to plan from short excerpts. [`--agent`](#let-a-full-model-write-the-probes) lets a full model read the code and write new probes. In both, `jibe` chooses the tests that must run and local results decide the exit code.
 
 Read the file locations and proposed commands. To run that exact selection, run the printed commands from the repo root. To let the model plan and execute in one invocation, add `--run`. A fresh invocation can choose different tests. Use `--json` or `--out ../review.json` to keep the scores, dependency paths, forecast, actual plan, local reports and remaining gaps together.
 
@@ -30,13 +30,13 @@ The model ranks an existing list and returns choices from a fixed set. The clien
 
 ### Tests the model cannot leave out
 
-For each changed file, `ax` follows imports and quoted file paths outward until it reaches a test. Those nearest tests always run, along with every changed test. The model can add tests to this list. It cannot remove one. The plan prints the reason for each file.
+For each changed file, `jibe` follows imports and quoted file paths outward until it reaches a test. Those nearest tests always run, along with every changed test. The model can add tests to this list. It cannot remove one. The plan prints the reason for each file.
 
-**A candidate cannot replace the baseline's evidence.** `ax` searches each revision by its own imports and runs both sets. Suppose a cart test fails after a fee changes, and the same change adds a passing test for one item. The new test is closer to the fee. Both run, and the cart test still fails the review. If nothing leads from a changed file to a test in either revision, the whole suite runs, even when the candidate adds the first direct test. When tests or their helpers change, both review modes also run the selected baseline tests against both implementations. The earlier suite can expose a changed assertion or a missing case even if all the new tests pass. A changed expectation needs investigation and exits 3 unless a checkout failure takes priority. Deleted files are reported and included from the baseline within the file cap. A test that moves counts as moved if only its relative paths changed.
+**A candidate cannot replace the baseline's evidence.** `jibe` searches each revision by its own imports and runs both sets. Suppose a cart test fails after a fee changes, and the same change adds a passing test for one item. The new test is closer to the fee. Both run, and the cart test still fails the review. If nothing leads from a changed file to a test in either revision, the whole suite runs, even when the candidate adds the first direct test. When tests or their helpers change, both review modes also run the selected baseline tests against both implementations. The earlier suite can expose a changed assertion or a missing case even if all the new tests pass. A changed expectation needs investigation and exits 3 unless a checkout failure takes priority. Deleted files are reported and included from the baseline within the file cap. A test that moves counts as moved if only its relative paths changed.
 
-The first version let the model pick three tests. On the 15 faults in `npm run challenge`, its picks included a test that catches the fault 4 times. The nearest tests include one 15 times. `challenge` now plants each fault in its own repository and runs a complete `ax review --run` with a stand-in model that adds nothing and calls every regression expected. All 15 reviews exit 1 because the linked test regressed. On 54 further random one-operator edits, the full suite caught 22 and the nearest tests caught the same 22, using 1.7 of 12 files on average.
+The first version let the model pick three tests. On the 15 faults in `npm run challenge`, its picks included a test that catches the fault 4 times. The nearest tests include one 15 times. `challenge` now plants each fault in its own repository and runs a complete `jibe review --run` with a stand-in model that adds nothing and calls every regression expected. All 15 reviews exit 1 because the linked test regressed. On 54 further random one-operator edits, the full suite caught 22 and the nearest tests caught the same 22, using 1.7 of 12 files on average.
 
-Selected tests run with the same trust requirements as [ax test](commands.md#does-the-regression-test-catch-the-old-bug). The review pins the Git base. Keep the working tree still while it runs. The selected diff follows its normal discovery rules across the checkout. A short list of relevant files does not limit that diff. A run covers at most 40 test files. If more are required, the review lists the gap and exits 3. Run `ax test main` for the full discovered suite.
+Selected tests run with the same trust requirements as [jibe test](commands.md#does-the-regression-test-catch-the-old-bug). The review pins the Git base. Keep the working tree still while it runs. The selected diff follows its normal discovery rules across the checkout. A short list of relevant files does not limit that diff. A run covers at most 40 test files. If more are required, the review lists the gap and exits 3. Run `jibe test main` for the full discovered suite.
 
 ## How to read the result
 
@@ -47,10 +47,10 @@ A forecast is advisory. A regression or an assertion failing on both sides exits
 ## Let a full model write the probes
 
 ```sh
-ax review main --goal "Make standard shipping free for four or more items. Express still costs twelve dollars." --agent
+jibe review main --goal "Make standard shipping free for four or more items. Express still costs twelve dollars." --agent
 ```
 
-This runs the required tests and, at the same time, asks `gpt-6.2-astra` (low effort, UltraFast) to look for behavior the tests miss. The model reads both revisions through the [Codex CLI](https://developers.openai.com/codex/noninteractive) and proposes up to four findings. Each is one expression with the value it claims for each revision. `ax` then evaluates every expression itself, twice per side. Here the only existing test passes and the change still has a side effect:
+This runs the required tests and, at the same time, asks `gpt-6.2-astra` (low effort, UltraFast) to look for behavior the tests miss. The model reads both revisions through the [Codex CLI](https://developers.openai.com/codex/noninteractive) and proposes up to four findings. Each is one expression with the value it claims for each revision. `jibe` then evaluates every expression itself, twice per side. Here the only existing test passes and the change still has a side effect:
 
 ```text
 Tests · 1 files · 1 passing
@@ -68,21 +68,21 @@ Probes · 2 of 2 claims confirmed · 3 of 3 checks held · gpt-6.2-astra · low 
 
 The first line of a finding is what ran. “Model says” is commentary that nothing checked.
 
-Install `@openai/codex` or set `AX_CODEX` to its path. `ax` does not depend on it. The mode needs `OPENAI_API_KEY`, and does not use a saved Codex login or your Codex configuration.
+Install `@openai/codex` or set `JIBE_CODEX` to its path. `jibe` does not depend on it. The mode needs `OPENAI_API_KEY`, and does not use a saved Codex login or your Codex configuration.
 
 ### What this mode can read and run
 
 **It sends more than excerpts.** The model can read any tracked or unignored file in both revisions, plus installed dependencies, and what it reads goes to OpenAI. Hidden files and names that suggest secrets are deleted from its copies first and listed in the report. A secret inside an ordinary file is not detected. Code that imports a withheld file cannot be probed.
 
-Model-written code runs in the Codex sandbox. It can read the two copies, the dependencies, Node and Codex. It can write to one temporary directory. It has no network, no access to your home directory or other projects, and no inherited environment variables. The network block relies on an experimental Codex proxy, so `ax` first runs its own check inside the sandbox. If that check can reach a local port or read a private file, nothing written by the model runs. We tested this on Linux only.
+Model-written code runs in the Codex sandbox. It can read the two copies, the dependencies, Node and Codex. It can write to one temporary directory. It has no network, no access to your home directory or other projects, and no inherited environment variables. The network block relies on an experimental Codex proxy, so `jibe` first runs its own check inside the sandbox. If that check can reach a local port or read a private file, nothing written by the model runs. We tested this on Linux only.
 
-Your existing tests still run outside the sandbox, with the same trust requirements as `ax test`.
+Your existing tests still run outside the sandbox, with the same trust requirements as `jibe test`.
 
 ### What counts as a finding
 
 **The expression has to show the claim.** An early version accepted any difference the probe printed. A model could claim that three items now cost six, print the fees for three and four items, and be believed because the four-item fee changed. Now a claim about `fee(3)` going from 5 to 6 counts only if `fee(3)` is 5 before and 6 after. Any other output is ignored, including a real difference elsewhere in the probe. A claim whose values do not match is “not confirmed” and the review exits 3.
 
-This checks values, not English. If the model observes `fee(4)` and describes three items, `ax` confirms the values and prints both. Read the expression first.
+This checks values, not English. If the model observes `fee(4)` and describes three items, `jibe` confirms the values and prints both. Read the expression first.
 
 **The input has to be realistic.** In an early trial the model reported clean refactors as breaking because a getter could return a new value on each read. Each finding must say who would pass that input. Contrived input is reported and never raises an alarm.
 
@@ -94,11 +94,11 @@ This checks values, not English. If the model observes `fee(4)` and describes th
 | 0 | Every changed code file had a completed check, and nothing was left open. A check is a test that imports the file or a confirmed observation that loaded it. |
 | 3 | Anything else. That includes a Codex failure, a changed file nothing checked, a deleted test, a claim that was not confirmed and a gap the model listed. |
 
-**Finding nothing is not enough.** The model also returns up to four “held” observations, expressions that should keep the same value. `ax` reruns those too. They are how a quiet review shows what it looked at. They cover the inputs shown and no others. Importing or loading a file is also weaker than running its changed line, which `ax` does not check.
+**Finding nothing is not enough.** The model also returns up to four “held” observations, expressions that should keep the same value. `jibe` reruns those too. They are how a quiet review shows what it looked at. They cover the inputs shown and no others. Importing or loading a file is also weaker than running its changed line, which `jibe` does not check.
 
 ### What we measured
 
-One run per case on `ax` itself, with the goal “Preserve existing API behavior”. We repeated every case after claims became expressions, because the prompt and answer format changed.
+One run per case on `jibe` itself, with the goal “Preserve existing API behavior”. We repeated every case after claims became expressions, because the prompt and answer format changed.
 
 | Cases | Result |
 | --- | --- |
@@ -107,7 +107,7 @@ One run per case on `ax` itself, with the goal “Preserve existing API behavior
 | 8 refactors that preserve behavior | 0 alarms, and all 8 exit 0 |
 | 2 real commits, judged against their own message | Both raised alarms. The differences are real. One is a crash with a tracked `node_modules` link, one is a deliberate change and the others are edge cases. |
 
-Across these 41 runs the model returned 69 findings and 95 held observations. All 164 matched when `ax` ran them again. One run listed a gap. The median took 24 seconds with four reviews sharing four cores, and the mean used about 72,000 tokens. The shipping example above took 10 seconds on its own.
+Across these 41 runs the model returned 69 findings and 95 held observations. All 164 matched when `jibe` ran them again. One run listed a gap. The median took 24 seconds with four reviews sharing four cores, and the mean used about 72,000 tokens. The shipping example above took 10 seconds on its own.
 
 Running the review on this change exited 3. It said that nothing had checked the `challenge` script, and that an unrelated new test with the same file name could hide a deleted one. The second was a mistake in the new code. It is now fixed and tested.
 

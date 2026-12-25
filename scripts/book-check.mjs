@@ -7,11 +7,11 @@ import { join } from 'node:path'
 import { buildBook } from '../src/book.ts'
 
 const { JSDOM } = createRequire(import.meta.url)('jsdom')
-const root = mkdtempSync(join(tmpdir(), 'ax-book-ui-'))
+const root = mkdtempSync(join(tmpdir(), 'jibe-book-ui-'))
 const read = (name) => readFileSync(join(root, 'out', name), 'utf8')
 let window
 async function open(markdown) {
-  writeFileSync(join(root, 'AX.mdx'), markdown)
+  writeFileSync(join(root, 'SPEC.mdx'), markdown)
   await buildBook(root, 'out', true)
   window?.close()
   window = new JSDOM(read('index.html'), { url: 'https://example.test/#map', runScripts: 'outside-only' })

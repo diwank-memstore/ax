@@ -50,7 +50,7 @@ function testLinks(root: string) {
     .map((p) => p.replaceAll('\\', '/'))
     .filter(
       (f) =>
-        !/(^|\/)(node_modules|dist|coverage|vendor|build|\.git|\.ax|runs)\//.test(f) &&
+        !/(^|\/)(node_modules|dist|coverage|vendor|build|\.git|\.jibe|runs)\//.test(f) &&
         /\.(test|spec)\.[cm]?[jt]sx?$/.test(f),
     )
     .sort()
@@ -126,14 +126,14 @@ export function bootstrap(root: string) {
     )
   }
   if (!seen.size)
-    lines.push('', 'No literal test names found. Try ax bootstrap --report evidence.json.')
+    lines.push('', 'No literal test names found. Try jibe bootstrap --report evidence.json.')
   return lines.join('\n')
 }
 
 export function parseContracts(md: string) {
-  if (!md.includes('<!-- ax:reviewed -->'))
+  if (!md.includes('<!-- spec:reviewed -->'))
     throw new KnownError(
-      'Draft. This spec has no reviewed marker.\nWhoever reviews it can add <!-- ax:reviewed --> to it.',
+      'Draft. This spec has no reviewed marker.\nWhoever reviews it can add <!-- spec:reviewed --> to it.',
     )
   const ids = new Set<string>()
   const rows = md
@@ -162,21 +162,21 @@ export function parseContracts(md: string) {
 }
 
 export async function verify(root: string) {
-  if (!existsSync(join(root, 'AX.md')))
+  if (!existsSync(join(root, 'SPEC.md')))
     throw new KnownError(
-      'There is no AX.md in this folder, so there are no guarantees to verify.' +
+      'There is no SPEC.md in this folder, so there are no guarantees to verify.' +
         '\nGo to the folder that has one, or draft one with ' +
         program +
-        ' bootstrap --out AX.md.',
+        ' bootstrap --out SPEC.md.',
     )
-  const rows = parseContracts(readFileSync(join(root, 'AX.md'), 'utf8'))
-  if (!existsSync(join(root, 'ax.lock')))
+  const rows = parseContracts(readFileSync(join(root, 'SPEC.md'), 'utf8'))
+  if (!existsSync(join(root, 'spec.lock')))
     throw new KnownError(
-      'There is no ax.lock beside AX.md. List the IDs of the approved guarantees in it, one on each line.',
+      'There is no spec.lock beside SPEC.md. List the IDs of the approved guarantees in it, one on each line.',
     )
-  const approved = readFileSync(join(root, 'ax.lock'), 'utf8').trim().split(/\s+/).sort()
+  const approved = readFileSync(join(root, 'spec.lock'), 'utf8').trim().split(/\s+/).sort()
   if (JSON.stringify(approved) !== JSON.stringify(rows.map((r) => r.id).sort()))
-    throw Error('Guarantee set differs from ax.lock. Review the denominator.')
+    throw Error('Guarantee set differs from spec.lock. Review the denominator.')
   const index = testLinks(root)
   const files: Record<string, string> = Object.create(null)
   for (const row of rows) {

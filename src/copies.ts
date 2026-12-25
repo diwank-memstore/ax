@@ -69,7 +69,7 @@ export async function withCopies<T>(
     const path = join(root, dep)
     return existsSync(path) ? realpathSync(path) : path
   }
-  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'ax-compare-')))
+  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'jibe-compare-')))
   const before = join(temp, 'before'),
     after = join(temp, 'after')
   try {
@@ -180,9 +180,9 @@ registerHooks({
     if (url.startsWith('file:')) {
       const path = fileURLToPath(url)
       if (path.startsWith(root) && !path.startsWith(copies) && !path.slice(root.length).includes('node_modules/'))
-        appendFileSync(process.env.AX_LEAKS, path.slice(root.length) + '\\n')
-      if (process.env.AX_LOADED && path.startsWith(copies))
-        appendFileSync(process.env.AX_LOADED, path.slice(copies.length) + '\\n')
+        appendFileSync(process.env.JIBE_LEAKS, path.slice(root.length) + '\\n')
+      if (process.env.JIBE_LOADED && path.startsWith(copies))
+        appendFileSync(process.env.JIBE_LOADED, path.slice(copies.length) + '\\n')
     }
     return next(url, context)
   },

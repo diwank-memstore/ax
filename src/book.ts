@@ -109,12 +109,12 @@ function markdown(n: Node): string {
       if (!/^(#|https?:\/\/)/i.test(n.url || '')) throw Error('Use a section anchor or an HTTP(S) link.')
       return '<a href="' + esc(n.url!) + '">' + content(n) + '</a>'
     default:
-      throw Error('Unsupported Markdown in AX.mdx (' + n.type + '). Use prose or a declared block.')
+      throw Error('Unsupported Markdown in SPEC.mdx (' + n.type + '). Use prose or a declared block.')
   }
 }
 
 function readTree(dir: string, out: string, prefix = '', files: Files = Object.create(null)) {
-  if (prefix && lstatSync(join(dir, 'AX.mdx'), {throwIfNoEntry:false})?.isFile()) return files
+  if (prefix && lstatSync(join(dir, 'SPEC.mdx'), {throwIfNoEntry:false})?.isFile()) return files
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const path = join(dir, e.name),
       key = prefix + e.name
@@ -125,7 +125,7 @@ function readTree(dir: string, out: string, prefix = '', files: Files = Object.c
     )
       continue
     if (e.isDirectory()) readTree(path, out, key + '/', files)
-    else if (e.isFile() && (key === 'AX.mdx' || key.endsWith('.ax.mdx') || /\.[cm]?[tj]sx?$/.test(key)))
+    else if (e.isFile() && (key === 'SPEC.mdx' || key.endsWith('.decisions.mdx') || /\.[cm]?[tj]sx?$/.test(key)))
       files[key] = readFileSync(path, 'utf8')
   }
   return files
@@ -138,7 +138,7 @@ function observe(files: Files, id: string, args: unknown[]) {
 }
 
 function decisions(file: string, files: Files, run: boolean): Block {
-  if (!file?.endsWith('.ax.mdx') || !Object.hasOwn(files, file)) throw Error('Missing decision file ' + file)
+  if (!file?.endsWith('.decisions.mdx') || !Object.hasOwn(files, file)) throw Error('Missing decision file ' + file)
   const checks = parse(file, files[file]).map((entry): Check => {
     const [call] = fromEntry(entry).cases
     const result = run ? observe(files, call.id, call.args) : undefined
@@ -208,7 +208,7 @@ async function checkTests(root: string, blocks: Block[], files: Files, run: bool
   const requested = [...new Set(blocks.map((b) => b.file!))].filter((f) => Object.hasOwn(files, f))
   let results: Case[] = []
   if (run && requested.length) {
-    const tmp = mkdtempSync(join(tmpdir(), 'ax-view-'))
+    const tmp = mkdtempSync(join(tmpdir(), 'jibe-view-'))
     try {
       const hook = join(tmp, 'empty.mjs')
       writeFileSync(hook, '')
@@ -235,14 +235,14 @@ export async function compileBook(root: string, files: Files, run = false, inclu
     sections: Section[] = [],
     stack: Section[] = [],
     used = new Set<string>()
-  const sidecars = Object.keys(files).filter((f) => f.endsWith('.ax.mdx'))
-  const sources = ['AX.mdx', ...sidecars]
+  const sidecars = Object.keys(files).filter((f) => f.endsWith('.decisions.mdx'))
+  const sources = ['SPEC.mdx', ...sidecars]
     .filter((f) => Object.hasOwn(files, f))
     .map((file) => ({ file, text: files[file] }))
-  if (!sources.length) throw Error('Write AX.mdx or record an executable decision in *.ax.mdx first.')
+  if (!sources.length) throw Error('Write SPEC.mdx or record an executable decision in *.decisions.mdx first.')
   function heading(depth: number, title: string, anchor?: string) {
     if (!title || depth > stack.length + 1 || (depth === 1 && sections.length))
-      throw Error('Use one title and consecutive heading levels in AX.mdx.')
+      throw Error('Use one title and consecutive heading levels in SPEC.mdx.')
     const slug =
       title
         .toLowerCase()
@@ -261,9 +261,9 @@ export async function compileBook(root: string, files: Files, run = false, inclu
     stack.push(section)
     return section
   }
-  if (!Object.hasOwn(files, 'AX.mdx')) heading(1, basename(root))
+  if (!Object.hasOwn(files, 'SPEC.mdx')) heading(1, basename(root))
   else {
-    const ast = unified().use(remarkParse).use(remarkMdx).parse(files['AX.mdx']) as Node
+    const ast = unified().use(remarkParse).use(remarkMdx).parse(files['SPEC.mdx']) as Node
     for (let n of ast.children || []) {
       if (n.type === 'heading') {
         content(n)
@@ -272,7 +272,7 @@ export async function compileBook(root: string, files: Files, run = false, inclu
         continue
       }
       const current = stack.at(-1)
-      if (!current) throw Error('Start AX.mdx with a # title.')
+      if (!current) throw Error('Start SPEC.mdx with a # title.')
       if (n.type === 'paragraph' && n.children?.length === 1 && n.children[0].type === 'mdxJsxTextElement')
         n = n.children[0]
       if (!['mdxJsxFlowElement', 'mdxJsxTextElement'].includes(n.type)) {
@@ -331,7 +331,7 @@ export async function compileBook(root: string, files: Files, run = false, inclu
       }
     }
   }
-  if (!sections.length) throw Error('Start AX.mdx with a # title.')
+  if (!sections.length) throw Error('Start SPEC.mdx with a # title.')
   for (const path of sidecars) if (!used.has(path)) heading(2, path).blocks.push(decisions(path, files, run))
   for (const s of sections) attach(s, files, includeSource)
   const blocks = sections.flatMap((s) => s.blocks)
@@ -516,10 +516,10 @@ export async function buildBook(root: string, output: string, run = false, inclu
   root = resolve(root)
   const dir = resolve(root, output)
   if (dir === root) throw Error('Choose a separate output folder.')
-  if (existsSync(dir) && readdirSync(dir).length && !existsSync(join(dir, 'ax-book.json')))
-    throw Error('Choose an empty folder or an existing ax book.')
+  if (existsSync(dir) && readdirSync(dir).length && !existsSync(join(dir, 'jibe-book.json')))
+    throw Error('Choose an empty folder or an existing jibe book.')
   const next = await compileBook(root, readTree(root, dir), run, includeSource)
-  const manifest = join(dir, 'ax-book.json')
+  const manifest = join(dir, 'jibe-book.json')
   const prior = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : undefined
   const now = new Date().toISOString()
   const history = editions(next.root, now, prior, prior ? statSync(manifest).mtime.toISOString() : now)
@@ -537,7 +537,7 @@ export async function buildBook(root: string, output: string, run = false, inclu
   mkdirSync(join(dir, 'fonts'), { recursive: true })
   // Keep the default output out of Git, or the next comparison would read the
   // book as a change to the project.
-  const own = join(root, '.ax')
+  const own = join(root, '.jibe')
   if (dir.startsWith(own + sep) && !existsSync(join(own, '.gitignore')))
     writeFileSync(join(own, '.gitignore'), '*\n')
   for (const asset of ['book.js', 'book.css'])
@@ -547,7 +547,7 @@ export async function buildBook(root: string, output: string, run = false, inclu
     for (const file of readdirSync(base))
       writeFileSync(join(dir, 'fonts', file), readFileSync(join(base, file)))
   }
-  writeFileSync(join(dir, 'ax-book.json'), serialized + '\n')
+  writeFileSync(join(dir, 'jibe-book.json'), serialized + '\n')
   writeFileSync(join(dir, 'index.html'), html)
   const { pass, fail, unknown, idle } = book.counts
   return {

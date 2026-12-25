@@ -92,7 +92,7 @@ function fixture(
   writeFileSync(join(tools, 'answer.json'), JSON.stringify({ findings, held, gaps }))
   const env = {
     PATH: process.env.PATH,
-    AX_CODEX: codex,
+    JIBE_CODEX: codex,
     OPENAI_API_KEY: 'private-key',
     OTHER_TOKEN: 'private-token',
   }
@@ -122,7 +122,7 @@ test('An unrelated difference cannot support a claim', async (t) => {
   const four = { ...claim, claim: 'Four items are now free', expression: 'price(4)' }
   const noisy = { ...four, setup: setup + '\nconsole.log(price(3))' }
   const bundled = { ...four, expression: '[price(3), price(4)]', before: '[ 5, 5 ]', after: '[ 5, 0 ]' }
-  const forged = { ...four, setup: setup + "\nconsole.log('ax observed ' + (price(3) ? 5 : 0))" }
+  const forged = { ...four, setup: setup + "\nconsole.log('jibe observed ' + (price(3) ? 5 : 0))" }
   const equal = { ...claim, expression: 'price(1)', after: '5' }
   const [wrong, same, mixed] = await Promise.all(
     [[four, noisy, bundled, forged], [equal], [four, claim]].map((f) =>

@@ -94,6 +94,6 @@ test('Decisions failures keep credentials, headers and raw response text private
   )
   await check(
     async () => new Response('private'),
-    "OpenAI sent an answer that ax couldn't use. Try again.",
+    "OpenAI sent an answer that jibe couldn't use. Try again.",
   )
 })

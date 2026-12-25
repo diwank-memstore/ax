@@ -37,7 +37,7 @@ export const options = {
   version: { type: 'boolean' },
 } as const
 
-// What each command reads. The empty name is ax on its own. Parsing accepts
+// What each command reads. The empty name is jibe on its own. Parsing accepts
 // every option for every command, so anything missing here would do nothing.
 export const uses: Record<string, readonly string[]> = Object.fromEntries(
   Object.entries(commands).map(([cmd, { options }]) => [
@@ -47,7 +47,7 @@ export const uses: Record<string, readonly string[]> = Object.fromEntries(
 )
 
 // A command that ignores an option can look like it passed. For example,
-// ax diff --expect same would exit 0 on a difference.
+// jibe diff --expect same would exit 0 on a difference.
 export function misuse(cmd: string, given: string[]) {
   if (!Object.hasOwn(uses, cmd)) return
   const extra = given.find((name) => name !== 'help' && !uses[cmd].includes(name))

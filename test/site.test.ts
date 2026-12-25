@@ -130,7 +130,7 @@ test('The afterword calls a principle untested exactly when the guide does', () 
 
 test('Every page has its own comment thread', () => {
   // Changing a term starts a new thread and leaves the old comments behind.
-  const terms = { 'index.html': 'Principles of Agent Experience', 'evidence.html': 'Afterword', 'ax.html': 'ax', 'ask.html': 'Ask or Proceed', 'stories.html': 'Stories and Studies' }
+  const terms = { 'index.html': 'Principles of Agent Experience', 'evidence.html': 'Afterword', 'jibe.html': 'ax', 'ask.html': 'Ask or Proceed', 'stories.html': 'Stories and Studies' }
   for (const [page, term] of Object.entries(terms)) {
     assert.deepEqual(all(read('site/' + page), /class="giscus" data-term="([^"]+)"/g), [term])
     for (const script of ['comments.js', 'passages.js']) assert(read('site/' + page).includes(`<script src="${script}" type="module">`), page)
@@ -188,7 +188,7 @@ test('The collection of stories has what its page counts', () => {
 
 test('Links within the site lead somewhere', () => {
   const files = all(read('site/style.css'), /url\('([^']+)'\)/g)
-  const pages = ['index.html', 'evidence.html', 'ax.html', 'ask.html', 'stories.html', 'reading.html', 'makers.html', 'collection/index.html', ...readdirSync(join(root, 'site/stories')).map((file) => 'stories/' + file)]
+  const pages = ['index.html', 'evidence.html', 'jibe.html', 'ax.html', 'ask.html', 'stories.html', 'reading.html', 'makers.html', 'collection/index.html', ...readdirSync(join(root, 'site/stories')).map((file) => 'stories/' + file)]
   for (const page of pages)
     for (const link of all(read('site/' + page), /(?:href|src)="(?!https?:|data:)([^"]+)"/g)) {
       const [file, id] = link.split('#')
@@ -204,7 +204,9 @@ test('Links within the site lead somewhere', () => {
   }
   // These were sections of the first page, and other pages may still link to them.
   for (const id of ['ax', 'ask-or-proceed']) assert(html.includes('id="' + id + '"'), id)
-  assert(read('site/ax.html').includes('id="ask-or-proceed"'))
+  assert(read('site/jibe.html').includes('id="ask-or-proceed"'))
+  // The tool's page moved when the tool was renamed.
+  assert(read('site/ax.html').includes("location.replace('jibe.html' + location.hash)"))
 })
 
 test('The Markdown and offline UX guides include each principle in order', () => {

@@ -163,7 +163,7 @@ function launch(reports: Report[]) {
             .join('')
     const r = reports[ix],
       s = r.summary
-    $('cmd').textContent = 'ax diff ' + r.ref
+    $('cmd').textContent = 'jibe diff ' + r.ref
     $('commit').innerHTML =
       `<div class="eyebrow">${esc(r.repo)} &nbsp; / &nbsp; Zero annotations</div><h2>${esc(r.title || r.repo)}</h2>
      <div class="row mono"><span title="${esc(r.base)}">${esc(r.ref)} · ${short(r.base)}</span> → <span title="${esc(r.head)}">${short(r.head)}</span><span>·</span><button class="link" data-tab="paths">${plural(r.files.length, 'file')} changed</button></div>`
@@ -325,7 +325,7 @@ function launch(reports: Report[]) {
       )
       const link = document.createElement('a')
       link.href = url
-      link.download = 'ax-diff-' + (ix + 1) + '.json'
+      link.download = 'jibe-diff-' + (ix + 1) + '.json'
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
@@ -348,9 +348,9 @@ export function render(reports: Report[]): string {
   const json = JSON.stringify(reports).replaceAll('<', '\\u003c')
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AX · Behavior diff</title><style>${css}</style></head>
+<title>jibe · Behavior diff</title><style>${css}</style></head>
 <body>
-<header><div class="wrap line"><svg width="32" height="32" viewBox="0 0 32 32" aria-label="AX"><rect width="32" height="32" rx="8" fill="#5943b8"/><path fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M5 21l5-11 5 11M7 17h6M18 10l9 11M27 10l-9 11"/></svg><h1>Behavior diff</h1><code id="cmd" class="cmd"></code><span class="grow"></span><button class="action" id="guide"><span class="hide">Reading </span>Guide</button><button class="action main" id="download">JSON ↓</button></div></header>
+<header><div class="wrap line"><svg width="32" height="32" viewBox="0 0 32 32" aria-label="jibe"><rect width="32" height="32" rx="8" fill="#5943b8"/><path fill="none" stroke="white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M18 12v9a4 4 0 0 1-8 1M18 7v.01"/></svg><h1>Behavior diff</h1><code id="cmd" class="cmd"></code><span class="grow"></span><button class="action" id="guide"><span class="hide">Reading </span>Guide</button><button class="action main" id="download">JSON ↓</button></div></header>
 <main class="wrap"><nav id="projects" class="compare" aria-label="Comparisons"></nav>
 <div id="commit" class="commit"></div><section class="statgrid" id="stats"></section>
 <div class="grid"><aside><div class="panel"><div class="split"><h3>Candidate exports</h3></div><div class="targets" id="targets"></div></div><div id="notes" class="notes subtext"></div></aside><section class="panel"><div class="tabs" id="tabs"></div><div class="content" id="body"></div></section></div>

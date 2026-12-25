@@ -16,7 +16,7 @@ const calls = "import { isNumeric, assertNumeric } from './api'; isNumeric('1');
 const person = { all:true, rule: 'Padding is invalid', by: 'Owner A', source: 'PR 1' }
 
 function fixture(t: TestContext, before: string, after: string) {
-  const dir = mkdtempSync(join(tmpdir(), 'ax-answers-'))
+  const dir = mkdtempSync(join(tmpdir(), 'jibe-answers-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const git = (...args: string[]) => execFileSync('git', args, { cwd: dir })
   // Replaying is slow. Reuse a report until a file or the baseline changes.
@@ -137,8 +137,8 @@ test('A decided call that cannot run is unchecked, and the command does not exit
   save(repo.dir, decide(repo.report(), { ...person, keep: 'after' }))
   repo.commit()
   repo.put('api.ts', strict.replace('return numeric(s)', 'while (true) {}'))
-  const ax = join(import.meta.dirname, '../src/cli.ts')
-  const run = spawnSync(process.execPath, [ax, 'ask', 'main'], { cwd: repo.dir, encoding: 'utf8' })
+  const jibe = join(import.meta.dirname, '../src/cli.ts')
+  const run = spawnSync(process.execPath, [jibe, 'ask', 'main'], { cwd: repo.dir, encoding: 'utf8' })
   assert.match(run.stdout, /decided calls could not run/)
   assert.equal(run.status, 3)
 })

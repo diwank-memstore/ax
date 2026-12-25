@@ -25,7 +25,7 @@ test('An import that only a neighbor uses leaves a function comparable', () => {
   )
 })
 
-test('Any use of a module that ax does not run makes the call inconclusive', () => {
+test('Any use of a module that jibe does not run makes the call inconclusive', () => {
   // Each of these could otherwise return or throw something that looks like a real answer.
   const uses = {
     "import { existsSync } from 'node:fs'": 'try { return existsSync("a") } catch { return false }',
@@ -41,10 +41,10 @@ test('Any use of a module that ax does not run makes the call inconclusive', () 
   for (const [head, body] of Object.entries(uses)) {
     const [row] = run(head + '\nexport function f() { ' + body + ' }')
     assert.equal(row.ok, false, head + ' gave ' + row.text)
-    assert.match(row.text, /^Uses .*, which ax does not run$/, head)
+    assert.match(row.text, /^Uses .*, which jibe does not run$/, head)
   }
   const [row] = run("import { existsSync } from 'node:fs'\nexport const f = () => existsSync('a')")
-  assert.equal(row.text, 'Uses existsSync from node:fs, which ax does not run')
+  assert.equal(row.text, 'Uses existsSync from node:fs, which jibe does not run')
 })
 
 test('A missing module that could change its neighbors still rules out the file', () => {

@@ -29,7 +29,7 @@ export type Check = {
   why: string // why there is no evidence, empty otherwise
   saw: { before: string; after: string }
   loaded: string[] // repository modules loaded on either side
-  probe: string // full source, for ax try
+  probe: string // full source, for jibe try
 }
 export type Exploration = {
   model: typeof model
@@ -105,7 +105,7 @@ There is no network. Create temporary files and Git repositories under os.tmpdir
 
 // Evaluate the expression last, print one line and stop. Output from the setup
 // or from the code under test cannot stand in for the observation.
-const mark = 'ax observed '
+const mark = 'jibe observed '
 const frame = [
   `
 {
@@ -142,7 +142,7 @@ for (const side of ['before', 'after']) {
   const tree = resolve('..', side)
   const r = spawnSync(process.execPath, ['--experimental-transform-types', '--input-type=module-typescript', '--import', ${JSON.stringify(pathToFileURL(hook).href)}, '-'], {
     cwd: tree, input, encoding: 'utf8', timeout: 20000,
-    env: { ...process.env, TZ: 'UTC', NO_COLOR: '1', NODE_NO_WARNINGS: '1', AX_LEAKS: resolve('leaks') },
+    env: { ...process.env, TZ: 'UTC', NO_COLOR: '1', NODE_NO_WARNINGS: '1', JIBE_LEAKS: resolve('leaks') },
   })
   const lines = r.stdout.replaceAll(tree, '<repo>').split('\\n')
   const at = lines.findLastIndex((l) => l.startsWith(${JSON.stringify(mark)}))
@@ -192,7 +192,7 @@ async function checkSandbox(launch: Launch, scratch: string, secret: string) {
     throw Error(
       leak
         ? 'The Codex sandbox did not block local files and network access. No model-written code was run.'
-        : 'The Codex sandbox could not run Node here. No model-written code was run. Try setting AX_CODEX to the installed codex file.',
+        : 'The Codex sandbox could not run Node here. No model-written code was run. Try setting JIBE_CODEX to the installed codex file.',
     )
   } finally {
     server.close()
@@ -200,10 +200,10 @@ async function checkSandbox(launch: Launch, scratch: string, secret: string) {
 }
 
 export function findCodex(env = process.env) {
-  const names = env.AX_CODEX ? [env.AX_CODEX] : (env.PATH ?? '').split(delimiter).map((d) => join(d, 'codex'))
+  const names = env.JIBE_CODEX ? [env.JIBE_CODEX] : (env.PATH ?? '').split(delimiter).map((d) => join(d, 'codex'))
   const path = names.map((p) => resolve(p)).find(existsSync)
   if (!path)
-    throw new KnownError('--agent needs the Codex CLI. Install @openai/codex or set AX_CODEX to its path.')
+    throw new KnownError('--agent needs the Codex CLI. Install @openai/codex or set JIBE_CODEX to its path.')
   return path
 }
 
@@ -217,12 +217,12 @@ model_reasoning_effort = ${q(model.effort)}
 service_tier = ${q(model.tier)}
 approval_policy = "never"
 web_search = "disabled"
-default_permissions = "ax"
-[permissions.ax.filesystem]
+default_permissions = "jibe"
+[permissions.jibe.filesystem]
 ":minimal" = "read"
 ${readable.map((p) => q(p) + ' = "read"').join('\n')}
 ${q(scratch)} = "write"
-[permissions.ax.network]
+[permissions.jibe.network]
 enabled = true
 [features]
 network_proxy = true
@@ -244,7 +244,7 @@ const passed = [
 
 function ask(codex: string, home: string, cwd: string, prompt: string, env: NodeJS.ProcessEnv, ms: number) {
   const key = env.CODEX_API_KEY || env.OPENAI_API_KEY
-  if (!key) throw Error('OPENAI_API_KEY is required for ax review')
+  if (!key) throw Error('OPENAI_API_KEY is required for jibe review')
   const answer = join(home, 'answer.json')
   writeFileSync(join(home, 'schema.json'), JSON.stringify(schema))
   const args = ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '--strict-config', '--ignore-rules']
@@ -379,13 +379,13 @@ export async function explore(
       writeFileSync(join(home, 'config.toml'), config([...new Set(readable)], scratch))
       writeFileSync(join(scratch, 'try.mjs'), helper(hook))
       const launch = (tree: string): Launch => ({
-        wrap: [codex, 'sandbox', '-P', 'ax', '-C', tree, '--'],
+        wrap: [codex, 'sandbox', '-P', 'jibe', '-C', tree, '--'],
         env: {
           PATH: dirname(process.execPath) + ':/usr/bin:/bin',
           HOME: scratch,
           TMPDIR: scratch,
           CODEX_HOME: home,
-          AX_LOADED: join(scratch, 'loaded'),
+          JIBE_LOADED: join(scratch, 'loaded'),
         },
         leaks: join(scratch, relative(temp, tree) + '.leaks'),
       })
