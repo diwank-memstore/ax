@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process'
 import { behind, describeBehind } from './behind.ts'
 import { decisionClient, type Question } from './decisions.ts'
-import { respond } from './intent.ts'
+import { parseObject, respond } from './intent.ts'
 import { secret, sensitive } from './navigation.ts'
+import { cause, unusable } from './openai.ts'
 
 // Include non-TypeScript behavior like forms, styles and scripts. Unlike diff,
 // this never executes target code and never uploads an untracked file.
@@ -132,10 +133,15 @@ export async function slim(
     result.incomplete = true
     if (!result.warnings.includes(why)) result.warnings.push(why)
   }
+  // Name the cause once, even if it stopped several steps.
+  const stopped = (step: string, e: unknown) => {
+    gap(step)
+    gap(cause(e))
+  }
   if (!ai) return result
   if (summary.skipped.length || summary.untracked.length) result.incomplete = true
   if (!key?.trim()) {
-    gap('No OPENAI_API_KEY. Only the file list is available.')
+    gap('No OPENAI_API_KEY. Only the file list is available. Set the key and try again.')
     return result
   }
   if (!patch.length) {
@@ -166,8 +172,8 @@ export async function slim(
       text: { format: { type: 'json_schema', name, strict: true, schema } },
     })
     stats.tokens += tokens
-    const rows: unknown = JSON.parse(text).rows
-    if (!Array.isArray(rows) || rows.length > 32) throw Error()
+    const rows = parseObject(text).rows
+    if (!Array.isArray(rows) || rows.length > 32) throw unusable()
     return rows.map((row): Record<string, string> => {
       for (const f of fields)
         if (
@@ -175,7 +181,7 @@ export async function slim(
           (!row[f].trim() && f !== 'where') ||
           /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(row[f])
         )
-          throw Error()
+          throw unusable()
       return row
     })
   }
@@ -192,7 +198,7 @@ export async function slim(
     stats.tokens += tokens
     return questions.map(({ name }) => {
       const a = answers[name]
-      if (a.type !== 'choice') throw Error()
+      if (a.type !== 'choice') throw unusable()
       return a.choice
     })
   }
@@ -221,8 +227,8 @@ export async function slim(
     rules.forEach((r, i) => {
       r.role = roles[i]
     })
-  } catch {
-    gap('Could not finish extracting and classifying the request. Check the original wording.')
+  } catch (e) {
+    stopped('Could not finish extracting and classifying the request.', e)
   }
 
   // The patch can support an interpretation, never sign off on a choice. A
@@ -238,7 +244,7 @@ export async function slim(
       const rows = await extract('examples', { criteria, patch }, examine, ['id', 'observation', 'where'])
       // Match every row before keeping any, so a failed step leaves nothing behind.
       const found = new Map(rows.map((row) => [row.id, row]))
-      if (rows.length !== criteria.length || !criteria.every((c) => found.has(c.id))) throw Error()
+      if (rows.length !== criteria.length || !criteria.every((c) => found.has(c.id))) throw unusable()
       for (const [i, rule] of checks.entries()) {
         const { observation, where } = found.get(criteria[i].id)!
         const refs = citations(where)
@@ -253,8 +259,8 @@ export async function slim(
         else rule.locations = []
       }
     }
-  } catch {
-    gap('Could not compare the request with the patch.')
+  } catch (e) {
+    stopped('Could not compare the request with the patch.', e)
   }
   try {
     const rows = await extract('choices', { patch }, choices, ['question', 'actual', 'alternative', 'where'])
@@ -274,8 +280,8 @@ export async function slim(
     }
     if (rows.length >= 12) result.warnings.push('The list is limited to 12 choices.')
     if (!picks.length) gap('No choices with a source location. Read the patch directly.')
-  } catch {
-    gap('Could not finish discovering choices. Check the patch directly.')
+  } catch (e) {
+    stopped('Could not finish discovering choices. Check the patch directly.', e)
   }
   return result
 }

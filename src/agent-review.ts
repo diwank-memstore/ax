@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { explore, findCodex, type Exploration } from './agent.ts'
 import { compareTests, priorEvidence, testExit, type TestReport } from './compare-tests.ts'
+import { KnownError } from './errors.ts'
 import { snapshot } from './git.ts'
 import { eligible } from './navigation.ts'
 import { deletedNote, requiredTests, testCap } from './review.ts'
@@ -28,11 +29,11 @@ export async function agentReview(
   goal: string,
   options: Parameters<typeof explore>[4] = {},
 ): Promise<AgentReview> {
-  if (!goal?.trim() || goal.length > 1200) throw Error('Provide --goal with 1 to 1200 characters.')
+  if (!goal?.trim() || goal.length > 1200) throw new KnownError('Provide --goal with 1 to 1200 characters.')
   findCodex(options.env)
   const tree = snapshot(cwd, ref)
   const changed = tree.files.filter(eligible)
-  if (!changed.length) throw Error('No eligible changed code or test files for review.')
+  if (!changed.length) throw new KnownError('No eligible changed code or test files for review.')
   const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' }).trimEnd()
   const { reasons, sources, unreached, deleted } = requiredTests(tree)
   const required = [...reasons].map(([file, reason]) => ({ file, reason }))

@@ -21,7 +21,8 @@ if (args[0] === 'exec') {
   fs.writeFileSync(at('seen.json'), JSON.stringify({ env: Object.keys(process.env), prompt: fs.readFileSync(0, 'utf8'),
     config: fs.readFileSync(join(process.env.CODEX_HOME, 'config.toml'), 'utf8'), files: fs.readdirSync(join(cwd, '../after')) }))
   if (mode === 'fails') {
-    console.log(JSON.stringify({ type: 'turn.failed', error: { message: 'refused ' + process.env.CODEX_API_KEY } }))
+    const key = process.env.CODEX_API_KEY
+    console.log(JSON.stringify({ type: 'turn.failed', error: { message: 'refused ' + key + '. Incorrect API key provided: ' + key.slice(0, 5) + '***.' } }))
     process.exit(1)
   }
   fs.copyFileSync(at('answer.json'), args[args.indexOf('-o') + 1])
@@ -225,7 +226,7 @@ test('Credentials stay out of probes and errors, and sensitive files are withhel
   const bad = fixture(t, [], { mode: 'fails' })
   const failed = await bad.run()
   assert.match(failed.warnings.join(' '), /refused <key>/)
-  assert.doesNotMatch(JSON.stringify(failed), /private-key/)
+  assert.doesNotMatch(JSON.stringify(failed), /priva/)
   assert.equal(agentExit(failed), 3)
 })
 
