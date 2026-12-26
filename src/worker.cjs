@@ -244,7 +244,7 @@ function start() {
 // Leave time for the reverse pass and serialization before the process
 // limit. Never continue after an interrupted call in a partially mutated realm.
 function pass(order, deadline) {
-  const rows = failed('Replay time budget exhausted')
+  const rows = failed('The call never ran, because earlier calls used up the time')
   let run
   for (const i of order) {
     if (performance.now() > deadline) break
