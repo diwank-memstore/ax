@@ -81,6 +81,28 @@ test('A probe in the repository keeps its imports, and one that never ends says 
   assert.match(stuck, /before  <repo> 1\n  after  Still running after 20 seconds, so jibe stopped it/)
 })
 
+test('A change that Node would shorten when printing is still a difference', async (t) => {
+  const { dir, put, commit } = fixture(t)
+  const source = (last: number) => `import { inspect } from 'node:util'
+    const list = [...Array(150).fill(0), ${last}]
+    export const nested = () => ({ a: { b: { c: { d: { value: ${last} } } } } })
+    export const long = () => list
+    export const text = () => ['x'.repeat(20_000) + ${last}]
+    export const bytes = () => Buffer.from(list)
+    export const own = () => inspect(nested())`
+  put('lib/deep.ts', source(1))
+  commit('before')
+  put('lib/deep.ts', source(2))
+  const compare = (print: string) =>
+    tryBoth(dir, 'main', "import * as deep from './lib/deep.ts'\n" + print)
+  for (const name of ['nested', 'long', 'text', 'bytes'])
+    assert.equal((await compare(`console.log(deep.${name}())`)).verdict, 'different', name)
+  const trial = await compare("import c from 'node:console'; c.log(deep.nested())")
+  assert.match(describe(trial, 'same'), /value: 1.*\n.*value: 2.*\nSURPRISE/)
+  // Text that the code shortens itself is what its callers get, so leave it alone.
+  assert.equal((await compare('console.log(deep.own())')).verdict, 'same')
+})
+
 test('Incomplete stdout on any run cannot establish agreement', async (t) => {
   const { dir } = fixture(t)
   const probe = `import { existsSync, writeFileSync } from 'node:fs'
