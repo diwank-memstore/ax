@@ -76,7 +76,8 @@ export function judge(before: Run[], after: Run[]): { verdict: Verdict; why: str
 const flags = ['--experimental-transform-types']
 // Node shortens what console prints, such as an object three levels down to
 // [Object]. A change in there would look the same on both sides. Print it all.
-// Only the console changes, so code that calls util.inspect gets its usual text.
+// Code that calls util.inspect itself keeps its usual text, except that Node has
+// only one limit for buffers, so those are in full everywhere.
 const inFull = `import buffer from 'node:buffer'
 import { Console } from 'node:console'
 const inspectOptions = { depth: null, maxArrayLength: null, maxStringLength: null }
