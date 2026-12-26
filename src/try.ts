@@ -74,7 +74,19 @@ export function judge(before: Run[], after: Run[]): { verdict: Verdict; why: str
 
 // Enums and constructor parameter properties need a transform, not just stripping.
 const flags = ['--experimental-transform-types']
+// Node shortens what console prints, such as an object three levels down to
+// [Object]. A change in there would look the same on both sides. Print it all.
+// Code that calls util.inspect itself keeps its usual text, except that Node has
+// only one limit for buffers, so those are in full everywhere.
+const inFull = `import buffer from 'node:buffer'
+import { Console } from 'node:console'
+const inspectOptions = { depth: null, maxArrayLength: null, maxStringLength: null }
+const { stdout, stderr } = process
+Object.assign(console, new Console({ stdout, stderr, inspectOptions }))
+buffer.INSPECT_MAX_BYTES = Infinity`
+export const printInFull = ['--import', 'data:text/javascript,' + encodeURIComponent(inFull)]
 const stdoutLimit = 8 * 1024 * 1024
+const tooLong = 'Probe stdout exceeded the 8 MiB limit. Print only the part you want to compare.'
 const seconds = 20
 const diagnosticLimit = 200_000
 
@@ -92,7 +104,7 @@ export function observe(
   for (const folder of [cwd, dirname(file)]) mkdirSync(folder, { recursive: true })
   writeFileSync(file, source)
   writeFileSync(leaks, '')
-  const command = [process.execPath, ...flags, '--import', pathToFileURL(hook).href, file]
+  const command = [process.execPath, ...flags, ...printInFull, '--import', pathToFileURL(hook).href, file]
   const argv = [...(launch?.wrap ?? []), ...command]
   const env = launch?.env ?? { ...process.env, OPENAI_API_KEY: undefined, NODE_TEST_CONTEXT: undefined }
   return new Promise((done) => {
@@ -128,7 +140,7 @@ export function observe(
     child.on('close', (code) => {
       const leaked = readFileSync(leaks, 'utf8').split('\n')[0]
       const run = { code, out: '', err: clean(err).slice(0, diagnosticLimit), leaked }
-      if (bytes > stdoutLimit) return done({ ...run, incomplete: 'Probe stdout exceeded the 8 MiB limit' })
+      if (bytes > stdoutLimit) return done({ ...run, incomplete: tooLong })
       const late = code === null && child.killed && { late: true as const }
       const out = Buffer.concat(chunks, bytes)
       if (!late && !isUtf8(out)) return done({ ...run, incomplete: 'Probe stdout is not valid UTF-8' })

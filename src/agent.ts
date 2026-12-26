@@ -10,7 +10,7 @@ import { KnownError } from './errors.ts'
 import { progress } from './progress.ts'
 import { stopWithJibe } from './interrupt.ts'
 import { sensitive } from './navigation.ts'
-import { observe, type Launch, type Run } from './try.ts'
+import { observe, printInFull, type Launch, type Run } from './try.ts'
 
 const model = { name: 'gpt-6.2-astra', effort: 'low', tier: 'ultrafast' }
 const limit = 4
@@ -142,7 +142,7 @@ const [head, tail] = ${JSON.stringify(frame)}
 const input = setup + head + expression.trim().replace(/;$/, '') + tail
 for (const side of ['before', 'after']) {
   const tree = resolve('..', side)
-  const r = spawnSync(process.execPath, ['--experimental-transform-types', '--input-type=module-typescript', '--import', ${JSON.stringify(pathToFileURL(hook).href)}, '-'], {
+  const r = spawnSync(process.execPath, ['--experimental-transform-types', '--input-type=module-typescript', ...${JSON.stringify(printInFull)}, '--import', ${JSON.stringify(pathToFileURL(hook).href)}, '-'], {
     cwd: tree, input, encoding: 'utf8', timeout: 20000,
     env: { ...process.env, TZ: 'UTC', NO_COLOR: '1', NODE_NO_WARNINGS: '1', JIBE_LEAKS: resolve('leaks') },
   })
