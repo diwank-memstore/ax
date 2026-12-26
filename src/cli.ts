@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 import { analyze } from './diff.ts'
@@ -7,11 +7,13 @@ import { render } from './render.ts'
 import { behind, describeBehind, describeNewer, newerCode } from './behind.ts'
 import { commands, help, unknownCommand, wrongArguments } from './commands.ts'
 import { withPackages } from './compiler.ts'
-import { KnownError, program } from './errors.ts'
+import { KnownError, program, Unanswered } from './errors.ts'
+import { probeHint } from './hint.ts'
 import { nearest } from './nearest-option.ts'
 import { misuse, options } from './options.ts'
 import { comparable } from './paths.ts'
-import { checkOutput, checkRepository, checkRevision, checkSource } from './preflight.ts'
+import { checkCall, checkOutput, checkRepository, checkRevision, checkSource } from './preflight.ts'
+import { progress } from './progress.ts'
 import { nothingCompared } from './rules.ts'
 import type { Report } from './model.ts'
 
@@ -132,8 +134,34 @@ function print(d: Report) {
     if (t.note) console.log('    ' + t.note)
     if (t.newer) console.log('    ' + describeNewer(d.ref, t.newer))
   }
-  console.log(d.holes.length + ' open items · adherence unscored')
+  console.log(d.holes.length + (d.holes.length === 1 ? ' open item' : ' open items'))
   for (const h of d.holes) if (!d.targets.some((t) => t.id === h.id)) console.log(h.id + '  ' + h.message)
+}
+// What to do about the functions that jibe diff can't run.
+function hint(d: Report) {
+  // Git gives the real path of the repository, so compare it with a real path.
+  const cwd = realpathSync(process.cwd())
+  for (const line of probeHint(d.targets, d.ref, cwd, checkRepository(cwd))) console.log(line)
+}
+// The probe is a file, or whatever arrives on stdin.
+function readProbe(path?: string) {
+  if (path) {
+    const found = existsSync(path)
+    if (!found || statSync(path).isDirectory())
+      throw new KnownError(
+        (found ? path + ' is a folder. ' : 'There is no file at ' + path + '. ') +
+          'Give the path to a probe, as in ' +
+          program +
+          ' try main ../probe.ts.',
+      )
+    return readFileSync(path, 'utf8')
+  }
+  if (process.stdin.isTTY)
+    console.error(
+      'Type a probe, then press Ctrl-D on a new line. Or press Ctrl-C and give a file, as in ' +
+        program + ' try main ../probe.ts.',
+    )
+  return readFileSync(0, 'utf8')
 }
 async function main() {
   const topic = cmd === 'help' ? args[0] : cmd
@@ -252,6 +280,7 @@ async function main() {
     checked(d, d.base, gap ? 3 : 0, () => {
       print(d)
       if (gap) console.log(gap)
+      hint(d)
     }, records)
     return
   }
@@ -271,7 +300,7 @@ async function main() {
       return
     }
     const { tryBoth, trialExit, describe } = await import('./try.ts')
-    const trial = await tryBoth(process.cwd(), args[0], readFileSync(0, 'utf8'))
+    const trial = await tryBoth(process.cwd(), args[0], readProbe(args[1]), args[1])
     const newer = newerCode(behind(process.cwd(), trial.base))
     checked({ ...trial, expected: v.expect ?? null }, trial.base, trialExit(trial, v.expect, newer), () =>
       console.log(describe(trial, v.expect, newer)),
@@ -290,7 +319,10 @@ async function main() {
     if (review?.state === 'pass') lines.push('DRAFT  ' + review.question)
     else if (review) console.error('AI review ' + review.state + '. ' + review.reason)
     if (v.json || v.out) output(body)
-    if (!v.json) console.log([...lines, describe(settled)].join('\n'))
+    if (!v.json) {
+      console.log([...lines, describe(settled)].join('\n'))
+      hint(d)
+    }
     process.exitCode = decisionExit(settled) || (review && review.state !== 'pass' ? 3 : 0)
     return
   }
@@ -300,6 +332,7 @@ async function main() {
     if (v.mdx && (!v.expr || v.expr.length !== 1 || !v.want || v.scope !== undefined))
       throw new KnownError('Use --mdx with one --expr and --want. Scope is this call only.')
     const [ref, rule, ...only] = args
+    const missing = new Set<string>()
     const decision = () => {
       if ([v.expr, v.property, v.witness, v.free, v.within].some((x) => x !== undefined)) {
         if (args.length !== 1 || v.keep || v.report)
@@ -320,6 +353,9 @@ async function main() {
         for (let i = 1; i < count; i++) a.cases.push(...make(i).cases)
         if (new Set(a.cases.map((c) => JSON.stringify([c.id, c.args]))).size !== a.cases.length)
           throw new KnownError('Duplicate expression. Record each call once.')
+        const ids = [...a.cases, ...(a.witness ? [a.witness] : [])].map((c) => c.id)
+        if (a.within && a.within !== 'any') ids.push(a.within)
+        for (const id of ids) missing.add(checkCall(root, id) ?? '')
         return a
       }
       const see = '\nRun ' + program + ' answer --help to see every form.'
@@ -347,6 +383,10 @@ async function main() {
         why: v.why,
       }
     }
+    const caution = () => {
+      for (const said of missing)
+        if (said) console.error(said + " jibe can't check this decision until there is one.")
+    }
     if (v.mdx) {
       const answer = decision()
       const { rule, want } = mdxEntry(answer)
@@ -362,11 +402,13 @@ async function main() {
         return
       }
       const path = saveMdx(process.cwd(), answer)
+      caution()
       if (v.json || v.out) output({ answer, path, review, saved: true })
       if (!v.json) console.log('Recorded one exact call in ' + path + '. Review it and run jibe ask HEAD.')
       return
     }
     const answer = save(process.cwd(), decision())
+    caution()
     if (v.json || v.out) output(answer)
     if (!v.json)
       console.log(
@@ -401,7 +443,8 @@ async function main() {
   }
 }
 main().catch((e) => {
+  progress()
   // A bug keeps its type, such as TypeError, so nobody takes it for a mistake of theirs.
   console.error(e instanceof KnownError ? e.message : String(e).slice(0, 700))
-  process.exitCode = 2
+  process.exitCode = e instanceof Unanswered ? 3 : 2
 })

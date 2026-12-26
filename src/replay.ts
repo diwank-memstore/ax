@@ -5,8 +5,16 @@ import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serialize } from 'node:v8'
 import { typescript } from './compiler.ts'
+import { KnownError } from './errors.ts'
 
-type Observation = { ok: boolean; text: string }
+type Observation = { ok: boolean; text: string; late?: 'waiting' | 'slow' }
+// How long one call may take, when to stop starting calls in the first and the
+// second pass, and when to end the process. All in milliseconds.
+type Limits = { call: number; first: number; both: number; process: number; once?: true }
+const quick: Limits = { call: 120, first: 1900, both: 3900, process: 5000 }
+// For a second try. Stop at the first call that is late again, since the rest
+// probably would be too.
+const patient: Limits = { call: 1000, first: 2500, both: 5000, process: 9000, once: true }
 type Unit = { code: string; imports: Record<string, string>; packages: string[] }
 const worker = fileURLToPath(new URL('./worker.cjs', import.meta.url))
 type Transpiled = { source: string; code: string; refs: string[]; bound: string[] }
@@ -77,9 +85,10 @@ function collect(files: Record<string, string>, entry: string, includeTests: boo
   }
   const { parsed, ours } = cache.get(files)!
   for (const file of queue) {
-    if (units.size >= 160) throw Error('Module limit exceeded')
-    if (!Object.hasOwn(files, file) || /\.d\.[cm]?ts$/i.test(file) || (!includeTests && testPath(file)))
-      throw Error('Unsupported source ' + file)
+    if (units.size >= 160) throw new KnownError('Loads more than 160 files, which is the most jibe diff runs')
+    if (!Object.hasOwn(files, file)) throw new KnownError('There is no ' + file + ' to run')
+    if (/\.d\.[cm]?ts$/i.test(file) || (!includeTests && testPath(file)))
+      throw new KnownError('Loads ' + file + ', and jibe diff does not run tests or type declarations')
     if (parsed.get(file)?.source !== files[file]) {
       const compiled = ts.transpileModule(files[file], {
         fileName: file,
@@ -93,7 +102,7 @@ function collect(files: Record<string, string>, entry: string, includeTests: boo
         },
       })
       if (compiled.diagnostics?.some((d) => d.category === ts.DiagnosticCategory.Error))
-        throw Error('Unable to transpile ' + file)
+        throw new KnownError('TypeScript could not read ' + file)
       const code = compiled.outputText
       const refs = ts.preProcessFile(code, true, true).importedFiles.map((ref) => ref.fileName)
       const bound = boundImports(ts.createSourceFile(file, files[file], ts.ScriptTarget.Latest))
@@ -122,16 +131,41 @@ export function replay(
   inputs: unknown[][],
   includeTests = false,
 ): Observation[] {
-  const skip = (text: string) => inputs.map(() => ({ ok: false, text }))
   if (!inputs.length) return []
+  let units: Map<string, Unit>
   try {
-    const input = serialize({ units: collect(files, file, includeTests), file, name, inputs })
+    units = collect(files, file, includeTests)
+  } catch (e) {
+    const text = e instanceof KnownError ? e.message : String(e)
+    return inputs.map(() => ({ ok: false, text: text.slice(0, 200) }))
+  }
+  const rows = work({ units, file, name, inputs }, quick)
+  // On a busy computer a quick call can run out of time while it waits for the
+  // processor. Give only those more time, by themselves.
+  const late = [...rows.keys()].filter((i) => rows[i].late === 'waiting')
+  if (late.length) {
+    // Bring a call that worked. The reverse pass needs two to notice a result
+    // that depends on their order.
+    const again = [...rows.keys()].filter((i) => rows[i].ok).slice(0, 1).concat(late)
+    const second = work({ units, file, name, inputs: again.map((i) => inputs[i]) }, patient)
+    for (const [i, row] of second.entries())
+      if (late.includes(again[i]) && (row.ok || row.late || row.text.startsWith('Unstable'))) rows[again[i]] = row
+  }
+  return rows.map(({ ok, text }) => ({ ok, text }))
+}
+
+type Work = { units: Map<string, Unit>; file: string; name: string; inputs: unknown[][] }
+function work(job: Work, limits: Limits): Observation[] {
+  const { inputs } = job
+  const skip = (text: string) => inputs.map(() => ({ ok: false, text }))
+  try {
+    const input = serialize({ ...job, limits })
     const proc = spawnSync(
       process.execPath,
       ['--permission', '--allow-fs-read=' + worker, '--max-old-space-size=96', worker],
       {
         input,
-        timeout: 5000,
+        timeout: limits.process,
         killSignal: 'SIGKILL',
         env: { TZ: 'UTC' },
         maxBuffer: 8 * 1024 * 1024,

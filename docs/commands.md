@@ -8,7 +8,9 @@ Run `jibe --help` to see the commands, and `jibe diff --help` for the options an
 
 If `jibe` can't use what you typed, it says why in a line or two, suggests what to type next and exits 2. It checks the Git ref and the `--out` and `--html` paths before it does anything else, so a wrong folder won't cost you a long run or a paid model call. Create the folder for a report first. Only `jibe view` creates its own.
 
-If a request to OpenAI fails, `jibe` gives the reason, such as a rejected key, a rate limit or a timeout. It leaves out OpenAI's reply, because that can contain part of your key. With `jibe review --agent`, you see the error from Codex with the key removed. `jibe slim` and `jibe answer` exit 3 after a failed request. So does `jibe ask`, unless a decision is broken and it exits 1. `jibe review` exits 2 if it couldn't make a plan.
+If a request to OpenAI fails, `jibe` gives the reason, such as a rejected key, a rate limit, a spending limit or a timeout. It leaves out OpenAI's reply, because that can contain part of your key. With `jibe review --agent`, you see the error from Codex with the key removed. `jibe slim`, `jibe answer` and `jibe review` exit 3 after a failed request. So does `jibe ask`, unless a decision is broken and it exits 1. If you haven't set a key, `jibe review` exits 2.
+
+While something slow runs, `jibe` shows what it's doing on one line of the terminal and removes that line when the result is ready. Nothing extra goes to a pipe, a log or an agent.
 
 ## If you used `ax` before
 
@@ -26,7 +28,7 @@ The tool used to be called `ax`. That name now belongs to the principles, the pl
 
 ## Keep one decision beside the code
 
-After `jibe diff main`, use `jibe ask main` to see the open calls. An authorized reviewer can record one with `jibe answer RULE --mdx --expr CALL --want JSON --by NAME --source WHERE`. Run `jibe ask main` again to check it. Adding `--ai` to either the question or the write sends the example to OpenAI. See [what leaves the checkout and how to run offline](loop.md#optional-model-checks).
+After `jibe diff main`, use `jibe ask main` to see the open calls. An authorized reviewer can record one with `jibe answer RULE --mdx --expr CALL --want JSON --by NAME --source WHERE`. Run `jibe ask main` again to check it. If the function or file isn't there and a similar name is, `jibe answer` takes it for a typing mistake and saves nothing. You can still record a decision before you write its function, and `jibe` notes that nothing checks it yet. Adding `--ai` to either the question or the write sends the example to OpenAI. See [what leaves the checkout and how to run offline](loop.md#optional-model-checks).
 
 ## Read a specification
 
@@ -86,7 +88,7 @@ Open **•••** beside a heading to propose a change. The book flags dependen
 
 ## Compare two versions
 
-In the project you want to inspect, run **`jibe`**. It lists changes and recorded decisions against HEAD without executing the project. Try `jibe --base main` for a branch. In a trusted checkout, `jibe --run` compares calls and replays decisions, including those on unchanged exports. It shows gaps and suggests a next check. For tests, run `jibe test HEAD`. See [how to record an exact outcome or a proposed property](answers.md).
+In the project you want to inspect, run **`jibe`**. It lists changes and recorded decisions against HEAD without executing the project. Try `jibe --base main` for a branch. In a trusted checkout, `jibe --run` compares calls and replays decisions, including those on unchanged exports. It shows gaps and suggests a next check. For tests that use Node's own test runner, run `jibe test HEAD`. See [how to record an exact outcome or a proposed property](answers.md).
 
 **Only use trusted code.** Diff executes code from both revisions. The limited loader and worker timeouts are for repeatability. They do not provide a security boundary. Verification runs local tests. The optional native comparison imports upstream code directly. Review saved inputs and source references before sharing a report.
 
@@ -107,6 +109,8 @@ jibe bootstrap --report ../evidence.json --out ../questions.md
 
 `jibe diff` exits 0 if it compared at least one call, even if the answers differ. It exits 3 if something changed and it couldn't compare any call, because that isn't a pass. Changes to tests, Markdown and plain text don't count. It also exits 3 if it couldn't check a saved decision. A decision that no longer holds still exits 1, and a mistyped command exits 2.
 
+If `jibe diff` can't compare a function, it gives the reason. It may be async, read a file, or never be called with plain values in your tests or code. The result ends with a short probe for one of those functions that you can save and run with [`jibe try`](#ask-your-own-question). “Only in your checkout” means the old version answered and yours didn't, for example because your change added a loop that never ends.
+
 Write reports outside the checkout, as in these examples. A new file inside it counts as part of your change the next time you compare, and `jibe` says so when it writes one there. An option that a command doesn't use is a usage error.
 
 Add `--json` for machine output. `jibe holes` returns a JSON list of open items. Use `jibe report A.json B.json --html review.html` to combine saved reports without replay.
@@ -122,7 +126,9 @@ console.log(parse(' 1'), parse('1 '))
 EOF
 ```
 
-The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. `--expect different` also exits 3 if `main` has code that your checkout lacks, since a teammate's change could explain the difference. Use `main...` to compare only your own changes. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
+You can also keep the probe in a file and run `jibe try main ../probe.ts --expect same`. Save it outside the checkout, or it counts as part of your change.
+
+The probe is an ordinary Node module, so async calls, classes, callbacks and Node built-ins all work. Relative imports resolve from the directory you run it in. If the probe is a file inside the checkout, they resolve from that file. Each run has 20 seconds. Exit codes are 0 when nothing contradicts you, 1 for a surprise, 2 for a usage error and 3 when there is no evidence. `--expect different` also exits 3 if `main` has code that your checkout lacks, since a teammate's change could explain the difference. Use `main...` to compare only your own changes. A probe that fails on both sides, prints nothing, varies between runs or loads the live checkout through a linked package counts as no evidence.
 
 The comparison covers complete UTF-8 stdout up to 8 MiB per run, with temporary checkout paths normalized. A longer stream or invalid UTF-8 means no evidence. The terminal shows a short diff, with an excerpt if the first change would be hidden. Use `--json` for captured output. Stderr is diagnostic only.
 
@@ -135,7 +141,7 @@ jibe test main
 jibe test main test/api.test.ts --expect different --out ../tests.json
 ```
 
-`jibe test` runs the checkout's Node tests against both source trees. Use it when examples need setup, helpers or async calls. A test **distinguishes** the change when it fails on a Node assertion against the base and passes against the checkout, twice. The reverse is a **regression**. On [our own earlier fix](evaluation.md#running-the-new-tests-against-the-old-code), this found 13 witnesses where literal call extraction found none.
+`jibe test` runs the checkout's Node tests against both source trees. It only runs tests written for `node:test`, so it says so if yours use another runner such as Vitest. Use it when examples need setup, helpers or async calls. A test **distinguishes** the change when it fails on a Node assertion against the base and passes against the checkout, twice. The reverse is a **regression**. On [our own earlier fix](evaluation.md#running-the-new-tests-against-the-old-code), this found 13 witnesses where literal call extraction found none.
 
 With no paths, it discovers `*.test.ts`, `*.spec.ts`, `test.ts` (root or test directory) and their JS, ESM and CommonJS equivalents. Use exact file paths to narrow the run. If a test or helper changed, jibe also runs the **baseline suite** against both source trees, twice per side. This preserves the old fixtures even if a new import fails on the base. Identical test trees share one run in each direction. A path can name a deleted test. The JSON report keeps checkout results in `tests` and `summary`, with the separate old suite under `baseline` when rerun.
 

@@ -9,6 +9,7 @@ type Command = {
   // <this> and --this are required, [this] is optional, and ... allows several.
   args: string
   needs?: string // what the first argument is, for a message
+  also?: string // the same for an optional second one
   about: string
   note?: string // also in the overview
   options: readonly Flag[]
@@ -45,7 +46,6 @@ export const commands: Record<string, Command> = {
     args: '',
     about: 'build the spec book and map from SPEC.mdx and saved decisions',
     options: [
-      ['--build', 'only build the pages, which is the default'],
       ['--run', 'also replay decisions and run linked tests on trusted code'],
       ['--include-source', 'embed the linked code'],
       ['--json', 'print the counts and the path as JSON'],
@@ -87,15 +87,17 @@ export const commands: Record<string, Command> = {
     examples: ['', '--out ../draft.md', '--report ../evidence.json --out ../questions.md'],
   },
   try: {
-    args: '<ref> < probe.ts',
+    args: '<ref> [probe.ts]',
     needs: ref,
+    also: 'one probe file',
     about: 'run your own probe against both trees and compare its output',
+    note: 'Without a file, it reads the probe from stdin.',
     options: [
       ['--expect same|different', 'say what should happen first, then hear about surprises'],
       json,
       out,
     ],
-    examples: ['main < probe.ts', 'main --expect same < probe.ts'],
+    examples: ['main ../probe.ts', 'main --expect same < ../probe.ts'],
   },
   test: {
     args: '<ref> [test files...]',
@@ -267,14 +269,14 @@ export function unknownCommand(cmd: string) {
 }
 
 export function wrongArguments(cmd: string, given: string[], filled: string[]) {
-  const { args, needs = '', examples } = commands[cmd]
+  const { args, needs = '', also, examples } = commands[cmd]
   const required = args.match(/<\w/g)?.length ?? 0
   const most = args.includes('...') ? Infinity : required + (args.match(/\[/g)?.length ?? 0)
   const more = `\nRun ${typed(cmd, '--help')} to see how it works.`
   if (given.length > most)
     return (
       typed(cmd) +
-      (needs ? ` takes ${needs} and nothing after it.` : ' takes no arguments.') +
+      (needs ? ` takes ${needs}${also ? ` and ${also}, and nothing after them.` : ' and nothing after it.'}` : ' takes no arguments.') +
       ` Leave out '${given[most]}'.` +
       more
     )

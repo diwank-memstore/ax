@@ -1,11 +1,21 @@
 'use strict'
 const vm = require('node:vm')
 const { isBuiltin } = require('node:module')
-const { file, name, inputs, units } = require('node:v8').deserialize(
+const { file, name, inputs, units, limits } = require('node:v8').deserialize(
   require('node:fs').readFileSync(0),
 )
 const bad = (text) => ({ ok: false, text })
 const failed = (reason) => inputs.map(() => bad(reason))
+const late = 'The call timed out after ' + limits.call + ' ms'
+// A late call that got little processor time was waiting its turn on a busy
+// computer. A slow function uses nearly all of it.
+function waited(used) {
+  const { user, system } = process.threadCpuUsage(used)
+  return (user + system) / 1000 < limits.call * 0.9
+}
+// Our own reasons are sentences. Anything else keeps its type, such as TypeError.
+class Refusal extends Error {}
+const reason = (e) => (e instanceof Refusal ? e.message : String(e))
 const call = new vm.Script('Reflect.apply(__entry,undefined,__args)')
 const scripts = new Map()
 
@@ -150,7 +160,7 @@ function start() {
   }
   const refuse = (reason) => {
     mark(reason)
-    throw Error(blocked)
+    throw new Refusal(blocked)
   }
   installGlobals(realm, mark)
   const meta = outside('import.meta', {}, realm, refuse)
@@ -188,13 +198,13 @@ function start() {
   try {
     exported = load(file)
   } catch (e) {
-    throw blocked ? Error(blocked) : e
+    throw blocked ? new Refusal(blocked) : e
   }
   const fn = Object.hasOwn(exported, name) && exported[name]
-  if (blocked) throw Error(blocked)
-  if (typeof fn !== 'function') throw Error('Missing callable ' + name)
+  if (blocked) throw new Refusal(blocked)
+  if (typeof fn !== 'function') throw new Refusal('There is no exported function called ' + name)
   if (Object.prototype.toString.call(fn) !== '[object Function]')
-    throw Error('Unsupported async or generator')
+    throw new Refusal('Async functions and generators do not run in jibe diff')
   return (i) => {
     try {
       ctx.__entry = fn
@@ -202,19 +212,21 @@ function start() {
       const before = render(ctx.__args, realm)
       let out,
         threw = false
+      const used = process.threadCpuUsage()
       try {
-        out = call.runInContext(ctx, { timeout: 120 })
+        out = call.runInContext(ctx, { timeout: limits.call })
       } catch (e) {
         out = e
         threw = true
       }
       if (blocked) return bad(blocked)
-      if (threw && out?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return bad('Execution timed out')
+      if (threw && out?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT')
+        return { ...bad(late), late: waited(used) ? 'waiting' : 'slow' }
       if (threw && out?.name === 'ReferenceError')
         throw Error('Unresolved reference: ' + out.message)
       if (out && typeof out.then === 'function') {
         if (typeof out.catch === 'function') out.catch(() => {})
-        throw Error('Unsupported asynchronous result')
+        throw new Refusal('Returns a promise, which jibe diff does not wait for')
       }
       const desc =
         threw && require('node:util').types.isNativeError(out)
@@ -224,12 +236,12 @@ function start() {
       const text = (threw ? 'throws ' : '') + desc + (before === after ? '' : ' · args → ' + after)
       return text.length > 8192 ? bad('Output too long') : { ok: true, text }
     } catch (e) {
-      return bad(blocked || String(e).slice(0, 200))
+      return bad(blocked || reason(e).slice(0, 200))
     }
   }
 }
 
-// Leave time for the reverse pass and serialization before the 5 s process
+// Leave time for the reverse pass and serialization before the process
 // limit. Never continue after an interrupted call in a partially mutated realm.
 function pass(order, deadline) {
   const rows = failed('Replay time budget exhausted')
@@ -239,6 +251,7 @@ function pass(order, deadline) {
     run ??= start()
     rows[i] = run(i)
     if (!rows[i].ok) run = undefined
+    if (rows[i].late && limits.once) break
   }
   return rows
 }
@@ -298,10 +311,10 @@ function render(value, realm) {
 try {
   const order = inputs.map((_, i) => i)
   const started = performance.now()
-  const a = pass(order, started + 1900)
+  const a = pass(order, started + limits.first)
   // A failed observation is already inconclusive. A second timeout would
   // waste the time needed to establish repeatability of the usable inputs.
-  const b = pass(order.filter((i) => a[i].ok).reverse(), started + 3900)
+  const b = pass(order.filter((i) => a[i].ok).reverse(), started + limits.both)
   process.stdout.write(
     JSON.stringify(
       a.map((x, i) => {
@@ -312,5 +325,5 @@ try {
     ),
   )
 } catch (e) {
-  process.stdout.write(JSON.stringify(failed('Module load error: ' + String(e).slice(0, 180))))
+  process.stdout.write(JSON.stringify(failed(e instanceof Refusal ? e.message : 'Module load error: ' + String(e).slice(0, 180))))
 }

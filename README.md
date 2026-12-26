@@ -97,7 +97,7 @@ Then go to your own project and type `jibe`. It lists what changed since your la
 | `jibe` | You want to see what changed and which decisions are saved. |
 | `jibe diff main` | You want to know which calls give a different answer than they do on `main`. |
 | `jibe test main` | You changed some tests, or you want to know if a new test would have caught the old bug. |
-| `jibe try main` | You have a specific input in mind. Write a snippet, and `jibe` compares what it prints on both sides. |
+| `jibe try main` | You have a specific input in mind. Write a snippet, and `jibe` compares what it prints on both sides. Give it as a file, as in `jibe try main ../probe.ts`, or on stdin. |
 | `jibe answer` | Someone made a decision that the next agent should know about. Use `--mdx` for [one executable example beside the code](docs/loop.md). |
 | `jibe ask main` | You want to know which saved decisions a change breaks, and which questions are still open. |
 | `jibe view` | You want to [read a spec and explore its map](docs/commands.md#read-a-specification). Add `--run` to check the examples. |

@@ -69,6 +69,18 @@ test('Matching long output preserves split UTF-8 characters and normalizes paths
   assert.equal(trial.before.out.slice(200_000), '€<repo>\n')
 })
 
+test('A probe in the repository keeps its imports, and one that never ends says so', async (t) => {
+  const { dir, put } = fixture(t)
+  const probe = `import { Count } from '../lib/api.ts'
+    console.log(process.cwd(), await new Count().up())`
+  put('probes/up.ts', probe)
+  const trial = await tryBoth(dir, 'main', probe, join(dir, 'probes/up.ts'))
+  assert.deepEqual([trial.before.out, trial.after.out], ['<repo> 1\n', '<repo> 2\n'])
+  const after: Run = { code: null, out: '', err: '', leaked: '', late: true }
+  const stuck = describe({ ...trial, verdict: 'one side failed', after })
+  assert.match(stuck, /before  <repo> 1\n  after  Still running after 20 seconds, so jibe stopped it/)
+})
+
 test('Incomplete stdout on any run cannot establish agreement', async (t) => {
   const { dir } = fixture(t)
   const probe = `import { existsSync, writeFileSync } from 'node:fs'

@@ -4,6 +4,7 @@ import { run } from 'node:test'
 import type ts from 'typescript'
 import { typescript } from './compiler.ts'
 import { KnownError, program } from './errors.ts'
+import { progress } from './progress.ts'
 import { graph } from './index.ts'
 import type { Report } from './model.ts'
 
@@ -152,12 +153,14 @@ export function parseContracts(md: string) {
           .slice(1)
           .some((l) => l.trim() && !l.startsWith('-') && !l.startsWith('#'))
       )
-        throw Error('Malformed guarantee ' + id)
-      if (ids.has(id)) throw Error('Duplicate guarantee ' + id)
+        throw new KnownError(
+          'The guarantee ' + (id || 'without an ID') + ' in SPEC.md needs a description, an Anchor line and a Check line.',
+        )
+      if (ids.has(id)) throw new KnownError('SPEC.md has more than one guarantee called ' + id + '.')
       ids.add(id)
       return { id, anchor, file: check[1], title: check[2] }
     })
-  if (!rows.length) throw Error('Empty specification')
+  if (!rows.length) throw new KnownError('SPEC.md has no guarantees yet.')
   return rows
 }
 
@@ -176,13 +179,15 @@ export async function verify(root: string) {
     )
   const approved = readFileSync(join(root, 'spec.lock'), 'utf8').trim().split(/\s+/).sort()
   if (JSON.stringify(approved) !== JSON.stringify(rows.map((r) => r.id).sort()))
-    throw Error('Guarantee set differs from spec.lock. Review the denominator.')
+    throw new KnownError(
+      "The guarantees in SPEC.md don't match the IDs in spec.lock. Review what was added or removed, then update spec.lock.",
+    )
   const index = testLinks(root)
   const files: Record<string, string> = Object.create(null)
   for (const row of rows) {
     const source = row.anchor.split('#')[0]
     if (source.split('/').includes('..') || source.startsWith('/'))
-      throw Error('Expected a repository path')
+      throw new KnownError("The anchor '" + row.anchor + "' in SPEC.md isn't a path in this repository.")
     if (existsSync(join(root, source))) files[source] = readFileSync(join(root, source), 'utf8')
   }
   const symbols = graph(files).entries
@@ -191,10 +196,13 @@ export async function verify(root: string) {
   let errors = 0
   if (checks.length)
     for await (const ev of run({ files: checks, concurrency: 1 })) {
+      if ('file' in ev.data && ev.data.file)
+        progress('Running linked tests · ' + relative(root, ev.data.file))
       if (ev.type === 'test:fail') errors++
       if (ev.type === 'test:pass' && !ev.data.skip && !ev.data.todo && ev.data.file)
         evidence.add(relative(root, ev.data.file).replaceAll('\\', '/') + '#' + ev.data.name)
     }
+  progress()
   const results = rows.map((r) => {
     const matching = index.filter((t) => t.file === r.file && t.title === r.title)
     const issue = !symbols.has(r.anchor)

@@ -83,6 +83,19 @@ test('One generated timeout preserves literal witnesses and discards its partial
   )
 })
 
+test('A call that was waiting for the processor gets another try, and a slow one does not', () => {
+  // Sleeping takes no processor time, like a call on a busy computer.
+  const nap = 'const nap = (ms:number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);'
+  const text = (body: string, inputs: unknown[][]) => run(nap + body, inputs).map((r) => r.text)
+  const waits = 'export function f(n:number) { if (n === 2) nap(300); return n + 1 }'
+  assert.deepEqual(text(waits, [[1], [2], [3]]), ['2', '3', '4'])
+  const [quick, never] = text(waits.replace('300', '30_000'), [[1], [2]])
+  assert.equal(quick, '2')
+  assert.equal(never, 'The call timed out after 1000 ms')
+  const order = 'let seen = 0; export function f(n:number) { if (n === 2) nap(300); return seen++ }'
+  assert.equal(text(order, [[1], [2]])[1], 'Unstable across runs')
+})
+
 test('Wall time and randomness remain inconclusive even when two observations agree', () => {
   const rows = run(
     `export function f(n:number) {

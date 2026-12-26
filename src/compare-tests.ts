@@ -1,9 +1,11 @@
-import { cpSync, lstatSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { unproven } from './behind.ts'
 import { withCopies } from './copies.ts'
 import { testPath, usable } from './paths.ts'
+import { progress } from './progress.ts'
 import { runTests, type Case } from './test-runner.ts'
+import { KnownError } from './errors.ts'
 
 // An entry point is narrower than the set of files a test may depend on.
 export function testEntry(file: string) {
@@ -101,7 +103,12 @@ export async function compareTests(
         const selected = paths.length
           ? requested(root).filter((file) => {
               if (source === 'checkout' && !candidates.includes(file) && !old.includes(file))
-                throw Error('Expected a candidate Node test file or a baseline test: ' + file)
+                throw new KnownError(
+                  existsSync(join(root, file))
+                    ? file +
+                      " isn't a test file that jibe test can run. It takes names such as cart.test.ts, cart.spec.ts and test.ts."
+                    : 'There is no test file ' + file + ' in your checkout or on ' + ref + '.',
+                )
               return available.includes(file)
             })
           : available.sort()
@@ -114,7 +121,7 @@ export async function compareTests(
             )
         } else {
           for (const file of selected)
-            if (!lstatSync(join(after, file)).isFile()) throw Error('Expected a regular test file: ' + file)
+            if (!lstatSync(join(after, file)).isFile()) throw new KnownError(file + ' is a link or a folder. jibe test needs a regular file.')
           // Prepare repeat copies before any test can write into its own tree.
           const repeat = (tree: string) => {
             const other = tree + '-repeat'
@@ -123,11 +130,31 @@ export async function compareTests(
           }
           const b2 = repeat(before),
             a2 = repeat(after)
-          const run = (tree: string) => runTests(tree, selected, hook, timeoutMs)
+          let started = 0
+          const starting = (file: string) =>
+            progress(
+              (source === 'base' ? 'Running the old tests · ' : 'Running tests · ') +
+                ++started +
+                ' of ' +
+                selected.length * 4 +
+                ' · ' +
+                file,
+            )
+          const run = (tree: string) => runTests(tree, selected, hook, timeoutMs, starting)
           const [b, a] = await Promise.all([run(before), run(after)])
           const [bb, aa] = await Promise.all([run(b2), run(a2)])
           tests.push(...pairTests([b, bb, a, aa]))
+          progress()
           for (const t of tests) summary[t.result]++
+          const foreign = (file: string) => !readFileSync(join(after, file), 'utf8').includes('node:test')
+          if (source === 'checkout' && tests.every((t) => t.result === 'unknown') && selected.every(foreign))
+            notes.push(
+              "jibe test runs tests written for Node's own test runner, node:test, and none of these import it. To compare calls, use jibe diff " +
+                ref +
+                ' or jibe try ' +
+                ref +
+                '.',
+            )
         }
         const prior = new Set(baseOverlay)
         const current = new Set(files)
@@ -226,6 +253,8 @@ export function describeTests(report: TestReport, expect?: string, newer = false
   lines.push(kinds.map((k) => report.summary[k] + ' ' + k).join(' · '), ...report.notes)
   lines.push(...priorEvidence(report))
   if (!report.tests.length) lines.push('NO EVIDENCE from checkout tests')
+  if (report.tests.some((t) => t.reason.startsWith('Test run timed out')))
+    lines.push('To give the tests more time, use --timeout-ms.')
   if (expect) {
     const exit = testExit(report, expect, newer)
     lines.push('Expected ' + expect + ' · ' + ['met', 'contradicted', 'usage error', 'inconclusive'][exit])

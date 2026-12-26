@@ -188,6 +188,6 @@ export function holesFor(t: Target): Hole[] {
   if (t.status === 'added' || t.status === 'removed')
     add('decision', 'Review the ' + t.status + ' export. A two-sided replay is unavailable.')
   if (t.status !== 'unknown' && t.samples.some((s) => s.result === 'inconclusive'))
-    add('knowledge', 'At least one observation could not be compared. ' + t.note)
+    add('knowledge', 'Some calls could not be compared. ' + t.note)
   return holes
 }

@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
-import { accessSync, constants, existsSync, statSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:fs'
+import { dirname, extname, join, resolve } from 'node:path'
 import { KnownError, program } from './errors.ts'
 import { nearest } from './nearest-option.ts'
 import { refName } from './revision.ts'
@@ -71,6 +71,31 @@ export function checkRevision(cwd: string, ref: string) {
 export function checkSource(root: string, path: string) {
   if (!existsSync(join(root, path)))
     throw new KnownError('There is no ' + path + ' in this repository. Give the path from its top folder.')
+}
+
+// Nothing would ever check a decision about a misspelled function. A new one can
+// still get its decision first, so refuse only a name that looks like a slip.
+// Otherwise return what is missing.
+export function checkCall(root: string, id: string) {
+  const [path, name] = id.split('#')
+  const missing = (said: string, typed: string, names: string[], kind: string) => {
+    const close = nearest(typed, names)
+    if (!close) return said
+    throw new KnownError(
+      said + ' Did you mean ' + close + '?\nTo record a decision about a new ' + kind + ', create it first.',
+    )
+  }
+  if (!existsSync(join(root, path))) {
+    const args = ['ls-files', '-co', '--exclude-standard', '-z', '--', '*' + extname(path)]
+    const { stdout } = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 180_000_000 })
+    const files = stdout.split('\0').filter(Boolean)
+    return missing('There is no ' + path + ' in this repository.', path, files, 'file')
+  }
+  const source = readFileSync(join(root, path), 'utf8')
+  // A file can export a name in many ways, and all but export * mention it.
+  if (/\bexport\s*\*/.test(source) || source.split(/[^\w$]+/).includes(name)) return
+  const names = source.matchAll(/\bexport\s+(?:async\s+)?(?:function\s*\*?|const|let)\s*([\w$]+)/g)
+  return missing(path + ' has no function called ' + name + '.', name, [...names].map((m) => m[1]), 'function')
 }
 
 // Look without opening the file, so a run that fails leaves an old report alone.

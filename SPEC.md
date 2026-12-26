@@ -83,7 +83,7 @@ Run each invocation with a fresh copy of its arguments. Observe supported return
 
 ### `observe.repeat` Account for instability
 
-Repeat the usable inputs from each batch in a fresh context in reverse order. A timed-out call is inconclusive. Discard its execution context and retain completed observations from other calls. If a result changes, keep that input inconclusive. Treat unresolved imports, timeouts, unsupported returns and asynchronous execution as missing evidence. Treat detected wall-clock and random reads as inconclusive even if the sampled values happen to agree. Repeatability under this check is a limited observation.
+Repeat the usable inputs from each batch in a fresh context in reverse order. A timed-out call is inconclusive. If it spent that time waiting for the processor, as on a busy computer, [try it once more with a longer limit](test/runtime.test.ts) first. Discard its execution context and retain completed observations from other calls. If a result changes, keep that input inconclusive. Treat unresolved imports, timeouts, unsupported returns and asynchronous execution as missing evidence. Treat detected wall-clock and random reads as inconclusive even if the sampled values happen to agree. Repeatability under this check is a limited observation.
 
 - Anchor `src/replay.ts#replay`
 - Check `test/replay.test.ts` · `Order-dependent and unsupported executions remain inconclusive`

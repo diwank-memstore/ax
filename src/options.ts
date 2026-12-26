@@ -2,7 +2,6 @@ import { commands } from './commands.ts'
 import { program } from './errors.ts'
 
 export const options = {
-  build: { type: 'boolean' },
   'include-source': { type: 'boolean' },
   ai: { type: 'boolean' },
   mdx: { type: 'boolean' },
