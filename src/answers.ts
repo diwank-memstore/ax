@@ -96,39 +96,48 @@ function extent(a: Answer) {
   if (!target.test(a.free) || a.cases.length || a.witness || a.property) return false
   return a.within === 'any' ? !a.checkSha256 : target.test(a.within ?? '')
 }
-const parse = (text: string): Answer[] =>
-  text
-    .split('\n')
-    .filter((l) => l.trim())
-    .map((line) => {
-      const a: Answer = JSON.parse(line)
-      if (
-        !a ||
-        ![a.rule, a.by, a.source, a.on].every(present) ||
-        !Array.isArray(a.cases) ||
-        (!a.cases.length && !a.witness && !a.free) ||
-        !extent(a) ||
-        !a.cases.every(valid) ||
-        (a.why !== undefined && !present(a.why)) ||
-        (a.scope !== undefined && !present(a.scope)) ||
-        (a.witness !== undefined && !valid(a.witness)) ||
-        (a.checkSha256 !== undefined &&
-          (!(a.property || a.free) || !/^[0-9a-f]{64}$/.test(a.checkSha256))) ||
-        (a.property !== undefined &&
-          (!['approved', 'proposed'].includes(a.property) ||
-            a.cases.length !== 1 ||
-            a.cases[0].want !== 'true'))
-      )
-        throw Error('Invalid record in ' + file)
-      return a
-    })
+const parse = (text: string, where = file): Answer[] =>
+  text.split('\n').flatMap((line, i) => {
+    if (!line.trim()) return []
+    const wrong = () =>
+      new KnownError('Line ' + (i + 1) + ' of ' + where + " isn't a decision that jibe can read.")
+    let a: Answer
+    try {
+      a = JSON.parse(line)
+    } catch {
+      throw wrong()
+    }
+    if (
+      !a ||
+      ![a.rule, a.by, a.source, a.on].every(present) ||
+      !Array.isArray(a.cases) ||
+      (!a.cases.length && !a.witness && !a.free) ||
+      !extent(a) ||
+      !a.cases.every(valid) ||
+      (a.why !== undefined && !present(a.why)) ||
+      (a.scope !== undefined && !present(a.scope)) ||
+      (a.witness !== undefined && !valid(a.witness)) ||
+      (a.checkSha256 !== undefined &&
+        (!(a.property || a.free) || !/^[0-9a-f]{64}$/.test(a.checkSha256))) ||
+      (a.property !== undefined &&
+        (!['approved', 'proposed'].includes(a.property) ||
+          a.cases.length !== 1 ||
+          a.cases[0].want !== 'true'))
+    )
+      throw wrong()
+    return a
+  })
 
 // Accept only an export path and JSON arguments. Never eval stored text.
 function call(expr: string, want: string, reject?: string): Call {
   const start = expr.indexOf('('),
     id = expr.slice(0, start)
   if (start < 1 || !expr.endsWith(')') || !target.test(id))
-    throw Error('Expected a repo-relative call such as cart.ts#fee(4)')
+    throw new KnownError(
+      "Can't read the call '" +
+        expr +
+        "'. Write it as FILE#FUNCTION(ARGUMENTS), such as cart.ts#fee(4), with the path from the top of the repository.",
+    )
   const raw = expr.slice(start + 1, -1)
   let args: unknown[]
   try {
@@ -138,12 +147,13 @@ function call(expr: string, want: string, reject?: string): Call {
     throw new KnownError("Can't read the arguments in " + expr + '. Write them as JSON, such as 4 or "pen".')
   }
   const c = { id, args, want, reject }
-  if (reject !== undefined && matches(want, reject)) throw Error('Wanted and rejected outcomes must differ')
+  if (reject !== undefined && matches(want, reject))
+    throw new KnownError('Wanted and rejected outcomes must differ')
   return c
 }
 function finite(_key: string, value: unknown) {
   if (typeof value === 'number' && (!Number.isFinite(value) || Object.is(value, -0)))
-    throw Error('Use finite JSON numbers other than -0')
+    throw new KnownError('Use finite JSON numbers other than -0')
   return value
 }
 // Match the worker's lossless display for the supported JSON subset.
@@ -163,7 +173,9 @@ function expected(raw: string) {
   try {
     return render(JSON.parse(raw, finite))
   } catch {
-    throw Error('Expected a JSON value, e.g. true, 3 or "X"')
+    throw new KnownError(
+      "Can't read '" + raw + "' as JSON. Write a number as 3, and text with its own quotes, as in '\"pen\"'.",
+    )
   }
 }
 export const accepts = (c: Call, got: string) => matches(c.want, got) || (c.or !== undefined && matches(c.or, got))
@@ -182,37 +194,38 @@ function matches(want: string | null, got: string) {
 
 export function explicit(rule: string, o: Options): Answer {
   if (!present(rule) || ![o.by, o.source, o.scope].every(present))
-    throw Error('Give a rule, --scope, --by and --source.')
+    throw new KnownError('Give a rule, --scope, --by and --source.')
   if (o.expr !== undefined && (o.property !== undefined || o.witness !== undefined))
-    throw Error('Use --expr for one exact decision or --property with an optional --witness.')
+    throw new KnownError('Use --expr for one exact decision or --property with an optional --witness.')
   if (o.status !== undefined && (!o.property || !['approved', 'proposed'].includes(o.status)))
-    throw Error('Use --status proposed or approved with --property.')
-  if (o['witness-want'] !== undefined && !o.witness) throw Error('--witness-want needs --witness.')
+    throw new KnownError('Use --status proposed or approved with --property.')
+  if (o['witness-want'] !== undefined && !o.witness) throw new KnownError('--witness-want needs --witness.')
   if (
     o.throws !== undefined &&
     (!o.expr || o.want !== undefined || o.reject !== undefined || !/^[A-Za-z_$][\w$]*$/.test(o.throws))
   )
-    throw Error('Use --throws TypeError or --throws any with --expr alone.')
+    throw new KnownError('Use --throws TypeError or --throws any with --expr alone.')
   if (o.expr !== undefined && o.want === undefined && !o.throws)
-    throw Error('--expr needs --want JSON or --throws NAME')
+    throw new KnownError('--expr needs --want JSON or --throws NAME.')
   if (!o.property && !o.expr && (o.want !== undefined || o.reject !== undefined))
-    throw Error('Use --witness-want with a standalone witness.')
+    throw new KnownError('Use --witness-want with a standalone witness.')
   if (o.free !== undefined) {
     const others = [o.expr, o.property, o.witness, o.want, o.throws, o.reject, o.status, o['witness-want']]
     if (!target.test(o.free) || [...others, o.keep].some((x) => x !== undefined))
-      throw Error('Use --free with one exported function, such as cart.ts#tags, and no calls or outcomes.')
+      throw new KnownError('Use --free with one exported function, such as cart.ts#tags, and no calls or outcomes.')
     if (o.within !== 'any' && !target.test(o.within ?? ''))
-      throw Error(
+      throw new KnownError(
         "Say how far it may change. Use --within 'test/check.ts#sameTags', an export that takes the old and new results and returns true if the change is fine, or --within any if nobody minds.",
       )
-  } else if (o.within !== undefined) throw Error('--within needs --free.')
+  } else if (o.within !== undefined) throw new KnownError('--within needs --free.')
   const cases: Call[] = []
   if (o.property || o.expr) {
     const want = o.throws ? 'throws ' + o.throws : expected(o.want ?? 'true')
-    if (o.property && want !== 'true') throw Error('A property should return true or {holds, cases}.')
+    if (o.property && want !== 'true') throw new KnownError('A property should return true or {holds, cases}.')
     cases.push(call((o.property ?? o.expr)!, want, o.reject === undefined ? undefined : expected(o.reject)))
   }
-  if (!cases.length && !o.witness && !o.free) throw Error('Supply --expr, --property, --witness or --free')
+  if (!cases.length && !o.witness && !o.free)
+    throw new KnownError('Supply --expr, --property, --witness or --free.')
   return {
     rule,
     by: o.by!,
@@ -240,7 +253,7 @@ export function mdxEntry(a: Answer): Entry {
   const [c] = a.cases
   if (a.scope !== exactScope || a.property || a.free || a.witness ||
       a.cases.length !== 1 || c.or !== undefined || c.want === null)
-    throw Error('Use --mdx with one --expr and --want. Scope is this call only.')
+    throw new KnownError('Use --mdx with one --expr and --want. Scope is this call only.')
   const entry = {
     rule: a.rule, by: a.by, source: a.source, on: a.on, why: a.why,
     expr: expression(c), want: c.want, reject: c.reject,
@@ -266,7 +279,7 @@ export function load(cwd: string, base: string) {
   const now = existsSync(join(root, file)) ? parse(readFileSync(join(root, file), 'utf8')) : []
   // Ask whether the base has the file, so a corrupt one is an error and not an absence.
   const recorded = git(root, 'ls-tree', '--name-only', base, '--', file).trim()
-  const old = recorded ? parse(git(root, 'show', base + ':' + file)) : []
+  const old = recorded ? parse(git(root, 'show', base + ':' + file), file + ' in ' + base.slice(0, 9)) : []
   const mdx = entries(root, base)
   now.push(...mdx.now.map(fromEntry))
   old.push(...mdx.old.map(fromEntry))
@@ -483,7 +496,7 @@ export function settle(cwd: string, d: Report): Settled {
   out.gaps.push(...holes)
   for (const f of d.files)
     if (/\.[cm]?[jt]sx?$/.test(f) && !testPath(f) && !d.source.includes(f))
-      out.gaps.push(f + '  Outside TypeScript replay.')
+      out.gaps.push(f + '  jibe diff does not compare this file.')
   // Exports reached from the same changed declaration share one question.
   const groups = new Map<string, Question>()
   for (const t of d.targets) {
@@ -543,8 +556,8 @@ export function decide(
   o: { rule: string; keep: string; by?: string; source?: string; only?: string[]; all?: boolean },
 ): Answer {
   if (![o.by, o.source, o.rule].every(present))
-    throw Error('An answer needs --by and --source. Record who decided and where.')
-  if (!['before', 'after', 'either'].includes(o.keep)) throw Error('Keep before, after or either.')
+    throw new KnownError('An answer needs --by and --source. Record who decided and where.')
+  if (!['before', 'after', 'either'].includes(o.keep)) throw new KnownError('Keep before, after or either.')
   const cases = d.targets
     .filter((t) => !o.only?.length || o.only.includes(t.name) || o.only.includes(t.id))
     .flatMap((t) => t.samples.filter((s) => s.result === 'different').map((s) => ({ t, s })))
@@ -554,9 +567,9 @@ export function decide(
       want: o.keep === 'after' ? s.after : s.before,
       or: o.keep === 'either' ? s.after : undefined,
     }))
-  if (!cases.length) throw Error('That report has no differing call to decide.')
+  if (!cases.length) throw new KnownError('That report has no differing call to decide.')
   if (cases.length > 1 && !o.all)
-    throw Error(
+    throw new KnownError(
       'This would approve ' +
         cases.length +
         ' calls. Select one with --expr and --want, or record an approved property.' +
@@ -575,13 +588,13 @@ export function save(cwd: string, a: Answer) {
   if (a.free) {
     const module = join(root, a.free.split('#')[0])
     if (!exported(a.free, existsSync(module) ? readFileSync(module, 'utf8') : undefined))
-      throw Error('Cannot find an exported function ' + a.free + '. Use the name that jibe diff shows.')
+      throw new KnownError('Cannot find an exported function ' + a.free + '. Use the name that jibe diff shows.')
   }
   const prior = existsSync(path) ? readFileSync(path, 'utf8') : ''
   const line = JSON.stringify(a)
   parse(line)
   if (parse(prior).some((old) => JSON.stringify(old) === line))
-    throw Error('This decision is already recorded.')
+    throw new KnownError('This decision is already recorded.')
   appendFileSync(path, (prior && !prior.endsWith('\n') ? '\n' : '') + line + '\n')
   return a
 }

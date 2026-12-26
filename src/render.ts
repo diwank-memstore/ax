@@ -171,7 +171,7 @@ function launch(reports: Report[]) {
       `<div class="stat"><div class="eyebrow">Changed exports</div><strong>${s.changed} <span>/ ${s.sampled} sampled</span></strong><small>${s.unknown} unknown · ${r.targets.length} candidates</small></div>
     <div class="stat"><div class="eyebrow">Output differences</div><strong>${fmt(s.differences)} <span>/ ${fmt(s.attempts - s.inconclusive)} compared</span></strong><small>${fmt(s.inconclusive)} inconclusive</small></div>
     <div class="stat"><div class="eyebrow">Differences by input source</div>${rail(originChoices.map((k) => [k, s[k]]))}<div class="legend">${originChoices.map((k) => `<span><i class="${k}"></i>${esc(k[0].toUpperCase() + k.slice(1))} ${r.targets.flatMap((t) => t.samples).filter((p) => p.origin === k && p.result === 'different').length}/${fmt(s[k])}</span>`).join('')}</div></div>
-    <button class="stat" data-tab="holes"><span class="eyebrow">Open work</span><strong class="cta">${plural(r.holes.length, 'hole')} →</strong><small>Adherence unscored</small></button>`
+    <button class="stat" data-tab="holes"><span class="eyebrow">Open work</span><strong class="cta">${plural(r.holes.length, 'hole')} →</strong><small>Things to decide or check</small></button>`
     $('notes').innerHTML =
       `<p>Each export is a candidate for a behavior spec. Matching samples leave other inputs open.</p>${r.notes.map((n) => `<p>${esc(n)}</p>`).join('')}`
     $('targets').innerHTML =

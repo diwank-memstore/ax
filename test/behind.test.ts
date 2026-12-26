@@ -75,7 +75,7 @@ test('A ref with three dots leaves out newer work on it, in every command', asyn
   assert.deepEqual(local.files, ['src/extra.ts', 'src/label.ts'], 'keeps uncommitted work')
   const who = ['--by', 'Owner', '--source', 'PR-1']
   const keep = await jibe(['answer', 'main...', 'Label', 'src/label.ts#label', '--keep', 'after', ...who])
-  assert.match(keep.err, /^Error: This would approve 7 calls/, 'compared, with no warning first')
+  assert.match(keep.err, /^This would approve 7 calls/, 'compared, with no warning first')
 
   // Merging main moves the split, so work already merged from it stays out too.
   git('merge', '-q', '--no-edit', 'main')

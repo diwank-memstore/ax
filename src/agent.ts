@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { withCopies } from './copies.ts'
 import { KnownError } from './errors.ts'
+import { progress } from './progress.ts'
 import { stopWithJibe } from './interrupt.ts'
 import { sensitive } from './navigation.ts'
 import { observe, type Launch, type Run } from './try.ts'
@@ -394,6 +395,7 @@ export async function explore(
         leaks: join(scratch, relative(temp, tree) + '.leaks'),
       })
       await checkSandbox(launch(scratch), scratch, join(home, 'config.toml'))
+      progress('Waiting for Codex to read the change and write probes, for up to ' + timeoutMs / 1000 + ' seconds')
       const { body, tokens } = await ask(codex, home, scratch, task(goal, changed), env, timeoutMs)
       const answer = decode(body)
       const verify = async <T extends Observation>(o: T) => {
@@ -408,8 +410,17 @@ export async function explore(
       }
       const findings: Exploration['findings'] = []
       const held: Exploration['held'] = []
-      for (const f of answer.findings) findings.push(await verify(f))
-      for (const h of answer.held) held.push(await verify(h))
+      const all = answer.findings.length + answer.held.length
+      const count = () => progress('Checking probe ' + (findings.length + held.length + 1) + ' of ' + all)
+      for (const f of answer.findings) {
+        count()
+        findings.push(await verify(f))
+      }
+      for (const h of answer.held) {
+        count()
+        held.push(await verify(h))
+      }
+      progress()
       return {
         model,
         findings,

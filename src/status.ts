@@ -1,8 +1,11 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { analyze } from './diff.ts'
+import { realpathSync } from 'node:fs'
+import { probePath } from './hint.ts'
 import { describe, expression, load, settle, decisionExit } from './answers.ts'
 import { testEntry } from './compare-tests.ts'
 import { behind, describeBehind } from './behind.ts'
+import { testPath } from './paths.ts'
 import { checkRevision } from './preflight.ts'
 import { baseCommit } from './revision.ts'
 
@@ -11,6 +14,14 @@ const git = (cwd: string, ...args: string[]) =>
 const limited = (items: string[], n = 5) =>
   items.length <= n ? items : [...items.slice(0, n), '… ' + (items.length - n) + ' more · use --json']
 const clean = (s: string) => s.replace(/[\p{Cc}\p{Cf}]/gu, ' ').slice(0, 280)
+
+// jibe test only runs tests written for Node's own runner. Look for one mention,
+// since a test can also get it from a shared helper.
+function usesNodeTest(root: string) {
+  const args = ['grep', '-l', '-z', '--untracked', '-F', '-e', "'node:test'", '-e', '"node:test"']
+  const { stdout } = spawnSync('git', args, { cwd: root, encoding: 'utf8' })
+  return (stdout ?? '').split('\0').some((f) => testEntry(f) || testPath(f))
+}
 
 // Orientation must work before the first commit and must not load target code.
 export function status(cwd: string, ref: string, run: boolean) {
@@ -55,7 +66,8 @@ export function status(cwd: string, ref: string, run: boolean) {
     ),
   ].sort()
   const tests = git(root, 'ls-files', '-co', '--exclude-standard', '-z').split('\0').filter(testEntry)
-  const next = tests.length ? 'jibe test ' + ref : 'write a probe for jibe try ' + ref + ' < probe.ts'
+  const probe = 'jibe try ' + ref + ' ' + probePath(realpathSync(cwd), root) + ', with a probe you write'
+  const next = tests.length && usesNodeTest(root) ? 'jibe test ' + ref : probe
   const lines = [
     'jibe · ' +
       ref +
@@ -98,12 +110,19 @@ export function status(cwd: string, ref: string, run: boolean) {
         }),
       ),
     )
-    lines.push(
-      'Not run. In a trusted checkout use jibe --run' +
-        (ref === 'HEAD' ? '' : ' --base ' + ref) +
-        ' to compare calls and replay decisions.',
-    )
-    lines.push('Next  ' + next + ' · jibe answer --help to record an approved decision')
+    if (!files.length)
+      lines.push(
+        ref === 'HEAD'
+          ? 'Nothing has changed since your last commit. To compare with a branch, use jibe --base main.'
+          : 'Your checkout has the same files as ' + ref + '.',
+      )
+    if (files.length || now.length)
+      lines.push(
+        'Not run. In a trusted checkout use jibe --run' +
+          (ref === 'HEAD' ? '' : ' --base ' + ref) +
+          ' to compare calls and replay decisions.',
+      )
+    if (files.length) lines.push('Next  ' + next + ' · jibe answer --help to record an approved decision')
     return {
       data: { ran: false, ref, base, behind: newer, files, tests, decisions: now, edited },
       text: lines.map(clean).join('\n'),
@@ -134,7 +153,7 @@ export function status(cwd: string, ref: string, run: boolean) {
   lines.push(...limited(describe(checks).split('\n'), 12))
   if (!s.attempts && files.length) lines.push('No changed calls compared.')
   if (s.unknown || checks.gaps.length || files.length)
-    lines.push('Next  ' + next + ' · jibe try ' + ref + ' < probe.ts for a caller')
+    lines.push('Next  ' + (next === probe ? probe : next + ' · ' + probe))
   if (checks.questions.length) lines.push('Check scope and source before recording. See jibe answer --help.')
   return {
     data: { ran: true, ref, base, behind: newer, files, tests, decisions: now, checks, summary: s },

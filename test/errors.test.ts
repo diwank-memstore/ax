@@ -61,7 +61,25 @@ test('A mistyped or incomplete command names what is wrong and what to type', as
     [['answer', 'Rule', '--want', '2', ...who], /^--want needs --expr/],
     [['answer', 'Rule', ...call, ...who], /--scope, or use --mdx/],
     [['answer', 'Rule', ...who, '--mdx', '--want', '2', '--expr', 'src/price.ts#price(x)'], /as JSON/],
-    [['answer', 'Rule', ...who, '--mdx', '--want', '2', '--expr', 'lib/price.ts#price(1)'], /no lib in/],
+    [
+      ['answer', 'Rule', ...who, '--mdx', '--want', '2', '--expr', 'lib/price.ts#price(1)'],
+      /^There is no lib\/price\.ts .* Did you mean src\/price\.ts\?\n/,
+    ],
+    [
+      ['answer', 'Rule', ...who, '--scope', 'all', '--want', '2', '--expr', 'src/price.ts#prise(1)'],
+      /^src\/price\.ts has no function called prise\. Did you mean price\?\nTo record .* create it first/,
+    ],
+    [
+      ['answer', 'Rule', ...who, '--scope', 'all', '--want', 'two', '--expr', 'src/price.ts#price(1)'],
+      /^Can't read 'two' as JSON\./,
+    ],
+    [
+      ['answer', 'Rule', ...who, '--scope', 'all', '--want', '2', '--expr', 'price(1)'],
+      /^Can't read the call 'price\(1\)'\. Write it as FILE#FUNCTION/,
+    ],
+    [['try', 'main', 'nope.ts'], /^There is no file at nope\.ts\./],
+    [['try', 'main', 'src'], /^src is a folder\./],
+    [['try', 'main', 'a.ts', 'b.ts'], /one probe file, and nothing after them\. Leave out 'b\.ts'\./],
     [['try', 'main', '--expect', 'equal'], /not 'equal'/],
   ])
 })
@@ -102,7 +120,9 @@ test('Every command has its own help, and its examples would run', async (t) => 
 
 test('The version matches the plugin', async (t) => {
   const { jibe } = repo(t, shop)
-  const { version } = JSON.parse(readFileSync(join(import.meta.dirname, '../plugin.json'), 'utf8'))
+  const read = (file: string) => JSON.parse(readFileSync(join(import.meta.dirname, '..', file), 'utf8'))
+  const { version } = read('plugin.json')
+  assert.equal(read('package.json').version, version)
   assert.deepEqual(await jibe(['--version']), { code: 0, out: 'jibe ' + version + '\n', err: '' })
 })
 
@@ -245,6 +265,19 @@ const failures: [name: string, request: typeof fetch, said: RegExp][] = [
   ['an empty object', async () => Response.json({}), /answer that jibe couldn't use/],
 ]
 
+test('A 429 says whether to wait or to check the billing', async () => {
+  const said = async (error: object) => {
+    const request = async () => Response.json({ error: { message: key, ...error } }, { status: 429 })
+    const held = await inspect(claim, key, request)
+    return 'reason' in held ? held.reason : ''
+  }
+  const wait = await said({ type: 'requests', code: 'rate_limit_exceeded' })
+  const pay = await said({ type: 'insufficient_quota', code: 'credit_balance_exhausted' })
+  assert.match(wait, /limiting how fast you can send requests \(HTTP 429\)\. Wait a minute/)
+  assert.match(pay, /out of credit or has reached a spending limit \(HTTP 429\)\. Check its billing/)
+  assert.doesNotMatch(wait + pay, partial)
+})
+
 test('Each model command says why OpenAI failed, and never repeats the key', async (t) => {
   const { cwd, put } = repo(t, shop)
   put('src/price.ts', price(2))
@@ -291,7 +324,7 @@ test('A rejected key keeps each exit code and stays out of the output and the re
     [['ask', 'main', '--ai'], 3],
     [['ask', 'main', '--ai', '--json'], 3],
     [[...record, '--by', 'Owner', '--source', 'PR-1', '--ai', '--json'], 3],
-    [['review', 'main', '--goal', 'Raise prices'], 2],
+    [['review', 'main', '--goal', 'Raise prices'], 3],
   ] as [string[], number][]) {
     const r = run(args)
     assert.equal(r.code, code, args.join(' '))

@@ -107,7 +107,7 @@ test('Nobody can record an answer without a person and a source, or remove one q
   repo.commit()
   repo.put(file, '')
   repo.put('api.ts', strict)
-  assert.throws(repo.ask, SyntaxError)
+  assert.throws(repo.ask, /^Error: Line 1 of decisions\.jsonl in \w{9} isn't a decision/)
 })
 
 test('A new input on a decided export is still a question', (t) => {

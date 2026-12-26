@@ -1,13 +1,21 @@
 import { isUtf8 } from 'node:buffer'
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { unproven } from './behind.ts'
 import { withCopies } from './copies.ts'
 import { stopWithJibe } from './interrupt.ts'
+import { progress } from './progress.ts'
 import { pathToFileURL } from 'node:url'
 
-export type Run = { code: number | null; out: string; err: string; leaked: string; incomplete?: string }
+export type Run = {
+  code: number | null
+  out: string
+  err: string
+  leaked: string
+  incomplete?: string
+  late?: true // ran out of time
+}
 // Run a probe through another command, such as a sandbox. The leak log must be
 // somewhere that command lets the probe write. env may set JIBE_LOADED to a file
 // that receives the path of each repository module the probe loads.
@@ -26,15 +34,22 @@ export type Trial = {
 
 // Two copies of the repository, one probe. The author of a change knows which
 // inputs matter. This supplies the part they cannot do by reading the code.
-export async function tryBoth(cwd: string, ref: string, source: string): Promise<Trial> {
+// A probe from a file in the repository keeps its relative imports. Any other
+// probe runs as if it were in the current folder.
+export async function tryBoth(cwd: string, ref: string, source: string, file?: string): Promise<Trial> {
   return withCopies(
     cwd,
     ref,
     () => false,
-    async ({ before, after, hook, at, notes, base }) => {
-      const run = (tree: string) => observe(tree, at, source, hook)
+    async ({ before, after, hook, root, at, notes, base }) => {
+      const home = file && relative(root, dirname(realpathSync(file)))
+      const from = home === undefined || home.startsWith('..') ? at : home
+      const run = (tree: string) => observe(tree, at, source, hook, undefined, from)
+      progress('Running the probe on both versions')
       const [b1, a1] = await Promise.all([run(before), run(after)])
+      progress('Running it again to see if the result is stable')
       const [b2, a2] = await Promise.all([run(before), run(after)])
+      progress()
       return { ref, base, probe: source, ...judge([b1, b2], [a1, a2]), before: b1, after: a1, notes }
     },
   )
@@ -60,6 +75,7 @@ export function judge(before: Run[], after: Run[]): { verdict: Verdict; why: str
 // Enums and constructor parameter properties need a transform, not just stripping.
 const flags = ['--experimental-transform-types']
 const stdoutLimit = 8 * 1024 * 1024
+const seconds = 20
 const diagnosticLimit = 200_000
 
 export function observe(
@@ -68,10 +84,12 @@ export function observe(
   source: string,
   hook: string,
   launch?: Launch,
+  from = at,
 ): Promise<Run> {
   const leaks = launch?.leaks ?? join(tree, '.jibe-leaks')
-  const file = join(tree, at, '.jibe-probe.mts')
-  mkdirSync(dirname(file), { recursive: true })
+  const file = join(tree, from, '.jibe-probe.mts')
+  const cwd = join(tree, at)
+  for (const folder of [cwd, dirname(file)]) mkdirSync(folder, { recursive: true })
   writeFileSync(file, source)
   writeFileSync(leaks, '')
   const command = [process.execPath, ...flags, '--import', pathToFileURL(hook).href, file]
@@ -79,7 +97,7 @@ export function observe(
   const env = launch?.env ?? { ...process.env, OPENAI_API_KEY: undefined, NODE_TEST_CONTEXT: undefined }
   return new Promise((done) => {
     const child = spawn(argv[0], argv.slice(1), {
-      cwd: dirname(file),
+      cwd,
       env: {
         ...env,
         TZ: 'UTC',
@@ -87,7 +105,7 @@ export function observe(
         NODE_NO_WARNINGS: '1',
         JIBE_LEAKS: leaks,
       },
-      timeout: 20_000,
+      timeout: seconds * 1000,
       killSignal: 'SIGKILL',
       stdio: ['ignore', 'pipe', 'pipe'],
     })
@@ -111,9 +129,10 @@ export function observe(
       const leaked = readFileSync(leaks, 'utf8').split('\n')[0]
       const run = { code, out: '', err: clean(err).slice(0, diagnosticLimit), leaked }
       if (bytes > stdoutLimit) return done({ ...run, incomplete: 'Probe stdout exceeded the 8 MiB limit' })
+      const late = code === null && child.killed && { late: true as const }
       const out = Buffer.concat(chunks, bytes)
-      if (!isUtf8(out)) return done({ ...run, incomplete: 'Probe stdout is not valid UTF-8' })
-      done({ ...run, out: clean(out.toString()) })
+      if (!late && !isUtf8(out)) return done({ ...run, incomplete: 'Probe stdout is not valid UTF-8' })
+      done({ ...run, out: clean(out.toString()), ...late })
     })
   })
 }
@@ -161,11 +180,13 @@ export function describe(t: Trial, expected?: string, newer = false) {
   const lines = [t.verdict.toUpperCase() + '  ' + t.base.slice(0, 9) + ' → checkout']
   if (t.why) lines.push(t.why)
   const failure = (r: Run) =>
-    r.err.split('\n').find((l) => /^\w*(Error|Exception)\b.*: /.test(l.trim())) || r.err.slice(0, 200)
-  if (t.verdict === 'no evidence' && t.before.code) lines.push('  ' + failure(t.before))
+    r.late
+      ? 'Still running after ' + seconds + ' seconds, so jibe stopped it'
+      : r.err.split('\n').find((l) => /^\w*(Error|Exception)\b.*: /.test(l.trim())) || r.err.slice(0, 200)
+  if (t.verdict === 'no evidence' && (t.before.code || t.before.late)) lines.push('  ' + failure(t.before))
   if (t.verdict === 'one side failed')
     for (const side of ['before', 'after'] as const)
-      lines.push('  ' + side + '  ' + (t[side].code ? failure(t[side]) : t[side].out.slice(0, 300)))
+      lines.push('  ' + side + '  ' + (t[side].code === 0 ? t[side].out.slice(0, 300).trimEnd() : failure(t[side])))
   if (t.verdict === 'different') {
     const changes = lineDiff(t.before.out, t.after.out)
     const preview = changes.slice(0, 24)

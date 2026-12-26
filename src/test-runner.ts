@@ -167,6 +167,7 @@ export async function runTests(
   files: string[],
   hook: string,
   timeoutMs: number,
+  starting: (file: string) => void = () => {},
 ): Promise<Case[]> {
   const dir = mkdtempSync(join(dirname(hook), 'jibe-tests-'))
   const worker = join(dir, 'runner.mts')
@@ -182,6 +183,7 @@ export async function runTests(
         rows.push(unknown(file, 'Test run timed out before this file'))
         continue
       }
+      starting(file)
       writeFileSync(leaks, '')
       const cases = await runFile(tree, file, hook, worker, leaks, ms)
       const leaked = readFileSync(leaks, 'utf8').split('\n')[0]

@@ -23,7 +23,7 @@ const meter = 'export function charge(minutes:number) {return Math.ceil(minutes/
 
 test('view reads the sidecar without a root document and preserves a counterexample', async (t) => {
   const r = repo(t, { 'meter.ts': meter, 'meter.decisions.mdx': decision })
-  const cmd = ['view', '--build', '--json', '--run']
+  const cmd = ['view', '--json', '--run']
   const ok = await r.jibe(cmd)
   assert.equal(ok.code, 0, ok.err)
   assert.equal(JSON.parse(ok.out).counts.pass, 1)

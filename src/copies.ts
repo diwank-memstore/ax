@@ -13,6 +13,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
 import { baseCommit } from './revision.ts'
+import { KnownError } from './errors.ts'
 
 type Copies = {
   base: string
@@ -118,7 +119,7 @@ export async function withCopies<T>(
         // A base symlink must never redirect writes outside a disposable copy.
         const parent = dirname(to)
         mkdirSync(parent, { recursive: true })
-        if (realpathSync(parent) !== parent) throw Error('Linked directory in comparison path: ' + file)
+        if (realpathSync(parent) !== parent) throw new KnownError('Linked directory in comparison path: ' + file)
         if (stat.isSymbolicLink()) symlinkSync(readlinkSync(from), to)
         else copyFileSync(from, to)
       }
@@ -128,7 +129,7 @@ export async function withCopies<T>(
         const to = join(tree, dep)
         const parent = dirname(to)
         mkdirSync(parent, { recursive: true })
-        if (realpathSync(parent) !== parent) throw Error('Linked dependency directory: ' + dep)
+        if (realpathSync(parent) !== parent) throw new KnownError('Linked dependency directory: ' + dep)
         // Git already wrote a link tracked in the base, which may point somewhere
         // else. Unlink it only after the check above, so the removal stays inside
         // the copy. A tracked directory is source, so let symlinkSync reject it.

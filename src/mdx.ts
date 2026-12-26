@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { appendFileSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { KnownError } from './errors.ts'
 
 // This is a data-only subset of MDX. Parsing a decision never imports the document.
 export type Entry = {
@@ -27,7 +28,7 @@ function section(e: Entry) {
 
 export function parse(path: string, text: string): Entry[] {
   const fail = (): never => {
-    throw Error('Invalid decision in ' + path + '. See jibe answer --help.')
+    throw new KnownError('Invalid decision in ' + path + '. See jibe answer --help.')
   }
   const blocks = text
     .replace(/\r\n/g, '\n')
@@ -62,7 +63,7 @@ function local(root: string, path: string) {
   const full = join(root, path)
   const stat = lstatSync(full, { throwIfNoEntry: false })
   if (!stat) return
-  if (!stat.isFile() || realpathSync(full) !== full) throw Error('Expected a regular file at ' + path)
+  if (!stat.isFile() || realpathSync(full) !== full) throw new KnownError('Expected a regular file at ' + path)
   return readFileSync(full, 'utf8')
 }
 
@@ -115,16 +116,16 @@ export function append(root: string, module: string, entry: Entry) {
     realpathSync(dirname(full)) !== dirname(full) ||
     spawnSync('git', ['check-ignore', '--', path], { cwd: root }).status !== 1
   )
-    throw Error('Cannot write a decision through a link or to an ignored path')
+    throw new KnownError('Cannot write a decision through a link or to an ignored path')
   const prefix = bookPrefix(path, (p) => local(root, p) !== undefined)
-  if (!entry.expr.startsWith(prefix)) throw Error('Expected a call within ' + prefix)
+  if (!entry.expr.startsWith(prefix)) throw new KnownError('Expected a call within ' + prefix)
   entry = { ...entry, expr: entry.expr.slice(prefix.length) }
   const body = section(entry)
-  if (Object.values(entry).some((s) => s && /[\r\n]/.test(s))) throw Error('Use single-line fields.')
+  if (Object.values(entry).some((s) => s && /[\r\n]/.test(s))) throw new KnownError('Use single-line fields.')
   parse(path, body)
   const prior = local(root, path)
   if (prior !== undefined && parse(path, prior).some((e) => e.expr === entry.expr))
-    throw Error('A decision for this call already exists in ' + path)
+    throw new KnownError('A decision for this call already exists in ' + path)
   appendFileSync(full, (prior === undefined ? '' : prior.endsWith('\n') ? '\n' : '\n\n') + body)
   return path
 }

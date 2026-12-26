@@ -1,14 +1,17 @@
-import { KnownError, program } from './errors.ts'
+import { KnownError, program, Unanswered } from './errors.ts'
+import { progress } from './progress.ts'
 
 export type Body = { model: string } & Record<string, unknown>
 const seconds = 30
 export const unusable = (why = '') =>
-  new KnownError(
+  new Unanswered(
     'OpenAI sent an answer that ' + program + " couldn't use. " + (why && why + '. ') + 'Try again.',
   )
 
-// Report the status alone. OpenAI repeats part of a rejected key in the body.
-export function refused(status: number, model: string) {
+// Report the status, and which kind of limit it was. Never repeat the body,
+// because OpenAI puts part of a rejected key in it.
+export function refused(status: number, model: string, body?: unknown) {
+  const { type, code: limit } = (body as { error?: Record<string, unknown> } | undefined)?.error ?? {}
   const code = ' (HTTP ' + status + '). '
   if (status === 401 || status === 403)
     return (
@@ -17,6 +20,14 @@ export function refused(status: number, model: string) {
       'Check that it is current and can use ' +
       model +
       '.'
+    )
+  if (status === 429 && (limit === 'rate_limit_exceeded' || limit === 'slow_down'))
+    return 'OpenAI is limiting how fast you can send requests' + code + 'Wait a minute and try again.'
+  if (status === 429 && type === 'insufficient_quota')
+    return (
+      'Your OpenAI account is out of credit or has reached a spending limit' +
+      code +
+      'Check its billing and limits. Trying again before that changes will fail.'
     )
   if (status === 429)
     return (
@@ -40,8 +51,9 @@ export async function post(
     throw new KnownError('OPENAI_API_KEY contains a space or another character that no key has. Copy it again.')
   const text = JSON.stringify(body)
   const signal = AbortSignal.timeout(seconds * 1000)
-  const late = () => new KnownError('OpenAI timed out after ' + seconds + ' seconds. Try again later.')
+  const late = () => new Unanswered('OpenAI timed out after ' + seconds + ' seconds. Try again later.')
   let response: Response
+  progress('Waiting for OpenAI, for up to ' + seconds + ' seconds')
   try {
     response = await request('https://api.openai.com/v1/' + path, {
       method: 'POST',
@@ -52,9 +64,14 @@ export async function post(
     })
   } catch {
     if (signal.aborted) throw late()
-    throw new KnownError('Could not reach OpenAI. Check your connection and try again.')
+    throw new Unanswered('Could not reach OpenAI. Check your connection and try again.')
+  } finally {
+    progress()
   }
-  if (!response.ok) throw new KnownError(refused(response.status, body.model))
+  if (!response.ok) {
+    const reply = response.status === 429 ? await response.json().catch(() => undefined) : undefined
+    throw new Unanswered(refused(response.status, body.model, reply))
+  }
   return response.json().catch(() => {
     throw signal.aborted ? late() : unusable()
   })

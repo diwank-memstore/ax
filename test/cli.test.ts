@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { globSync, readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { commands, help } from '../src/commands.ts'
 import { misuse, options, uses } from '../src/options.ts'
@@ -140,4 +141,85 @@ test('jibe says when a report it writes will count as a change', async (t) => {
   assert.equal(page.err.match(counted)?.[1], 'review.html')
   assert.ok(JSON.parse(page.out), 'the note stays out of the JSON')
   for (const quiet of [outside, ignored, prose]) assert.equal(quiet.err, '')
+})
+
+test('jibe diff writes a probe for what it cannot compare, and that probe runs from any folder', async (t) => {
+  const later = (add: number) => `export async function later(n: number) { return n + ${add} }\n`
+  const { cwd, put, jibe } = repo(t, {
+    ...shop,
+    'src/later.ts': later(1),
+    'test/later.test.ts': "import { later } from '../src/later.ts'\nlater(2)\n",
+  })
+  put('src/later.ts', later(2))
+  put('src/price.ts', price(2))
+  for (const at of [cwd, join(cwd, 'src')]) {
+    const { out, code } = await jibe(['diff', 'main'], '', at)
+    assert.equal(code, 0)
+    assert.match(out, /later .*\n +Async functions and generators do not run in jibe diff\n/)
+    assert.doesNotMatch(out, /unscored|domain adapter/)
+    const hint = out.match(/^jibe diff couldn't compare later\. .* in (\S+):\n((?: {2}.*\n)+)Then run jibe (.*)\n/m)
+    assert.ok(hint, out)
+    const [, file, probe, command] = hint
+    writeFileSync(join(at, file), probe)
+    const tried = await jibe(command.split(' '), '', at)
+    assert.match(tried.out, /^DIFFERENT[^]*- 3\n +\+ 4\n/, tried.err)
+  }
+  const { files } = JSON.parse((await jibe(['diff', 'main', '--json'])).out)
+  assert.deepEqual(files, ['src/later.ts', 'src/price.ts'], 'the probe is not part of the change')
+})
+
+test('A loop that only the new version has is reported as such', async (t) => {
+  const { put, jibe } = repo(t, shop)
+  put('src/price.ts', 'export const price = (n: number) => { while (n > 1) {} return n + 1 }\n')
+  const { out } = await jibe(['diff', 'main'])
+  assert.match(out, /Only in your checkout\. price\(\d+\) timed out after \d+ ms/)
+})
+
+test('A decision can come before its function, with a note that nothing checks it yet', async (t) => {
+  const { cwd, jibe } = repo(t, shop)
+  const record = (...args: string[]) => jibe(['answer', 'Rule', '--want', '1', '--by', 'Owner', '--source', 'PR-1', ...args])
+  const added = await record('--scope', 'all', '--expr', 'src/price.ts#discount(1)')
+  assert.equal(added.code, 0, added.err)
+  assert.match(added.err, /^src\/price\.ts has no function called discount\. jibe can't check this decision/)
+  const file = await record('--mdx', '--expr', 'src/shipping.ts#rate(1)')
+  assert.equal(file.code, 0, file.err)
+  assert.match(file.err, /^There is no src\/shipping\.ts in this repository\. jibe can't check/)
+  const saved = readFileSync(join(cwd, 'decisions.jsonl'), 'utf8')
+  assert.equal((await record('--scope', 'all', '--expr', 'src/price.ts#prise(1)')).code, 2)
+  assert.equal(readFileSync(join(cwd, 'decisions.jsonl'), 'utf8'), saved, 'a misspelled name is not saved')
+})
+
+test('jibe suggests a check that can work in this project', async (t) => {
+  const { put, jibe } = repo(t, {
+    'src/price.ts': price(1),
+    'src/price.test.ts': "import { test } from 'vitest'\nimport { price } from './price'\ntest('one', () => price(1))\n",
+  })
+  const clean = await jibe([])
+  assert.match(clean.out, /^Nothing has changed since your last commit\. .*jibe --base main\.$/m)
+  assert.doesNotMatch(clean.out, /Next|Not run/)
+  put('src/price.ts', price(2))
+  assert.match((await jibe([])).out, /^Next {2}jibe try HEAD \.\.\/probe\.ts, with a probe you write/m)
+  const tests = await jibe(['test', 'HEAD'])
+  assert.equal(tests.code, 3)
+  assert.match(tests.out, /jibe test runs tests written for Node's own test runner, node:test, and none of these/)
+  put('test/price.test.ts', "import test from 'node:test'\ntest('one', () => {})\n")
+  assert.match((await jibe([])).out, /^Next {2}jibe test HEAD/m)
+})
+
+test('Progress goes to a terminal and nowhere else', async (t) => {
+  const { cwd, put, jibe } = repo(t, shop)
+  put('src/price.ts', price(2))
+  const run = (terminal: boolean, ...args: string[]) => {
+    const stub = 'data:text/javascript,process.stderr.isTTY = ' + terminal
+    const env = { ...process.env, TERM: 'xterm' }
+    return spawnSync(process.execPath, ['--import', stub, cli, ...args], { cwd, env, encoding: 'utf8' })
+  }
+  const clear = '\r\x1b[K'
+  const shown = run(true, 'diff', 'main')
+  assert.match(shown.stderr, /Comparing calls · function 1 of 1 · src\/price\.ts#price/)
+  assert.ok(shown.stderr.endsWith(clear), 'the line is gone when the result appears')
+  const tests = run(true, 'test', 'main').stderr
+  for (const n of [1, 2, 3, 4]) assert.ok(tests.includes(`Running tests · ${n} of 4 · test/shop.test.ts`), String(n))
+  assert.equal(run(false, 'diff', 'main').stderr, '')
+  assert.equal(shown.stdout, (await jibe(['diff', 'main'])).out)
 })

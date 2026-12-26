@@ -4,11 +4,13 @@ import { posix } from 'node:path'
 import { snapshot, type Files } from './git.ts'
 import { affected } from './index.ts'
 import { mine } from './inputs.ts'
+import { progress } from './progress.ts'
 import { replay } from './replay.ts'
 import type { Report, Sample, Target, Hole } from './model.ts'
 
 type Candidate = ReturnType<typeof affected>['targets'][number]
 type Seed = ReturnType<typeof mine>[string][number]
+type Observed = ReturnType<typeof replay>
 import {
   receiverMatches,
   plan,
@@ -58,6 +60,17 @@ function localSeeds(
     .sort((a, b) => rank(a) - rank(b) || a.file.localeCompare(b.file) || a.line - b.line)
 }
 
+// Name one call that could not be compared, and the reason. If only one version
+// had trouble, that may be the change itself, such as a loop that never ends.
+function whyNot(name: string, args: unknown[][], left: Observed, right: Observed) {
+  const failed = args.map((_, i) => i).filter((i) => !left[i].ok || !right[i].ok)
+  if (!failed.length) return ''
+  const i = failed.find((i) => left[i].ok !== right[i].ok) ?? failed[0]
+  const call = name + '(' + args[i].map((a) => JSON.stringify(a)).join(', ').slice(0, 80) + ')'
+  const side = left[i].ok ? 'Only in your checkout. ' : right[i].ok ? 'Only in the old version. ' : ''
+  return side + (left[i].ok ? right : left)[i].text.replace(/^The call\b/, () => call)
+}
+
 export function analyze(
   cwd: string,
   ref: string,
@@ -78,7 +91,7 @@ export function analyze(
       '. Up to 36 original calls, 72 generic variations and 28 new calls per export. Earlier sources win exact duplicates.',
     'Also up to 24 inputs per export from numbers in the old version of the changed code, and 24 from numbers only the new version has or numbers tried in new calls.',
     'Inferred seeds are heuristic. A sampled difference needs review. Matching samples do not prove equivalence.',
-    'No approved behavior panel. Adherence is unscored.',
+    'This shows what changed. It cannot say which answer is right.',
   ]
   if (skip.length)
     notes.push('Skipped non-regular or large input files — ' + skip.slice(0, 6).join(', '))
@@ -107,7 +120,7 @@ export function analyze(
   ]
   const a = labels.length ? mine(before, labels) : {}
   const b = labels.length && mode === 'full' ? mine(after, labels) : {}
-  for (const item of selected) {
+  for (const [n, item] of selected.entries()) {
     const { id, file, name, line } = item.entry
     const target: Target = {
       id,
@@ -132,6 +145,7 @@ export function analyze(
       // cannot spoil earlier ones.
       const stage = (s: (typeof inputs)[number]) => s.origin + (s.kind === 'number' ? ' number' : '')
       for (const from of new Set(inputs.map(stage))) {
+        progress('Comparing calls · function ' + (n + 1) + ' of ' + selected.length + ' · ' + id)
         const batch = inputs.filter((s) => stage(s) === from)
         const args = batch.map((s) => s.args)
         const left = replay(before, file, name, args)
@@ -144,19 +158,18 @@ export function analyze(
             result: classify(left[i], right[i]),
           })
         }
-        const bad = left.concat(right).find((v) => !v.ok)
-        if (bad) target.note ||= bad.text
+        target.note ||= whyNot(name, args, left, right)
       }
       target.status = statusOf(target.samples)
       if (!inputs.length)
-        target.note =
-          'No supported literal calls with enough arguments. Supply a fixture or a domain adapter.'
-    } else target.note = 'Only one side exports this callable.'
+        target.note = 'Found no call with plain values to run'
+    } else target.note = 'Only one version exports this function'
     targets.push(target)
     holes.push(...holesFor(target))
     const theirs = item.changed.filter((f) => newer.has(f))
     if (theirs.length) target.newer = theirs
   }
+  progress()
   const summary = summarize(targets)
   const gap = nothingCompared(files, summary, ref)
   if (gap) notes.push(gap)

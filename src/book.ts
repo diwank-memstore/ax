@@ -17,8 +17,10 @@ import remarkMdx from 'remark-mdx'
 import { parse, type Entry } from './mdx.ts'
 import { accepts, fromEntry } from './answers.ts'
 import { inTemporaryFolder } from './interrupt.ts'
+import { progress } from './progress.ts'
 import { replay } from './replay.ts'
 import { runTests, type Case } from './test-runner.ts'
+import { KnownError } from './errors.ts'
 
 type Node = {
   type: string
@@ -104,10 +106,10 @@ function markdown(n: Node): string {
     case 'thematicBreak':
       return '<hr>'
     case 'link':
-      if (!/^(#|https?:\/\/)/i.test(n.url || '')) throw Error('Use a section anchor or an HTTP(S) link.')
+      if (!/^(#|https?:\/\/)/i.test(n.url || '')) throw new KnownError('Use a section anchor or an HTTP(S) link.')
       return '<a href="' + esc(n.url!) + '">' + content(n) + '</a>'
     default:
-      throw Error('Unsupported Markdown in SPEC.mdx (' + n.type + '). Use prose or a declared block.')
+      throw new KnownError('Unsupported Markdown in SPEC.mdx (' + n.type + '). Use prose or a declared block.')
   }
 }
 
@@ -131,12 +133,13 @@ function readTree(dir: string, out: string, prefix = '', files: Files = Object.c
 
 function observe(files: Files, id: string, args: unknown[]) {
   const at = id.lastIndexOf('#')
-  if (at < 1 || at === id.length - 1) throw Error('Use module.ts#export for ' + id)
+  if (at < 1 || at === id.length - 1) throw new KnownError('Use module.ts#export for ' + id)
   return replay(files, id.slice(0, at), id.slice(at + 1), [args])[0]
 }
 
 function decisions(file: string, files: Files, run: boolean): Block {
-  if (!file?.endsWith('.decisions.mdx') || !Object.hasOwn(files, file)) throw Error('Missing decision file ' + file)
+  if (!file?.endsWith('.decisions.mdx') || !Object.hasOwn(files, file))
+    throw new KnownError('Missing decision file ' + file)
   const checks = parse(file, files[file]).map((entry): Check => {
     const [call] = fromEntry(entry).cases
     const result = run ? observe(files, call.id, call.args) : undefined
@@ -167,7 +170,7 @@ function trace(a: Files, html: string, files: Files, run: boolean): Block {
     !a.start ||
     !a.step
   )
-    throw Error('Trace needs start, step, 1–64 inputs, grid, 1–16 columns and expected fields.')
+    throw new KnownError('Trace needs start, step, 1–64 inputs, grid, 1–16 columns and expected fields.')
   const check: Check = { name: a.step, status: run ? 'unknown' : 'idle' }
   const block: Block = {
     kind: 'trace',
@@ -209,7 +212,10 @@ async function checkTests(root: string, blocks: Block[], files: Files, run: bool
     results = await inTemporaryFolder('jibe-view-', async (tmp) => {
       const hook = join(tmp, 'empty.mjs')
       writeFileSync(hook, '')
-      return runTests(root, requested, hook, 60_000)
+      const starting = (file: string) => progress('Running linked tests · ' + file)
+      const rows = await runTests(root, requested, hook, 60_000, starting)
+      progress()
+      return rows
     })
   }
   for (const b of blocks) {
@@ -234,10 +240,10 @@ export async function compileBook(root: string, files: Files, run = false, inclu
   const sources = ['SPEC.mdx', ...sidecars]
     .filter((f) => Object.hasOwn(files, f))
     .map((file) => ({ file, text: files[file] }))
-  if (!sources.length) throw Error('Write SPEC.mdx or record an executable decision in *.decisions.mdx first.')
+  if (!sources.length) throw new KnownError('Write SPEC.mdx or record an executable decision in *.decisions.mdx first.')
   function heading(depth: number, title: string, anchor?: string) {
     if (!title || depth > stack.length + 1 || (depth === 1 && sections.length))
-      throw Error('Use one title and consecutive heading levels in SPEC.mdx.')
+      throw new KnownError('Use one title and consecutive heading levels in SPEC.mdx.')
     const slug =
       title
         .toLowerCase()
@@ -245,7 +251,7 @@ export async function compileBook(root: string, files: Files, run = false, inclu
         .replace(/^-|-$/g, '') || 'section'
     // A renamed heading may link to its original fragment so old links and reviews still resolve.
     if (anchor !== undefined && (!/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(anchor) || ids.has(anchor)))
-      throw Error('Use a unique section anchor in ' + title)
+      throw new KnownError('Use a unique section anchor in ' + title)
     let id = anchor ?? slug
     for (let i = 2; ids.has(id); i++) id = slug + '-' + i
     ids.add(id)
@@ -267,7 +273,7 @@ export async function compileBook(root: string, files: Files, run = false, inclu
         continue
       }
       const current = stack.at(-1)
-      if (!current) throw Error('Start SPEC.mdx with a # title.')
+      if (!current) throw new KnownError('Start SPEC.mdx with a # title.')
       if (n.type === 'paragraph' && n.children?.length === 1 && n.children[0].type === 'mdxJsxTextElement')
         n = n.children[0]
       if (!['mdxJsxFlowElement', 'mdxJsxTextElement'].includes(n.type)) {
@@ -284,7 +290,7 @@ export async function compileBook(root: string, files: Files, run = false, inclu
         Code: ['src'],
         Question: [],
       }
-      if (!n.name || !Object.hasOwn(allowed, n.name)) throw Error('Unknown block ' + n.name)
+      if (!n.name || !Object.hasOwn(allowed, n.name)) throw new KnownError('Unknown block ' + n.name)
       for (const attr of n.attributes || []) {
         if (
           attr.type !== 'mdxJsxAttribute' ||
@@ -292,15 +298,15 @@ export async function compileBook(root: string, files: Files, run = false, inclu
           !allowed[n.name].includes(attr.name) ||
           attr.name in a
         )
-          throw Error('Use unique quoted attributes on ' + n.name)
+          throw new KnownError('Use unique quoted attributes on ' + n.name)
         a[attr.name] = attr.value
       }
       if (n.children?.length && ['Tests', 'Decisions', 'Code'].includes(n.name))
-        throw Error('Use a self-closing ' + n.name + ' block.')
+        throw new KnownError('Use a self-closing ' + n.name + ' block.')
       switch (n.name) {
         case 'Why':
         case 'How':
-          if (!n.children?.length) throw Error('Add text inside ' + n.name)
+          if (!n.children?.length) throw new KnownError('Add text inside ' + n.name)
           current.blocks.push({
             kind: n.name.toLowerCase(),
             html: n.type === 'mdxJsxTextElement' ? '<p>' + content(n) + '</p>' : content(n),
@@ -316,17 +322,17 @@ export async function compileBook(root: string, files: Files, run = false, inclu
           current.blocks.push({ kind: 'question', html: content(n) })
           break
         case 'Tests':
-          if (!a.file || !/\.[cm]?[tj]sx?$/.test(a.file)) throw Error('Name a test file in Tests.')
+          if (!a.file || !/\.[cm]?[tj]sx?$/.test(a.file)) throw new KnownError('Name a test file in Tests.')
           current.blocks.push({ kind: 'tests', file: a.file, name: a.name })
           break
         case 'Decisions':
-          if (used.has(a.src)) throw Error('Duplicate decision file ' + a.src)
+          if (used.has(a.src)) throw new KnownError('Duplicate decision file ' + a.src)
           used.add(a.src)
           current.blocks.push(decisions(a.src, files, run))
       }
     }
   }
-  if (!sections.length) throw Error('Start SPEC.mdx with a # title.')
+  if (!sections.length) throw new KnownError('Start SPEC.mdx with a # title.')
   for (const path of sidecars) if (!used.has(path)) heading(2, path).blocks.push(decisions(path, files, run))
   for (const s of sections) attach(s, files, includeSource)
   const blocks = sections.flatMap((s) => s.blocks)
@@ -402,7 +408,7 @@ function extractCode(src: string, files: Files): Block {
   const [file, id, ...rest] = src?.split('#') || []
   const text = files[file]
   if (!text || !id || rest.length || !/\.[cm]?[tj]sx?$/.test(file))
-    throw Error('Use Code src="file.ts#name" or a line range.')
+    throw new KnownError('Use Code src="file.ts#name" or a line range.')
   const span = /^L(\d+)-L(\d+)$/.exec(id)
   const lines = text.split(/\r?\n/)
   let code: string
@@ -410,7 +416,7 @@ function extractCode(src: string, files: Files): Block {
     const first = Number(span[1]),
       last = Number(span[2])
     if (first < 1 || last < first || last > lines.length || last - first >= 120)
-      throw Error('Invalid source span ' + src)
+      throw new KnownError('Invalid source span ' + src)
     code = lines.slice(first - 1, last).join('\n')
   } else {
     const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
@@ -419,7 +425,7 @@ function extractCode(src: string, files: Files): Block {
         (ts.isFunctionDeclaration(s) && s.name?.text === id && s.body) ||
         (ts.isVariableStatement(s) && s.declarationList.declarations.some((d) => d.name.getText(ast) === id)),
     )
-    if (matches.length !== 1) throw Error('Expected one named declaration at ' + src)
+    if (matches.length !== 1) throw new KnownError('Expected one named declaration at ' + src)
     code = matches[0].getText(ast)
   }
   return { kind: 'excerpt', file: src, html: '<pre class="ts"><code>' + esc(code) + '</code></pre>' }
@@ -510,9 +516,9 @@ export function editions(root: Section, at: string, previous?: Previous, firstAt
 export async function buildBook(root: string, output: string, run = false, includeSource = false) {
   root = resolve(root)
   const dir = resolve(root, output)
-  if (dir === root) throw Error('Choose a separate output folder.')
+  if (dir === root) throw new KnownError('Choose a separate output folder.')
   if (existsSync(dir) && readdirSync(dir).length && !existsSync(join(dir, 'jibe-book.json')))
-    throw Error('Choose an empty folder or an existing jibe book.')
+    throw new KnownError('Choose an empty folder or an existing jibe book.')
   const next = await compileBook(root, readTree(root, dir), run, includeSource)
   const manifest = join(dir, 'jibe-book.json')
   const prior = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : undefined
