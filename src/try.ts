@@ -106,7 +106,12 @@ export function observe(
   writeFileSync(leaks, '')
   const command = [process.execPath, ...flags, ...printInFull, '--import', pathToFileURL(hook).href, file]
   const argv = [...(launch?.wrap ?? []), ...command]
-  const env = launch?.env ?? { ...process.env, OPENAI_API_KEY: undefined, NODE_TEST_CONTEXT: undefined }
+  const env = launch?.env ?? {
+    ...process.env,
+    OPENAI_API_KEY: undefined,
+    NODE_TEST_CONTEXT: undefined,
+    JIBE_LOADED: undefined, // set if a test that jibe is running calls jibe
+  }
   return new Promise((done) => {
     const child = spawn(argv[0], argv.slice(1), {
       cwd,

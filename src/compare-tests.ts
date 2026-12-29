@@ -1,8 +1,9 @@
-import { cpSync, existsSync, lstatSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { unproven } from './behind.ts'
 import { withCopies } from './copies.ts'
-import { testPath, usable } from './paths.ts'
+import { untouched } from './links.ts'
+import { comparable, testPath, usable } from './paths.ts'
 import { progress } from './progress.ts'
 import { runTests, type Case } from './test-runner.ts'
 import { KnownError } from './errors.ts'
@@ -37,6 +38,8 @@ type Suite = {
 export type TestReport = Suite & {
   // Absent when the exact same tests and helpers are already on both sides.
   baseline?: Suite
+  // Changed files that no test seems to have used, so a pass may not cover them.
+  unloaded: string[]
   changedChecks: { file: string; change: 'added' | 'removed' | 'edited' }[]
   lost: { file: string; name: string; line: number }[]
 }
@@ -91,12 +94,15 @@ export async function compareTests(
   timeoutMs = 60_000,
 ): Promise<TestReport> {
   const requested = (root: string) => [...new Set(paths.map((path) => relative(root, resolve(cwd, path))))]
-  const runSuite = (baseRef: string, source: 'base' | 'checkout') =>
+  // The old tests can cover a changed file that the new ones don't, so they only look at what's left.
+  const runSuite = (baseRef: string, source: 'base' | 'checkout', left?: string[]) =>
     withCopies(
       cwd,
       baseRef,
       overlay,
-      async ({ base, root, files, baseOverlay, changedOverlay, before, after, hook, notes }) => {
+      async ({ base, root, files, baseOverlay, changed, before, after, hook, temp, notes }) => {
+        const log = join(temp, 'loaded')
+        writeFileSync(log, '')
         const candidates = files.filter(testEntry)
         const old = baseOverlay.filter(testEntry)
         const available = source === 'base' ? old : candidates
@@ -140,7 +146,7 @@ export async function compareTests(
                 ' · ' +
                 file,
             )
-          const run = (tree: string) => runTests(tree, selected, hook, timeoutMs, starting)
+          const run = (tree: string) => runTests(tree, selected, hook, timeoutMs, starting, log)
           const [b, a] = await Promise.all([run(before), run(after)])
           const [bb, aa] = await Promise.all([run(b2), run(a2)])
           tests.push(...pairTests([b, bb, a, aa]))
@@ -158,19 +164,32 @@ export async function compareTests(
         }
         const prior = new Set(baseOverlay)
         const current = new Set(files)
-        const changedChecks: TestReport['changedChecks'] = changedOverlay.map((file) => ({
+        const changedChecks: TestReport['changedChecks'] = changed.filter(overlay).map((file) => ({
           file,
           change: !prior.has(file) ? 'added' : current.has(file) ? 'edited' : 'removed',
         }))
-        return { suite: { ref, base, files: selected, notes, tests, summary }, changedChecks }
+        // Other tools read hidden files such as .gitignore. Prose has no behavior.
+        const open = left ?? changed.filter((f) => !overlay(f) && comparable(f) && !/(^|\/)\./.test(f))
+        // Judge the new version of a file by what ran beside it, and a deleted one by the old copy.
+        const all = new Set([...files, ...baseOverlay, ...changed])
+        const loaded = readFileSync(log, 'utf8').split('\0')
+        const unseen = (tree: 'before' | 'after') => {
+          const side = new RegExp('^' + tree + '(?:-repeat)?/')
+          const those = open.filter((f) => current.has(f) === (tree === 'after'))
+          const paths = loaded.filter((f) => side.test(f)).map((f) => f.replace(side, ''))
+          return those.length ? untouched(tree === 'after' ? after : before, those, paths, all) : []
+        }
+        const unloaded = [...unseen('before'), ...unseen('after')].sort()
+        return { suite: { ref, base, files: selected, notes, tests, summary }, changedChecks, unloaded }
       },
       source,
     )
-  const { suite, changedChecks } = await runSuite(ref, 'checkout')
-  const report: TestReport = { ...suite, lost: [], changedChecks }
+  const { suite, changedChecks, unloaded } = await runSuite(ref, 'checkout')
+  const report: TestReport = { ...suite, lost: [], changedChecks, unloaded }
   if (!changedChecks.length) return report
-  const { suite: old } = await runSuite(suite.base, 'base')
+  const { suite: old, unloaded: left } = await runSuite(suite.base, 'base', unloaded)
   report.baseline = old
+  report.unloaded = left
   // Lines move when a case is inserted. Compare name multiplicity across
   // suites only to signal removals. Each assertion above ran on identical text.
   const count = new Map<string, number>()
@@ -253,6 +272,19 @@ export function describeTests(report: TestReport, expect?: string, newer = false
   lines.push(kinds.map((k) => report.summary[k] + ' ' + k).join(' · '), ...report.notes)
   lines.push(...priorEvidence(report))
   if (!report.tests.length) lines.push('NO EVIDENCE from checkout tests')
+  if (report.unloaded.length && (report.tests.length || report.baseline?.tests.length)) {
+    const more = report.unloaded.length - 8
+    lines.push(
+      "jibe didn't see any test use " +
+        report.unloaded.slice(0, 8).join(', ').replace(/[\p{Cc}\p{Cf}]/gu, ' ') +
+        (more > 0 ? ' and ' + more + ' more (use --json to see them all)' : '') +
+        ', so a pass may not cover ' +
+        (report.unloaded.length === 1 ? 'it' : 'them') +
+        ". Run the project's own checks, or use jibe try " +
+        report.ref +
+        ' with a probe you write.',
+    )
+  }
   if (report.tests.some((t) => t.reason.startsWith('Test run timed out')))
     lines.push('To give the tests more time, use --timeout-ms.')
   if (expect) {

@@ -404,7 +404,7 @@ export async function explore(
         const [b1, a1] = await Promise.all([run(before), run(after)])
         const [b2, a2] = await Promise.all([run(before), run(after)])
         const loaded = readFileSync(join(scratch, 'loaded'), 'utf8')
-          .split('\n')
+          .split('\0')
           .map((f) => f.replace(/^(before|after)\//, ''))
         return { ...o, check: check(o, [b1, b2], [a1, a2], [...new Set(loaded)].filter(Boolean).sort()) }
       }

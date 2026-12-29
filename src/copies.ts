@@ -23,7 +23,7 @@ type Copies = {
   after: string
   files: string[]
   baseOverlay: string[]
-  changedOverlay: string[]
+  changed: string[] // tests and helpers included
   hook: string
   temp: string
   deps: string[]
@@ -77,28 +77,9 @@ export async function withCopies<T>(
     const env = { GIT_INDEX_FILE: join(temp, 'index') }
     git(['-C', root, 'read-tree', base], env)
     const baseOverlay = git(['-C', root, 'ls-files', '-z'], env).split('\0').filter(overlay)
-    const changedOverlay =
-      source === 'base'
-        ? []
-        : [
-            ...new Set(
-              [
-                ...list('-o', '--exclude-standard'),
-                ...git([
-                  '-C',
-                  root,
-                  'diff',
-                  '--no-ext-diff',
-                  '--no-textconv',
-                  '--name-only',
-                  '--no-renames',
-                  '-z',
-                  base,
-                  '--',
-                ]).split('\0'),
-              ].filter((f) => f && overlay(f)),
-            ),
-          ].sort()
+    const diff = ['diff', '--no-ext-diff', '--no-textconv', '--name-only', '--no-renames', '-z', base, '--']
+    const edited = git(['-C', root, ...diff]).split('\0')
+    const changed = [...new Set([...list('-o', '--exclude-standard'), ...edited])].filter(Boolean).sort()
     if (baseOverlay.length) {
       const input = baseOverlay.join('\0') + '\0'
       if (source === 'checkout')
@@ -149,7 +130,7 @@ export async function withCopies<T>(
       after,
       files,
       baseOverlay,
-      changedOverlay,
+      changed,
       hook,
       temp,
       deps: found,
@@ -159,15 +140,29 @@ export async function withCopies<T>(
 }
 
 const guard = (root: string, temp: string) => `import { registerHooks } from 'node:module'
-import { appendFileSync } from 'node:fs'
+import { appendFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 const root = ${JSON.stringify(root + '/')}
 const copies = ${JSON.stringify(temp + '/')}
+const loaded = (path) => {
+  if (process.env.JIBE_LOADED && path.startsWith(copies))
+    appendFileSync(process.env.JIBE_LOADED, path.slice(copies.length) + '\\0')
+}
+// Node loads a link from where it leads, so note the link that was asked for too.
+const linked = (name, parent, url) => {
+  if (!process.env.JIBE_LOADED || !/^(\\.{0,2}\\/|file:)/.test(name)) return
+  try {
+    const path = fileURLToPath(new URL(name, parent))
+    if (path !== fileURLToPath(url) && statSync(path).isFile()) loaded(path)
+  } catch {}
+}
 registerHooks({
   // TypeScript sources often name their compiled neighbour, './x.js' for x.ts.
   resolve(name, context, next) {
     try {
-      return next(name, context)
+      const found = next(name, context)
+      linked(name, context.parentURL, found.url)
+      return found
     } catch (e) {
       if (!/^\\.\\.?\\/.*\\.[mc]?js$/.test(name)) throw e
       return next(name.replace(/js$/, 'ts'), context)
@@ -178,8 +173,7 @@ registerHooks({
       const path = fileURLToPath(url)
       if (path.startsWith(root) && !path.startsWith(copies) && !path.slice(root.length).includes('node_modules/'))
         appendFileSync(process.env.JIBE_LEAKS, path.slice(root.length) + '\\n')
-      if (process.env.JIBE_LOADED && path.startsWith(copies))
-        appendFileSync(process.env.JIBE_LOADED, path.slice(copies.length) + '\\n')
+      loaded(path)
     }
     return next(url, context)
   },

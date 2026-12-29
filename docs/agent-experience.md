@@ -209,7 +209,9 @@ A disposable checkout makes it easy to discard a failed experiment. A customer m
 
 **Make the effects of a change visible so an agent can check them against what was asked for.**
 
-An import can report two new contacts and one duplicate even when it skipped the wrong person. Let the agent look up each address and compare the saved details with the input, and report which checks ran. In `jibe`, a comparison with no usable inputs has to leave the question open.
+An import can report two new contacts and one duplicate even when it skipped the wrong person. Let the agent look up each address and compare the saved details with the input, and report which checks ran. In `jibe`, a comparison with no usable inputs has to leave the question open, and `jibe test` names the changed files that it saw no test use.
+
+An empty result should say where it looked. “No orders for Priya” sounds like an answer, even if the agent was signed in to the test shop. “No orders for Priya in the test shop” shows the mistake.
 
 In [our tic-tac-toe exercise](continuity.md), we could count all the games a human could win against the computer. We still couldn’t tell whether a beginner would find any of those wins.
 
@@ -227,6 +229,7 @@ Keep the original tests available outside the patch, for example in the base rev
 For “let me undo the last import”, the author and reviewer could both take “last” to mean the latest import in the workspace. Ask the reviewer whether one person can undo another’s import. Try importing a file as Alice, opening the undo dialog and then importing a second file as Bob. Which file does Alice remove when she confirms? Whether that should be allowed is a question for [whoever owns the decision](#ask-or-proceed).
 
 - **What the reviewer sees.** If you want their own reading of the request, get it before showing them the code. For an adversarial review, show them the patch.
+- **Where the evidence came from.** If someone wrote the spec from the code and the test from the spec, all three agree even when the code is wrong. Compare the test with the original request.
 - **Which model it is.** Another model may notice something else, although [models from different companies can make the same mistakes](https://proceedings.mlr.press/v267/kim25e.html).
 - **What you ask for.** For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
 
@@ -258,6 +261,8 @@ Once the reviewer has checked the opponent, show any changes made since that rev
 
 Suppose an import adds the first hundred contacts and then stops. The next agent may have no way of knowing which rows went through. Keep enough state to recognize a retry so it can finish the import without duplicating the first hundred contacts or sending invitations twice.
 
+If the import is still going, say whether waiting will help. “Preparing” could mean that it's queued behind two others or that the file was rejected an hour ago, and only one of those is worth waiting for.
+
 **To test it:** Interrupt the import just after saving a row and before reporting success. Have a second agent repeat it against the same database. Compare the saved contacts and invitations with one uninterrupted run.
 
 <a id="6-handoff"></a>
@@ -268,20 +273,26 @@ Suppose an import adds the first hundred contacts and then stops. The next agent
 
 If an investigation ends with an open question, leave the possible answers and an input that would distinguish them. Link to the review or test that records a decision, and use the handoff for anything those sources do not cover. Before leaving the note, check it against the final code. There is [an example below](#a-handoff-an-agent-can-use).
 
-**To test it:** Give the handoff to another person or agent without the conversation. See whether they can continue without repeating the investigation or inventing a definition of done.
+Include one case that shows when the work is done. For an approval screen, that could be “Open a draft, have someone else edit it, then approve the version you opened. The approval is refused and nothing gets published.” Without it, the next agent has to guess what makes a draft out of date.
+
+Say which decisions have been built and which results still hold. A design can be approved before anyone starts on it, and a release that was checked last week may have been rolled back since.
+
+**To test it:** Give the handoff to another person or agent without the conversation. See whether they can continue without repeating the investigation or inventing a definition of done. Then stop a session partway without warning, and see how far the next agent gets with whatever was saved.
 
 <a id="10-persistence"></a>
 <a id="20-toolmaking"></a>
 
 ### E3. Encode Lessons
 
-**Turn each bug you fix into a regression test, and keep the tools you’d use again.**
+**When you fix a bug, make sure a test that catches it runs on the next related change, and keep the tools you’d use again.**
 
 When one call hung, `jibe` used to lose the results of every earlier call. [The test for it](../test/evidence.test.ts) runs with the usual test command, so a new agent will find out if the bug comes back.
 
+A test only helps if it runs. If CI picks a few tests for each change, check that it would pick this one the next time someone edits the same code. Before writing a new test, see whether an existing one could cover the case.
+
 [The script that checks our site](../scripts/site-check.mjs) began as a throwaway while we were redesigning it. It opens the pages in a browser, tries the clicks and keys, and looks for sideways scrolling. It sat in a temporary folder until we wrote this principle and noticed that we weren't following it. Now [the writing guide](../.agents/skills/plain-writing/SKILL.md#if-youre-editing-the-website) mentions it, because that's what an agent reads before editing the page.
 
-Before keeping a script, try it on a second case. Say what it can tell you and when it stops working. If a repeated misunderstanding is the problem, a clearer example beside the rule may be enough.
+Before keeping a script, try it on a second case. Say what it can tell you and when it stops working. If a repeated misunderstanding is the problem, a clearer example beside the rule may be enough. If you had to work out something that wasn't written down, such as which service sends the receipts, write it where you first looked for it.
 
 **To test it:** Put the bug back in a copy and see whether a new agent catches it. Then give another agent a similar problem. Check whether it finds the tool, uses it correctly or has to rebuild it.
 

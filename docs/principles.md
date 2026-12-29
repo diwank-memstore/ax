@@ -73,13 +73,16 @@ A useful boundary hides a decision that may change or enforces an invariant that
 
 For example, a list of seen keys and a set are related when they answer every membership question the same way. Inserting the same key preserves that relation. Exposing iteration order or mutable storage gives callers new ways to distinguish them. Keep membership private and track the ordered output separately. Both helpers need the same identity policy even if their loops look different.
 
-## Five laws for delegated decisions
+<a id="five-laws-for-delegated-decisions"></a>
 
-Use these as review criteria under the conditions stated. They extend the [AX principles](agent-experience.md). They describe intended properties of a workflow. The current CLI does not enforce all five.
+## Six laws for delegated decisions
+
+Use these as review criteria under the conditions stated. They extend the [AX principles](agent-experience.md). They describe intended properties of a workflow. The current CLI does not enforce all six.
 
 | Law | What must hold | Counterexample to try |
 | --- | --- | --- |
 | **Conservation of authority** | A transformation alone cannot grant authority. A derived example can carry only the authority of the applicable rule it faithfully instantiates. | Summarize an agent suggestion twice and generate passing tests. It must still be identifiable as a suggestion. |
+| **Shared origin of evidence** | Accounts that come from one observation count as one observation. Their agreement can show that each was copied faithfully. It cannot show that the observation was right. | Put a bug in the code. Draft a spec from the code and a test from the spec, then ask a reviewer who relies on the test. All of them agree, and the bug is still there. |
 | **Scope of consent** | Every committed obligation must fall within the cases or general rule presented and approved. A compact summary must disclose the effective scope. | Show standard shipping for four items, then try saving free express shipping as part of the same answer. Even two calls to the same export can require separate decisions. |
 | **Preservation of unresolved distinctions** | Defer a choice while its alternatives are observationally equivalent for supported callers. Keep the boundary where they diverge available for reconsideration. | Two rules agree whenever the opener wins. Introduce an example where the second player wins. Check whether the earlier agreement gets extrapolated. |
 | **Stability under irrelevant context** | With the same evidence, authority and scope, adding unrelated material should preserve the decision. For stochastic agents, measure the rate of reversals over repeated trials. | Add unrelated logs or an extra module. Check which rule the worker follows and whether it can still locate the source. |
@@ -100,7 +103,7 @@ These are narrower. They apply to a fixed export, revision pair, observer and in
 | For fixed code and repeatable inputs, adding candidate-only calls must preserve earlier inputs and their observations. | A hanging call can exhaust the worker budget. A state change can poison the reverse pass. Give each input source separate workers. | [Planning](../test/inputs.test.ts) and [end-to-end replay](../test/evidence.test.ts) |
 | Adding a test must preserve every test the baseline would have run. | A new passing test sits closer to the change than an existing failing one. Stopping at the closest test in the combined tree drops the failure. Search each revision separately and run both sets. | [Required tests](../test/nearest.test.ts) and [a complete review](../test/navigation.test.ts) |
 | A claim needs the observation it describes. | A probe prints two fees and only the second changes. That difference cannot support a claim about the first. Name one expression and the value expected on each side. | [Unrelated differences](../test/agent.test.ts) |
-| Silence needs a completed check of each changed file. | No tests, no probes and an open question look the same as a clean result if only failures count. Unrelated passing tests hide the same gap. | [Quiet reviews](../test/agent.test.ts) |
+| Silence needs a completed check of each changed file. | No tests, no probes and an open question look the same as a clean result if only failures count. Unrelated passing tests hide the same gap. | [Quiet reviews](../test/agent.test.ts) and [files that no test loads](../test/unloaded.test.ts) |
 | Another differing input for an already changed export leaves the changed-export count fixed. | A generator can produce hundreds of near-duplicates of one symptom. | [`review.size`](../test/review.test.ts) |
 | A draft cannot approve itself. | The newer revision could be the one with the bug. A human decision is needed to promote an example into a guarantee. | [`review.intent`](../test/review.test.ts) and [what the marker checks](evaluation.md) |
 
