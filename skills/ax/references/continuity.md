@@ -12,7 +12,7 @@ Agents get interrupted, and the next one often doesn’t know how far the last o
 
 The next reader needs the state, the constraints, the failed paths and the next step.
 
-*In practice:* In the pull request, write “The list still takes five seconds to load. Caching showed stale results, which we can’t ship. Try loading the first page on its own.”
+*In practice:* In the pull request, write “The list still takes five seconds to load. Caching showed stale results, which we can’t ship. Try loading the first page on its own. It’s done when the list opens within a second and shows an item you’ve just added.”
 
 A later agent can see the code but may not know why an approach was rejected. Record what remains open and what to do first, and keep the note current in case the session ends early. Once the work lands, update or delete the note so it does not mislead a later reader.
 

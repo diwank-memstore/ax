@@ -139,7 +139,7 @@ Make the effects of a change visible so an agent can check them against what was
 
 *In practice:* Import a file with three contacts, one of them a duplicate. Show which two were added and which one was skipped, and let the agent look up all three afterwards.
 
-An import can report the right counts and still skip the wrong person. Make it easy to check the result while the change is small. When you report a check, say what it covered and what’s still untested. If you’ve since changed how the importer handles duplicates, mention that alongside the earlier test result.
+An import can report the right counts and still skip the wrong person. Make it easy to check the result while the change is small. When you report a check, say what it covered and what’s still untested. An empty result should say where it looked, as in “No contacts in the test account”, so an agent can tell that it’s signed in to the wrong one. If you’ve since changed how the importer handles duplicates, mention that alongside the earlier test result.
 
 <https://diwank-memstore.github.io/ax/#verifiability>
 
@@ -149,7 +149,7 @@ The author of a change shouldn’t be able to make it pass by weakening the chec
 
 *In practice:* If a patch changes a function and its tests, run the original tests against the new function too. Show the reviewer which expectations changed.
 
-The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A second agent can also share the author’s assumptions, so give it the original request and a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
+The author may have a good reason to change the rule. Keep the old check available so someone else can judge that decision. A test written from the code will agree with the code, even if both are wrong. A second agent can also share the author’s assumptions, so give it the original request and a different job. For an undo feature, try “Find a way to lose someone’s work. Give me a case I can run. It’s fine if you can’t find one.”
 
 <https://diwank-memstore.github.io/ax/#independent-verification>
 
@@ -179,7 +179,7 @@ Agents get interrupted, and the next one often doesn’t know how far the last o
 
 The next reader needs the state, the constraints, the failed paths and the next step.
 
-*In practice:* In the pull request, write “The list still takes five seconds to load. Caching showed stale results, which we can’t ship. Try loading the first page on its own.”
+*In practice:* In the pull request, write “The list still takes five seconds to load. Caching showed stale results, which we can’t ship. Try loading the first page on its own. It’s done when the list opens within a second and shows an item you’ve just added.”
 
 A later agent can see the code but may not know why an approach was rejected. Record what remains open and what to do first, and keep the note current in case the session ends early. Once the work lands, update or delete the note so it does not mislead a later reader.
 
