@@ -129,7 +129,7 @@ If they say a draft sounds off, ask which sentence stops sounding right first. T
 
 Try rewriting it with a smaller model at low reasoning effort. The aim is to reduce the repeated turns of phrase that can creep into a draft written by a larger model or at a higher reasoning setting.
 
-1. Check which model is the smallest available locally. If Gemini Helium is available through Antigravity, the author recommends `antigravity --dangerously-skip-permissions --model gemini-helium --effort low`.
+1. Check which model is the smallest available locally. If Gemini Helium is available through Antigravity, the author recommends `agy --model gemini-helium --effort low`.
 2. Split the draft into chunks of roughly one page each, in order. Label them `p1`, `p2`, `p3` and so on. Keep each link, citation and reference definition intact.
 3. Give the smaller model this skill and `p1`. Ask it to rewrite the page and preserve all references.
 4. Append `p2` to the rewrite and ask the model to rewrite the combined text using this skill. Append `p3` to that result and repeat until you have used every page. Each pass produces the whole draft so far.
