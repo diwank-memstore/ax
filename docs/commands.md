@@ -30,9 +30,13 @@ The tool used to be called `ax`. That name now belongs to the principles, the pl
 
 After `jibe diff main`, use `jibe ask main` to see the open calls. An authorized reviewer can record one with `jibe answer RULE --mdx --expr CALL --want JSON --by NAME --source WHERE`. Run `jibe ask main` again to check it. If the function or file isn't there and a similar name is, `jibe answer` takes it for a typing mistake and saves nothing. You can still record a decision before you write its function, and `jibe` notes that nothing checks it yet. Adding `--ai` to either the question or the write sends the example to OpenAI. See [what leaves the checkout and how to run offline](loop.md#optional-model-checks).
 
+## Verify a reviewed specification
+
+Run `jibe verify` in a trusted repository with a reviewed `SPEC.md` and a `spec.lock` that lists its guarantee IDs. It checks the source anchors and runs the linked Node tests. If you need a starting point for a spec, run `jibe bootstrap --out candidate-spec.md` to draft one from the checkout’s tests. Review the proposed behavior and its links before adding a guarantee. See [how to go from a draft to a reviewed rule](how-it-works.md#bootstrap-a-specification).
+
 ## Read a specification
 
-Run `jibe view` in a project with an `SPEC.mdx` file or a saved `*.decisions.mdx` decision. Open `.jibe/book/index.html` in a browser. The book works offline. Without `--run`, the reader builds the pages without executing project code.
+Run `jibe view` in a project with a `SPEC.mdx` file or a saved `*.decisions.mdx` decision. Open `.jibe/book/index.html` in a browser. The book works offline. Without `--run`, the reader builds the pages without executing project code.
 
 Try it in this repository. The book picks up [the decision about production code](../src/paths.decisions.mdx) on its own. To give the decision some context, you could put this in `SPEC.mdx` at the root.
 
@@ -54,9 +58,9 @@ A heading normally determines its link. When renaming a section, keep the old li
 
 ### Several books in one repository
 
-Each folder with an `SPEC.mdx` starts a separate book. Run `jibe view` from the book’s folder. A parent book leaves out its nested books. The [two-player game](../examples/tic-tac-toe/) is one such example.
+Each folder with a `SPEC.mdx` starts a separate book. Run `jibe view` from the book’s folder. A parent book leaves out its nested books. The [two-player game](../examples/tic-tac-toe/) is one such example.
 
-In a decision file, use paths relative to the nearest enclosing `SPEC.mdx`, or the repository root if there is none. Repository commands such as `jibe ask` still check all the books. Give `jibe answer --mdx` a repository-relative call and it writes the local path. Moving a book boundary can change what a path refers to, so check existing calls when you add or remove an `SPEC.mdx`.
+In a decision file, use paths relative to the nearest enclosing `SPEC.mdx`, or the repository root if there is none. Repository commands such as `jibe ask` still check all the books. Give `jibe answer --mdx` a repository-relative call and it writes the local path. Moving a book boundary can change what a path refers to, so check existing calls when you add or remove a `SPEC.mdx`.
 
 ### Optional details
 
@@ -103,7 +107,9 @@ jibe holes main
 jibe bootstrap --report ../evidence.json --out ../questions.md
 ```
 
-`jibe diff main` compares your checkout, including local changes, with `main` as it is now. If a teammate has added commits to `main` that you don't have yet, their work shows up as a difference too. `jibe` says when that happens and names the files. To see only your own changes, use `jibe diff main...`, with the three dots.
+By default, `jibe diff` tries calls found in the base revision, variations generated from those calls and examples found only in the checkout. Use `--literal` for the original base calls alone. Use `--blind` for the base calls and their variations.
+
+`jibe diff main` compares your checkout, including local changes, with `main` as it is now. If your local `main` ref contains commits your branch lacks, differences can include work from those commits. `jibe` says when that happens and names the files. To see only your own changes, use `jibe diff main...`.
 
 `main...` stands for the commit where your work last split from `main`, as it does in `git diff`. It still includes your uncommitted changes. It works in every command that takes a ref, such as `jibe test main...`, and with `jibe --base main...`. If the two share no commit, as in a shallow clone, `jibe` stops and exits 2. It doesn't take a range such as `main..work`, because it always compares with your checkout.
 
@@ -158,6 +164,10 @@ In CI, treat exit 3 as a request for review. A recorded decision about a call ca
 Press Ctrl-C to stop `jibe` at any point. It stops the tests, probes and Codex runs it started, removes its temporary copies and ends as interrupted, so a script never reads a result from it. The same happens if another program ends it with the usual `kill`.
 
 `kill -9` gives `jibe` no chance to clean up. It can leave a `jibe-compare-` folder in your temporary folder, which is safe to delete once nothing is running. If your test starts another program, `jibe` doesn't track that program.
+
+## Review a patch against the original request
+
+Run `jibe slim main --goal "Replace the toolbar labels with small PNG icons."` to preview which tracked changes a review would cover. Substitute the original request for the example. The preview runs locally. For a model-assisted review, check which files the preview lists before adding `--ai`. See [what the review sends and how to read the draft](slim.md).
 
 ## Let OpenAI help review the change
 

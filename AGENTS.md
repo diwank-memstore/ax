@@ -54,8 +54,9 @@ Before you edit prose, such as `site/` or the README, use the
   Distinguish baseline, generated and candidate-only evidence. Preserve
   unknown outcomes when replay cannot decide.
 - Use `jibe review main --goal "..."` only with permission to send code to
-  OpenAI. It plans by default. `--agent` lets a model read the whole repo and
-  run its own probes in a sandbox. [Review scope and data](docs/review.md).
+  OpenAI. It plans by default. With `--agent`, the model can read filtered
+  copies of both revisions and run probes in a sandbox. The project's own
+  tests run outside that sandbox. [Review scope and data](docs/review.md).
 - Use `jibe ask main` to replay [decisions beside the code](docs/loop.md).
   Record one authorized call with `jibe answer --mdx`. Add `--ai` only with
   permission to send the example to OpenAI. A model check grants no approval.

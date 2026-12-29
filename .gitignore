@@ -2,6 +2,7 @@ node_modules/
 runs/
 .jibe/
 site/ax.zip
+site/slim.zip
 *.local.html
 .env
 .env.*

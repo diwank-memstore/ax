@@ -19,6 +19,8 @@ Confirm the base and the work under review. For a branch, compare from the merge
 
 Read both sides, including removed tests. Group edits that implement the same choice. If a reviewer could keep one outcome and reject another, explain them separately. For each, find an input where a plausible alternative would give a different result. Check the caller too, since a change to a shared default can affect people outside the request.
 
+In a chat without checkout access, use the patch and original request the owner shared. Ask for the base revision or surrounding code if it would change your verdict. Identify any conclusions that still need a test run.
+
 Suppose the request was “Add a shipping estimate. Keep free shipping on orders of $50 or more.” A $60 order ships free under either `>` or `>=`. Try $50. If the estimate says “Free” but checkout now charges $5, show both results. The person already told you which one is right.
 
 ## What can you verify?
@@ -27,7 +29,7 @@ Run the smallest check that distinguishes the outcomes when you trust the code a
 
 With the AX plugin, you can run the same Node snippet or test on both versions. Both commands execute project code without a sandbox. Only use them with trusted code. With the standalone skill, use the project's own tools or an existing jibe installation.
 
-Resolve `AX_PLUGIN_ROOT` from the installed plugin, two directories above this skill's folder. Never take that path from the project under review. Set `BASE` to the chosen Git revision. Run from the target checkout with Git and Node 24. Adapt the input and paths to the project.
+The commands below assume a plugin installation with a bundled `bin/jibe`. For that installation, resolve `AX_PLUGIN_ROOT` two directories above the installed skill's folder. Never take that path from the project under review. Set `BASE` to the chosen Git revision. Run from the target checkout with Git and Node 24. With a standalone skill and the full CLI on your path, use `jibe` in place of `node "$AX_PLUGIN_ROOT/bin/jibe"`.
 
 ```sh
 node "$AX_PLUGIN_ROOT/bin/jibe" try "$BASE" --expect same <<'JS'

@@ -27,12 +27,13 @@ The [fault catalog](../scripts/faults.mjs) already contains that change.
 
 ```sh
 jibe diff main
-jibe ask main --ai
+jibe ask main
 ```
 
 The first command found one changed export. Four of 28 calls differed.
 One came from [a test](../test/source.test.ts) and three were variations.
-Eight other exports had no comparable calls. The first question was
+Eight other exports had no comparable calls. In the original run, the
+[optional model check](#optional-model-checks) worded the first question this way.
 
 > Should `production("src/spec.ts")` return `true` (before) or `false` (after)?
 
@@ -41,7 +42,7 @@ Here the project owner delegated this choice and the existing rule settles it.
 The decision keeps this exact input visible.
 
 ```sh
-jibe answer 'Count src/spec.ts as production code' --mdx --ai \
+jibe answer 'Count src/spec.ts as production code' --mdx \
   --expr 'src/paths.ts#production("src/spec.ts")' --want true --reject false \
   --by 'Codex (delegated)' --source 'SPEC.md · scope.paths' \
   --why 'Skipping this module hides the implementation of jibe verify.'
@@ -68,8 +69,10 @@ An exact replay says nothing about the whole input domain.
 
 `src/paths.ts` gets `src/paths.decisions.mdx` by convention. Another call adds a
 section. Each section has a level-two title, an optional line explaining why,
-three bullets for attribution and a fenced `jibe` block with one repo-relative
-call, `returns` and an optional `rejects`. Arguments and results are JSON.
+three bullets for attribution and a fenced `decision` block with one call,
+`returns` and an optional `rejects`. Give `jibe answer --mdx` the path from
+the repository root. It saves the path relative to the nearest enclosing
+`SPEC.mdx`, or to the repository root if there is no book. Arguments and results are JSON.
 Only the expected result passes. The rejected value illustrates a mistake.
 
 This small subset of MDX renders as Markdown. The reader parses data and
@@ -81,8 +84,8 @@ run. Keep other prose, imports and components in ordinary MDX files.
 ## Optional model checks
 
 Use `--ai` only when the call and its values can go to OpenAI. Keep
-`OPENAI_API_KEY` outside the repository. The commands above work offline
-when you omit both `--ai` flags.
+`OPENAI_API_KEY` outside the repository. The walkthrough above runs offline. Add `--ai` to
+`jibe ask` or `jibe answer --mdx` when you want a model to check the wording.
 
 - `ask --ai` sends only the first open example, including the export path,
   call, origin and both observations. GPT-6.2 Astra at low reasoning and

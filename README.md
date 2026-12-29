@@ -1,8 +1,6 @@
 # jibe
 
-Coding agents write good code and then forget everything about it. The next one opens your repository as if nobody had been there before, so it can easily undo something that mattered.
-
-`jibe` helps it notice. To jibe with something is to agree with it, and that’s the question it asks about a change. It runs the same calls and the same tests on two versions of a TypeScript project and shows you where they disagree. It can also save a decision that someone has made, so that the next agent hears about it when a change breaks it.
+To jibe with something is to agree with it. `jibe` compares two versions of a TypeScript project so you can check whether a change still agrees with a decision. It runs the same calls and Node tests on both versions and shows you which results changed. When someone decides what should happen, you can save their example beside the code. The next agent can replay it even if it never saw the original discussion.
 
 It's a research prototype, and it comes out of [our principles of agent experience](https://diwank-memstore.github.io/ax/), or AX. You can [give the principles to a coding agent](#install-the-principles) in any project.
 
@@ -32,32 +30,25 @@ Open the [tic-tac-toe book](https://diwank-memstore.github.io/ax/tic-tac-toe/) a
 
 ### Install the plugin
 
-The plugin gives Claude Code or Codex the [AX principles](skills/ax/SKILL.md) and a [way to review a patch against your request](skills/slim/SKILL.md). Your coding agent does the review in the current session. You don't need a separate API key.
+Choose the guide for the agent you use. Each includes an installation check or an example you can try.
 
-**Claude Code**
+| Platform | How to get AX and Slim |
+| --- | --- |
+| [Codex CLI](docs/install-codex-chatgpt.md#codex-cli) | Add the marketplace and install `ax@agent-experience`. |
+| [ChatGPT](docs/install-codex-chatgpt.md#chatgpt) | Upload individual skills or install the AX plugin from your workspace directory. |
+| [Claude.ai](docs/install-claude.md#claudeai) | Upload a ZIP for each skill you want to use. |
+| [Claude Code CLI](docs/install-claude.md#claude-code-cli) | Add the marketplace and install `ax@agent-experience`. |
+| [Antigravity CLI](docs/install-antigravity.md) | Install the plugin with `agy plugin install` and the repository URL. |
 
-```sh
-claude plugin install ax --marketplace diwank-memstore/ax
-```
+To install a specific version, open its [GitHub Release](https://github.com/diwank-memstore/ax/releases). Choose `ax-plugin.zip` for a CLI or upload `ax.zip` or `slim.zip` as a skill in chat. The [release guide](docs/releasing.md) explains how to verify a download, build the archives locally, and publish a version.
 
-**Codex**
+Use **AX** to find what the next agent would have trouble checking or undoing. Use **Slim** to review a change against the original request. In a CLI, start in your project. In chat, share the request and patch. Try this prompt.
 
-```sh
-codex plugin marketplace add diwank-memstore/ax
-codex plugin add ax@agent-experience
-```
-
-Start a new session in your project. Try `/ax:slim` in Claude Code or `$ax:slim` in Codex, followed by a request like this one.
-
-> Review this branch against main. I asked for a shipping estimate and free shipping on orders of $50 or more. Show me any case where checkout charges the wrong amount and tell me how you checked it.
-
-For the principles, use `/ax:ax` or `$ax:ax` and ask what the next agent would have trouble checking or undoing.
+> Use Slim to review this patch. I asked for free shipping on orders of $50 or more. What does checkout charge for an order of exactly $50?
 
 With Node 24 and Git, the plugin can run a snippet or a Node test against both versions. **Only run code you trust.** These checks run without a sandbox. To replay saved TypeScript decisions, [install the full CLI](#install-the-cli). If you ask for a [separate model review](docs/slim.md), `jibe slim --ai` sends the request and eligible changes to OpenAI.
 
-You can also [ask the plugin to check the reviewer’s example](docs/slim.md#check-the-reviewers-example). This optional stop hook uses the OpenAI Decisions API. It stays off unless you start a review with `JIBE_TRY_REVIEW` set.
-
-To try a local checkout of this repository, substitute its path for `diwank-memstore/ax` in the marketplace command.
+In Codex or Claude Code, you can also [ask the plugin to check the reviewer’s example](docs/slim.md#check-the-reviewers-example). This optional stop hook uses the OpenAI Decisions API. It stays off unless you start a review with `JIBE_TRY_REVIEW` set.
 
 ### Install the principles
 
@@ -97,8 +88,8 @@ Then go to your own project and type `jibe`. It lists what changed since your la
 | `jibe` | You want to see what changed and which decisions are saved. |
 | `jibe diff main` | You want to know which calls give a different answer than they do on `main`. |
 | `jibe test main` | You changed some tests, or you want to know if a new test would have caught the old bug. |
-| `jibe try main` | You have a specific input in mind. Write a snippet, and `jibe` compares what it prints on both sides. Give it as a file, as in `jibe try main ../probe.ts`, or on stdin. |
-| `jibe answer` | Someone made a decision that the next agent should know about. Use `--mdx` for [one executable example beside the code](docs/loop.md). |
+| `jibe try main ../probe.ts` | You have a specific input in mind. Put the call in a snippet and print the result so `jibe` can compare the output on both sides. You can also pass the snippet on stdin. |
+| `jibe answer --help` | Someone made a decision that the next agent should know about. Choose the matching command from the examples. Use `--mdx` for [one executable example beside the code](docs/loop.md). |
 | `jibe ask main` | You want to know which saved decisions a change breaks, and which questions are still open. |
 | `jibe view` | You want to [read a spec and explore its map](docs/commands.md#read-a-specification). Add `--run` to check the examples. |
 | `jibe slim main --goal "…"` | Preview which changes a [draft review](docs/slim.md) would cover. Add `--ai` to send the request and eligible changes to OpenAI. |
@@ -106,9 +97,9 @@ Then go to your own project and type `jibe`. It lists what changed since your la
 
 `jibe ask` and `jibe answer --mdx` work offline. Adding `--ai` sends [the example or proposed rule](docs/loop.md#optional-model-checks) to OpenAI. A saved decision always replays locally.
 
-`jibe diff main` compares your files with `main` as it is now, so a teammate's new commits can show up as differences too. `jibe` tells you when that happens. To see only your own changes, use `jibe diff main...`, with the three dots.
+`jibe diff main` compares your checkout with your local `main` ref. If `main` contains commits your branch lacks, their changes can show up in the comparison too. To compare with the point where your branch split from `main`, use `jibe diff main...`, with the three dots.
 
-If `jibe` finds no difference, that only covers the calls and tests that it ran. The exit code alone won't tell you either. `jibe diff` exits 0 even if the answers differ, and 3 means that evidence was missing or something needs a review. [What each command does](docs/commands.md) has every exit code, and `jibe diff --help` lists the options and examples for one command.
+A difference between sampled calls can still give `jibe diff` an exit code of 0. Read the examples to see what changed. A broken or edited saved decision gives exit 1. If a source change yields no comparable calls, or a saved decision needs evidence, expect exit 3 unless a decision already failed. Run `jibe diff --help` for options and examples. See the [command guide](docs/commands.md) for the exit codes of other commands.
 
 ## Read more
 

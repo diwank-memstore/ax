@@ -7,7 +7,7 @@ on:
     paths:
       - 'site/**'
       - 'scripts/site-comments.mjs'
-      - 'skills/ax/**'
+      - 'skills/**'
       - 'examples/tic-tac-toe/**'
       - 'reader/**'
       - 'src/**'
@@ -44,10 +44,12 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: cp LICENSE site/LICENSE
-      - name: Package just the AX skill
+      - name: Package the standalone skills
         run: |
           git archive --output=site/ax.zip HEAD:skills ax
           unzip -t site/ax.zip
+          git archive --output=site/slim.zip HEAD:skills slim
+          unzip -t site/slim.zip
       - run: node --test test/site.test.ts
       - name: Collect the comments on passages
         run: node scripts/site-comments.mjs

@@ -13,6 +13,8 @@ Look for the rule that says what should happen. How soon could you tell if you g
 
 Read the section that fits the problem. Each has examples you can adapt.
 
+If you're reviewing files shared in a chat, start with the owner's request and the files you have. If a conclusion depends on a missing test or caller, name the file or example you need.
+
 | What gets in the way? | Guidance |
 | --- | --- |
 | An agent misses a command or misunderstands it. | [Discovery](references/discovery.md) |

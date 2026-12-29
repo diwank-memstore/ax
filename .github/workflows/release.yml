@@ -1,0 +1,108 @@
+name: Release AX
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check tag against the CLI and plugin versions
+        id: version
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          const tag = process.env.GITHUB_REF_NAME
+          assert.match(tag, /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
+          for (const file of ['package.json', 'plugin.json', '.claude-plugin/plugin.json']) {
+            const manifest = JSON.parse(readFileSync(file, 'utf8'))
+            assert.equal(tag, 'v' + manifest.version, 'Release tag must match ' + file)
+          }
+          JS
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run verify
+      - run: npm run challenge
+      - name: Build release files from the tagged commit
+        run: node scripts/package-release.mjs HEAD "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@v7
+        id: upload
+        with:
+          name: ax-release-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: release
+      - name: Publish verified files
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          files=(ax-plugin.zip ax.zip slim.zip SHA256SUMS)
+          sha256sum --check --strict SHA256SUMS
+          if [[ $(gh api "repos/$GH_REPO/commits/$tag" --jq .sha) != "$RELEASE_COMMIT" ]]; then
+            echo "Tag $tag no longer points to the commit that produced these files." >&2
+            exit 1
+          fi
+          # GraphQL can find a draft by its pending tag as well as a published release.
+          # The query uses GraphQL variables supplied through gh, so keep it literal.
+          # shellcheck disable=SC2016
+          gh api graphql -f owner="${GH_REPO%/*}" -f repo="${GH_REPO#*/}" -f tag="$tag" \
+            -f query='query($owner: String!, $repo: String!, $tag: String!) {
+              repository(owner: $owner, name: $repo) { release(tagName: $tag) { id } }
+            }' > lookup.json
+          jq -e '.data.repository | has("release")' lookup.json > /dev/null
+          if jq -e '.data.repository.release == null' lookup.json > /dev/null; then
+            gh release create "$tag" --draft --verify-tag --generate-notes --title "AX $tag"
+          fi
+          gh release view "$tag" --json isDraft,assets > release.json
+          for file in "${files[@]}"; do
+            if jq -e --arg file "$file" 'any(.assets[]; .name == $file)' release.json > /dev/null; then
+              gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/existing"
+              cmp "$file" "$RUNNER_TEMP/existing/$file"
+            elif jq -e .isDraft release.json > /dev/null; then
+              gh release upload "$tag" "$file"
+            else
+              echo "Published release $tag is missing $file." >&2
+              exit 1
+            fi
+          done
+          if jq -e .isDraft release.json > /dev/null; then
+            gh release edit "$tag" --draft=false
+          fi

@@ -68,14 +68,14 @@
             <td data-label="Runs your code">Yes</td>
           </tr>
           <tr>
-            <th scope="row"><code>jibe try main</code></th>
-            <td>Runs a snippet you write on both versions and compares what it prints.</td>
+            <th scope="row"><code>jibe try main &lt; probe.ts</code></th>
+            <td>Reads your snippet from <code>probe.ts</code>, runs it on both versions and compares what it prints.</td>
             <td data-label="Runs your code">Yes</td>
           </tr>
           <tr>
             <th scope="row"><code>jibe answer</code></th>
-            <td>Saves a decision, with who made it and where. Add <code>--mdx</code> for one case beside the code.</td>
-            <td data-label="Runs your code">No</td>
+            <td>Records a decision, who made it and its source. Use <code>jibe answer --help</code> for examples. Add <code>--mdx</code> to save one exact call beside the code.</td>
+            <td data-label="Runs your code">With <code>--keep</code> unless you pass <code>--report</code></td>
           </tr>
           <tr>
             <th scope="row"><code>jibe ask main</code></th>
@@ -84,7 +84,7 @@
           </tr>
           <tr>
             <th scope="row"><code>jibe review main --goal "…"</code></th>
-            <td>Sends code to OpenAI to get help choosing what to check.</td>
+            <td>Sends excerpts to OpenAI to plan a review. With <code>--agent</code>, the model can read both revisions and write its own probes.</td>
             <td data-label="Runs your code">If you add <code>--run</code> or <code>--agent</code></td>
           </tr>
         </tbody>
@@ -94,12 +94,12 @@
         sends one example to OpenAI. Both commands work offline without this option.
       </p>
       <p>
-        <code>jibe</code> runs the code in both versions, and there’s no sandbox. Only use it on code
-        you trust. If it finds no difference, that only covers the calls and tests it ran.
+        When a command runs your code locally, use a trusted checkout and a trusted revision. Local
+        tests and probes run without a sandbox. If <code>jibe</code> finds no difference, that only covers the calls and tests it ran.
       </p>
       <p>
         You’ll need Node 24. Run these commands to install <code>jibe</code>. Then go to your own
-        project and type <code>jibe</code>.
+        Git checkout and type <code>jibe</code> in the same shell.
       </p>
       <pre tabindex="0"><code><span>git clone https://github.com/diwank-memstore/ax</span>
 <span>cd ax</span>
