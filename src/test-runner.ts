@@ -91,6 +91,7 @@ async function runFile(
   hook: string,
   worker: string,
   leaks: string,
+  loaded: string | undefined,
   ms: number,
 ) {
   // Import this here, because the copy of this file that runs the tests is alone in its folder.
@@ -107,6 +108,7 @@ async function runFile(
         NO_COLOR: '1',
         NODE_NO_WARNINGS: '1',
         JIBE_LEAKS: leaks,
+        JIBE_LOADED: loaded,
       },
       stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
     })
@@ -168,6 +170,7 @@ export async function runTests(
   hook: string,
   timeoutMs: number,
   starting: (file: string) => void = () => {},
+  loaded?: string, // a file that receives the path of each repository module the tests load
 ): Promise<Case[]> {
   const dir = mkdtempSync(join(dirname(hook), 'jibe-tests-'))
   const worker = join(dir, 'runner.mts')
@@ -185,7 +188,7 @@ export async function runTests(
       }
       starting(file)
       writeFileSync(leaks, '')
-      const cases = await runFile(tree, file, hook, worker, leaks, ms)
+      const cases = await runFile(tree, file, hook, worker, leaks, loaded, ms)
       const leaked = readFileSync(leaks, 'utf8').split('\n')[0]
       for (const row of cases) {
         if (leaked) {

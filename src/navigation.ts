@@ -1,7 +1,7 @@
-import { posix } from 'node:path'
 import { affected } from './index.ts'
 import type { Files, snapshot } from './git.ts'
 import { testEntry } from './compare-tests.ts'
+import { links } from './links.ts'
 import { production, usable } from './paths.ts'
 
 type Tree = ReturnType<typeof snapshot>
@@ -81,28 +81,6 @@ export function navigation(tree: Tree) {
   }
 }
 
-// Any quoted path that names a repository file counts as a link. That covers
-// imports, require, new URL and join(import.meta.dirname, 'worker.cjs').
-function links(files: Files, file: string) {
-  const found = new Set<string>()
-  for (const [, , text] of files[file].matchAll(/(['"`])((?:\.{1,2}\/)?[\w@./-]{1,200})\1/g)) {
-    if (!text.startsWith('.') && !/\.[cm]?[jt]sx?$/.test(text)) continue
-    const path = posix.normalize(posix.join(posix.dirname(file), text))
-    const stem = path.replace(/\.([cm]?)jsx?$/, '.$1ts')
-    for (const p of [
-      path,
-      stem,
-      stem + 'x',
-      ...['.ts', '.tsx', '.js', '/index.ts', '/index.js'].map((e) => path + e),
-    ])
-      if (Object.hasOwn(files, p)) {
-        found.add(p)
-        break
-      }
-  }
-  return found
-}
-
 // The tests closest to each changed file must run. A ranking can add to them
 // and never leave one out. Search each revision by its own imports, so a test
 // or link added by the candidate cannot shorten the baseline's search.
@@ -113,7 +91,7 @@ export function nearestTests({ before, after }: Pick<Tree, 'before' | 'after'>, 
   for (const files of [before, after]) {
     const users = new Map<string, Set<string>>()
     for (const file of Object.keys(files))
-      for (const used of links(files, file)) {
+      for (const used of links(files[file], file, (p) => Object.hasOwn(files, p))) {
         if (!users.has(used)) users.set(used, new Set())
         users.get(used)!.add(file)
       }
