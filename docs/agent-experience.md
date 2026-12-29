@@ -275,13 +275,15 @@ If an investigation ends with an open question, leave the possible answers and a
 
 ### E3. Encode Lessons
 
-**Turn each bug you fix into a regression test, and keep the tools you’d use again.**
+**When you fix a bug, make sure a test that catches it runs on the next related change, and keep the tools you’d use again.**
 
 When one call hung, `jibe` used to lose the results of every earlier call. [The test for it](../test/evidence.test.ts) runs with the usual test command, so a new agent will find out if the bug comes back.
 
+A test only helps if it runs. If CI picks a few tests for each change, check that it would pick this one the next time someone edits the same code. Before writing a new test, see whether an existing one could cover the case.
+
 [The script that checks our site](../scripts/site-check.mjs) began as a throwaway while we were redesigning it. It opens the pages in a browser, tries the clicks and keys, and looks for sideways scrolling. It sat in a temporary folder until we wrote this principle and noticed that we weren't following it. Now [the writing guide](../.agents/skills/plain-writing/SKILL.md#if-youre-editing-the-website) mentions it, because that's what an agent reads before editing the page.
 
-Before keeping a script, try it on a second case. Say what it can tell you and when it stops working. If a repeated misunderstanding is the problem, a clearer example beside the rule may be enough.
+Before keeping a script, try it on a second case. Say what it can tell you and when it stops working. If a repeated misunderstanding is the problem, a clearer example beside the rule may be enough. If you had to work out something that wasn't written down, such as which service sends the receipts, write it where you first looked for it.
 
 **To test it:** Put the bug back in a copy and see whether a new agent catches it. Then give another agent a similar problem. Check whether it finds the tool, uses it correctly or has to rebuild it.
 

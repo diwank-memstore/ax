@@ -484,14 +484,14 @@
       <article id="persistence">
         <h3><a href="#persistence">Encode Lessons<span class="spark" aria-hidden="true"><i class="yes" style="--n: 3"></i><i class="some" style="--n: 3"></i><i class="near" style="--n: 8"></i></span></a></h3>
         <p>
-          Turn each bug you fix into a regression test, and keep the tools you’d use again.
+          When you fix a bug, make sure a test that catches it runs on the next related change, and keep the tools you’d use again.
         </p>
         <p class="practice">
-          <em>In practice:</em> If an import drops the last row of a large file, add a test that checks for that row. Run the test without the fix and confirm that it fails because the row is missing. Keep the script that generated the file if it would help test other imports.
+          <em>In practice:</em> If an import drops the last row of a large file, check for that row in a test you already have, or add one. Confirm that the test fails without the fix, and that it runs whenever someone changes the importer. Keep the script that generated the file if it would help test other imports.
         </p>
         <div>
           <p id="toolmaking">
-            The next agent can run the <a href="stories/persistence.html">test</a> without knowing the history of the bug. It can also use the <a href="stories/toolmaking.html">script</a> to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout.
+            The next agent can run the <a href="stories/persistence.html">test</a> without knowing the history of the bug. It can also use the <a href="stories/toolmaking.html">script</a> to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout. If you had to work out something that wasn’t written down, write it where you first looked for it.
           </p>
           <section class="evidence">
             <span class="bar" role="img" aria-label="3 agree, 3 only sometimes, 8 related"><i class="yes" style="flex-grow: 3"></i><i class="some" style="flex-grow: 3"></i><i class="near" style="flex-grow: 8"></i></span>

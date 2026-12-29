@@ -18,8 +18,8 @@ A later agent can see the code but may not know why an approach was rejected. Re
 
 ## E3. Encode Lessons
 
-Turn each bug you fix into a regression test, and keep the tools you’d use again.
+When you fix a bug, make sure a test that catches it runs on the next related change, and keep the tools you’d use again.
 
-*In practice:* If an import drops the last row of a large file, add a test that checks for that row. Run the test without the fix and confirm that it fails because the row is missing. Keep the script that generated the file if it would help test other imports.
+*In practice:* If an import drops the last row of a large file, check for that row in a test you already have, or add one. Confirm that the test fails without the fix, and that it runs whenever someone changes the importer. Keep the script that generated the file if it would help test other imports.
 
-The next agent can run the test without knowing the history of the bug. It can also use the script to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout.
+The next agent can run the test without knowing the history of the bug. It can also use the script to try a file twice as large. Put a short example of how to run it beside the test, and try it from a clean checkout. If you had to work out something that wasn’t written down, write it where you first looked for it.
