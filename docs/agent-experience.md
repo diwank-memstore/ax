@@ -209,7 +209,7 @@ A disposable checkout makes it easy to discard a failed experiment. A customer m
 
 **Make the effects of a change visible so an agent can check them against what was asked for.**
 
-An import can report two new contacts and one duplicate even when it skipped the wrong person. Let the agent look up each address and compare the saved details with the input, and report which checks ran. In `jibe`, a comparison with no usable inputs has to leave the question open, and `jibe test` names the changed files that no test touched.
+An import can report two new contacts and one duplicate even when it skipped the wrong person. Let the agent look up each address and compare the saved details with the input, and report which checks ran. In `jibe`, a comparison with no usable inputs has to leave the question open, and `jibe test` names the changed files that it saw no test use.
 
 An empty result should say where it looked. “No orders for Priya” sounds like an answer, even if the agent was signed in to the test shop. “No orders for Priya in the test shop” shows the mistake.
 

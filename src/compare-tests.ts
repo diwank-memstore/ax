@@ -1,6 +1,6 @@
 import { cpSync, existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { some, unproven } from './behind.ts'
+import { unproven } from './behind.ts'
 import { withCopies } from './copies.ts'
 import { untouched } from './links.ts'
 import { comparable, testPath, usable } from './paths.ts'
@@ -38,7 +38,7 @@ type Suite = {
 export type TestReport = Suite & {
   // Absent when the exact same tests and helpers are already on both sides.
   baseline?: Suite
-  // Changed files that no test loaded or mentioned, so a pass doesn't cover them.
+  // Changed files that no test seems to have used, so a pass may not cover them.
   unloaded: string[]
   changedChecks: { file: string; change: 'added' | 'removed' | 'edited' }[]
   lost: { file: string; name: string; line: number }[]
@@ -170,19 +170,16 @@ export async function compareTests(
         }))
         // Other tools read hidden files such as .gitignore. Prose has no behavior.
         const open = left ?? changed.filter((f) => !overlay(f) && comparable(f) && !/(^|\/)\./.test(f))
-        const copies = /^(?:before|after)(?:-repeat)?\//
-        const loaded = readFileSync(log, 'utf8').split('\n').filter((f) => copies.test(f))
-        const texts = (file: string) =>
-          [before, after]
-            .map((tree) => join(tree, file))
-            .filter((path) => lstatSync(path, { throwIfNoEntry: false })?.isFile())
-            .map((path) => readFileSync(path, 'utf8'))
-        const unloaded = untouched(
-          open,
-          loaded.map((f) => f.replace(copies, '')),
-          new Set([...files, ...baseOverlay, ...changed]),
-          texts,
-        )
+        // Judge the new version of a file by what ran beside it, and a deleted one by the old copy.
+        const all = new Set([...files, ...baseOverlay, ...changed])
+        const loaded = readFileSync(log, 'utf8').split('\0')
+        const unseen = (tree: 'before' | 'after') => {
+          const side = new RegExp('^' + tree + '(?:-repeat)?/')
+          const those = open.filter((f) => current.has(f) === (tree === 'after'))
+          const paths = loaded.filter((f) => side.test(f)).map((f) => f.replace(side, ''))
+          return those.length ? untouched(tree === 'after' ? after : before, those, paths, all) : []
+        }
+        const unloaded = [...unseen('before'), ...unseen('after')].sort()
         return { suite: { ref, base, files: selected, notes, tests, summary }, changedChecks, unloaded }
       },
       source,
@@ -275,16 +272,19 @@ export function describeTests(report: TestReport, expect?: string, newer = false
   lines.push(kinds.map((k) => report.summary[k] + ' ' + k).join(' · '), ...report.notes)
   lines.push(...priorEvidence(report))
   if (!report.tests.length) lines.push('NO EVIDENCE from checkout tests')
-  else if (report.unloaded.length)
+  if (report.unloaded.length && (report.tests.length || report.baseline?.tests.length)) {
+    const more = report.unloaded.length - 8
     lines.push(
-      'No test that ran loads or mentions ' +
-        some(report.unloaded, 8) +
-        ", so passing doesn't cover " +
+      "jibe didn't see any test use " +
+        report.unloaded.slice(0, 8).join(', ').replace(/[\p{Cc}\p{Cf}]/gu, ' ') +
+        (more > 0 ? ' and ' + more + ' more (use --json to see them all)' : '') +
+        ', so a pass may not cover ' +
         (report.unloaded.length === 1 ? 'it' : 'them') +
         ". Run the project's own checks, or use jibe try " +
         report.ref +
         ' with a probe you write.',
     )
+  }
   if (report.tests.some((t) => t.reason.startsWith('Test run timed out')))
     lines.push('To give the tests more time, use --timeout-ms.')
   if (expect) {
